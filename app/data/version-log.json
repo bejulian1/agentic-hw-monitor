@@ -1,5 +1,19 @@
 [
   {
+    "version": "1.7.2",
+    "build": 35,
+    "date": "2026-11-29",
+    "title": "Wattmåler med økt- og oppetidsteller",
+    "changes": [
+      "Ny side, Wattmåler, under Overvåking som måler og estimerer effekt og energi per komponent.",
+      "Økttelleren regner forbruk mens appen er åpen, også når du ser på andre sider, med beskyttelse mot hvilemodus og egen nullstillingsknapp.",
+      "Grafen viser både målt effekt og stiplet anslag fra vegguttaket, og oppdateres når du endrer forutsetningene.",
+      "Leser NVIDIA-effekt, CPU RAPL (når tilgjengelig uten root) og generiske hwmon-effektsensorer uten dobbelttelling.",
+      "Estimert forbruk per komponent, oppetid, døgn-/30-dagersprognose og strømpris kan justeres og lagres i innstillingene.",
+      "Allerede autoriserte GPU- og RGB-hjelpere fra 1.7.1 virker videre uten nytt administratorpassord."
+    ]
+  },
+  {
     "version": "1.7.1",
     "build": 34,
     "date": "2026-11-27",

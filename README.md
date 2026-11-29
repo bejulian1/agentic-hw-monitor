@@ -31,6 +31,7 @@ It is meant for people who use Linux on a desktop PC and want what tools like MS
 | Overview | CPU, GPU, RAM, VRAM, drive and network tiles, a status bar for warnings, and graphs from 1 minute to 48 hours |
 | Sensors | Live sensor table with min, max and average, sparklines and CSV logging |
 | Charts | Synchronized cursor, pause, CSV export, and temperature axes that always reach at least 100 °C |
+| Power meter | Measured GPU, CPU RAPL and `hwmon` power with a live session energy counter, 1 h / 24 h / 48 h history totals, a measured + estimated wall-draw chart, and editable component, PSU efficiency and electricity-cost estimates |
 | Tasks | Processes grouped by app or as a list or tree, with CPU, private memory, swap and GPU memory; a detail panel with command line, start time, CPU time, PSS/USS, disk I/O and systemd unit; a RAM breakdown; confirmed termination (`Ctrl+Shift+Esc`) |
 | Graphics card | NVML data: clocks, power, PCIe link, VBIOS, fans, limits and GPU processes, with reference data kept separate |
 | Processor | Per-thread clock and load, cache topology, instruction sets, vulnerabilities and launch dates for known models; follows CPU hotplug |
@@ -40,7 +41,7 @@ It is meant for people who use Linux on a desktop PC and want what tools like MS
 | Clocks & Power, Fans | Opt-in NVML control of power limit, core and memory clock offsets, temperature target and fans: Basic and Advanced views, fan curves with hysteresis, drafts and profiles |
 | RGB lighting | Card-bound lighting control for the Palit GeForce RTX 2080 Super JetStream: a card lighting switch, static colour with a built-in spectrum colour picker (hex, RGB and keyboard support), breathing, rainbow and colour cycle, and brightness. Off holds while the app runs, and a static colour or off can be kept after the app closes. A 2D or 3D card previews the choice live |
 
-Readings come from `/proc`, sysfs/DMI, hwmon, UDisks2, NetworkManager and NVIDIA NVML. What is available depends on your hardware and drivers. Missing or unsupported values are shown as unknown, never estimated.
+Readings come from `/proc`, sysfs/DMI, `powercap`/RAPL, hwmon, UDisks2, NetworkManager and NVIDIA NVML. What is available depends on your hardware and drivers. Hardware sensor pages never fabricate missing readings; on the Power meter page, component and wall-draw estimates are explicitly labeled and kept separate from measured values.
 
 **Languages:** the interface is available in 11 languages: Norwegian Bokmål, English, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Swedish, Simplified Chinese and Japanese. It follows the system language by default; change it under `Settings › General › Language`.
 
@@ -117,7 +118,9 @@ Turn off the card permission in **Settings › GPU control** first, then run `./
 2. Download and verify the new release as above, then run `./install.sh --bin-dir "$PWD/bin"` from the new folder. From source: `git pull` and `./install.sh`.
 3. Start the app again. Settings, history, logs and profiles are kept.
 
-**Upgrading from build 32 or 33.** For 1.7.1 (build 34), open **Settings › GPU control** and choose **Update system components** to authorize the expanded scope for the selected card. If only lighting was enabled, use **Allow GPU tuning** in the same place. Migration preserves the saved lighting, factory reference and any unresolved lighting journal. You can resolve it after the workers start.
+**Upgrading from 1.7.1 (build 34).** No administrator re-authorization is needed; your existing GPU and lighting helpers keep working.
+
+**Upgrading from build 32 or 33.** For 1.7.1+ (build 34 or later), open **Settings › GPU control** and choose **Update system components** to authorize the expanded scope for the selected card. If only lighting was enabled, use **Allow GPU tuning** in the same place. Migration preserves the saved lighting, factory reference and any unresolved lighting journal. You can resolve it after the workers start.
 
 ## GPU control and RGB lighting
 

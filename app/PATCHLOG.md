@@ -1,5 +1,13 @@
 # Patchlog
 
+## 1.7.2 · bygg 35 – 29. november 2026: Wattmåler og hwmon-effektsensorer
+
+- **Wattmåler (`rigg-core/src/power.rs`, `rigg/src/watt.rs`, `rigg/src/pages/wattmaler.rs`):** Ny side under Overvåking (`--side wattmaler`). Integrerer målt effekt i Wh/kWh fra appstart med trapesintegrasjon og hullgrense (`> 10 s` eller `3 × takten`, pluss vern mot baklengs klokke). Komponenttabellen skiller tydelig mellom «Målt» og «Estimat», med redigerbare forutsetninger i `ui.json › power` (bakoverkompatibelt, lest felt for felt) og «Tilbakestill til standard».
+- **Graf med vegganslag (`widgets/chart.rs`, `pages/wattmaler.rs`):** Viser både målt effekt (heltrukket, fylt) og beregnet anslag fra vegguttaket (stiplet, merket «(estimat)») med `chart::Derived`. Endring av forutsetninger oppdaterer grafen og nøkkeltallene likt. Uten skjermkort vises bare anslaget med tydelig tekst.
+- **Uprivilegerte effektsensorer (`rigg-hw/src/sys/powercap.rs`, `rigg-hw/src/sys/hwmon.rs`):** Leser `/sys/class/powercap` (`energy_uj`, rapporterer `err = "root"` uten støy ved manglende leserett) og `hwmon` `power<N>_input` / `power<N>_average` (µW → W, `_input` vinner per kanal, `power/`-undermappen for runtime PM hoppes over). Kjente CPU-brikker (`zenpower`, `fam15h_power`, `amd_energy`, `k10temp` m.fl.) brukes som målt CPU bare når RAPL mangler; skjermkort-, hel-PSU- og øvrige sensorer vises som egne rader merket «ikke i summen» for å hindre dobbelttelling.
+- **Kompatibilitet:** `rigg_core::hjelper::MIN_COMPATIBLE_BUILD` og `rgb_auth::MIN_COMPATIBLE_BUILD` står uendret på 34. Hjelpere fra 1.7.1 (bygg 34) virker videre uten ny administratoraktivering.
+- **Begrensninger:** Batteri (`power_supply`) og ikke-NVIDIA-GPU-er er ikke inkludert ennå. `bilder.sh` fikk `RIGG_REVISJON_BACKEND=ingen` og `RIGG_REVISJON_RIGGD_ARGS` for isolert layoutkontroll.
+
 ## 1.7.1 · bygg 34 – 27. november 2026
 
 - Skjermkortstyring gir én kortbundet tillatelse til to isolerte arbeidere. Etter omstart validerer koordinatoren PCI/UUID og finner dagens enhetsnoder. Midlertidige feil prøves på nytt etter 15 sekunder.
