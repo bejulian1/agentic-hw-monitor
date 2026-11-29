@@ -1,0 +1,454 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt · {kilde}"
+msgstr "实测 · {kilde}"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt"
+msgstr "实测"
+
+#: crates/rigg/src/pages/wattmaler.rs:56
+msgid "Estimat"
+msgstr "估算"
+
+#: crates/rigg/src/pages/wattmaler.rs:57
+msgid "Ingen måling"
+msgstr "无测量"
+
+#: crates/rigg/src/pages/wattmaler.rs:162
+msgid "Prosessorsensor i hwmon. RAPL gir allerede prosessoren, så denne telles ikke i summen."
+msgstr "hwmon 中的处理器传感器。RAPL 已提供处理器数据，因此不计入合计。"
+
+#: crates/rigg/src/pages/wattmaler.rs:163
+msgid "Skjermkortsensor i hwmon. Skjermkortet måles via NVML, så denne telles ikke i summen."
+msgstr "hwmon 中的显卡传感器。显卡通过 NVML 测量，因此不计入合计。"
+
+#: crates/rigg/src/pages/wattmaler.rs:164
+msgid "Sensor for hele strømforsyningen. Den dekker komponentene over og telles ikke i summen, så ingenting telles dobbelt."
+msgstr "整个电源的传感器。它涵盖上方的组件，不计入合计，因此不会重复计算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:165
+msgid "Annen effektsensor i hwmon. Den kan overlappe anslaget for hovedkort og vifter og telles ikke i summen."
+msgstr "hwmon 中的其他功率传感器。它可能与主板和风扇的估算重叠，因此不计入合计。"
+
+#: crates/rigg/src/pages/wattmaler.rs:172
+msgid "Skjermkort"
+msgstr "显卡"
+
+#: crates/rigg/src/pages/wattmaler.rs:173
+msgid "Prosessor"
+msgstr "处理器"
+
+#: crates/rigg/src/pages/wattmaler.rs:174
+msgid "Minne"
+msgstr "内存"
+
+#: crates/rigg/src/pages/wattmaler.rs:175
+msgid "Disker"
+msgstr "磁盘"
+
+#: crates/rigg/src/pages/wattmaler.rs:176 crates/rigg/src/pages/wattmaler.rs:211
+msgid "Hovedkort og vifter"
+msgstr "主板和风扇"
+
+#: crates/rigg/src/pages/wattmaler.rs:177
+msgid "Tap i strømforsyningen"
+msgstr "电源损耗"
+
+#: crates/rigg/src/pages/wattmaler.rs:205
+msgid "Prosessor, TDP"
+msgstr "处理器 TDP"
+
+#: crates/rigg/src/pages/wattmaler.rs:206
+msgid "Prosessor i hvile"
+msgstr "处理器空闲"
+
+#: crates/rigg/src/pages/wattmaler.rs:207
+msgid "Minne per 8 GB"
+msgstr "每 8GB 内存"
+
+#: crates/rigg/src/pages/wattmaler.rs:208
+msgid "Per NVMe-disk"
+msgstr "每个 NVMe 磁盘"
+
+#: crates/rigg/src/pages/wattmaler.rs:209
+msgid "Per SATA-SSD"
+msgstr "每个 SATA SSD"
+
+#: crates/rigg/src/pages/wattmaler.rs:210
+msgid "Per harddisk (HDD)"
+msgstr "每个机械硬盘（HDD）"
+
+#: crates/rigg/src/pages/wattmaler.rs:212
+msgid "Virkningsgrad i strømforsyningen"
+msgstr "电源效率"
+
+#: crates/rigg/src/pages/wattmaler.rs:213
+msgid "Strømpris per kWh"
+msgstr "每 kWh 电价"
+
+#: crates/rigg/src/pages/wattmaler.rs:400
+msgid "Skjermkort (NVML)"
+msgstr "显卡（NVML）"
+
+#: crates/rigg/src/pages/wattmaler.rs:404
+msgid "Prosessor (RAPL)"
+msgstr "处理器（RAPL）"
+
+#: crates/rigg/src/pages/wattmaler.rs:407
+msgid "Prosessor (hwmon)"
+msgstr "处理器（hwmon）"
+
+#: crates/rigg/src/pages/wattmaler.rs:421
+msgid "Anslag fra vegguttaket (estimat)"
+msgstr "插座处估算（估算值）"
+
+#: crates/rigg/src/pages/wattmaler.rs:422
+msgid "Effekt: målt og anslått"
+msgstr "功率：实测与估算"
+
+#: crates/rigg/src/pages/wattmaler.rs:422 crates/rigg/src/pages/wattmaler.rs:850
+msgid "Anslått fra vegguttaket"
+msgstr "插座处估算"
+
+#: crates/rigg/src/pages/wattmaler.rs:435
+msgid "Heltrukket linje: målt. Stiplet linje: anslag fra vegguttaket, regnet med antakelsene under. Tallene øverst gjelder den første synlige linjen."
+msgstr "实线：实测。虚线：插座处估算，根据下方的假设计算。顶部数值对应第一条可见的线。"
+
+#: crates/rigg/src/pages/wattmaler.rs:437
+msgid "Ingen sensor gir effekt. Den stiplede linjen er et anslag fra vegguttaket, regnet med antakelsene under."
+msgstr "没有传感器提供功率。虚线是插座处估算，根据下方的假设计算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:515 crates/rigg/src/pages/wattmaler.rs:520
+msgid "Eget valg"
+msgstr "自定义"
+
+#: crates/rigg/src/pages/wattmaler.rs:517
+msgid "Automatisk: {verdi} for {modell}"
+msgstr "自动：{modell} 为 {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:518
+msgid "Automatisk: {verdi} (modellen er ikke i tabellen)"
+msgstr "自动：{verdi}（型号不在表中）"
+
+#: crates/rigg/src/pages/wattmaler.rs:521
+msgid "Automatisk: 15 % av TDP"
+msgstr "自动：TDP 的 15%"
+
+#: crates/rigg/src/pages/wattmaler.rs:560
+msgid "snitt fra historikken ({vindu}, {tid} med data)"
+msgstr "历史平均值（{vindu}，{tid} 的数据）"
+
+#: crates/rigg/src/pages/wattmaler.rs:561
+msgid "snitt i økten ({tid})"
+msgstr "本次会话平均值（{tid}）"
+
+#: crates/rigg/src/pages/wattmaler.rs:590
+msgid "Skjermkort {verdi}"
+msgstr "显卡 {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:593
+msgid "Prosessor {verdi}"
+msgstr "处理器 {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:595
+msgid "RAPL krever root"
+msgstr "RAPL 需要 root"
+
+#: crates/rigg/src/pages/wattmaler.rs:598
+msgid "{antall} sensor utenfor summen"
+msgid_plural "{antall} sensorer utenfor summen"
+msgstr[0] "{antall} 个传感器不计入合计"
+
+#: crates/rigg/src/pages/wattmaler.rs:605
+msgid "Ingen sensor gir effekt"
+msgstr "没有传感器提供功率"
+
+#: crates/rigg/src/pages/wattmaler.rs:606
+msgid "Summen av det som er målt nå: skjermkortet fra NVML og prosessoren fra RAPL når Linux lar en vanlig bruker lese den, ellers fra en CPU-sensor i hwmon. Andre hwmon-sensorer står for seg i tabellen."
+msgstr "当前实测值之和：显卡来自 NVML；处理器在 Linux 允许普通用户读取时来自 RAPL，否则来自 hwmon 中的 CPU 传感器。其他 hwmon 传感器在表中单独列出。"
+
+#: crates/rigg/src/pages/wattmaler.rs:612
+msgid "Telletid {tid} · snitt {snitt}"
+msgstr "已计 {tid} · 平均 {snitt}"
+
+#: crates/rigg/src/pages/wattmaler.rs:614
+msgid "Teller når en sensor gir effekt"
+msgstr "有传感器提供功率时开始计数"
+
+#: crates/rigg/src/pages/wattmaler.rs:617
+msgid "Målt energi siden {tid}, med trapesregelen over faktisk tid mellom prøvene. Hull over 10 s (dvale, lukket tjeneste) telles ikke.\nLaveste {min} · høyeste {maks}"
+msgstr "自 {tid} 起的实测能量，按样本之间的实际时间用梯形法计算。超过 10秒的间隔（睡眠、服务停止）不计入。\n最低 {min} · 最高 {maks}"
+
+#: crates/rigg/src/pages/wattmaler.rs:623
+msgid "Målt energi mens appen er åpen. Hull over 10 s (dvale, lukket tjeneste) telles ikke."
+msgstr "应用打开期间的实测能量。超过 10秒的间隔（睡眠、服务停止）不计入。"
+
+#: crates/rigg/src/pages/wattmaler.rs:630
+msgid "Internt {dc} · virkningsgrad {pst}"
+msgstr "内部 {dc} · 效率 {pst}"
+
+#: crates/rigg/src/pages/wattmaler.rs:631
+msgid "Ingen måling fra stikkontakten: internt forbruk (målt og estimert) delt på virkningsgraden. En strømmåler i stikkontakten gir det sanne tallet."
+msgstr "未在插座处测量：内部功耗（实测与估算）除以效率。插座式电量计才能给出真实数值。"
+
+#: crates/rigg/src/pages/wattmaler.rs:638
+msgid "Oppetid {tid} · ≈ {kost}"
+msgstr "运行时间 {tid} · ≈ {kost}"
+
+#: crates/rigg/src/pages/wattmaler.rs:639
+msgid "Oppetid {tid}"
+msgstr "运行时间 {tid}"
+
+#: crates/rigg/src/pages/wattmaler.rs:642
+msgid "Anslag: maskinens oppetid × {grunnlag}, fra vegguttaket."
+msgstr "估算：计算机运行时间 × {grunnlag}，按插座计。"
+
+#: crates/rigg/src/pages/wattmaler.rs:662
+msgid "Skjermkort ({antall})"
+msgstr "显卡（{antall}）"
+
+#: crates/rigg/src/pages/wattmaler.rs:668
+msgid "Målt av en CPU-sensor i hwmon ({brikke}). Brukes fordi RAPL ikke gir prosessoren."
+msgstr "由 hwmon 中的 CPU 传感器（{brikke}）测量。因为 RAPL 未提供处理器数据而使用。"
+
+#: crates/rigg/src/pages/wattmaler.rs:697
+msgid "ingen måling"
+msgstr "无测量"
+
+#: crates/rigg/src/pages/wattmaler.rs:700
+msgid "Ingen komponent er målt nå. Historikken viser bare tid med en måling."
+msgstr "当前没有实测组件。历史只显示有测量的时间。"
+
+#: crates/rigg/src/pages/wattmaler.rs:702
+msgid "Bare målte komponenter: skjermkortet (NVML) og prosessorpakken (RAPL). Måletiden er tiden tjenesten tok opp i vinduet."
+msgstr "仅包含实测组件：显卡（NVML）和处理器封装（RAPL）。测量时长是服务在该时间范围内记录的时间。"
+
+#: crates/rigg/src/pages/wattmaler.rs:704
+msgid "Bare målte komponenter: skjermkortet (NVML) og prosessoren (hwmon). Måletiden er tiden tjenesten tok opp i vinduet."
+msgstr "仅包含实测组件：显卡（NVML）和处理器（hwmon）。测量时长是服务在该时间范围内记录的时间。"
+
+#: crates/rigg/src/pages/wattmaler.rs:706
+msgid "Bare målt skjermkort (NVML). Måletiden er tiden tjenesten tok opp i vinduet; med «Fortsett i bakgrunnen» av mangler tiden appen var lukket."
+msgstr "仅包含实测显卡（NVML）。测量时长是服务在该时间范围内记录的时间；如果“在后台继续运行”已关闭，应用关闭期间的时间会缺失。"
+
+#: crates/rigg/src/pages/wattmaler.rs:715
+msgid "Anslag fra vegguttaket med {grunnlag}."
+msgstr "按插座估算，使用{grunnlag}。"
+
+#: crates/rigg/src/pages/wattmaler.rs:715
+msgid "Anslaget kommer når økten eller historikken har data."
+msgstr "会话或历史有数据后将显示估算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:720
+msgid "Målt: skjermkortet fra NVML og prosessoren fra en CPU-sensor i hwmon. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "实测：显卡来自 NVML，处理器来自 hwmon 中的 CPU 传感器。估算：内存、磁盘、主板和风扇以及电源损耗，根据上方的假设计算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:722
+msgid "Målt: skjermkortet fra NVML og prosessorpakken fra RAPL. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "实测：显卡来自 NVML，处理器封装来自 RAPL。估算：内存、磁盘、主板和风扇以及电源损耗，根据上方的假设计算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:724
+msgid "Målt: skjermkortet fra NVML. Estimat: prosessoren (skalert med målt CPU-last), minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "实测：显卡来自 NVML。估算：处理器（按实测 CPU 负载缩放）、内存、磁盘、主板和风扇以及电源损耗，根据上方的假设计算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:728
+msgid "Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Prosessoren måles derfor med CPU-sensoren i hwmon. Appen ber ikke om økte rettigheter for dette."
+msgstr "处理器有能量计数器（RAPL），但 Linux 只允许 root 读取。因此使用 hwmon 中的 CPU 传感器测量处理器。应用不会为此请求提升权限。"
+
+#: crates/rigg/src/pages/wattmaler.rs:732
+msgid "Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Derfor estimeres prosessoren fra lasten. Appen ber ikke om økte rettigheter for dette."
+msgstr "处理器有能量计数器（RAPL），但 Linux 只允许 root 读取。因此处理器功耗根据负载估算。应用不会为此请求提升权限。"
+
+#: crates/rigg/src/pages/wattmaler.rs:734
+msgid "Fant ingen energiteller (RAPL) for prosessoren. Den estimeres fra lasten."
+msgstr "未找到处理器的能量计数器（RAPL）。将根据负载估算。"
+
+#: crates/rigg/src/pages/wattmaler.rs:740
+msgid "Estimatene er ikke målinger. Juster antakelsene etter maskinen din, eller bruk en strømmåler i stikkontakten for det sanne tallet."
+msgstr "估算并非测量。请根据你的计算机调整假设，或使用插座式电量计获取真实数值。"
+
+#: crates/rigg/src/pages/wattmaler.rs:773
+msgid "{enhet} · {sensor} (ikke i summen)"
+msgstr "{enhet} · {sensor}（不计入合计）"
+
+#: crates/rigg/src/pages/wattmaler.rs:796
+msgid "Målt av driveren (NVML): snitt fra energitelleren mellom prøvene."
+msgstr "由驱动程序测量（NVML）：样本之间能量计数器的平均值。"
+
+#: crates/rigg/src/pages/wattmaler.rs:797
+msgid "Ingen måling: tjenesten leser ikke noe NVIDIA-kort nå. Andre skjermkort er ikke med."
+msgstr "无测量：服务当前未读取任何 NVIDIA 显卡。不包括其他显卡。"
+
+#: crates/rigg/src/pages/wattmaler.rs:798
+msgid "Målt av prosessoren (RAPL): pakken, fra energitelleren mellom prøvene."
+msgstr "由处理器测量（RAPL）：封装功耗，来自样本之间的能量计数器。"
+
+#: crates/rigg/src/pages/wattmaler.rs:801
+msgid "RAPL kan bare leses av root."
+msgstr "RAPL 只能由 root 读取。"
+
+#: crates/rigg/src/pages/wattmaler.rs:803
+msgid "RAPL gir ingen verdi nå."
+msgstr "RAPL 当前没有数值。"
+
+#: crates/rigg/src/pages/wattmaler.rs:805
+msgid "Fant ingen RAPL-teller."
+msgstr "未找到 RAPL 计数器。"
+
+#: crates/rigg/src/pages/wattmaler.rs:807
+msgid "Estimat: {hvile} i hvile til {tdp} ved full last, skalert med målt CPU-last ({last}). {hvorfor}"
+msgstr "估算：空闲 {hvile} 到满载 {tdp}，按实测 CPU 负载（{last}）缩放。{hvorfor}"
+
+#: crates/rigg/src/pages/wattmaler.rs:815
+msgid "Estimat: {verdi} per 8 GB minne."
+msgstr "估算：每 8GB 内存 {verdi}。"
+
+#: crates/rigg/src/pages/wattmaler.rs:818
+msgid "Estimat per disk i prøven: {nvme} NVMe, {ssd} SSD og {hdd} HDD."
+msgstr "按样本中的磁盘估算：{nvme} 个 NVMe、{ssd} 个 SSD 和 {hdd} 个 HDD。"
+
+#: crates/rigg/src/pages/wattmaler.rs:825
+msgid "Estimat: fast last for hovedkort, brikkesett, vifter og USB."
+msgstr "估算：主板、芯片组、风扇和 USB 的固定负载。"
+
+#: crates/rigg/src/pages/wattmaler.rs:826
+msgid "Estimat: tapet med {pst} virkningsgrad (vegguttak − internt)."
+msgstr "估算：效率 {pst} 时的损耗（插座 − 内部）。"
+
+#: crates/rigg/src/pages/wattmaler.rs:845 crates/rigg/src/pages/wattmaler.rs:846
+msgid "Tilbakestill telleren"
+msgstr "重置计数器"
+
+#: crates/rigg/src/pages/wattmaler.rs:848
+msgid "Målt effekt nå"
+msgstr "当前实测功率"
+
+#: crates/rigg/src/pages/wattmaler.rs:849
+msgid "Øktforbruk (målt)"
+msgstr "本次会话能耗（实测）"
+
+#: crates/rigg/src/pages/wattmaler.rs:851
+msgid "Anslått siden oppstart"
+msgstr "开机以来估算"
+
+#: crates/rigg/src/pages/wattmaler.rs:867 crates/rigg/src/pages/wattmaler.rs:897
+msgid "Energi"
+msgstr "能量"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Vindu"
+msgstr "时间范围"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Målt energi"
+msgstr "实测能量"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Snitt"
+msgstr "平均"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Måletid"
+msgstr "测量时长"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste time"
+msgstr "最近 1 小时"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste 24 t"
+msgstr "最近24小时"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste 48 t"
+msgstr "最近48小时"
+
+#: crates/rigg/src/pages/wattmaler.rs:897
+msgid "Anslått forbruk"
+msgstr "估算用电"
+
+#: crates/rigg/src/pages/wattmaler.rs:897
+msgid "Kostnad"
+msgstr "费用"
+
+#: crates/rigg/src/pages/wattmaler.rs:904
+msgid "Per døgn"
+msgstr "每天"
+
+#: crates/rigg/src/pages/wattmaler.rs:904
+msgid "Per 30 døgn"
+msgstr "每 30 天"
+
+#: crates/rigg/src/pages/wattmaler.rs:923
+msgid "Komponenter"
+msgstr "组件"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Komponent"
+msgstr "组件"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Kilde"
+msgstr "数据源"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Nå"
+msgstr "当前"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Snitt i økt"
+msgstr "会话平均"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Økt"
+msgstr "会话"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Oppetid (anslag)"
+msgstr "运行时间（估算）"
+
+#: crates/rigg/src/pages/wattmaler.rs:939
+msgid "Anslag: snittet × maskinens oppetid"
+msgstr "估算：平均值 × 计算机运行时间"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum målt"
+msgstr "实测合计"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum internt (DC)"
+msgstr "内部合计（直流）"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum fra vegguttaket"
+msgstr "插座处合计"
+
+#: crates/rigg/src/pages/wattmaler.rs:956
+msgid "Beregningsgrunnlag og strømpris"
+msgstr "计算依据与电价"
+
+#: crates/rigg/src/pages/wattmaler.rs:957
+msgid "Tilbakestill til standard"
+msgstr "恢复默认值"
+
+#: crates/rigg/src/pages/wattmaler.rs:997 crates/rigg/src/pages/wattmaler.rs:998
+msgid "Valuta"
+msgstr "货币"
+
+#: crates/rigg/src/pages/wattmaler.rs:1014
+msgid "Tidsvindu for grafen på Wattmåler"
+msgstr "“功率计”中图表的时间范围"
+
+#: crates/rigg/src/pages/wattmaler.rs:1077
+msgid "Antakelsene er tilbake til standard"
+msgstr "已将假设恢复为默认值"

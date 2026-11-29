@@ -174,6 +174,32 @@ pub struct HwmonDevice {
     pub sensors: Vec<HwmonSensor>,
 }
 
+/// Én powercap-sone (RAPL): `intel-rapl:0` «package-0». Effekten regnes av
+/// tjenesten fra `energy_uj` mellom to prøver. Linux lar ofte bare root lese
+/// telleren; da er `power` tom og `err` «root».
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PowerZone {
+    /// Mappenavnet i `/sys/class/powercap`: «intel-rapl:0», «intel-rapl:0:0».
+    pub id: String,
+    /// «package-0», «core», «dram», «psys».
+    pub name: String,
+    /// Øverste nivå (en pakke eller plattform), ikke en del av en annen sone.
+    pub top: bool,
+    /// Snitt siden forrige prøve, W.
+    pub power: Option<f64>,
+    /// «root» når telleren bare kan leses av root, ellers en kort feil.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub err: Option<String>,
+}
+
+impl PowerZone {
+    /// En prosessorpakke (ikke plattformen `psys` eller en undersone).
+    pub fn is_package(&self) -> bool {
+        self.top && self.name.starts_with("package")
+    }
+}
+
 /// Én prøve fra maskinen (`/proc` og `/sys`).
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase", default)]
@@ -188,6 +214,22 @@ pub struct SysSample {
     /// Diskene (1.1.0): MB/s, aktivitet og SMART-temperatur per disk.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub disks: Vec<crate::disk::DiskSample>,
+    /// Powercap/RAPL-sonene (etter 1.7.1). Tom for eldre tjenester.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub powercap: Vec<PowerZone>,
+}
+
+impl SysSample {
+    /// Summen av prosessorpakkene som kan leses, W.
+    pub fn cpu_package_w(&self) -> Option<f64> {
+        let w: Vec<f64> = self.powercap.iter().filter(|z| z.is_package()).filter_map(|z| z.power).filter(|w| w.is_finite()).collect();
+        (!w.is_empty()).then(|| w.iter().sum())
+    }
+
+    /// Finnes en prosessorpakke som bare root kan lese?
+    pub fn cpu_package_root_only(&self) -> bool {
+        self.powercap.iter().any(|z| z.is_package() && z.err.as_deref() == Some("root"))
+    }
 }
 
 /// Hendelsen `telemetry`: `{t, gpus: {"<id>": Sample}, sys}`.
@@ -338,6 +380,21 @@ mod tests {
         let man = GpuSample { fan_policy: vec![Some(0), Some(1)], ..Default::default() };
         assert_eq!(fan_control(&man), FanControl::Manual);
         assert_eq!(fan_control(&GpuSample::default()), FanControl::Unknown);
+    }
+
+    #[test]
+    fn rapl_pakkene_summeres_og_root_vises() {
+        let z = |id: &str, name: &str, top: bool, power: Option<f64>, err: Option<&str>| PowerZone { id: id.into(), name: name.into(), top, power, err: err.map(str::to_string) };
+        let s = SysSample { powercap: vec![z("intel-rapl:0", "package-0", true, Some(40.0), None), z("intel-rapl:0:0", "core", false, Some(30.0), None), z("intel-rapl:1", "psys", true, Some(90.0), None)], ..Default::default() };
+        assert_eq!(s.cpu_package_w(), Some(40.0), "bare pakken; undersonen og plattformen telles ikke");
+        assert!(!s.cpu_package_root_only());
+        let r = SysSample { powercap: vec![z("intel-rapl:0", "package-0", true, None, Some("root"))], ..Default::default() };
+        assert_eq!(r.cpu_package_w(), None);
+        assert!(r.cpu_package_root_only());
+        // Eldre tjenester sender ikke feltet.
+        let old: SysSample = serde_json::from_value(serde_json::json!({"t": 1})).unwrap();
+        assert!(old.powercap.is_empty());
+        assert!(serde_json::to_value(&old).unwrap().get("powercap").is_none());
     }
 
     #[test]

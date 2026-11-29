@@ -7,6 +7,7 @@
 //! - `net/rx`, `net/tx` (sum over fysiske kort), `net/<grensesnitt>/rx`
 //! - `hwmon/<navn>/<fil>`: `hwmon/k10temp/temp1`
 //! - `disk/<serie>/read|write|busy|temp` (byte/s, %, °C) og `disk/read|write` (sum)
+//! - `rapl/<sone>/power`: `rapl/intel-rapl:0/power` (W, bare når sonen kan leses)
 //!
 //! Samme mønster som demoens `KEY_RE`: `^[A-Za-z0-9_.:/-]{1,80}$`.
 
@@ -135,18 +136,35 @@ pub fn flatten(t: &Telemetry) -> Vec<(String, f64)> {
     }
     put("disk/read".into(), rd);
     put("disk/write".into(), wr);
-    let mut seen: Vec<&str> = Vec::new();
-    for d in &sys.hwmon {
-        // To enheter med samme navn får _2, _3 … (stabil rekkefølge fra hwmon-nummeret).
-        let n = seen.iter().filter(|x| **x == d.name).count();
-        seen.push(&d.name);
-        let name = if n == 0 { d.name.clone() } else { format!("{}_{}", d.name, n + 1) };
+    for (d, name) in sys.hwmon.iter().zip(hwmon_names(sys)) {
         for x in &d.sensors {
             put(format!("hwmon/{name}/{}", x.key), x.value);
         }
     }
+    for z in &sys.powercap {
+        put(rapl(&z.id), z.power);
+    }
     out.retain(|(k, _)| valid(k));
     out
+}
+
+/// Navnet hver hwmon-enhet har i nøklene. To enheter med samme navn får
+/// _2, _3 … (stabil rekkefølge fra hwmon-nummeret).
+pub fn hwmon_names(sys: &crate::model::SysSample) -> Vec<String> {
+    let mut seen: Vec<&str> = Vec::new();
+    sys.hwmon
+        .iter()
+        .map(|d| {
+            let n = seen.iter().filter(|x| **x == d.name).count();
+            seen.push(&d.name);
+            if n == 0 { d.name.clone() } else { format!("{}_{}", d.name, n + 1) }
+        })
+        .collect()
+}
+
+/// Nøkkelen for effekten i en powercap-sone.
+pub fn rapl(zone_id: &str) -> String {
+    format!("rapl/{zone_id}/power")
 }
 
 #[cfg(test)]

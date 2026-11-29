@@ -1,0 +1,455 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt · {kilde}"
+msgstr "Medido · {kilde}"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt"
+msgstr "Medido"
+
+#: crates/rigg/src/pages/wattmaler.rs:56
+msgid "Estimat"
+msgstr "Estimativa"
+
+#: crates/rigg/src/pages/wattmaler.rs:57
+msgid "Ingen måling"
+msgstr "Sem medição"
+
+#: crates/rigg/src/pages/wattmaler.rs:162
+msgid "Prosessorsensor i hwmon. RAPL gir allerede prosessoren, så denne telles ikke i summen."
+msgstr "Sensor de processador no hwmon. O RAPL já fornece o processador, então este não entra no total."
+
+#: crates/rigg/src/pages/wattmaler.rs:163
+msgid "Skjermkortsensor i hwmon. Skjermkortet måles via NVML, så denne telles ikke i summen."
+msgstr "Sensor de placa de vídeo no hwmon. A placa de vídeo é medida pelo NVML, então este não entra no total."
+
+#: crates/rigg/src/pages/wattmaler.rs:164
+msgid "Sensor for hele strømforsyningen. Den dekker komponentene over og telles ikke i summen, så ingenting telles dobbelt."
+msgstr "Sensor da fonte inteira. Ele cobre os componentes acima e não entra no total, para que nada seja contado duas vezes."
+
+#: crates/rigg/src/pages/wattmaler.rs:165
+msgid "Annen effektsensor i hwmon. Den kan overlappe anslaget for hovedkort og vifter og telles ikke i summen."
+msgstr "Outro sensor de potência no hwmon. Ele pode se sobrepor à estimativa de placa-mãe e ventoinhas e não entra no total."
+
+#: crates/rigg/src/pages/wattmaler.rs:172
+msgid "Skjermkort"
+msgstr "Placa de vídeo"
+
+#: crates/rigg/src/pages/wattmaler.rs:173
+msgid "Prosessor"
+msgstr "Processador"
+
+#: crates/rigg/src/pages/wattmaler.rs:174
+msgid "Minne"
+msgstr "Memória"
+
+#: crates/rigg/src/pages/wattmaler.rs:175
+msgid "Disker"
+msgstr "Discos"
+
+#: crates/rigg/src/pages/wattmaler.rs:176 crates/rigg/src/pages/wattmaler.rs:211
+msgid "Hovedkort og vifter"
+msgstr "Placa-mãe e ventoinhas"
+
+#: crates/rigg/src/pages/wattmaler.rs:177
+msgid "Tap i strømforsyningen"
+msgstr "Perdas da fonte"
+
+#: crates/rigg/src/pages/wattmaler.rs:205
+msgid "Prosessor, TDP"
+msgstr "TDP do processador"
+
+#: crates/rigg/src/pages/wattmaler.rs:206
+msgid "Prosessor i hvile"
+msgstr "Processador ocioso"
+
+#: crates/rigg/src/pages/wattmaler.rs:207
+msgid "Minne per 8 GB"
+msgstr "Memória por 8 GB"
+
+#: crates/rigg/src/pages/wattmaler.rs:208
+msgid "Per NVMe-disk"
+msgstr "Por disco NVMe"
+
+#: crates/rigg/src/pages/wattmaler.rs:209
+msgid "Per SATA-SSD"
+msgstr "Por SSD SATA"
+
+#: crates/rigg/src/pages/wattmaler.rs:210
+msgid "Per harddisk (HDD)"
+msgstr "Por disco rígido (HDD)"
+
+#: crates/rigg/src/pages/wattmaler.rs:212
+msgid "Virkningsgrad i strømforsyningen"
+msgstr "Eficiência da fonte"
+
+#: crates/rigg/src/pages/wattmaler.rs:213
+msgid "Strømpris per kWh"
+msgstr "Preço da energia por kWh"
+
+#: crates/rigg/src/pages/wattmaler.rs:400
+msgid "Skjermkort (NVML)"
+msgstr "Placa de vídeo (NVML)"
+
+#: crates/rigg/src/pages/wattmaler.rs:404
+msgid "Prosessor (RAPL)"
+msgstr "Processador (RAPL)"
+
+#: crates/rigg/src/pages/wattmaler.rs:407
+msgid "Prosessor (hwmon)"
+msgstr "Processador (hwmon)"
+
+#: crates/rigg/src/pages/wattmaler.rs:421
+msgid "Anslag fra vegguttaket (estimat)"
+msgstr "Estimativa na tomada (estimada)"
+
+#: crates/rigg/src/pages/wattmaler.rs:422
+msgid "Effekt: målt og anslått"
+msgstr "Potência: medida e estimada"
+
+#: crates/rigg/src/pages/wattmaler.rs:422 crates/rigg/src/pages/wattmaler.rs:850
+msgid "Anslått fra vegguttaket"
+msgstr "Estimado na tomada"
+
+#: crates/rigg/src/pages/wattmaler.rs:435
+msgid "Heltrukket linje: målt. Stiplet linje: anslag fra vegguttaket, regnet med antakelsene under. Tallene øverst gjelder den første synlige linjen."
+msgstr "Linha contínua: medido. Linha tracejada: estimativa na tomada, calculada com as premissas abaixo. Os números no topo se referem à primeira linha visível."
+
+#: crates/rigg/src/pages/wattmaler.rs:437
+msgid "Ingen sensor gir effekt. Den stiplede linjen er et anslag fra vegguttaket, regnet med antakelsene under."
+msgstr "Nenhum sensor informa potência. A linha tracejada é uma estimativa na tomada, calculada com as premissas abaixo."
+
+#: crates/rigg/src/pages/wattmaler.rs:515 crates/rigg/src/pages/wattmaler.rs:520
+msgid "Eget valg"
+msgstr "Valor próprio"
+
+#: crates/rigg/src/pages/wattmaler.rs:517
+msgid "Automatisk: {verdi} for {modell}"
+msgstr "Automático: {verdi} para {modell}"
+
+#: crates/rigg/src/pages/wattmaler.rs:518
+msgid "Automatisk: {verdi} (modellen er ikke i tabellen)"
+msgstr "Automático: {verdi} (modelo fora da tabela)"
+
+#: crates/rigg/src/pages/wattmaler.rs:521
+msgid "Automatisk: 15 % av TDP"
+msgstr "Automático: 15 % do TDP"
+
+#: crates/rigg/src/pages/wattmaler.rs:560
+msgid "snitt fra historikken ({vindu}, {tid} med data)"
+msgstr "a média do histórico ({vindu}, {tid} com dados)"
+
+#: crates/rigg/src/pages/wattmaler.rs:561
+msgid "snitt i økten ({tid})"
+msgstr "a média da sessão ({tid})"
+
+#: crates/rigg/src/pages/wattmaler.rs:590
+msgid "Skjermkort {verdi}"
+msgstr "Placa de vídeo {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:593
+msgid "Prosessor {verdi}"
+msgstr "Processador {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:595
+msgid "RAPL krever root"
+msgstr "RAPL exige root"
+
+#: crates/rigg/src/pages/wattmaler.rs:598
+msgid "{antall} sensor utenfor summen"
+msgid_plural "{antall} sensorer utenfor summen"
+msgstr[0] "{antall} sensor fora do total"
+msgstr[1] "{antall} sensores fora do total"
+
+#: crates/rigg/src/pages/wattmaler.rs:605
+msgid "Ingen sensor gir effekt"
+msgstr "Nenhum sensor informa potência"
+
+#: crates/rigg/src/pages/wattmaler.rs:606
+msgid "Summen av det som er målt nå: skjermkortet fra NVML og prosessoren fra RAPL når Linux lar en vanlig bruker lese den, ellers fra en CPU-sensor i hwmon. Andre hwmon-sensorer står for seg i tabellen."
+msgstr "Soma do que é medido agora: a placa de vídeo pelo NVML e o processador pelo RAPL quando o Linux permite que um usuário comum o leia; caso contrário, por um sensor de CPU no hwmon. Os outros sensores hwmon aparecem separados na tabela."
+
+#: crates/rigg/src/pages/wattmaler.rs:612
+msgid "Telletid {tid} · snitt {snitt}"
+msgstr "Contado {tid} · média {snitt}"
+
+#: crates/rigg/src/pages/wattmaler.rs:614
+msgid "Teller når en sensor gir effekt"
+msgstr "Conta quando um sensor informa potência"
+
+#: crates/rigg/src/pages/wattmaler.rs:617
+msgid "Målt energi siden {tid}, med trapesregelen over faktisk tid mellom prøvene. Hull over 10 s (dvale, lukket tjeneste) telles ikke.\nLaveste {min} · høyeste {maks}"
+msgstr "Energia medida desde {tid}, pela regra do trapézio sobre o tempo real entre as amostras. Lacunas acima de 10 s (suspensão, serviço parado) não são contadas.\nMínimo {min} · máximo {maks}"
+
+#: crates/rigg/src/pages/wattmaler.rs:623
+msgid "Målt energi mens appen er åpen. Hull over 10 s (dvale, lukket tjeneste) telles ikke."
+msgstr "Energia medida enquanto o aplicativo está aberto. Lacunas acima de 10 s (suspensão, serviço parado) não são contadas."
+
+#: crates/rigg/src/pages/wattmaler.rs:630
+msgid "Internt {dc} · virkningsgrad {pst}"
+msgstr "Interno {dc} · eficiência {pst}"
+
+#: crates/rigg/src/pages/wattmaler.rs:631
+msgid "Ingen måling fra stikkontakten: internt forbruk (målt og estimert) delt på virkningsgraden. En strømmåler i stikkontakten gir det sanne tallet."
+msgstr "Sem medição na tomada: consumo interno (medido e estimado) dividido pela eficiência. Um medidor de tomada fornece o valor real."
+
+#: crates/rigg/src/pages/wattmaler.rs:638
+msgid "Oppetid {tid} · ≈ {kost}"
+msgstr "Tempo de atividade {tid} · ≈ {kost}"
+
+#: crates/rigg/src/pages/wattmaler.rs:639
+msgid "Oppetid {tid}"
+msgstr "Tempo de atividade {tid}"
+
+#: crates/rigg/src/pages/wattmaler.rs:642
+msgid "Anslag: maskinens oppetid × {grunnlag}, fra vegguttaket."
+msgstr "Estimativa: tempo de atividade do computador × {grunnlag}, na tomada."
+
+#: crates/rigg/src/pages/wattmaler.rs:662
+msgid "Skjermkort ({antall})"
+msgstr "Placas de vídeo ({antall})"
+
+#: crates/rigg/src/pages/wattmaler.rs:668
+msgid "Målt av en CPU-sensor i hwmon ({brikke}). Brukes fordi RAPL ikke gir prosessoren."
+msgstr "Medido por um sensor de CPU no hwmon ({brikke}). Usado porque o RAPL não fornece o processador."
+
+#: crates/rigg/src/pages/wattmaler.rs:697
+msgid "ingen måling"
+msgstr "sem medição"
+
+#: crates/rigg/src/pages/wattmaler.rs:700
+msgid "Ingen komponent er målt nå. Historikken viser bare tid med en måling."
+msgstr "Nenhum componente é medido agora. O histórico mostra apenas o tempo com medição."
+
+#: crates/rigg/src/pages/wattmaler.rs:702
+msgid "Bare målte komponenter: skjermkortet (NVML) og prosessorpakken (RAPL). Måletiden er tiden tjenesten tok opp i vinduet."
+msgstr "Somente componentes medidos: a placa de vídeo (NVML) e o pacote do processador (RAPL). O tempo medido é o tempo que o serviço registrou no intervalo."
+
+#: crates/rigg/src/pages/wattmaler.rs:704
+msgid "Bare målte komponenter: skjermkortet (NVML) og prosessoren (hwmon). Måletiden er tiden tjenesten tok opp i vinduet."
+msgstr "Somente componentes medidos: a placa de vídeo (NVML) e o processador (hwmon). O tempo medido é o tempo que o serviço registrou no intervalo."
+
+#: crates/rigg/src/pages/wattmaler.rs:706
+msgid "Bare målt skjermkort (NVML). Måletiden er tiden tjenesten tok opp i vinduet; med «Fortsett i bakgrunnen» av mangler tiden appen var lukket."
+msgstr "Somente a placa de vídeo medida (NVML). O tempo medido é o tempo que o serviço registrou no intervalo; com “Continuar em segundo plano” desativado, falta o tempo em que o aplicativo esteve fechado."
+
+#: crates/rigg/src/pages/wattmaler.rs:715
+msgid "Anslag fra vegguttaket med {grunnlag}."
+msgstr "Estimativa na tomada com {grunnlag}."
+
+#: crates/rigg/src/pages/wattmaler.rs:715
+msgid "Anslaget kommer når økten eller historikken har data."
+msgstr "A estimativa aparece quando a sessão ou o histórico tiver dados."
+
+#: crates/rigg/src/pages/wattmaler.rs:720
+msgid "Målt: skjermkortet fra NVML og prosessoren fra en CPU-sensor i hwmon. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "Medido: a placa de vídeo pelo NVML e o processador por um sensor de CPU no hwmon. Estimado: memória, discos, placa-mãe e ventoinhas, e perdas da fonte, calculados com as premissas acima."
+
+#: crates/rigg/src/pages/wattmaler.rs:722
+msgid "Målt: skjermkortet fra NVML og prosessorpakken fra RAPL. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "Medido: a placa de vídeo pelo NVML e o pacote do processador pelo RAPL. Estimado: memória, discos, placa-mãe e ventoinhas, e perdas da fonte, calculados com as premissas acima."
+
+#: crates/rigg/src/pages/wattmaler.rs:724
+msgid "Målt: skjermkortet fra NVML. Estimat: prosessoren (skalert med målt CPU-last), minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "Medido: a placa de vídeo pelo NVML. Estimado: o processador (proporcional à carga de CPU medida), memória, discos, placa-mãe e ventoinhas, e perdas da fonte, calculados com as premissas acima."
+
+#: crates/rigg/src/pages/wattmaler.rs:728
+msgid "Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Prosessoren måles derfor med CPU-sensoren i hwmon. Appen ber ikke om økte rettigheter for dette."
+msgstr "O processador tem um contador de energia (RAPL), mas o Linux só permite que o root o leia. Por isso o processador é medido com o sensor de CPU no hwmon. O aplicativo não pede privilégios elevados para isso."
+
+#: crates/rigg/src/pages/wattmaler.rs:732
+msgid "Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Derfor estimeres prosessoren fra lasten. Appen ber ikke om økte rettigheter for dette."
+msgstr "O processador tem um contador de energia (RAPL), mas o Linux só permite que o root o leia. Por isso o processador é estimado pela carga. O aplicativo não pede privilégios elevados para isso."
+
+#: crates/rigg/src/pages/wattmaler.rs:734
+msgid "Fant ingen energiteller (RAPL) for prosessoren. Den estimeres fra lasten."
+msgstr "Nenhum contador de energia (RAPL) encontrado para o processador. Ele é estimado pela carga."
+
+#: crates/rigg/src/pages/wattmaler.rs:740
+msgid "Estimatene er ikke målinger. Juster antakelsene etter maskinen din, eller bruk en strømmåler i stikkontakten for det sanne tallet."
+msgstr "Estimativas não são medições. Ajuste as premissas ao seu computador ou use um medidor de tomada para obter o valor real."
+
+#: crates/rigg/src/pages/wattmaler.rs:773
+msgid "{enhet} · {sensor} (ikke i summen)"
+msgstr "{enhet} · {sensor} (fora do total)"
+
+#: crates/rigg/src/pages/wattmaler.rs:796
+msgid "Målt av driveren (NVML): snitt fra energitelleren mellom prøvene."
+msgstr "Medido pelo driver (NVML): média do contador de energia entre as amostras."
+
+#: crates/rigg/src/pages/wattmaler.rs:797
+msgid "Ingen måling: tjenesten leser ikke noe NVIDIA-kort nå. Andre skjermkort er ikke med."
+msgstr "Sem medição: o serviço não está lendo nenhuma placa NVIDIA agora. Outras placas de vídeo não são incluídas."
+
+#: crates/rigg/src/pages/wattmaler.rs:798
+msgid "Målt av prosessoren (RAPL): pakken, fra energitelleren mellom prøvene."
+msgstr "Medido pelo processador (RAPL): o pacote, pelo contador de energia entre as amostras."
+
+#: crates/rigg/src/pages/wattmaler.rs:801
+msgid "RAPL kan bare leses av root."
+msgstr "O RAPL só pode ser lido pelo root."
+
+#: crates/rigg/src/pages/wattmaler.rs:803
+msgid "RAPL gir ingen verdi nå."
+msgstr "O RAPL não informa nenhum valor agora."
+
+#: crates/rigg/src/pages/wattmaler.rs:805
+msgid "Fant ingen RAPL-teller."
+msgstr "Nenhum contador RAPL encontrado."
+
+#: crates/rigg/src/pages/wattmaler.rs:807
+msgid "Estimat: {hvile} i hvile til {tdp} ved full last, skalert med målt CPU-last ({last}). {hvorfor}"
+msgstr "Estimativa: {hvile} ocioso a {tdp} em carga total, proporcional à carga de CPU medida ({last}). {hvorfor}"
+
+#: crates/rigg/src/pages/wattmaler.rs:815
+msgid "Estimat: {verdi} per 8 GB minne."
+msgstr "Estimativa: {verdi} por 8 GB de memória."
+
+#: crates/rigg/src/pages/wattmaler.rs:818
+msgid "Estimat per disk i prøven: {nvme} NVMe, {ssd} SSD og {hdd} HDD."
+msgstr "Estimativa por disco na amostra: {nvme} NVMe, {ssd} SSD e {hdd} HDD."
+
+#: crates/rigg/src/pages/wattmaler.rs:825
+msgid "Estimat: fast last for hovedkort, brikkesett, vifter og USB."
+msgstr "Estimativa: carga fixa para placa-mãe, chipset, ventoinhas e USB."
+
+#: crates/rigg/src/pages/wattmaler.rs:826
+msgid "Estimat: tapet med {pst} virkningsgrad (vegguttak − internt)."
+msgstr "Estimativa: as perdas com {pst} de eficiência (tomada − interno)."
+
+#: crates/rigg/src/pages/wattmaler.rs:845 crates/rigg/src/pages/wattmaler.rs:846
+msgid "Tilbakestill telleren"
+msgstr "Redefinir o contador"
+
+#: crates/rigg/src/pages/wattmaler.rs:848
+msgid "Målt effekt nå"
+msgstr "Potência medida agora"
+
+#: crates/rigg/src/pages/wattmaler.rs:849
+msgid "Øktforbruk (målt)"
+msgstr "Consumo da sessão (medido)"
+
+#: crates/rigg/src/pages/wattmaler.rs:851
+msgid "Anslått siden oppstart"
+msgstr "Estimado desde a inicialização"
+
+#: crates/rigg/src/pages/wattmaler.rs:867 crates/rigg/src/pages/wattmaler.rs:897
+msgid "Energi"
+msgstr "Energia"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Vindu"
+msgstr "Intervalo"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Målt energi"
+msgstr "Energia medida"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Snitt"
+msgstr "Média"
+
+#: crates/rigg/src/pages/wattmaler.rs:871
+msgid "Måletid"
+msgstr "Tempo medido"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste time"
+msgstr "Última hora"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste 24 t"
+msgstr "Últimas 24 h"
+
+#: crates/rigg/src/pages/wattmaler.rs:878
+msgid "Siste 48 t"
+msgstr "Últimas 48 h"
+
+#: crates/rigg/src/pages/wattmaler.rs:897
+msgid "Anslått forbruk"
+msgstr "Consumo estimado"
+
+#: crates/rigg/src/pages/wattmaler.rs:897
+msgid "Kostnad"
+msgstr "Custo"
+
+#: crates/rigg/src/pages/wattmaler.rs:904
+msgid "Per døgn"
+msgstr "Por dia"
+
+#: crates/rigg/src/pages/wattmaler.rs:904
+msgid "Per 30 døgn"
+msgstr "Por 30 dias"
+
+#: crates/rigg/src/pages/wattmaler.rs:923
+msgid "Komponenter"
+msgstr "Componentes"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Komponent"
+msgstr "Componente"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Kilde"
+msgstr "Fonte"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Nå"
+msgstr "Agora"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Snitt i økt"
+msgstr "Média da sessão"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Økt"
+msgstr "Sessão"
+
+#: crates/rigg/src/pages/wattmaler.rs:928
+msgid "Oppetid (anslag)"
+msgstr "Tempo de atividade (estimativa)"
+
+#: crates/rigg/src/pages/wattmaler.rs:939
+msgid "Anslag: snittet × maskinens oppetid"
+msgstr "Estimativa: a média × o tempo de atividade do computador"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum målt"
+msgstr "Total medido"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum internt (DC)"
+msgstr "Total interno (CC)"
+
+#: crates/rigg/src/pages/wattmaler.rs:950
+msgid "Sum fra vegguttaket"
+msgstr "Total na tomada"
+
+#: crates/rigg/src/pages/wattmaler.rs:956
+msgid "Beregningsgrunnlag og strømpris"
+msgstr "Premissas de cálculo e preço da energia"
+
+#: crates/rigg/src/pages/wattmaler.rs:957
+msgid "Tilbakestill til standard"
+msgstr "Restaurar padrões"
+
+#: crates/rigg/src/pages/wattmaler.rs:997 crates/rigg/src/pages/wattmaler.rs:998
+msgid "Valuta"
+msgstr "Moeda"
+
+#: crates/rigg/src/pages/wattmaler.rs:1014
+msgid "Tidsvindu for grafen på Wattmåler"
+msgstr "Intervalo do gráfico do Wattímetro"
+
+#: crates/rigg/src/pages/wattmaler.rs:1077
+msgid "Antakelsene er tilbake til standard"
+msgstr "Premissas restauradas para o padrão"

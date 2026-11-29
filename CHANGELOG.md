@@ -1,6 +1,15 @@
 # Versjonslogg
 
-Gjeldende kildeversjon er **1.7.1 · bygg 34**.
+Gjeldende kildeversjon er **1.7.2 · bygg 35**.
+
+## 1.7.2 · bygg 35 – 29. november 2026
+
+- **Ny side, Wattmåler:** Ny side under Overvåking (`--side wattmaler`) som viser målt effekt og energi per komponent mens appen er åpen, tydelig skilt fra estimert forbruk fra vegguttaket.
+- **Øktteller og historikk:** Økttelleren starter ved appstart (også når en annen side vises), integrerer over faktisk tid med beskyttelse mot hvilemodus og klokkehopp, og kan nullstilles fra siden. Historikk-kortet summerer målt energi over siste time, døgn og 48 timer med faktisk måletid.
+- **Målte effektsensorer uten root:** Leser NVIDIA-effekt via NVML, CPU-pakke via Intel/AMD RAPL (`powercap`) når vanlig bruker har lesetilgang, og generiske `hwmon` `power<N>_input`/`power<N>_average`-sensorer uten dobbelttelling. Når RAPL krever root, vises det rolig uten feilmelding eller passordspørsmål.
+- **Estimert forbruk og vegganslag i grafen:** Grafen viser både målt effekt (heltrukket, fylt) og estimert total fra vegguttaket (stiplet, merket «(estimat)»). Komponentestimatene (prosessor ut fra last og TDP, minne, disker, hovedkort/vifter og strømforsyningens virkningsgrad) samt strømpris (kr/kWh) kan redigeres, lagres i `ui.json` og tilbakestilles til standard.
+- **Kompatible hjelpere:** Ingen endring i GPU- eller RGB-hjelperne. Minste kompatible bygg er fortsatt 34, så allerede autoriserte hjelpere fra 1.7.1 virker videre uten nytt administratorpassord.
+- **Oversettelser og begrensninger:** Alle nye strenger er oversatt til alle 11 språk. Batteri (`power_supply`) og ikke-NVIDIA-skjermkort er ikke tatt med i effektsummen ennå.
 
 ## 1.7.1 · bygg 34 – 27. november 2026
 

@@ -120,6 +120,8 @@ pub struct App {
     pub on_service: Hub<()>,
     pub on_page: Hub<String>,
     pub shell: OnceCell<Rc<crate::window::Shell>>,
+    /// Wattmålerens økt (teller mens appen er åpen, `watt.rs`).
+    pub watt: RefCell<crate::watt::Meter>,
     pub(crate) save_timer: RefCell<Option<gtk::glib::SourceId>>,
     /// Det som sist ble skrevet til (eller lest fra) `ui.json`: lik tekst skrives ikke igjen.
     pub(crate) saved_text: RefCell<String>,
@@ -149,6 +151,7 @@ impl App {
             on_service: Hub::default(),
             on_page: Hub::default(),
             shell: OnceCell::new(),
+            watt: RefCell::new(crate::watt::Meter::default()),
             save_timer: RefCell::new(None),
             saved_text: RefCell::new(String::new()),
             notes: RefCell::new(Vec::new()),

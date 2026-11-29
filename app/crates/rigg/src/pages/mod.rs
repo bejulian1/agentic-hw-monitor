@@ -21,6 +21,7 @@ pub mod prosessor;
 pub mod sensorer;
 pub mod system;
 pub mod viftekurve;
+pub mod wattmaler;
 
 use crate::state::App;
 use rigg_core::tr;
@@ -82,7 +83,7 @@ impl PageDef {
     }
 }
 
-pub const PAGES: [PageDef; 12] = [
+pub const PAGES: [PageDef; 13] = [
     PageDef { id: "oversikt", title: || tr!("Oversikt"), icon: "layout-dashboard", section: Section::Monitor, build: oversikt::build },
     PageDef { id: "sensorer", title: || tr!("Sensorer"), icon: "thermometer", section: Section::Monitor, build: sensorer::build },
     PageDef { id: "grafer", title: || tr!("Grafer"), icon: "chart-line", section: Section::Monitor, build: grafer::build },
@@ -97,6 +98,8 @@ pub const PAGES: [PageDef; 12] = [
     // Etter Oppgaver, så tastene 1–9 og 0 beholder sidene sine. Sidefeltet
     // ordner etter seksjon, så Nettverk står sist under Maskinvare.
     PageDef { id: "nettverk", title: || tr!("Nettverk"), icon: "network", section: Section::Hardware, build: nettverk::build },
+    // Sist, så tastene står; sidefeltet viser den under Overvåking.
+    PageDef { id: "wattmaler", title: || tr!("Wattmåler"), icon: "zap", section: Section::Monitor, build: wattmaler::build },
 ];
 
 pub fn def(id: &str) -> Option<&'static PageDef> {

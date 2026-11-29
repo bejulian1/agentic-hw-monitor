@@ -109,6 +109,7 @@ fn activate(gapp: &gtk::Application, state: &Rc<std::cell::RefCell<Option<Rc<App
     crate::timing::mark("css");
     let client = crate::client::Client::new(rigg_core::paths::socket_path(profile), profile);
     let app = App::new(gapp.clone(), profile, settings, client);
+    crate::watt::install(&app);
     // Det som står på disk nå: lukking uten endringer skriver ingenting.
     *app.saved_text.borrow_mut() = serde_json::to_string_pretty(&app.settings().to_value()).unwrap_or_default();
     if let Some(n) = note {

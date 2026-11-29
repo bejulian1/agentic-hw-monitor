@@ -202,6 +202,10 @@ pub(crate) fn sensor_column(key: &str, t: Option<&Telemetry>, localized_hwmon: b
                 .unwrap_or_else(|| format!("{} · {sensor}", crate::sensormeta::device_label(base, localized_hwmon)));
             c(name, unit, d)
         }
+        ["rapl", zone, "power"] => {
+            let name = t.and_then(|t| t.sys.powercap.iter().find(|z| z.id == *zone)).map(|z| format!("RAPL {} ({zone})", z.name)).unwrap_or_else(|| format!("RAPL {zone}"));
+            c(format!("{name} · effekt"), "W", 2)
+        }
         _ => c(key.to_string(), "", 2),
     }
 }
@@ -264,6 +268,7 @@ mod tests {
         assert_eq!(column("hwmon/k10temp/temp2", None).header(), "Prosessor · temp2 [°C]");
         assert_eq!(column("disk/WFL454P6/temp", None).header(), "Disk WFL454P6 · temperatur [°C]");
         assert_eq!(column("disk/read", None).header(), "Disker · lesing totalt [B/s]");
+        assert_eq!(column("rapl/intel-rapl:0/power", None).header(), "RAPL intel-rapl:0 · effekt [W]");
         let mut d = Telemetry::default();
         d.sys.disks.push(crate::disk::DiskSample { id: "WFL454P6".into(), name: "sda".into(), model: "ST2000DM008-2FR102".into(), ..Default::default() });
         assert_eq!(column("disk/WFL454P6/write", Some(&d)).header(), "Disk ST2000DM008-2FR102 (sda) · skriving [B/s]");
