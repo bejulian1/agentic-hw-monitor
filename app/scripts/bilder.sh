@@ -63,7 +63,8 @@
 #                     kompakt/standard/luftig og skrift «Større». Skriver
 #                     funn.txt (overløp og overlapp i widgettreet). Se
 #                     skjermbilder_revisjon.rs for RIGG_REVISJON_*-valgene.
-#                     RIGG_REVISJON_BACKEND=ingen kjører den uten skjermkort.
+#                     RIGG_REVISJON_BACKEND=ingen kjører den uten skjermkort, og
+#                     RIGG_REVISJON_RIGGD_ARGS="--root MAPPE" mot en falsk sysfs-rot.
 #   forste-mote       sim + falsk GPU-hjelper fra bygg 31: Skjermkortstyring
 #                     («Oppdater hjelper», «Installerer …», «Venter») og RGB-lys
 #                     med uavklart økt (merket fixture), 1024 og 1280 px
@@ -249,7 +250,7 @@ for plan in "${plans[@]}"; do
     # uavklart økt som må oppdateres (merket visningsfixture), ved 1024 og 1280.
     forste-mote) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=forste-mote" "RIGG_GAMMEL_HJELPER=$here/scripts/falsk-gammel-hjelper.py") backend=sim warm=${RIGG_OPPVARMING:-6} ;;
     # Layoutrevisjon: alle sider og innstillingsdeler × bredder × tetthet/skrift.
-    revisjon) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=revisjon") backend=${RIGG_REVISJON_BACKEND:-sim} warm=${RIGG_OPPVARMING:-12} ;;
+    revisjon) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=revisjon") backend=${RIGG_REVISJON_BACKEND:-sim} dargs=${RIGG_REVISJON_RIGGD_ARGS:-} warm=${RIGG_OPPVARMING:-12} ;;
     # RIGG_OPPGAVER_BACKEND=sim viser GPU-kortet med simulerte data (merk bildene).
     oppgaver) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=oppgaver") backend=${RIGG_OPPGAVER_BACKEND:-ingen} warm=${RIGG_OPPVARMING:-1} ;;
     nettverk) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk") backend=sim warm=${RIGG_OPPVARMING:-20} ;;

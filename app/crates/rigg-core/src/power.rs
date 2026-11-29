@@ -219,8 +219,10 @@ pub struct Facts {
 pub struct Reading {
     /// Summen av NVML-effekten for alle skjermkortene, W.
     pub gpu_w: Option<f64>,
-    /// Summen av RAPL-pakkene, W.
+    /// Målt prosessor, W: RAPL-pakkene, ellers CPU-sensorene i hwmon.
     pub cpu_w: Option<f64>,
+    /// Hvor `cpu_w` kommer fra.
+    pub cpu_src: Option<CpuSource>,
     /// CPU-last, %.
     pub cpu_load: Option<f64>,
     /// Minne i alt, kB.
@@ -385,6 +387,8 @@ pub struct Session {
     pub started: Option<i64>,
     /// Kilden per komponent i siste prøve.
     pub sources: [Option<Source>; 6],
+    /// Målte hwmon-sensorer utenfor summen, etter sensornøkkel.
+    pub extras: std::collections::BTreeMap<String, Integrator>,
 }
 
 impl Session {
@@ -397,6 +401,18 @@ impl Session {
         self.measured.push(t, b.measured_w, max_gap_ms);
         self.dc.push(t, Some(b.dc_w), max_gap_ms);
         self.wall.push(t, Some(b.wall_w), max_gap_ms);
+    }
+
+    /// Sensorene utenfor summen. De som mangler i prøven, bryter sin kjede.
+    pub fn push_extras(&mut self, t: i64, extras: &[Extra], max_gap_ms: i64) {
+        for e in extras {
+            self.extras.entry(e.sensor.key.clone()).or_default().push(t, Some(e.sensor.w), max_gap_ms);
+        }
+        for (k, i) in self.extras.iter_mut() {
+            if !extras.iter().any(|e| &e.sensor.key == k) {
+                i.push(t, None, max_gap_ms);
+            }
+        }
     }
 
     pub fn reset(&mut self) {
@@ -448,7 +464,7 @@ pub fn summarize_history(h: &HistoryWindow, facts: &Facts, s: &PowerSettings, me
     let mut part_n = [0usize; 6];
     let mut wall_wh = 0.0;
     for i in 0..n {
-        let r = Reading { gpu_w: at(&h.gpu_w, i), cpu_w: at(&h.cpu_w, i), cpu_load: at(&h.cpu_load, i), mem_total_kb };
+        let r = Reading { gpu_w: at(&h.gpu_w, i), cpu_w: at(&h.cpu_w, i), cpu_src: None, cpu_load: at(&h.cpu_load, i), mem_total_kb };
         if r.gpu_w.is_none() && r.cpu_w.is_none() && r.cpu_load.is_none() {
             continue;
         }
@@ -475,6 +491,144 @@ pub fn summarize_history(h: &HistoryWindow, facts: &Facts, s: &PowerSettings, me
         out.wall_avg_w = Some(wall_wh * 3600.0 / out.covered_s);
     }
     out
+}
+
+/// Første serie der den har en verdi, ellers den andre (RAPL foran hwmon).
+pub fn prefer_series(first: &[Option<f64>], second: &[Option<f64>]) -> Vec<Option<f64>> {
+    let n = first.len().max(second.len());
+    (0..n).map(|i| ok(first.get(i).copied().flatten()).or_else(|| ok(second.get(i).copied().flatten()))).collect()
+}
+
+/// Vegganslaget for ett punkt i grafen: skjermkortene, RAPL-pakkene og
+/// CPU-sensorene i hwmon (bare der RAPL mangler) og CPU-lasten. `None` når
+/// punktet ikke har noe av dette (et hull).
+pub fn wall_estimate(gpu: &[Option<f64>], rapl: &[Option<f64>], hwmon_cpu: &[Option<f64>], load: Option<f64>, mem_total_kb: Option<f64>, facts: &Facts, s: &PowerSettings) -> Option<f64> {
+    let sum = |v: &[Option<f64>]| -> Option<f64> {
+        let w: Vec<f64> = v.iter().filter_map(|x| ok(*x)).collect();
+        (!w.is_empty()).then(|| w.iter().sum())
+    };
+    let gpu_w = sum(gpu);
+    let (cpu_w, cpu_src) = match (sum(rapl), sum(hwmon_cpu)) {
+        (Some(w), _) => (Some(w), Some(CpuSource::Rapl)),
+        (None, Some(w)) => (Some(w), Some(CpuSource::Hwmon)),
+        _ => (None, None),
+    };
+    let load = ok(load);
+    if gpu_w.is_none() && cpu_w.is_none() && load.is_none() {
+        return None;
+    }
+    Some(breakdown(&Reading { gpu_w, cpu_w, cpu_src, cpu_load: load, mem_total_kb }, facts, s).wall_w)
+}
+
+// ---------------------------------------------------------------- hwmon
+
+/// Hva en effektsensor i hwmon måler, ut fra brikken.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HwmonRole {
+    /// Prosessorpakken (zenpower, fam15h_power …): målt CPU når RAPL mangler.
+    Cpu,
+    /// Et skjermkort (amdgpu, nouveau …): telles ikke, skjermkortet måles via NVML.
+    Gpu,
+    /// Hele strømforsyningen (corsairpsu, PMBus): telles ikke, ville telt dobbelt.
+    Psu,
+    /// Alt annet (pumper, viftekontrollere …): kan overlappe hovedkortanslaget.
+    Other,
+}
+
+const CPU_CHIPS: [&str; 6] = ["zenpower", "zenergy", "amd_energy", "fam15h_power", "k10temp", "coretemp"];
+const GPU_CHIPS: [&str; 6] = ["amdgpu", "radeon", "nouveau", "nvidia", "i915", "xe"];
+const PSU_CHIPS: [&str; 9] = ["corsairpsu", "corsair-psu", "corsair_psu", "pmbus", "ibm-cffps", "fsp3y", "dps920ab", "bel-pfe", "inspur-ipsps"];
+
+fn chip_is(chip: &str, list: &[&str]) -> bool {
+    let c = chip.to_ascii_lowercase();
+    list.iter().any(|x| c == *x || c.strip_prefix(x).is_some_and(|r| r.starts_with('_') || r.starts_with('-')))
+}
+
+pub fn hwmon_role(chip: &str) -> HwmonRole {
+    if chip_is(chip, &CPU_CHIPS) {
+        HwmonRole::Cpu
+    } else if chip_is(chip, &GPU_CHIPS) {
+        HwmonRole::Gpu
+    } else if chip_is(chip, &PSU_CHIPS) {
+        HwmonRole::Psu
+    } else {
+        HwmonRole::Other
+    }
+}
+
+/// Hvor den målte prosessoreffekten kommer fra.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CpuSource {
+    Rapl,
+    Hwmon,
+}
+
+/// Én effektsensor i hwmon med en verdi.
+#[derive(Clone, Debug, PartialEq)]
+pub struct HwmonPower {
+    /// Sensornøkkelen: `hwmon/zenpower/power1`.
+    pub key: String,
+    /// Brikken («zenpower») og sensorens navn («SVI2_P_Core»).
+    pub chip: String,
+    pub label: String,
+    pub w: f64,
+    pub role: HwmonRole,
+}
+
+/// Effektsensorene i en prøve (verdier i W, negative og ugyldige utelatt).
+pub fn hwmon_powers(sys: &crate::model::SysSample) -> Vec<HwmonPower> {
+    let mut out = Vec::new();
+    for (d, name) in sys.hwmon.iter().zip(crate::sensor_key::hwmon_names(sys)) {
+        for x in d.sensors.iter().filter(|x| x.kind == "power") {
+            let Some(w) = ok(x.value) else { continue };
+            out.push(HwmonPower { key: format!("hwmon/{name}/{}", x.key), chip: d.name.clone(), label: x.label.clone(), w, role: hwmon_role(&d.name) });
+        }
+    }
+    out
+}
+
+/// Målt prosessor: RAPL-pakkene, ellers summen av CPU-sensorene i hwmon.
+/// Aldri begge, så prosessoren ikke telles to ganger.
+pub fn measured_cpu(rapl_w: Option<f64>, hwmon: &[HwmonPower]) -> (Option<f64>, Option<CpuSource>) {
+    if let Some(w) = ok(rapl_w) {
+        return (Some(w), Some(CpuSource::Rapl));
+    }
+    let cpu: Vec<f64> = hwmon.iter().filter(|h| h.role == HwmonRole::Cpu).map(|h| h.w).collect();
+    if cpu.is_empty() { (None, None) } else { (Some(cpu.iter().sum()), Some(CpuSource::Hwmon)) }
+}
+
+/// Hvorfor en målt sensor står utenfor summen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExtraReason {
+    /// En CPU-sensor mens RAPL allerede gir prosessoren.
+    RaplUsed,
+    Gpu,
+    Psu,
+    Other,
+}
+
+/// En målt sensor som vises for seg og ikke inngår i summene.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Extra {
+    pub sensor: HwmonPower,
+    pub reason: ExtraReason,
+}
+
+/// Sensorene utenfor summen: alle unntatt CPU-sensorene som gir `cpu_w`.
+pub fn extras(hwmon: &[HwmonPower], cpu_src: Option<CpuSource>) -> Vec<Extra> {
+    hwmon
+        .iter()
+        .filter_map(|h| {
+            let reason = match h.role {
+                HwmonRole::Cpu if cpu_src == Some(CpuSource::Hwmon) => return None,
+                HwmonRole::Cpu => ExtraReason::RaplUsed,
+                HwmonRole::Gpu => ExtraReason::Gpu,
+                HwmonRole::Psu => ExtraReason::Psu,
+                HwmonRole::Other => ExtraReason::Other,
+            };
+            Some(Extra { sensor: h.clone(), reason })
+        })
+        .collect()
 }
 
 /// Summerer serier med samme tidspunkter (flere skjermkort): `None` bare der
@@ -665,7 +819,7 @@ mod tests {
         let s = PowerSettings::default();
         let facts = Facts { spec_tdp: Some(105.0), disks: vec![DiskKind::Nvme, DiskKind::Hdd] };
         let gib = 1024.0 * 1024.0;
-        let r = Reading { gpu_w: Some(200.0), cpu_w: None, cpu_load: Some(50.0), mem_total_kb: Some(48.0 * gib) };
+        let r = Reading { gpu_w: Some(200.0), cpu_w: None, cpu_src: None, cpu_load: Some(50.0), mem_total_kb: Some(48.0 * gib) };
         let b = breakdown(&r, &facts, &s);
         assert_eq!(b.row(Part::Gpu).source, Source::Measured);
         assert_eq!(b.row(Part::Cpu).source, Source::Estimated);
@@ -747,6 +901,94 @@ mod tests {
         let empty = summarize_history(&HistoryWindow::default(), &facts, &s, None);
         assert_eq!(empty.measured_avg_w(), None);
         assert_eq!(empty.wall_avg_w, None);
+    }
+
+    fn hw(chip: &str, key: &str, label: &str, w: f64) -> HwmonPower {
+        HwmonPower { key: format!("hwmon/{chip}/{key}"), chip: chip.into(), label: label.into(), w, role: hwmon_role(chip) }
+    }
+
+    #[test]
+    fn hwmon_brikkene_faar_riktig_rolle() {
+        assert_eq!(hwmon_role("zenpower"), HwmonRole::Cpu);
+        assert_eq!(hwmon_role("fam15h_power"), HwmonRole::Cpu);
+        assert_eq!(hwmon_role("k10temp"), HwmonRole::Cpu);
+        assert_eq!(hwmon_role("amdgpu"), HwmonRole::Gpu);
+        assert_eq!(hwmon_role("nouveau"), HwmonRole::Gpu);
+        assert_eq!(hwmon_role("corsairpsu"), HwmonRole::Psu);
+        assert_eq!(hwmon_role("corsairpsu_2"), HwmonRole::Psu, "andre enhet med samme navn");
+        assert_eq!(hwmon_role("corsaircpro"), HwmonRole::Other, "viftekontroller, ikke strømforsyning");
+        assert_eq!(hwmon_role("aquacomputer_d5next"), HwmonRole::Other);
+        assert_eq!(hwmon_role("xeon_custom"), HwmonRole::Other, "prefiks må slutte ved _ eller -");
+    }
+
+    #[test]
+    fn cpu_fra_rapl_ellers_hwmon_aldri_begge() {
+        let list = vec![hw("zenpower", "power1", "SVI2_P_Core", 40.0), hw("zenpower", "power2", "SVI2_P_SoC", 12.0), hw("corsairpsu", "power1", "power total", 300.0)];
+        // Uten RAPL: zenpower er prosessoren (kjerne + SoC).
+        assert_eq!(measured_cpu(None, &list), (Some(52.0), Some(CpuSource::Hwmon)));
+        let ex = extras(&list, Some(CpuSource::Hwmon));
+        assert_eq!(ex.len(), 1);
+        assert_eq!(ex[0].reason, ExtraReason::Psu, "hele strømforsyningen står for seg");
+        // Med RAPL: RAPL brukes, zenpower vises for seg.
+        assert_eq!(measured_cpu(Some(61.0), &list), (Some(61.0), Some(CpuSource::Rapl)));
+        let ex = extras(&list, Some(CpuSource::Rapl));
+        assert_eq!(ex.iter().filter(|e| e.reason == ExtraReason::RaplUsed).count(), 2);
+        // Ingen CPU-sensor: ingen måling.
+        assert_eq!(measured_cpu(None, &[hw("amdgpu", "power1", "PPT", 20.0)]), (None, None));
+        assert_eq!(extras(&[hw("amdgpu", "power1", "PPT", 20.0)], None)[0].reason, ExtraReason::Gpu);
+        assert_eq!(extras(&[hw("aquacomputer_d5next", "power1", "Pump power", 8.0)], None)[0].reason, ExtraReason::Other);
+    }
+
+    #[test]
+    fn hwmon_sensorene_fra_proeven() {
+        use crate::model::{HwmonDevice, HwmonSensor, SysSample};
+        let sensor = |key: &str, kind: &str, value: Option<f64>| HwmonSensor { id: String::new(), kind: kind.into(), key: key.into(), label: key.into(), value, err: None };
+        let sys = SysSample {
+            hwmon: vec![
+                HwmonDevice { id: "hwmon0".into(), name: "k10temp".into(), sensors: vec![sensor("temp1", "temp", Some(50.0))] },
+                HwmonDevice { id: "hwmon1".into(), name: "corsairpsu".into(), sensors: vec![sensor("power1", "power", Some(210.0)), sensor("power2", "power", None), sensor("power3", "power", Some(-1.0))] },
+                HwmonDevice { id: "hwmon2".into(), name: "corsairpsu".into(), sensors: vec![sensor("power1", "power", Some(90.0))] },
+            ],
+            ..Default::default()
+        };
+        let p = hwmon_powers(&sys);
+        assert_eq!(p.len(), 2, "bare effekt med gyldig verdi");
+        assert_eq!(p[0].key, "hwmon/corsairpsu/power1");
+        assert_eq!(p[1].key, "hwmon/corsairpsu_2/power1", "samme nøkkel som historikken");
+        assert!(p.iter().all(|x| x.role == HwmonRole::Psu));
+    }
+
+    #[test]
+    fn vegganslaget_i_grafen_foelger_antakelsene() {
+        let facts = Facts::default();
+        let s = PowerSettings { board_w: 0.0, ..Default::default() };
+        // 100 W kort + 10 W hvile (65 W-standard, 0 % last) = 110 W internt.
+        let w = wall_estimate(&[Some(100.0)], &[], &[], Some(0.0), None, &facts, &s).unwrap();
+        assert!(close(w, 110.0 / 0.88));
+        // Endret virkningsgrad gir nytt tall med en gang.
+        let s90 = PowerSettings { psu_efficiency_pct: 90.0, ..s.clone() };
+        assert!(close(wall_estimate(&[Some(100.0)], &[], &[], Some(0.0), None, &facts, &s90).unwrap(), 110.0 / 0.9));
+        // RAPL går foran hwmon; hwmon brukes når RAPL mangler.
+        assert!(close(wall_estimate(&[], &[Some(40.0)], &[Some(99.0)], Some(50.0), None, &facts, &s).unwrap(), 40.0 / 0.88));
+        assert!(close(wall_estimate(&[], &[None], &[Some(30.0)], Some(50.0), None, &facts, &s).unwrap(), 30.0 / 0.88));
+        // Uten skjermkort: bare estimatet fra lasten.
+        assert!(wall_estimate(&[None], &[], &[], Some(20.0), None, &facts, &s).is_some());
+        assert_eq!(wall_estimate(&[None], &[None], &[None], None, None, &facts, &s), None, "hull");
+        assert_eq!(prefer_series(&[Some(1.0), None, None], &[Some(9.0), Some(2.0)]), vec![Some(1.0), Some(2.0), None]);
+    }
+
+    #[test]
+    fn sensorene_utenfor_summen_telles_i_oekten() {
+        let mut sess = Session::default();
+        let ex = extras(&[hw("corsairpsu", "power1", "power total", 200.0)], None);
+        sess.push_extras(0, &ex, MAX_GAP_MS);
+        sess.push_extras(1000, &ex, MAX_GAP_MS);
+        let i = &sess.extras["hwmon/corsairpsu/power1"];
+        assert!(close(i.energy_wh(), 200.0 / 3600.0));
+        // Sensoren forsvinner: kjeden brytes.
+        sess.push_extras(2000, &[], MAX_GAP_MS);
+        assert_eq!(sess.extras["hwmon/corsairpsu/power1"].now_w(), None);
+        assert!(close(sess.measured.energy_wh(), 0.0), "ikke i summen");
     }
 
     #[test]

@@ -226,6 +226,8 @@ struct Open {
 pub struct View {
     app: Weak<App>,
     pub keys: Vec<String>,
+    /// Beregnede serier (samme rekkefølge som `keys`): regnes fra andre nøkler.
+    derived: Vec<Option<Derived>>,
     window: Cell<i64>,
     points: Cell<usize>,
     pub data: RefCell<Data>,
@@ -243,10 +245,17 @@ pub struct View {
 
 impl View {
     pub fn new(app: &Rc<App>, keys: Vec<String>, window: i64, points: usize) -> Rc<View> {
+        let derived = vec![None; keys.len()];
+        View::with_derived(app, keys, derived, window, points)
+    }
+
+    /// Som [`View::new`], med beregnede serier der `derived[i]` er satt.
+    pub fn with_derived(app: &Rc<App>, keys: Vec<String>, derived: Vec<Option<Derived>>, window: i64, points: usize) -> Rc<View> {
         let n = keys.len();
         let v = Rc::new(View {
             app: Rc::downgrade(app),
             keys,
+            derived,
             window: Cell::new(window),
             points: Cell::new(points.clamp(50, 2000)),
             data: RefCell::new(Data { t: vec![], s: vec![Col::default(); n] }),
@@ -266,6 +275,36 @@ impl View {
 
     pub fn window(&self) -> i64 {
         self.window.get()
+    }
+
+    /// Nøklene som hentes fra tjenesten: de vanlige og inndataene til de beregnede.
+    fn query_keys(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for (k, d) in self.keys.iter().zip(&self.derived) {
+            let add: Vec<&String> = match d {
+                Some(d) => d.inputs.iter().collect(),
+                None => vec![k],
+            };
+            for a in add {
+                if !out.contains(a) {
+                    out.push(a.clone());
+                }
+            }
+        }
+        out.truncate(rigg_core::history::MAX_KEYS);
+        out
+    }
+
+    /// Verdien nå for en serie: siste prøve, eller beregnet fra inndataene.
+    pub fn current_value(&self, app: &App, key: &str) -> Option<f64> {
+        let i = self.keys.iter().position(|k| k == key);
+        match i.and_then(|i| self.derived[i].as_ref()) {
+            Some(d) => {
+                let ins: Vec<Option<f64>> = d.inputs.iter().map(|k| app.value(k)).collect();
+                (d.f)(&ins)
+            }
+            None => app.value(key),
+        }
     }
 
     pub fn step_ms(&self) -> i64 {
@@ -303,7 +342,7 @@ impl View {
         if age < -2000 || age > math::gap_ms(1000, self.cadence_ms.get()) {
             return None;
         }
-        app.value(key).filter(|v| v.is_finite())
+        self.current_value(&app, key).filter(|v| v.is_finite())
     }
 
     pub fn set_window(self: &Rc<Self>, sec: i64) {
@@ -341,7 +380,8 @@ impl View {
     /// Henter vinduet fra tjenesten.
     pub fn load(self: &Rc<Self>) {
         let Some(app) = self.app.upgrade() else { return };
-        if self.keys.is_empty() {
+        let keys = self.query_keys();
+        if keys.is_empty() {
             return;
         }
         let seq = self.seq.get() + 1;
@@ -350,7 +390,7 @@ impl View {
         let me = Rc::downgrade(self);
         let window = self.window.get();
         let points = if math::is_long(window) { self.points.get() } else { (window as usize).max(10) };
-        app.client.request("get_history", json!({"window": window, "keys": self.keys, "points": points}), move |res| {
+        app.client.request("get_history", json!({"window": window, "keys": keys, "points": points}), move |res| {
             let Some(v) = me.upgrade() else { return };
             if v.seq.get() != seq {
                 return;
@@ -377,7 +417,14 @@ impl View {
         let half = step_ms / 2;
         let mut d = Data { t: ts.iter().map(|t| t + half).collect(), s: Vec::with_capacity(self.keys.len()) };
         let arr = |s: &Value, k: &str| -> Vec<Option<f64>> { s[k].as_array().map(|a| a.iter().map(Value::as_f64).collect()).unwrap_or_default() };
-        for k in &self.keys {
+        for (k, der) in self.keys.iter().zip(&self.derived) {
+            if let Some(der) = der {
+                // Beregnet fra bøttesnittene til inndataene, uten min/maks-bånd.
+                let ins: Vec<Vec<Option<f64>>> = der.inputs.iter().map(|i| arr(&r["series"][i], "avg")).collect();
+                let avg = (0..d.t.len()).map(|j| (der.f)(&ins.iter().map(|c| c.get(j).copied().flatten()).collect::<Vec<_>>())).collect();
+                d.s.push(Col { avg, lo: vec![None; d.t.len()], hi: vec![None; d.t.len()] });
+                continue;
+            }
             let s = &r["series"][k];
             let mut c = Col { avg: arr(s, "avg"), lo: vec![], hi: vec![] };
             c.avg.resize(d.t.len(), None);
@@ -418,7 +465,7 @@ impl View {
         if self.loading.get() && self.data.borrow().t.is_empty() {
             return;
         }
-        let vals: Vec<Option<f64>> = self.keys.iter().map(|k| app.value(k)).collect();
+        let vals: Vec<Option<f64>> = self.keys.iter().map(|k| self.current_value(app, k)).collect();
         let step = self.step_ms.get();
         {
             let mut d = self.data.borrow_mut();
@@ -503,11 +550,31 @@ pub struct SeriesDef {
     pub band: bool,
     pub map: Rc<dyn Fn(f64) -> f64>,
     pub fmt: Option<Rc<dyn Fn(f64) -> String>>,
+    /// Beregnet fra andre nøkler i stedet for å hentes (`key` er da bare et navn).
+    pub derived: Option<Derived>,
 }
+
+/// En beregnet serie: `f` får verdiene for `inputs` i samme punkt (bøttesnitt
+/// eller siste prøve) og gir verdien, eller `None` for et hull.
+#[derive(Clone)]
+pub struct Derived {
+    pub inputs: Vec<String>,
+    pub f: DeriveFn,
+}
+
+/// Regner en beregnet verdi fra inndataene i ett punkt.
+pub type DeriveFn = Rc<dyn Fn(&[Option<f64>]) -> Option<f64>>;
 
 impl SeriesDef {
     pub fn new(key: &str, label: &str, color: &'static str) -> SeriesDef {
-        SeriesDef { key: key.into(), label: label.into(), color, fill: false, dashed: false, step: false, band: true, map: Rc::new(|v| v), fmt: None }
+        SeriesDef { key: key.into(), label: label.into(), color, fill: false, dashed: false, step: false, band: true, map: Rc::new(|v| v), fmt: None, derived: None }
+    }
+    /// Stiplet linje uten bånd, regnet fra `inputs` med `f`.
+    pub fn derived(mut self, inputs: Vec<String>, f: impl Fn(&[Option<f64>]) -> Option<f64> + 'static) -> Self {
+        self.derived = Some(Derived { inputs, f: Rc::new(f) });
+        self.dashed = true;
+        self.band = false;
+        self
     }
     pub fn fill(mut self) -> Self {
         self.fill = true;
@@ -1510,7 +1577,8 @@ pub struct ChartPanel {
 impl ChartPanel {
     pub fn new(app: &Rc<App>, o: PanelOpts) -> Rc<ChartPanel> {
         let keys: Vec<String> = o.series.iter().map(|s| s.key.clone()).collect();
-        let view = View::new(app, keys, o.window, 800);
+        let derived: Vec<Option<Derived>> = o.series.iter().map(|s| s.derived.clone()).collect();
+        let view = View::with_derived(app, keys, derived, o.window, 800);
         let chart = Chart::new(app, view.clone(), o.series.clone(), o.chart.clone(), o.sync.clone());
         let root = crate::widgets::vbox(0, &["group", "chart-card"]);
         if o.flat {
@@ -1770,7 +1838,7 @@ impl ChartPanel {
         }
         if self.show_now {
             // Verdien nå (ikke snittet i den åpne bøtta), eller det siste punktet på pause.
-            let live = if paused { None } else { self.view.app.upgrade().and_then(|a| a.value(&def.key)) };
+            let live = if paused { None } else { self.view.app.upgrade().and_then(|a| self.view.current_value(&a, &def.key)) };
             let last = live.or_else(|| col.avg.last().copied().flatten()).map(|v| (def.map)(v));
             let text = match (last, &def.fmt) {
                 (Some(v), Some(f)) => f(v),

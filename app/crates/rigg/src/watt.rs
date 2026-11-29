@@ -9,7 +9,7 @@
 
 use crate::state::{App, Conn};
 use rigg_core::model::Telemetry;
-use rigg_core::power::{self, Breakdown, DiskKind, Facts, Reading, Session};
+use rigg_core::power::{self, Breakdown, DiskKind, Extra, Facts, Reading, Session};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -22,6 +22,11 @@ pub struct Meter {
     pub session: Session,
     /// Fordelingen i siste prøve.
     pub last: Option<Breakdown>,
+    /// Det som ble målt i siste prøve, og hwmon-sensorene utenfor summen.
+    pub reading: Option<Reading>,
+    pub extras: Vec<Extra>,
+    /// Øker når de faste dataene endres (grafen regner anslaget på nytt).
+    pub facts_gen: u32,
     /// TDP fra modelltabellen og navnet på prosessoren.
     pub spec_tdp: Option<f64>,
     pub cpu_name: Option<String>,
@@ -49,18 +54,19 @@ impl Meter {
             self.kinds = list.iter().filter_map(|d| Some((d["id"].as_str()?.to_string(), d["kind"].as_str().unwrap_or("").to_string()))).collect();
             self.facts_done = true;
         }
+        self.facts_gen += 1;
     }
 }
 
-/// Det som er målt i en prøve: alle skjermkortene og RAPL-pakkene.
-pub fn reading(t: &Telemetry) -> Reading {
+/// Det som er målt i en prøve: alle skjermkortene, og prosessoren fra
+/// RAPL-pakkene eller (når RAPL mangler) CPU-sensorene i hwmon. Resten av
+/// hwmon-sensorene kommer tilbake for seg, utenfor summen.
+pub fn reading(t: &Telemetry) -> (Reading, Vec<Extra>) {
     let gpu: Vec<f64> = t.gpus.values().filter_map(|g| g.power).filter(|w| w.is_finite() && *w >= 0.0).collect();
-    Reading {
-        gpu_w: (!gpu.is_empty()).then(|| gpu.iter().sum()),
-        cpu_w: t.sys.cpu_package_w(),
-        cpu_load: t.sys.cpu.load,
-        mem_total_kb: t.sys.mem.total_kb,
-    }
+    let hw = power::hwmon_powers(&t.sys);
+    let (cpu_w, cpu_src) = power::measured_cpu(t.sys.cpu_package_w(), &hw);
+    let r = Reading { gpu_w: (!gpu.is_empty()).then(|| gpu.iter().sum()), cpu_w, cpu_src, cpu_load: t.sys.cpu.load, mem_total_kb: t.sys.mem.total_kb };
+    (r, power::extras(&hw, cpu_src))
 }
 
 /// Henter de faste dataene (én forespørsel om gangen).
@@ -84,6 +90,7 @@ pub fn reset(app: &App) {
     let mut m = app.watt.borrow_mut();
     m.session.reset();
     m.last = None;
+    m.reading = None;
 }
 
 /// Kobler økten til prøvene. Kalles før skallet bygges, så telleren er
@@ -95,9 +102,14 @@ pub fn install(app: &Rc<App>) {
         let Some(t) = a.telemetry() else { return };
         let s = a.settings().power.clone();
         let mut m = a.watt.borrow_mut();
-        let b = power::breakdown(&reading(&t), &m.facts(&t), &s);
-        m.session.push(t.t, &b, power::gap_limit_ms(t.interval_ms.max(a.settings().interval_ms)));
+        let (r, extras) = reading(&t);
+        let b = power::breakdown(&r, &m.facts(&t), &s);
+        let gap = power::gap_limit_ms(t.interval_ms.max(a.settings().interval_ms));
+        m.session.push(t.t, &b, gap);
+        m.session.push_extras(t.t, &extras, gap);
         m.last = Some(b);
+        m.reading = Some(r);
+        m.extras = extras;
     });
     let w = Rc::downgrade(app);
     app.on_conn.connect(move |c| {
@@ -127,10 +139,23 @@ mod tests {
         t.gpus.insert("0000:02:00.0".into(), GpuSample { power: Some(30.0), ..Default::default() });
         t.gpus.insert("0000:03:00.0".into(), GpuSample::default());
         t.sys = SysSample { powercap: vec![PowerZone { id: "intel-rapl:0".into(), name: "package-0".into(), top: true, power: Some(44.0), err: None }], ..Default::default() };
-        let r = reading(&t);
+        let (r, _) = reading(&t);
         assert_eq!(r.gpu_w, Some(180.0));
         assert_eq!(r.cpu_w, Some(44.0));
-        assert_eq!(reading(&Telemetry::default()).gpu_w, None, "uten kort: ingen måling");
+        assert_eq!(r.cpu_src, Some(power::CpuSource::Rapl));
+        assert_eq!(reading(&Telemetry::default()).0.gpu_w, None, "uten kort: ingen måling");
+        // hwmon: zenpower brukes bare når RAPL mangler, og vises ellers for seg.
+        let zen = rigg_core::model::HwmonDevice {
+            id: "hwmon3".into(),
+            name: "zenpower".into(),
+            sensors: vec![rigg_core::model::HwmonSensor { id: "hwmon3/power1".into(), kind: "power".into(), key: "power1".into(), label: "SVI2_P_Core".into(), value: Some(38.0), err: None }],
+        };
+        t.sys.hwmon = vec![zen];
+        let (r, ex) = reading(&t);
+        assert_eq!((r.cpu_w, ex.len()), (Some(44.0), 1), "RAPL vinner, zenpower står utenfor summen");
+        t.sys.powercap.clear();
+        let (r, ex) = reading(&t);
+        assert_eq!((r.cpu_w, r.cpu_src, ex.len()), (Some(38.0), Some(power::CpuSource::Hwmon), 0));
     }
 
     #[test]

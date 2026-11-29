@@ -20,8 +20,8 @@ use crate::widgets::setrow::SetRow;
 use crate::widgets::{Panel, button, class, hbox, label, set_text, vbox};
 use gtk::prelude::*;
 use rigg_core::fmt as F;
-use rigg_core::power::{self, Basis, Facts, HistorySummary, HistoryWindow, PARTS, Part, PowerSettings, Source};
-use rigg_core::{tr, trf};
+use rigg_core::power::{self, Basis, CpuSource, ExtraReason, Facts, HistorySummary, HistoryWindow, PARTS, Part, PowerSettings, Source};
+use rigg_core::{tr, trf, trn};
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -78,7 +78,9 @@ fn tile(name: &str, extra: Option<&gtk::Widget>) -> Tile {
     let head = hbox(6, &["wm-tile-head"]);
     let nl = label(name, &["tile-label"]);
     nl.set_hexpand(true);
-    nl.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    // Brytes heller enn å kuttes (merket og knappen tar plass ved store skrifter).
+    nl.set_wrap(true);
+    nl.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     head.append(&nl);
     let tag = SrcTag::new();
     head.append(&tag.root);
@@ -122,7 +124,48 @@ impl Tile {
 struct TableRow {
     name: gtk::Label,
     tag: SrcTag,
+    tag_box: gtk::Box,
     cells: [gtk::Label; 4],
+}
+
+impl TableRow {
+    fn new(name: &str, sum: bool) -> TableRow {
+        let extra: &[&str] = if sum { &["wm-td", "wm-sum"] } else { &["wm-td"] };
+        let n = label(name, &[extra, &["wm-name"]].concat());
+        n.set_hexpand(true);
+        n.set_wrap(true);
+        let tag = SrcTag::new();
+        let tag_box = hbox(0, &[extra, &["wm-c"]].concat());
+        tag_box.append(&tag.root);
+        let cells = [cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num", "muted"]].concat())];
+        TableRow { name: n, tag, tag_box, cells }
+    }
+
+    fn attach(&self, g: &gtk::Grid, r: i32) {
+        g.attach(&self.name, 0, r, 1, 1);
+        g.attach(&self.tag_box, 1, r, 1, 1);
+        for (c, l) in self.cells.iter().enumerate() {
+            g.attach(l, c as i32 + 2, r, 1, 1);
+        }
+    }
+
+    fn detach(&self, g: &gtk::Grid) {
+        g.remove(&self.name);
+        g.remove(&self.tag_box);
+        for l in &self.cells {
+            g.remove(l);
+        }
+    }
+}
+
+/// Hvorfor en målt hwmon-sensor står utenfor summen (verktøytipset).
+fn extra_tip(r: ExtraReason) -> &'static str {
+    match r {
+        ExtraReason::RaplUsed => tr!("Prosessorsensor i hwmon. RAPL gir allerede prosessoren, så denne telles ikke i summen."),
+        ExtraReason::Gpu => tr!("Skjermkortsensor i hwmon. Skjermkortet måles via NVML, så denne telles ikke i summen."),
+        ExtraReason::Psu => tr!("Sensor for hele strømforsyningen. Den dekker komponentene over og telles ikke i summen, så ingenting telles dobbelt."),
+        ExtraReason::Other => tr!("Annen effektsensor i hwmon. Den kan overlappe anslaget for hovedkort og vifter og telles ikke i summen."),
+    }
 }
 
 /// Navnet på en komponent i tabellen.
@@ -207,6 +250,9 @@ struct State {
     tiles: [Tile; 4],
     rows: Vec<TableRow>,
     sums: [TableRow; 3],
+    parts_grid: gtk::Grid,
+    /// Målte hwmon-sensorer utenfor summen: (sensornøkkel, rad).
+    extra_rows: RefCell<Vec<(String, TableRow)>>,
     hist_rows: Vec<[gtk::Label; 3]>,
     forecast: [(gtk::Label, gtk::Label); 2],
     forecast_note: gtk::Label,
@@ -228,6 +274,8 @@ struct State {
     chart: RefCell<Option<Rc<ChartPanel>>>,
     /// Nøklene grafen er bygd for.
     chart_keys: RefCell<Vec<String>>,
+    /// `facts_gen` da vegganslaget i grafen sist ble regnet.
+    chart_facts: Cell<u32>,
     window_dd: gtk::DropDown,
 }
 
@@ -273,41 +321,107 @@ impl Page for Wattmaler {
     }
 }
 
-/// Nøklene for målt effekt: valgt skjermkort og RAPL-pakkene som kan leses.
-fn measured_keys(app: &App) -> Vec<String> {
-    let mut keys = Vec::new();
-    if let Some(k) = app.gpu_key("power") {
-        keys.push(k);
-    }
+/// Nøklene grafen og historikken trenger.
+#[derive(Clone, Default, PartialEq)]
+struct Keys {
+    /// Valgt skjermkort (målt serie) og alle kortene (til anslaget).
+    gpu: Option<String>,
+    gpus: Vec<String>,
+    /// RAPL-pakkene som gir verdier, og alle pakkene.
+    rapl_live: Vec<String>,
+    rapl: Vec<String>,
+    /// CPU-sensorene i hwmon (målt prosessor når RAPL mangler).
+    hwmon_cpu: Vec<String>,
+}
+
+fn keys(app: &App) -> Keys {
+    let mut k = Keys { gpu: app.gpu_key("power"), ..Default::default() };
+    k.gpus = app.data.borrow().gpus.iter().filter(|g| !g.id.is_empty()).map(|g| rigg_core::sensor_key::gpu(&g.id, "power")).collect();
     if let Some(t) = app.telemetry() {
-        for z in t.sys.powercap.iter().filter(|z| z.is_package() && z.err.is_none()) {
-            keys.push(rigg_core::sensor_key::rapl(&z.id));
+        for z in t.sys.powercap.iter().filter(|z| z.is_package()) {
+            let key = rigg_core::sensor_key::rapl(&z.id);
+            if z.err.is_none() {
+                k.rapl_live.push(key.clone());
+            }
+            k.rapl.push(key);
         }
+        k.hwmon_cpu = power::hwmon_powers(&t.sys).into_iter().filter(|h| h.role == power::HwmonRole::Cpu).map(|h| h.key).collect();
     }
-    keys
+    k
+}
+
+impl Keys {
+    fn signature(&self) -> Vec<String> {
+        let mut v: Vec<String> = self.gpu.iter().cloned().collect();
+        v.push("|".into());
+        v.extend(self.gpus.iter().cloned());
+        v.push("|".into());
+        v.extend(self.rapl_live.iter().cloned());
+        v.push("|".into());
+        v.extend(self.rapl.iter().cloned());
+        v.push("|".into());
+        v.extend(self.hwmon_cpu.iter().cloned());
+        v
+    }
+}
+
+/// Vegganslaget i ett punkt med antakelsene og fakta som gjelder nå.
+fn wall_point(app: &App, k: (usize, usize, usize), vals: &[Option<f64>]) -> Option<f64> {
+    let (ng, nr, nh) = k;
+    if vals.len() < ng + nr + nh + 1 {
+        return None;
+    }
+    let t = app.telemetry()?;
+    let facts = app.watt.try_borrow().ok().map(|m| m.facts(&t)).unwrap_or_default();
+    let s = app.settings().power.clone();
+    power::wall_estimate(&vals[..ng], &vals[ng..ng + nr], &vals[ng + nr..ng + nr + nh], vals[ng + nr + nh], t.sys.mem.total_kb, &facts, &s)
 }
 
 impl State {
     fn rebuild_chart(&self, force: bool) {
-        let keys = measured_keys(&self.app);
-        if !force && self.chart.borrow().is_some() && *self.chart_keys.borrow() == keys {
+        let k = keys(&self.app);
+        let sig = k.signature();
+        if !force && self.chart.borrow().is_some() && *self.chart_keys.borrow() == sig {
+            // Nye disktyper eller CPU-modell: regn anslaget i grafen på nytt.
+            let facts_gen = self.app.watt.borrow().facts_gen;
+            if self.chart_facts.replace(facts_gen) != facts_gen
+                && let Some(p) = self.chart.borrow().as_ref()
+            {
+                p.view.load();
+            }
             return;
         }
+        self.chart_facts.set(self.app.watt.borrow().facts_gen);
         if let Some(old) = self.chart.borrow_mut().take() {
             self.set.remove(&old);
             self.chart_slot.remove(&old.root);
         }
+        // Målt: heltrukne linjer. Anslaget: stiplet, uten fyll.
         let mut series: Vec<SeriesDef> = Vec::new();
-        for k in &keys {
-            if k.starts_with("gpu:") {
-                series.push(SeriesDef::new(k, tr!("Skjermkort (NVML)"), "--c-power").fill());
-            } else {
-                series.push(SeriesDef::new(k, tr!("Prosessor (RAPL)"), "--c-load"));
+        if let Some(g) = &k.gpu {
+            series.push(SeriesDef::new(g, tr!("Skjermkort (NVML)"), "--c-power").fill());
+        }
+        if !k.rapl_live.is_empty() {
+            for r in &k.rapl_live {
+                series.push(SeriesDef::new(r, tr!("Prosessor (RAPL)"), "--c-load"));
             }
+        } else if !k.hwmon_cpu.is_empty() {
+            let mut cpu = SeriesDef::new("watt/cpu-hwmon", tr!("Prosessor (hwmon)"), "--c-load").derived(k.hwmon_cpu.clone(), |v| {
+                let w: Vec<f64> = v.iter().flatten().copied().filter(|w| w.is_finite() && *w >= 0.0).collect();
+                (!w.is_empty()).then(|| w.iter().sum())
+            });
+            cpu.dashed = false;
+            series.push(cpu);
         }
-        if series.is_empty() {
-            series.push(SeriesDef::new("gpu:-/power", tr!("Ingen målt effekt"), "--c-power"));
-        }
+        let measured = !series.is_empty();
+        let mut inputs: Vec<String> = k.gpus.clone();
+        inputs.extend(k.rapl.iter().cloned());
+        inputs.extend(k.hwmon_cpu.iter().cloned());
+        inputs.push("cpu/load".into());
+        let split = (k.gpus.len(), k.rapl.len(), k.hwmon_cpu.len());
+        let wa = Rc::downgrade(&self.app);
+        series.push(SeriesDef::new("watt/vegg", tr!("Anslag fra vegguttaket (estimat)"), "--c-memctl").derived(inputs, move |v| wa.upgrade().and_then(|a| wall_point(&a, split, v))));
+        let title = if measured { tr!("Effekt: målt og anslått") } else { tr!("Anslått fra vegguttaket") };
         let mut opts = ChartOpts::new(&self.app, || (0.0, 300.0));
         opts.unit = Rc::new(|| "W".into());
         opts.hard = chart::HARD_POS;
@@ -315,40 +429,46 @@ impl State {
         let wa = Rc::downgrade(&self.app);
         opts.stopped = Rc::new(move || wa.upgrade().and_then(|a| chart::gpu_stopped(&a)));
         let win = self.app.settings().windows.wattmaler as i64;
-        let p = ChartPanel::new(&self.app, PanelOpts { title: tr!("Målt effekt").into(), series, window: win, chart: opts, sync: None, stats: true, now: true, extra: None, flat: false });
+        let p = ChartPanel::new(&self.app, PanelOpts { title: title.into(), series, window: win, chart: opts, sync: None, stats: true, now: true, extra: None, flat: false });
         p.chart.set_size_request(-1, 200);
         p.root.set_vexpand(true);
+        let note = label(
+            if measured {
+                tr!("Heltrukket linje: målt. Stiplet linje: anslag fra vegguttaket, regnet med antakelsene under. Tallene øverst gjelder den første synlige linjen.")
+            } else {
+                tr!("Ingen sensor gir effekt. Den stiplede linjen er et anslag fra vegguttaket, regnet med antakelsene under.")
+            },
+            &["group-note", "wm-chart-note"],
+        );
+        note.set_wrap(true);
+        p.root.append(&note);
         self.chart_slot.append(&p.root);
         self.set.add(&p);
         if self.visible.get() {
             self.set.set_visible(true);
         }
-        *self.chart_keys.borrow_mut() = keys;
+        *self.chart_keys.borrow_mut() = sig;
         *self.chart.borrow_mut() = Some(p);
     }
 
-    fn history_keys(&self) -> (Vec<String>, Vec<String>) {
-        let gpus: Vec<String> = self.app.data.borrow().gpus.iter().filter(|g| !g.id.is_empty()).map(|g| rigg_core::sensor_key::gpu(&g.id, "power")).collect();
-        let rapl: Vec<String> = self.app.telemetry().map(|t| t.sys.powercap.iter().filter(|z| z.is_package()).map(|z| rigg_core::sensor_key::rapl(&z.id)).collect()).unwrap_or_default();
-        (gpus, rapl)
-    }
 
     fn load_history(self: &Rc<Self>) {
         if self.hist_loading.get() > 0 || !self.app.client.is_connected() {
             return;
         }
-        let (gpus, rapl) = self.history_keys();
-        let mut keys: Vec<String> = gpus.iter().chain(rapl.iter()).take(rigg_core::history::MAX_KEYS - 1).cloned().collect();
+        let k = keys(&self.app);
+        let (gpus, rapl, hw) = (k.gpus, k.rapl, k.hwmon_cpu);
+        let mut keys: Vec<String> = gpus.iter().chain(rapl.iter()).chain(hw.iter()).take(rigg_core::history::MAX_KEYS - 1).cloned().collect();
         keys.push("cpu/load".into());
         self.hist_loading.set(HISTORY_WINDOWS.len() as u32);
         for (window, points) in HISTORY_WINDOWS {
             let w = Rc::downgrade(self);
-            let (g, r) = (gpus.clone(), rapl.clone());
+            let (g, r, h) = (gpus.clone(), rapl.clone(), hw.clone());
             self.app.client.request("get_history", json!({"window": window, "keys": keys, "points": points}), move |res| {
                 let Some(s) = w.upgrade() else { return };
                 s.hist_loading.set(s.hist_loading.get().saturating_sub(1));
                 if let Ok(v) = res {
-                    let h = parse_history(&v, &g, &r);
+                    let h = parse_history(&v, &g, &r, &h);
                     let mut list = s.hist.borrow_mut();
                     list.retain(|(w, _)| *w != window);
                     list.push((window, h));
@@ -426,6 +546,12 @@ impl State {
         let rapl_any = tel.as_ref().is_some_and(|t| t.sys.powercap.iter().any(|z| z.is_package()));
         let gpu_count = tel.as_ref().map(|t| t.gpus.values().filter(|g| g.power.is_some()).count()).unwrap_or(0);
         let m = app.watt.borrow();
+        let cpu_src = m.reading.and_then(|r| r.cpu_src);
+        let hwmon_chips: Vec<String> = {
+            let mut c: Vec<String> = tel.as_ref().map(|t| power::hwmon_powers(&t.sys).into_iter().filter(|h| h.role == power::HwmonRole::Cpu).map(|h| h.chip).collect()).unwrap_or_default();
+            c.dedup();
+            c
+        };
         let facts = tel.as_ref().map(|t| m.facts(t)).unwrap_or_default();
         let b = if connected { m.last.clone() } else { None };
         let sess = &m.session;
@@ -452,7 +578,11 @@ impl State {
             None => sess.wall.avg_w(),
         };
         let dc_avg = match hsum {
-            Some(h) => PARTS.iter().filter(|p| **p != Part::PsuLoss).map(|p| h.part_avg_w[p.index()]).sum::<Option<f64>>(),
+            // Et kort uten måling er ukjent i historikken, ikke 0 W; summen er det andre.
+            Some(h) => {
+                let v: Vec<f64> = PARTS.iter().filter(|p| **p != Part::PsuLoss).filter_map(|p| h.part_avg_w[p.index()]).collect();
+                (!v.is_empty()).then(|| v.iter().sum())
+            }
             None => sess.dc.avg_w(),
         };
         let up_wh = |avg: Option<f64>| -> Option<f64> { Some(power::energy_over(avg?, uptime?)) };
@@ -470,13 +600,16 @@ impl State {
         } else if rapl_root {
             parts.push(tr!("RAPL krever root").into());
         }
+        if !m.extras.is_empty() {
+            parts.push(trn!(m.extras.len(), "{antall} sensor utenfor summen", "{antall} sensorer utenfor summen", antall = m.extras.len()));
+        }
         let measured_now = b.as_ref().and_then(|b| b.measured_w);
         let t0 = &self.tiles[0];
         t0.tag.set(Some(if measured_now.is_some() { Source::Measured } else { Source::Missing }), None);
         t0.show(
             &watt(measured_now),
             &if parts.is_empty() { tr!("Ingen sensor gir effekt").to_string() } else { parts.join(" · ") },
-            tr!("Summen av det som er målt nå: skjermkortet fra NVML og prosessorpakken fra RAPL når Linux lar en vanlig bruker lese den."),
+            tr!("Summen av det som er målt nå: skjermkortet fra NVML og prosessoren fra RAPL når Linux lar en vanlig bruker lese den, ellers fra en CPU-sensor i hwmon. Andre hwmon-sensorer står for seg i tabellen."),
         );
         let t1 = &self.tiles[1];
         t1.tag.set(Some(if sess.measured.covered_ms() > 0 { Source::Measured } else { Source::Missing }), None);
@@ -520,6 +653,7 @@ impl State {
             let src = r.map(|r| r.source).or(sess.sources[p.index()]);
             let detail = match p {
                 Part::Gpu => Some("NVML"),
+                Part::Cpu if cpu_src == Some(CpuSource::Hwmon) => Some("hwmon"),
                 Part::Cpu => Some("RAPL"),
                 _ => None,
             };
@@ -535,11 +669,17 @@ impl State {
                 _ => part_name(p).to_string(),
             };
             set_text(&row.name, &name);
-            let tip = self.row_tip(p, r.map(|r| r.source), &s, &facts, tel.as_ref().and_then(|t| t.sys.cpu.load), rapl_root, rapl_any);
+            let tip = match (p, cpu_src) {
+                (Part::Cpu, Some(CpuSource::Hwmon)) if r.is_some_and(|r| r.source == Source::Measured) => {
+                    trf!("Målt av en CPU-sensor i hwmon ({brikke}). Brukes fordi RAPL ikke gir prosessoren.", brikke = hwmon_chips.join(", "))
+                }
+                _ => self.row_tip(p, r.map(|r| r.source), &s, &facts, tel.as_ref().and_then(|t| t.sys.cpu.load), rapl_root, rapl_any),
+            };
             if row.name.tooltip_text().as_deref() != Some(tip.as_str()) {
                 row.name.set_tooltip_text(Some(&tip));
             }
         }
+        self.update_extras(&m.extras, sess);
         let sums: [SumRow; 3] = [
             (measured_now, &sess.measured, measured_avg, Some(if measured_now.is_some() || sess.measured.covered_ms() > 0 { Source::Measured } else { Source::Missing })),
             (b.as_ref().map(|b| b.dc_w), &sess.dc, dc_avg, b.as_ref().map(|_| Source::Estimated)),
@@ -562,11 +702,12 @@ impl State {
             set_text(&cells[1], &if has { watt(h.and_then(HistorySummary::measured_avg_w)) } else { F::DASH.into() });
             set_text(&cells[2], &h.map(|h| if h.measured_s > 0.0 { span(h.measured_s) } else { tr!("ingen måling").into() }).unwrap_or_else(|| F::DASH.into()));
         }
-        let rapl_readable = rapl_any && !rapl_root;
-        let hist_note = if gpu_count == 0 && !rapl_readable {
+        let hist_note = if gpu_count == 0 && cpu_src.is_none() {
             tr!("Ingen komponent er målt nå. Historikken viser bare tid med en måling.")
-        } else if rapl_readable {
+        } else if cpu_src == Some(CpuSource::Rapl) {
             tr!("Bare målte komponenter: skjermkortet (NVML) og prosessorpakken (RAPL). Måletiden er tiden tjenesten tok opp i vinduet.")
+        } else if cpu_src == Some(CpuSource::Hwmon) {
+            tr!("Bare målte komponenter: skjermkortet (NVML) og prosessoren (hwmon). Måletiden er tiden tjenesten tok opp i vinduet.")
         } else {
             tr!("Bare målt skjermkort (NVML). Måletiden er tiden tjenesten tok opp i vinduet; med «Fortsett i bakgrunnen» av mangler tiden appen var lukket.")
         };
@@ -581,13 +722,19 @@ impl State {
         set_text(&self.forecast_note, &fnote);
 
         // ---- Forklaringen ----
-        let measured_txt = if cpu_measured.is_some() {
+        let measured_txt = if cpu_measured.is_some() && cpu_src == Some(CpuSource::Hwmon) {
+            tr!("Målt: skjermkortet fra NVML og prosessoren fra en CPU-sensor i hwmon. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over.")
+        } else if cpu_measured.is_some() {
             tr!("Målt: skjermkortet fra NVML og prosessorpakken fra RAPL. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over.")
         } else {
             tr!("Målt: skjermkortet fra NVML. Estimat: prosessoren (skalert med målt CPU-last), minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over.")
         };
         set_text(&self.notes[0], measured_txt);
-        let rapl_txt = if rapl_root {
+        let rapl_txt = if rapl_root && cpu_src == Some(CpuSource::Hwmon) {
+            tr!("Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Prosessoren måles derfor med CPU-sensoren i hwmon. Appen ber ikke om økte rettigheter for dette.")
+        } else if cpu_src == Some(CpuSource::Hwmon) {
+            ""
+        } else if rapl_root {
             tr!("Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Derfor estimeres prosessoren fra lasten. Appen ber ikke om økte rettigheter for dette.")
         } else if !rapl_any {
             tr!("Fant ingen energiteller (RAPL) for prosessoren. Den estimeres fra lasten.")
@@ -603,6 +750,50 @@ impl State {
             self.sync_fields();
         }
         self.rebuild_chart(false);
+    }
+
+    /// Radene for målte hwmon-sensorer utenfor summen, mellom komponentene og
+    /// summene. Bygges på nytt bare når settet av sensorer endres.
+    fn update_extras(&self, extras: &[power::Extra], sess: &power::Session) {
+        let want: Vec<String> = extras.iter().map(|e| e.sensor.key.clone()).collect();
+        let have: Vec<String> = self.extra_rows.borrow().iter().map(|(k, _)| k.clone()).collect();
+        if want != have {
+            let g = &self.parts_grid;
+            for (_, r) in self.extra_rows.borrow().iter() {
+                r.detach(g);
+            }
+            for r in &self.sums {
+                r.detach(g);
+            }
+            let base = PARTS.len() as i32 + 1;
+            let rows: Vec<(String, TableRow)> = extras.iter().map(|e| (e.sensor.key.clone(), TableRow::new("", false))).collect();
+            for (i, (_, r)) in rows.iter().enumerate() {
+                r.attach(g, base + i as i32);
+            }
+            for (i, r) in self.sums.iter().enumerate() {
+                r.attach(g, base + rows.len() as i32 + i as i32);
+            }
+            *self.extra_rows.borrow_mut() = rows;
+        }
+        for (e, (_, row)) in extras.iter().zip(self.extra_rows.borrow().iter()) {
+            let name = trf!(
+                "{enhet} · {sensor} (ikke i summen)",
+                enhet = rigg_core::sensormeta::device_name(&e.sensor.chip),
+                sensor = e.sensor.label
+            );
+            set_text(&row.name, &name);
+            let tip = format!("{}\n{}", extra_tip(e.reason), e.sensor.key);
+            if row.name.tooltip_text().as_deref() != Some(tip.as_str()) {
+                row.name.set_tooltip_text(Some(&tip));
+            }
+            row.tag.set(Some(Source::Measured), Some("hwmon"));
+            let integ = sess.extras.get(&e.sensor.key);
+            let has = integ.is_some_and(|i| i.covered_ms() > 0);
+            set_text(&row.cells[0], &watt(Some(e.sensor.w)));
+            set_text(&row.cells[1], &if has { watt(integ.and_then(|i| i.avg_w())) } else { F::DASH.into() });
+            set_text(&row.cells[2], &if has { power::energy(integ.map(|i| i.energy_wh())) } else { F::DASH.into() });
+            set_text(&row.cells[3], F::DASH);
+        }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -643,11 +834,13 @@ impl State {
     }
 }
 
-fn parse_history(v: &Value, gpus: &[String], rapl: &[String]) -> HistoryWindow {
+/// Ett vindu fra `get_history`: kortene summert, og prosessoren fra RAPL
+/// eller (i bøtter uten RAPL) CPU-sensorene i hwmon.
+fn parse_history(v: &Value, gpus: &[String], rapl: &[String], hwmon_cpu: &[String]) -> HistoryWindow {
     let avg = |k: &str| -> Vec<Option<f64>> { v["series"][k]["avg"].as_array().map(|a| a.iter().map(Value::as_f64).collect()).unwrap_or_default() };
-    let g: Vec<Vec<Option<f64>>> = gpus.iter().map(|k| avg(k)).collect();
-    let r: Vec<Vec<Option<f64>>> = rapl.iter().map(|k| avg(k)).collect();
-    HistoryWindow { step_s: v["step"].as_f64().unwrap_or(0.0), gpu_w: power::sum_series(&g), cpu_w: power::sum_series(&r), cpu_load: avg("cpu/load") }
+    let sum = |keys: &[String]| power::sum_series(&keys.iter().map(|k| avg(k)).collect::<Vec<_>>());
+    let cpu_w = power::prefer_series(&sum(rapl), &sum(hwmon_cpu));
+    HistoryWindow { step_s: v["step"].as_f64().unwrap_or(0.0), gpu_w: sum(gpus), cpu_w, cpu_load: avg("cpu/load") }
 }
 
 pub fn build(app: &Rc<App>) -> Box<dyn Page> {
@@ -754,26 +947,16 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         g.attach(&l, i as i32, 0, 1, 1);
     }
     let make_row = |g: &gtk::Grid, r: i32, name: &str, sum: bool| -> TableRow {
-        let extra: &[&str] = if sum { &["wm-td", "wm-sum"] } else { &["wm-td"] };
-        let n = label(name, &[extra, &["wm-name"]].concat());
-        n.set_hexpand(true);
-        n.set_wrap(true);
-        g.attach(&n, 0, r, 1, 1);
-        let tag = SrcTag::new();
-        let tb = hbox(0, &[extra, &["wm-c"]].concat());
-        tb.append(&tag.root);
-        g.attach(&tb, 1, r, 1, 1);
-        let cells = [cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num"]].concat()), cell("–", &[extra, &["num", "muted"]].concat())];
-        for (c, l) in cells.iter().enumerate() {
-            g.attach(l, c as i32 + 2, r, 1, 1);
-        }
-        TableRow { name: n, tag, cells }
+        let row = TableRow::new(name, sum);
+        row.attach(g, r);
+        row
     };
     let rows: Vec<TableRow> = PARTS.iter().enumerate().map(|(i, p)| make_row(&g, i as i32 + 1, part_name(*p), false)).collect();
     let base = PARTS.len() as i32 + 1;
     let sums = [make_row(&g, base, tr!("Sum målt"), true), make_row(&g, base + 1, tr!("Sum internt (DC)"), true), make_row(&g, base + 2, tr!("Sum fra vegguttaket"), true)];
     comp.body.append(&g);
     root.append(&comp.root);
+    let parts_grid = g;
 
     // ---- Beregningsgrunnlag og strømpris ----
     let inputs = Panel::new(tr!("Beregningsgrunnlag og strømpris"));
@@ -846,6 +1029,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         tiles,
         rows,
         sums,
+        parts_grid,
+        extra_rows: RefCell::new(Vec::new()),
         hist_rows,
         forecast: [forecast.remove(0), forecast.remove(0)],
         forecast_note,
@@ -863,6 +1048,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         chart_slot,
         chart: RefCell::new(None),
         chart_keys: RefCell::new(Vec::new()),
+        chart_facts: Cell::new(0),
         window_dd,
     });
 
@@ -930,6 +1116,10 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
             }
             if keys.iter().any(|k| k == "power") {
                 s.sync_fields();
+                // Vegganslaget i grafen regnes med de nye antakelsene.
+                if let Some(p) = s.chart.borrow().clone() {
+                    p.view.load();
+                }
             }
             s.refresh();
         });

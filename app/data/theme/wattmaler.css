@@ -61,3 +61,4 @@ window.rigg spinbutton.wm-spin > button {
   background-color: transparent;
 }
 window.rigg spinbutton.wm-spin > button:hover { background-color: var(--hover); }
+.wm-chart-note { padding: 0 var(--pad) var(--sp-2); }
