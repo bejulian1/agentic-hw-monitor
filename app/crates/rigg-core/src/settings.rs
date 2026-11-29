@@ -33,7 +33,7 @@ fn err<T>(m: impl Into<String>) -> Result<T, ValidationError> {
 /// Oppgaver åpnes med Ctrl+Shift+Esc og grupperes under Overvåking.
 /// Prosessor og Disker kom i 1.1.0 (runde 6A), og Styring-sidene fikk nye
 /// navn i runde 6B (`id` er den samme).
-pub const PAGES: [(&str, &str); 12] = [
+pub const PAGES: [(&str, &str); 13] = [
     ("oversikt", "Oversikt"),
     ("sensorer", "Sensorer"),
     ("grafer", "Grafer"),
@@ -46,6 +46,7 @@ pub const PAGES: [(&str, &str); 12] = [
     ("lys", "Skjermkort › RGB-lys"),
     ("oppgaver", "Oppgaver"),
     ("nettverk", "Nettverk"),
+    ("wattmaler", "Wattmåler"),
 ];
 
 /// Lokalisert navn for en side-ID (brukes i Innstillinger).
@@ -63,6 +64,7 @@ pub fn page_name(id: &str) -> &'static str {
         "lys" => tr!("Skjermkort › RGB-lys"),
         "oppgaver" => tr!("Oppgaver"),
         "nettverk" => tr!("Nettverk"),
+        "wattmaler" => tr!("Wattmåler"),
         _ => "",
     }
 }
@@ -75,7 +77,7 @@ pub const DENSITIES: [&str; 3] = ["compact", "standard", "comfortable"];
 pub const FONT_SCALES: [u32; 4] = [92, 100, 108, 116];
 pub const MOTIONS: [&str; 4] = ["system", "full", "reduced", "off"];
 pub const CHART_WINDOWS: [u32; 7] = [60, 300, 900, 3600, 21600, 86400, 172800];
-pub const WINDOW_PAGES: [&str; 4] = ["oversikt", "kontroller", "sensorer", "nettverk"];
+pub const WINDOW_PAGES: [&str; 5] = ["oversikt", "kontroller", "sensorer", "nettverk", "wattmaler"];
 pub const STATUS_ITEMS: [&str; 10] = ["gpuTemp", "gpuLoad", "gpuPower", "vram", "gpuFan", "cpuTemp", "cpuLoad", "mem", "netDown", "netUp"];
 pub const STATUS_MAX: usize = 8;
 pub const CHARTS: [&str; 13] = ["gpuTemp", "gpuLoad", "coreClock", "memClock", "power", "fan", "vram", "cpuLoad", "cpuTemp", "mem", "net", "diskTemp", "diskIo"];
@@ -139,6 +141,13 @@ pub struct Windows {
     /// Nettverk-siden (kom etter 1.6.0; eldre `ui.json` mangler den).
     #[serde(default = "default_nettverk_window")]
     pub nettverk: u32,
+    /// Wattmåleren (kom etter 1.7.1; eldre `ui.json` mangler den).
+    #[serde(default = "default_wattmaler_window")]
+    pub wattmaler: u32,
+}
+
+fn default_wattmaler_window() -> u32 {
+    3600
 }
 
 fn default_nettverk_window() -> u32 {
@@ -147,7 +156,7 @@ fn default_nettverk_window() -> u32 {
 
 impl Default for Windows {
     fn default() -> Self {
-        Windows { oversikt: 60, kontroller: 60, sensorer: 300, nettverk: default_nettverk_window() }
+        Windows { oversikt: 60, kontroller: 60, sensorer: 300, nettverk: default_nettverk_window(), wattmaler: default_wattmaler_window() }
     }
 }
 
@@ -229,6 +238,10 @@ pub struct Settings {
     /// som kortets varige utgangspunkt.
     #[serde(default = "default_true")]
     pub rgb_varig: bool,
+    // ---- nytt etter 1.7.1 ----
+    /// Wattmåleren: antakelsene bak estimatene og strømprisen.
+    #[serde(default)]
+    pub power: crate::power::PowerSettings,
 }
 
 /// Måtene «Av» kan skrives på (prøves med `scripts/rgb-av-prove.py`).
@@ -295,6 +308,7 @@ impl Default for Settings {
             rgb_av: default_rgb_av(),
             rgb_varig: true,
             gpu_makers: Default::default(),
+            power: Default::default(),
         }
     }
 }
@@ -437,6 +451,7 @@ pub fn merge(base: &Settings, patch: &Value) -> Result<Settings, ValidationError
                         "kontroller" => o.windows.kontroller = n,
                         "sensorer" => o.windows.sensorer = n,
                         "nettverk" => o.windows.nettverk = n,
+                        "wattmaler" => o.windows.wattmaler = n,
                         other => return err(trf!("Ukjent side i windows: {side}", side = other.chars().take(20).collect::<String>())),
                     }
                 }
@@ -461,6 +476,7 @@ pub fn merge(base: &Settings, patch: &Value) -> Result<Settings, ValidationError
             "rgbAv" => o.rgb_av = one_of(v, &RGB_AV, tr!("rgbAv må være hold, svart-100, svart-0, farge-0 eller nesten-svart"))?,
             "rgbVarig" => o.rgb_varig = boolean(v, "rgbVarig")?,
             "gpuMakers" => o.gpu_makers = gpu_makers(v)?,
+            "power" => o.power = o.power.merge(v).map_err(ValidationError)?,
             "eggsFound" => {
                 let mut value = v.clone();
                 if let Some(found) = value.as_array_mut() {
@@ -521,10 +537,20 @@ pub fn lenient(raw: &Value) -> Settings {
     let mut out = Settings::default();
     if let Some(o) = raw.as_object() {
         for (k, v) in o {
-            let mut one = Map::new();
-            one.insert(k.clone(), v.clone());
-            if let Ok(next) = merge(&out, &Value::Object(one)) {
-                out = next;
+            // Wattmålerens felt leses hver for seg, så ett dårlig tall ikke
+            // nullstiller de andre antakelsene.
+            let parts: Vec<Value> = match (k.as_str(), v.as_object()) {
+                ("power", Some(p)) => p.iter().map(|(pk, pv)| json!({ "power": { pk.clone(): pv.clone() } })).collect(),
+                _ => {
+                    let mut one = Map::new();
+                    one.insert(k.clone(), v.clone());
+                    vec![Value::Object(one)]
+                }
+            };
+            for one in parts {
+                if let Ok(next) = merge(&out, &one) {
+                    out = next;
+                }
             }
         }
     }
@@ -906,5 +932,34 @@ mod tests {
         assert!(merge(&s, &json!({"gpuMakers": "Palit"})).is_err());
         // Gamle innstillinger uten feltet leses som før.
         assert!(lenient(&json!({"theme": "dark"})).gpu_makers.is_empty());
+    }
+
+    #[test]
+    fn wattmaaleren_lagres_bakoverkompatibelt() {
+        // Eldre ui.json uten `power` og uten `windows.wattmaler`.
+        let old = lenient(&json!({"theme": "dark", "windows": {"oversikt": 300, "kontroller": 60, "sensorer": 300}}));
+        assert_eq!(old.power, crate::power::PowerSettings::default());
+        assert_eq!(old.windows.wattmaler, 3600);
+        let old: Settings = serde_json::from_value({
+            let mut v = Settings::default().to_value();
+            v.as_object_mut().unwrap().remove("power");
+            v["windows"].as_object_mut().unwrap().remove("wattmaler");
+            v
+        })
+        .unwrap();
+        assert_eq!(old.power.psu_efficiency_pct, 88.0);
+        // Endring, rundtur og et dårlig felt som ikke nullstiller resten.
+        let s = merge(&Settings::default(), &json!({"power": {"boardW": 45, "pricePerKwh": 0.95}, "windows": {"wattmaler": 86400}})).unwrap();
+        assert_eq!(s.power.board_w, 45.0);
+        assert_eq!(s.windows.wattmaler, 86400);
+        let back = lenient(&s.to_value());
+        assert_eq!(back, s);
+        assert!(merge(&s, &json!({"power": {"boardW": "mye"}})).is_err());
+        let l = lenient(&json!({"power": {"boardW": "mye", "hddW": 7}, "unit": "F"}));
+        assert_eq!(l.unit, "F");
+        assert_eq!(l.power.board_w, 30.0, "det dårlige feltet får standard");
+        assert_eq!(l.power.hdd_w, 7.0, "nabofeltet beholdes");
+        assert!(PAGES.iter().any(|p| p.0 == "wattmaler"));
+        assert_eq!(page_name("wattmaler"), "Wattmåler");
     }
 }

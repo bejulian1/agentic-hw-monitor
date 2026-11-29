@@ -15,6 +15,7 @@ pub mod i18n;
 pub mod model;
 pub mod net;
 pub mod paths;
+pub mod power;
 pub mod process;
 pub mod proto;
 pub mod report;

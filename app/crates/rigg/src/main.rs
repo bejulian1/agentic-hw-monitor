@@ -29,6 +29,7 @@ mod theme;
 mod timing;
 mod toast;
 mod topbar;
+mod watt;
 mod widgets;
 mod window;
 
@@ -38,7 +39,7 @@ fn help() -> &'static str {
     tr!("Bruk: agentic-rigg [--side SIDE] [--innstillinger DEL] [--hint] [--version]
 
   --side SIDE           åpne en side: oversikt, sensorer, grafer, grafikkort,
-                        oppgaver, prosessor, disker, system, nettverk,
+                        oppgaver, prosessor, disker, system, nettverk, wattmaler,
                         kontroller (Klokker og effekt), viftekurve (Vifter)
                         eller lys (RGB-lys)
   --innstillinger DEL   åpne Innstillinger (generelt, utseende, format,

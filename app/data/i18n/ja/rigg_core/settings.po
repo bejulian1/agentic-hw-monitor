@@ -8,258 +8,262 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg-core/src/settings.rs:54
+#: crates/rigg-core/src/settings.rs:55
 msgid "Oversikt"
 msgstr "概要"
 
-#: crates/rigg-core/src/settings.rs:55
+#: crates/rigg-core/src/settings.rs:56
 msgid "Sensorer"
 msgstr "センサー"
 
-#: crates/rigg-core/src/settings.rs:56
+#: crates/rigg-core/src/settings.rs:57
 msgid "Grafer"
 msgstr "グラフ"
 
-#: crates/rigg-core/src/settings.rs:57
+#: crates/rigg-core/src/settings.rs:58
 msgid "Grafikkort"
 msgstr "グラフィックスカード"
 
-#: crates/rigg-core/src/settings.rs:58
+#: crates/rigg-core/src/settings.rs:59
 msgid "Prosessor"
 msgstr "プロセッサー"
 
-#: crates/rigg-core/src/settings.rs:59
+#: crates/rigg-core/src/settings.rs:60
 msgid "Disker"
 msgstr "ドライブ"
 
-#: crates/rigg-core/src/settings.rs:60
+#: crates/rigg-core/src/settings.rs:61
 msgid "System"
 msgstr "システム"
 
-#: crates/rigg-core/src/settings.rs:61
+#: crates/rigg-core/src/settings.rs:62
 msgid "Skjermkort › Klokker og effekt"
 msgstr "GPU › クロックと電力"
 
-#: crates/rigg-core/src/settings.rs:62
+#: crates/rigg-core/src/settings.rs:63
 msgid "Skjermkort › Vifter"
 msgstr "GPU › ファン"
 
-#: crates/rigg-core/src/settings.rs:63
+#: crates/rigg-core/src/settings.rs:64
 msgid "Skjermkort › RGB-lys"
 msgstr "GPU › RGBライティング"
 
-#: crates/rigg-core/src/settings.rs:64
+#: crates/rigg-core/src/settings.rs:65
 msgid "Oppgaver"
 msgstr "タスク"
 
-#: crates/rigg-core/src/settings.rs:65
+#: crates/rigg-core/src/settings.rs:66
 msgid "Nettverk"
 msgstr "ネットワーク"
 
-#: crates/rigg-core/src/settings.rs:117
+#: crates/rigg-core/src/settings.rs:67
+msgid "Wattmåler"
+msgstr "電力計"
+
+#: crates/rigg-core/src/settings.rs:119
 msgid "thresholds må være et objekt"
 msgstr "thresholds はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:121
+#: crates/rigg-core/src/settings.rs:123
 msgid "{felt} må være et tall"
 msgstr "{felt} は数値である必要があります"
 
-#: crates/rigg-core/src/settings.rs:125
+#: crates/rigg-core/src/settings.rs:127
 msgid "Rød grense for GPU-temperatur må være over gul"
 msgstr "GPU 温度の赤しきい値は黄しきい値より大きくしてください"
 
-#: crates/rigg-core/src/settings.rs:128
+#: crates/rigg-core/src/settings.rs:130
 msgid "Rød grense for CPU-temperatur må være over gul"
 msgstr "CPU 温度の赤しきい値は黄しきい値より大きくしてください"
 
-#: crates/rigg-core/src/settings.rs:317
+#: crates/rigg-core/src/settings.rs:331
 msgid "{felt} må være true/false"
 msgstr "{felt} は true/false である必要があります"
 
-#: crates/rigg-core/src/settings.rs:321
+#: crates/rigg-core/src/settings.rs:335
 msgid "{felt} må være en liste"
 msgstr "{felt} はリストである必要があります"
 
-#: crates/rigg-core/src/settings.rs:330
+#: crates/rigg-core/src/settings.rs:344
 msgid "Ukjent verdi i {felt}: {verdi}"
 msgstr "{felt} に不明な値があります: {verdi}"
 
-#: crates/rigg-core/src/settings.rs:337
+#: crates/rigg-core/src/settings.rs:351
 msgid "{felt} må ha {min}–{max} valg"
 msgstr "{felt} は {min}–{max} 件である必要があります"
 
-#: crates/rigg-core/src/settings.rs:366
+#: crates/rigg-core/src/settings.rs:380
 msgid "statusItems må være en liste"
 msgstr "statusItems はリストである必要があります"
 
-#: crates/rigg-core/src/settings.rs:371
+#: crates/rigg-core/src/settings.rs:385
 msgid "Ukjent verdi i statusItems: {verdi}"
 msgstr "statusItems に不明な値があります: {verdi}"
 
-#: crates/rigg-core/src/settings.rs:378
+#: crates/rigg-core/src/settings.rs:392
 msgid "Statusblokken kan ha høyst {maks} verdier"
 msgstr "ステータス欄は最大 {maks} 件までです"
 
-#: crates/rigg-core/src/settings.rs:386
+#: crates/rigg-core/src/settings.rs:400
 msgid "{felt} er ugyldig"
 msgstr "{felt} は無効です"
 
-#: crates/rigg-core/src/settings.rs:393 crates/rigg-core/src/settings.rs:627 crates/rigg-core/src/settings.rs:736
+#: crates/rigg-core/src/settings.rs:407 crates/rigg-core/src/settings.rs:653 crates/rigg-core/src/settings.rs:762
 msgid "Forventet et JSON-objekt"
 msgstr "JSON オブジェクトが必要です"
 
-#: crates/rigg-core/src/settings.rs:399
+#: crates/rigg-core/src/settings.rs:413
 msgid "Ukjent språkvalg"
 msgstr "不明な言語が選択されました"
 
-#: crates/rigg-core/src/settings.rs:401
+#: crates/rigg-core/src/settings.rs:415
 msgid "Ugyldig intervall"
 msgstr "無効な間隔です"
 
-#: crates/rigg-core/src/settings.rs:402
+#: crates/rigg-core/src/settings.rs:416
 msgid "Enhet må være C eller F"
 msgstr "単位は C または F である必要があります"
 
-#: crates/rigg-core/src/settings.rs:403
+#: crates/rigg-core/src/settings.rs:417
 msgid "Tema må være system, light eller dark"
 msgstr "テーマは system、light、dark のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:405
+#: crates/rigg-core/src/settings.rs:419
 msgid "Ukjent aksentfarge"
 msgstr "不明なアクセントカラーです"
 
-#: crates/rigg-core/src/settings.rs:407
+#: crates/rigg-core/src/settings.rs:421
 msgid "Ukjent fargetema"
 msgstr "不明なカラーテーマです"
 
-#: crates/rigg-core/src/settings.rs:409
+#: crates/rigg-core/src/settings.rs:423
 msgid "Ukjent tetthet"
 msgstr "不明な表示密度です"
 
-#: crates/rigg-core/src/settings.rs:410
+#: crates/rigg-core/src/settings.rs:424
 msgid "Ugyldig skriftstørrelse"
 msgstr "無効な文字サイズです"
 
-#: crates/rigg-core/src/settings.rs:411
+#: crates/rigg-core/src/settings.rs:425
 msgid "Animasjoner må være system, full, reduced eller off"
 msgstr "アニメーションは system、full、reduced、off のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:415
+#: crates/rigg-core/src/settings.rs:429
 msgid "Ukjent startside"
 msgstr "不明な起動ページです"
 
-#: crates/rigg-core/src/settings.rs:427 crates/rigg-core/src/settings.rs:432
+#: crates/rigg-core/src/settings.rs:441 crates/rigg-core/src/settings.rs:446
 msgid "Tidsvindu må være en av {verdier} s"
 msgstr "時間範囲は {verdier} s のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:431
+#: crates/rigg-core/src/settings.rs:445
 msgid "windows må være et objekt"
 msgstr "windows はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:440
+#: crates/rigg-core/src/settings.rs:455
 msgid "Ukjent side i windows: {side}"
 msgstr "windows に不明なページがあります: {side}"
 
-#: crates/rigg-core/src/settings.rs:445
+#: crates/rigg-core/src/settings.rs:460
 msgid "chartScale må være auto eller fixed"
 msgstr "chartScale は auto または fixed である必要があります"
 
-#: crates/rigg-core/src/settings.rs:450
+#: crates/rigg-core/src/settings.rs:465
 msgid "Desimaler må være auto, 0 eller 1"
 msgstr "小数点以下は auto、0、1 のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:451
+#: crates/rigg-core/src/settings.rs:466
 msgid "memUnit må være bin eller dec"
 msgstr "memUnit は bin または dec である必要があります"
 
-#: crates/rigg-core/src/settings.rs:452
+#: crates/rigg-core/src/settings.rs:467
 msgid "netUnit må være byte eller bit"
 msgstr "netUnit は byte または bit である必要があります"
 
-#: crates/rigg-core/src/settings.rs:453
+#: crates/rigg-core/src/settings.rs:468
 msgid "Klokke må være system, 24 eller 12"
 msgstr "時刻形式は system、24、12 のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:456
+#: crates/rigg-core/src/settings.rs:471
 msgid "Fristen må være {verdier} s"
 msgstr "制限時間は {verdier} s である必要があります"
 
-#: crates/rigg-core/src/settings.rs:460
+#: crates/rigg-core/src/settings.rs:475
 msgid "lys3d må være auto, 3d eller 2d"
 msgstr "lys3d は auto、3d、2d のいずれかである必要があります"
 
-#: crates/rigg-core/src/settings.rs:461
+#: crates/rigg-core/src/settings.rs:476
 msgid "rgbAv må være hold, svart-100, svart-0, farge-0 eller nesten-svart"
 msgstr "rgbAv は hold、svart-100、svart-0、farge-0、nesten-svart のいずれかである必要があります"
 
-#: crates/rigg-core/src/settings.rs:471
+#: crates/rigg-core/src/settings.rs:487
 msgid "Ukjent del av Innstillinger"
 msgstr "不明な設定セクションです"
 
-#: crates/rigg-core/src/settings.rs:474
+#: crates/rigg-core/src/settings.rs:490
 msgid "Ukjent side"
 msgstr "不明なページです"
 
-#: crates/rigg-core/src/settings.rs:477
+#: crates/rigg-core/src/settings.rs:493
 msgid "window må være et objekt"
 msgstr "window はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:497
+#: crates/rigg-core/src/settings.rs:513
 msgid "gpuMakers må være et objekt"
 msgstr "gpuMakers はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:499
+#: crates/rigg-core/src/settings.rs:515
 msgid "Høyst 16 kort i gpuMakers"
 msgstr "gpuMakers に登録できるのは最大 16 枚です"
 
-#: crates/rigg-core/src/settings.rs:503
+#: crates/rigg-core/src/settings.rs:519
 msgid "Produsenten må være tekst"
 msgstr "メーカー名は文字列である必要があります"
 
-#: crates/rigg-core/src/settings.rs:506
+#: crates/rigg-core/src/settings.rs:522
 msgid "Ugyldig kort i gpuMakers"
 msgstr "gpuMakers に無効なカードがあります"
 
-#: crates/rigg-core/src/settings.rs:509
+#: crates/rigg-core/src/settings.rs:525
 msgid "Produsenten kan ha høyst 40 tegn"
 msgstr "メーカー名は 40 文字以内にしてください"
 
-#: crates/rigg-core/src/settings.rs:632
+#: crates/rigg-core/src/settings.rs:658
 msgid "Takten i bakgrunnen må være 1, 2 eller 5 s"
 msgstr "バックグラウンド間隔は 1、2、5 s のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:635
+#: crates/rigg-core/src/settings.rs:661
 msgid "Fristen må være 10, 15, 30 eller 60 s"
 msgstr "制限時間は 10、15、30、60 s のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:637
+#: crates/rigg-core/src/settings.rs:663
 msgid "log må være et objekt"
 msgstr "log はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:642
+#: crates/rigg-core/src/settings.rs:668
 msgid "log.keys må være en liste"
 msgstr "log.keys はリストである必要があります"
 
-#: crates/rigg-core/src/settings.rs:648
+#: crates/rigg-core/src/settings.rs:674
 msgid "Ukjent sensor i log.keys"
 msgstr "log.keys に不明なセンサーがあります"
 
-#: crates/rigg-core/src/settings.rs:653
+#: crates/rigg-core/src/settings.rs:679
 msgid "Loggintervallet må være 0,5, 1, 2, 5 eller 10 s"
 msgstr "ログ間隔は 0.5、1、2、5、10 s のいずれかにしてください"
 
-#: crates/rigg-core/src/settings.rs:658
+#: crates/rigg-core/src/settings.rs:684
 msgid "Loggmappa må være en full sti"
 msgstr "ログフォルダは絶対パスである必要があります"
 
-#: crates/rigg-core/src/settings.rs:661
+#: crates/rigg-core/src/settings.rs:687
 msgid "Formatet må være standard eller norsk"
 msgstr "形式は standard または norsk である必要があります"
 
-#: crates/rigg-core/src/settings.rs:667
+#: crates/rigg-core/src/settings.rs:693
 msgid "alarms må være et objekt"
 msgstr "alarms はオブジェクトである必要があります"
 
-#: crates/rigg-core/src/settings.rs:732
+#: crates/rigg-core/src/settings.rs:758
 msgid "Fila har ingen innstillinger"
 msgstr "ファイルに設定が含まれていません"

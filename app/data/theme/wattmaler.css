@@ -1,0 +1,63 @@
+/* wattmaler.css · Wattmåler-siden. Flisene arver .tiles fra skall.css,
+ * tabellene samme stripe og tetthet som dk-table på Disker. Målt har det
+ * grønne merket, estimater det stille omrisset. Fargene kommer fra tokens.css. */
+
+.wm-tile {
+  padding: var(--sp-2) var(--pad);
+  border-right: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  min-width: 0;
+}
+.wm-tile-head { min-height: var(--h-sm); }
+.wm-tile .tag { min-height: 18px; padding: 0 6px; font-size: var(--fs-cap); }
+.wm-tile .tile-value.na { color: var(--dim); }
+window.rigg button.wm-reset { min-height: 20px; min-width: 20px; padding: 0 2px; color: var(--muted); }
+window.rigg button.wm-reset:hover { color: var(--text); background-color: var(--hover); }
+
+.wm-chart > .group { margin: 0; }
+
+.wm-table { margin-top: 2px; }
+.wm-table > .wm-th {
+  min-height: var(--h-row);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.wm-table > .wm-td {
+  min-height: var(--h-row);
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text);
+}
+.wm-table > .wm-td.muted { color: var(--muted); }
+.wm-table > .wm-c { padding-left: var(--sp-3); }
+.wm-table > .wm-sum { font-weight: 600; }
+.wm-table .tag.wm-src { min-height: 18px; padding: 0 6px; font-size: var(--fs-cap); }
+.tag.wm-src.wm-none { color: var(--dim); }
+.wm-forecast { margin-top: var(--sp-2); }
+
+.wm-fields { margin-top: var(--sp-1); }
+.wm-field { min-height: 34px; padding: 3px 0; border-bottom: 1px solid var(--border-soft); }
+.wm-field-sub { font-size: var(--fs-sm); }
+.wm-unit { min-width: 4.2em; }
+window.rigg entry.wm-currency { min-width: 0; }
+window.rigg spinbutton.wm-spin {
+  min-height: var(--h-sm);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r);
+  background-color: var(--field);
+  color: var(--text);
+  box-shadow: none;
+}
+window.rigg spinbutton.wm-spin:focus-within { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+window.rigg spinbutton.wm-spin > text { min-width: 44px; padding: 0 6px; font-feature-settings: "tnum"; }
+window.rigg spinbutton.wm-spin > button {
+  min-height: 0;
+  min-width: 22px;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--border-soft);
+  border-radius: 0;
+  background-color: transparent;
+}
+window.rigg spinbutton.wm-spin > button:hover { background-color: var(--hover); }

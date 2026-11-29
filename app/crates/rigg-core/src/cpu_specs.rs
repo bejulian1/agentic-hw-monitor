@@ -8,6 +8,9 @@ pub struct CpuSpec {
     pub name: &'static str,
     pub launched: &'static str,
     pub source_url: &'static str,
+    /// Produsentens TDP («Default TDP»), W. Grunnlaget for Wattmålerens
+    /// CPU-estimat når RAPL ikke kan leses; ikke en måling.
+    pub tdp_w: u32,
     vendor: &'static str,
     aliases: &'static [&'static str],
 }
@@ -17,6 +20,7 @@ const SPECS: &[CpuSpec] = &[
         name: "AMD Ryzen 7 2700X",
         launched: "19. april 2018",
         source_url: "https://www.amd.com/en/support/downloads/drivers.html/processors/ryzen/ryzen-2000-series/amd-ryzen-7-2700x.html",
+        tdp_w: 105,
         vendor: "AuthenticAMD",
         aliases: &["AMD Ryzen 7 2700X Eight-Core Processor", "AMD Ryzen 7 2700X", "Ryzen 7 2700X"],
     },
@@ -44,6 +48,7 @@ mod tests {
             assert_eq!(spec.launched, "19. april 2018");
             assert_eq!(spec.name, "AMD Ryzen 7 2700X");
             assert!(spec.source_url.ends_with("/amd-ryzen-7-2700x.html"));
+            assert_eq!(spec.tdp_w, 105);
         }
     }
 

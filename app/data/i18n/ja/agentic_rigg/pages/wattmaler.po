@@ -1,0 +1,401 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt · {kilde}"
+msgstr "実測 · {kilde}"
+
+#: crates/rigg/src/pages/wattmaler.rs:55
+msgid "Målt"
+msgstr "実測"
+
+#: crates/rigg/src/pages/wattmaler.rs:56
+msgid "Estimat"
+msgstr "推定"
+
+#: crates/rigg/src/pages/wattmaler.rs:57
+msgid "Ingen måling"
+msgstr "測定なし"
+
+#: crates/rigg/src/pages/wattmaler.rs:131
+msgid "Skjermkort"
+msgstr "グラフィックスカード"
+
+#: crates/rigg/src/pages/wattmaler.rs:132
+msgid "Prosessor"
+msgstr "プロセッサー"
+
+#: crates/rigg/src/pages/wattmaler.rs:133
+msgid "Minne"
+msgstr "メモリ"
+
+#: crates/rigg/src/pages/wattmaler.rs:134
+msgid "Disker"
+msgstr "ドライブ"
+
+#: crates/rigg/src/pages/wattmaler.rs:135 crates/rigg/src/pages/wattmaler.rs:170
+msgid "Hovedkort og vifter"
+msgstr "マザーボードとファン"
+
+#: crates/rigg/src/pages/wattmaler.rs:136
+msgid "Tap i strømforsyningen"
+msgstr "電源ユニットの損失"
+
+#: crates/rigg/src/pages/wattmaler.rs:164
+msgid "Prosessor, TDP"
+msgstr "プロセッサーの TDP"
+
+#: crates/rigg/src/pages/wattmaler.rs:165
+msgid "Prosessor i hvile"
+msgstr "プロセッサーのアイドル時"
+
+#: crates/rigg/src/pages/wattmaler.rs:166
+msgid "Minne per 8 GB"
+msgstr "メモリ 8GB あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:167
+msgid "Per NVMe-disk"
+msgstr "NVMe ドライブ 1 台あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:168
+msgid "Per SATA-SSD"
+msgstr "SATA SSD 1 台あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:169
+msgid "Per harddisk (HDD)"
+msgstr "HDD 1 台あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:171
+msgid "Virkningsgrad i strømforsyningen"
+msgstr "電源ユニットの効率"
+
+#: crates/rigg/src/pages/wattmaler.rs:172
+msgid "Strømpris per kWh"
+msgstr "1 kWh あたりの電気料金"
+
+#: crates/rigg/src/pages/wattmaler.rs:303
+msgid "Skjermkort (NVML)"
+msgstr "グラフィックスカード (NVML)"
+
+#: crates/rigg/src/pages/wattmaler.rs:305
+msgid "Prosessor (RAPL)"
+msgstr "プロセッサー (RAPL)"
+
+#: crates/rigg/src/pages/wattmaler.rs:309
+msgid "Ingen målt effekt"
+msgstr "実測電力なし"
+
+#: crates/rigg/src/pages/wattmaler.rs:318
+msgid "Målt effekt"
+msgstr "実測電力"
+
+#: crates/rigg/src/pages/wattmaler.rs:397 crates/rigg/src/pages/wattmaler.rs:402
+msgid "Eget valg"
+msgstr "カスタム"
+
+#: crates/rigg/src/pages/wattmaler.rs:399
+msgid "Automatisk: {verdi} for {modell}"
+msgstr "自動: {modell} は {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:400
+msgid "Automatisk: {verdi} (modellen er ikke i tabellen)"
+msgstr "自動: {verdi} (表にないモデル)"
+
+#: crates/rigg/src/pages/wattmaler.rs:403
+msgid "Automatisk: 15 % av TDP"
+msgstr "自動: TDP の 15%"
+
+#: crates/rigg/src/pages/wattmaler.rs:436
+msgid "snitt fra historikken ({vindu}, {tid} med data)"
+msgstr "履歴の平均 ({vindu}、データ {tid})"
+
+#: crates/rigg/src/pages/wattmaler.rs:437
+msgid "snitt i økten ({tid})"
+msgstr "セッションの平均 ({tid})"
+
+#: crates/rigg/src/pages/wattmaler.rs:466
+msgid "Skjermkort {verdi}"
+msgstr "グラフィックスカード {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:469
+msgid "Prosessor {verdi}"
+msgstr "プロセッサー {verdi}"
+
+#: crates/rigg/src/pages/wattmaler.rs:471
+msgid "RAPL krever root"
+msgstr "RAPL には root が必要"
+
+#: crates/rigg/src/pages/wattmaler.rs:478
+msgid "Ingen sensor gir effekt"
+msgstr "電力を報告するセンサーなし"
+
+#: crates/rigg/src/pages/wattmaler.rs:479
+msgid "Summen av det som er målt nå: skjermkortet fra NVML og prosessorpakken fra RAPL når Linux lar en vanlig bruker lese den."
+msgstr "現在の実測値の合計: グラフィックスカードは NVML、プロセッサーパッケージは Linux が一般ユーザーに読み取りを許可している場合に RAPL から取得します。"
+
+#: crates/rigg/src/pages/wattmaler.rs:485
+msgid "Telletid {tid} · snitt {snitt}"
+msgstr "計測 {tid} · 平均 {snitt}"
+
+#: crates/rigg/src/pages/wattmaler.rs:487
+msgid "Teller når en sensor gir effekt"
+msgstr "センサーが電力を報告すると計測します"
+
+#: crates/rigg/src/pages/wattmaler.rs:490
+msgid "Målt energi siden {tid}, med trapesregelen over faktisk tid mellom prøvene. Hull over 10 s (dvale, lukket tjeneste) telles ikke.\nLaveste {min} · høyeste {maks}"
+msgstr "{tid} からの実測エネルギー。サンプル間の実際の時間に台形則を適用しています。10秒を超える空白 (スリープ、サービス停止) は数えません。\n最低 {min} · 最高 {maks}"
+
+#: crates/rigg/src/pages/wattmaler.rs:496
+msgid "Målt energi mens appen er åpen. Hull over 10 s (dvale, lukket tjeneste) telles ikke."
+msgstr "アプリを開いている間の実測エネルギー。10秒を超える空白 (スリープ、サービス停止) は数えません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:503
+msgid "Internt {dc} · virkningsgrad {pst}"
+msgstr "内部 {dc} · 効率 {pst}"
+
+#: crates/rigg/src/pages/wattmaler.rs:504
+msgid "Ingen måling fra stikkontakten: internt forbruk (målt og estimert) delt på virkningsgraden. En strømmåler i stikkontakten gir det sanne tallet."
+msgstr "コンセントでは測定していません: 内部消費 (実測と推定) を効率で割った値です。コンセント用の電力計で実際の値を確認できます。"
+
+#: crates/rigg/src/pages/wattmaler.rs:511
+msgid "Oppetid {tid} · ≈ {kost}"
+msgstr "稼働時間 {tid} · ≈ {kost}"
+
+#: crates/rigg/src/pages/wattmaler.rs:512
+msgid "Oppetid {tid}"
+msgstr "稼働時間 {tid}"
+
+#: crates/rigg/src/pages/wattmaler.rs:515
+msgid "Anslag: maskinens oppetid × {grunnlag}, fra vegguttaket."
+msgstr "推定: コンピューターの稼働時間 × {grunnlag} (コンセント側)。"
+
+#: crates/rigg/src/pages/wattmaler.rs:534
+msgid "Skjermkort ({antall})"
+msgstr "グラフィックスカード ({antall})"
+
+#: crates/rigg/src/pages/wattmaler.rs:563
+msgid "ingen måling"
+msgstr "測定なし"
+
+#: crates/rigg/src/pages/wattmaler.rs:567
+msgid "Ingen komponent er målt nå. Historikken viser bare tid med en måling."
+msgstr "現在実測しているコンポーネントはありません。履歴には測定のある時間だけが表示されます。"
+
+#: crates/rigg/src/pages/wattmaler.rs:569
+msgid "Bare målte komponenter: skjermkortet (NVML) og prosessorpakken (RAPL). Måletiden er tiden tjenesten tok opp i vinduet."
+msgstr "実測コンポーネントのみ: グラフィックスカード (NVML) とプロセッサーパッケージ (RAPL)。測定時間はサービスが期間内に記録した時間です。"
+
+#: crates/rigg/src/pages/wattmaler.rs:571
+msgid "Bare målt skjermkort (NVML). Måletiden er tiden tjenesten tok opp i vinduet; med «Fortsett i bakgrunnen» av mangler tiden appen var lukket."
+msgstr "実測したグラフィックスカード (NVML) のみ。測定時間はサービスが期間内に記録した時間です。「バックグラウンドで動作を続ける」がオフの場合、アプリを閉じていた時間は含まれません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:580
+msgid "Anslag fra vegguttaket med {grunnlag}."
+msgstr "コンセント側の推定。{grunnlag}を使用。"
+
+#: crates/rigg/src/pages/wattmaler.rs:580
+msgid "Anslaget kommer når økten eller historikken har data."
+msgstr "セッションまたは履歴にデータがあると推定を表示します。"
+
+#: crates/rigg/src/pages/wattmaler.rs:585
+msgid "Målt: skjermkortet fra NVML og prosessorpakken fra RAPL. Estimat: minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "実測: グラフィックスカードは NVML、プロセッサーパッケージは RAPL。推定: メモリ、ドライブ、マザーボードとファン、電源ユニットの損失は上記の前提から計算しています。"
+
+#: crates/rigg/src/pages/wattmaler.rs:587
+msgid "Målt: skjermkortet fra NVML. Estimat: prosessoren (skalert med målt CPU-last), minne, disker, hovedkort og vifter og tapet i strømforsyningen, regnet fra antakelsene over."
+msgstr "実測: グラフィックスカードは NVML。推定: プロセッサー (実測 CPU 負荷で調整)、メモリ、ドライブ、マザーボードとファン、電源ユニットの損失は上記の前提から計算しています。"
+
+#: crates/rigg/src/pages/wattmaler.rs:591
+msgid "Prosessoren har en energiteller (RAPL), men Linux lar bare root lese den. Derfor estimeres prosessoren fra lasten. Appen ber ikke om økte rettigheter for dette."
+msgstr "プロセッサーにはエネルギーカウンター (RAPL) がありますが、Linux では root しか読み取れません。そのためプロセッサーは負荷から推定します。このためにアプリが権限の昇格を求めることはありません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:593
+msgid "Fant ingen energiteller (RAPL) for prosessoren. Den estimeres fra lasten."
+msgstr "プロセッサーのエネルギーカウンター (RAPL) が見つかりません。負荷から推定します。"
+
+#: crates/rigg/src/pages/wattmaler.rs:599
+msgid "Estimatene er ikke målinger. Juster antakelsene etter maskinen din, eller bruk en strømmåler i stikkontakten for det sanne tallet."
+msgstr "推定値は測定値ではありません。お使いのコンピューターに合わせて前提を調整するか、コンセント用の電力計で実際の値を確認してください。"
+
+#: crates/rigg/src/pages/wattmaler.rs:611
+msgid "Målt av driveren (NVML): snitt fra energitelleren mellom prøvene."
+msgstr "ドライバーによる実測 (NVML): サンプル間のエネルギーカウンターの平均。"
+
+#: crates/rigg/src/pages/wattmaler.rs:612
+msgid "Ingen måling: tjenesten leser ikke noe NVIDIA-kort nå. Andre skjermkort er ikke med."
+msgstr "測定なし: サービスは現在 NVIDIA カードを読み取っていません。他のグラフィックスカードは含まれません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:613
+msgid "Målt av prosessoren (RAPL): pakken, fra energitelleren mellom prøvene."
+msgstr "プロセッサーによる実測 (RAPL): サンプル間のエネルギーカウンターから求めたパッケージ電力。"
+
+#: crates/rigg/src/pages/wattmaler.rs:616
+msgid "RAPL kan bare leses av root."
+msgstr "RAPL は root しか読み取れません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:618
+msgid "RAPL gir ingen verdi nå."
+msgstr "RAPL は現在値を返していません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:620
+msgid "Fant ingen RAPL-teller."
+msgstr "RAPL カウンターが見つかりません。"
+
+#: crates/rigg/src/pages/wattmaler.rs:622
+msgid "Estimat: {hvile} i hvile til {tdp} ved full last, skalert med målt CPU-last ({last}). {hvorfor}"
+msgstr "推定: アイドル時 {hvile} から全負荷時 {tdp} まで、実測 CPU 負荷 ({last}) で調整。{hvorfor}"
+
+#: crates/rigg/src/pages/wattmaler.rs:630
+msgid "Estimat: {verdi} per 8 GB minne."
+msgstr "推定: メモリ 8GB あたり {verdi}。"
+
+#: crates/rigg/src/pages/wattmaler.rs:633
+msgid "Estimat per disk i prøven: {nvme} NVMe, {ssd} SSD og {hdd} HDD."
+msgstr "サンプル内のドライブごとの推定: NVMe {nvme} 台、SSD {ssd} 台、HDD {hdd} 台。"
+
+#: crates/rigg/src/pages/wattmaler.rs:640
+msgid "Estimat: fast last for hovedkort, brikkesett, vifter og USB."
+msgstr "推定: マザーボード、チップセット、ファン、USB の固定負荷。"
+
+#: crates/rigg/src/pages/wattmaler.rs:641
+msgid "Estimat: tapet med {pst} virkningsgrad (vegguttak − internt)."
+msgstr "推定: 効率 {pst} での損失 (コンセント − 内部)。"
+
+#: crates/rigg/src/pages/wattmaler.rs:658 crates/rigg/src/pages/wattmaler.rs:659
+msgid "Tilbakestill telleren"
+msgstr "カウンターをリセット"
+
+#: crates/rigg/src/pages/wattmaler.rs:661
+msgid "Målt effekt nå"
+msgstr "現在の実測電力"
+
+#: crates/rigg/src/pages/wattmaler.rs:662
+msgid "Øktforbruk (målt)"
+msgstr "セッションの消費 (実測)"
+
+#: crates/rigg/src/pages/wattmaler.rs:663
+msgid "Anslått fra vegguttaket"
+msgstr "コンセント側の推定"
+
+#: crates/rigg/src/pages/wattmaler.rs:664
+msgid "Anslått siden oppstart"
+msgstr "起動以降の推定"
+
+#: crates/rigg/src/pages/wattmaler.rs:680 crates/rigg/src/pages/wattmaler.rs:710
+msgid "Energi"
+msgstr "エネルギー"
+
+#: crates/rigg/src/pages/wattmaler.rs:684
+msgid "Vindu"
+msgstr "期間"
+
+#: crates/rigg/src/pages/wattmaler.rs:684
+msgid "Målt energi"
+msgstr "実測エネルギー"
+
+#: crates/rigg/src/pages/wattmaler.rs:684
+msgid "Snitt"
+msgstr "平均"
+
+#: crates/rigg/src/pages/wattmaler.rs:684
+msgid "Måletid"
+msgstr "測定時間"
+
+#: crates/rigg/src/pages/wattmaler.rs:691
+msgid "Siste time"
+msgstr "直近 1 時間"
+
+#: crates/rigg/src/pages/wattmaler.rs:691
+msgid "Siste 24 t"
+msgstr "直近24時間"
+
+#: crates/rigg/src/pages/wattmaler.rs:691
+msgid "Siste 48 t"
+msgstr "直近48時間"
+
+#: crates/rigg/src/pages/wattmaler.rs:710
+msgid "Anslått forbruk"
+msgstr "推定消費"
+
+#: crates/rigg/src/pages/wattmaler.rs:710
+msgid "Kostnad"
+msgstr "費用"
+
+#: crates/rigg/src/pages/wattmaler.rs:717
+msgid "Per døgn"
+msgstr "1 日あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:717
+msgid "Per 30 døgn"
+msgstr "30 日あたり"
+
+#: crates/rigg/src/pages/wattmaler.rs:736
+msgid "Komponenter"
+msgstr "コンポーネント"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Komponent"
+msgstr "コンポーネント"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Kilde"
+msgstr "ソース"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Nå"
+msgstr "現在"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Snitt i økt"
+msgstr "セッション平均"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Økt"
+msgstr "セッション"
+
+#: crates/rigg/src/pages/wattmaler.rs:741
+msgid "Oppetid (anslag)"
+msgstr "稼働時間 (推定)"
+
+#: crates/rigg/src/pages/wattmaler.rs:752
+msgid "Anslag: snittet × maskinens oppetid"
+msgstr "推定: 平均 × コンピューターの稼働時間"
+
+#: crates/rigg/src/pages/wattmaler.rs:774
+msgid "Sum målt"
+msgstr "実測合計"
+
+#: crates/rigg/src/pages/wattmaler.rs:774
+msgid "Sum internt (DC)"
+msgstr "内部合計 (DC)"
+
+#: crates/rigg/src/pages/wattmaler.rs:774
+msgid "Sum fra vegguttaket"
+msgstr "コンセント側の合計"
+
+#: crates/rigg/src/pages/wattmaler.rs:779
+msgid "Beregningsgrunnlag og strømpris"
+msgstr "計算の前提と電気料金"
+
+#: crates/rigg/src/pages/wattmaler.rs:780
+msgid "Tilbakestill til standard"
+msgstr "既定値に戻す"
+
+#: crates/rigg/src/pages/wattmaler.rs:820 crates/rigg/src/pages/wattmaler.rs:821
+msgid "Valuta"
+msgstr "通貨"
+
+#: crates/rigg/src/pages/wattmaler.rs:837
+msgid "Tidsvindu for grafen på Wattmåler"
+msgstr "「電力計」のグラフの表示期間"
+
+#: crates/rigg/src/pages/wattmaler.rs:897
+msgid "Antakelsene er tilbake til standard"
+msgstr "前提を既定値に戻しました"

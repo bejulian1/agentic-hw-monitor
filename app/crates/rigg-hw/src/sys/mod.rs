@@ -3,7 +3,7 @@
 //!
 //! Filene åpnes én gang og leses med `pread` ved hver prøve. Nye hwmon-enheter
 //! og nettkort oppdages hvert 10. s. Filer som bare root kan lese, åpnes ikke
-//! på nytt (`err = "root"`). Alle stier går gjennom `root`, så testene kan
+//! på nytt (`err = "root"`), heller ikke RAPL-telleren (`powercap.rs`). Alle stier går gjennom `root`, så testene kan
 //! bruke en kopi av denne maskinen (`tests/fixtures/maskin`).
 //!
 //! Rettinger fra maskinvarerevisjonen kap. 11: CPU-temperaturen er **Tdie**
@@ -22,6 +22,7 @@ pub mod netinfo;
 pub mod nm;
 pub mod os;
 pub mod pci;
+pub mod powercap;
 pub mod process;
 pub mod udisks;
 
@@ -35,6 +36,7 @@ pub struct SysReader {
     mem: mem::Mem,
     net: net::Net,
     hwmon: hwmon::Hwmon,
+    powercap: powercap::Powercap,
     uptime: Option<PreadFile>,
     loadavg: Option<PreadFile>,
     last_scan: i64,
@@ -52,6 +54,7 @@ impl SysReader {
             mem: mem::Mem::new(root),
             net: net::Net::new(root),
             hwmon: hwmon::Hwmon::new(root),
+            powercap: powercap::Powercap::new(root),
             uptime: PreadFile::open(&p("proc/uptime")).ok(),
             loadavg: PreadFile::open(&p("proc/loadavg")).ok(),
             last_scan: 0,
@@ -70,6 +73,7 @@ impl SysReader {
             self.last_scan = now_ms;
             self.net.scan();
             self.hwmon.scan();
+            self.powercap.scan();
         }
         let every5 = now_ms - self.last5 >= 4_900;
         if every5 {
@@ -101,6 +105,7 @@ impl SysReader {
             loadavg: self.loadavg_cache.clone(),
             // Fylles av prøvetråden (`disk::DiskReader`).
             disks: vec![],
+            powercap: self.powercap.sample(now_ms),
         }
     }
 }

@@ -8,66 +8,70 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pages/mod.rs:86
+#: crates/rigg/src/pages/mod.rs:87
 msgid "Oversikt"
 msgstr "Panoramica"
 
-#: crates/rigg/src/pages/mod.rs:87
+#: crates/rigg/src/pages/mod.rs:88
 msgid "Sensorer"
 msgstr "Sensori"
 
-#: crates/rigg/src/pages/mod.rs:88
+#: crates/rigg/src/pages/mod.rs:89
 msgid "Grafer"
 msgstr "Grafici"
 
-#: crates/rigg/src/pages/mod.rs:89
+#: crates/rigg/src/pages/mod.rs:90
 msgid "Grafikkort"
 msgstr "Scheda video"
 
-#: crates/rigg/src/pages/mod.rs:90
+#: crates/rigg/src/pages/mod.rs:91
 msgid "Prosessor"
 msgstr "Processore"
 
-#: crates/rigg/src/pages/mod.rs:91
+#: crates/rigg/src/pages/mod.rs:92
 msgid "Disker"
 msgstr "Dischi"
 
-#: crates/rigg/src/pages/mod.rs:92
+#: crates/rigg/src/pages/mod.rs:93
 msgid "System"
 msgstr "Sistema"
 
-#: crates/rigg/src/pages/mod.rs:93
+#: crates/rigg/src/pages/mod.rs:94
 msgid "Klokker og effekt"
 msgstr "Frequenze e potenza"
 
-#: crates/rigg/src/pages/mod.rs:94
+#: crates/rigg/src/pages/mod.rs:95
 msgid "Vifter"
 msgstr "Ventole"
 
-#: crates/rigg/src/pages/mod.rs:95
+#: crates/rigg/src/pages/mod.rs:96
 msgid "RGB-lys"
 msgstr "Illuminazione RGB"
 
-#: crates/rigg/src/pages/mod.rs:96
+#: crates/rigg/src/pages/mod.rs:97
 msgid "Oppgaver"
 msgstr "Processi"
 
-#: crates/rigg/src/pages/mod.rs:99
+#: crates/rigg/src/pages/mod.rs:100
 msgid "Nettverk"
 msgstr "Rete"
 
-#: crates/rigg/src/pages/mod.rs:108
+#: crates/rigg/src/pages/mod.rs:102
+msgid "Wattmåler"
+msgstr "Wattmetro"
+
+#: crates/rigg/src/pages/mod.rs:111
 msgid "Overvåking"
 msgstr "Monitoraggio"
 
-#: crates/rigg/src/pages/mod.rs:109
+#: crates/rigg/src/pages/mod.rs:112
 msgid "Maskinvare"
 msgstr "Hardware"
 
-#: crates/rigg/src/pages/mod.rs:110
+#: crates/rigg/src/pages/mod.rs:113
 msgid "Skjermkortstyring"
 msgstr "Controllo GPU"
 
-#: crates/rigg/src/pages/mod.rs:117
+#: crates/rigg/src/pages/mod.rs:120
 msgid "Skjermkort"
 msgstr "GPU"

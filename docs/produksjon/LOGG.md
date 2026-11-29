@@ -1040,3 +1040,13 @@ Codex rettet gjenoppretting ved generasjonsbytte, gjentatt Hold, kanonisk Av-må
 Codex implementerte spektrumvelgeren etter Gemini 4 Neons gjennomgang. Metning, lyshet, fargetone, hekskode og RGB-kanaler følger samme lokale utkast. Den simulerte RGB-flytprøven redigerer i selve velgeren, kontrollerer kortmodellens farge og sjekker at arbeideren fortsatt har forrige tilstand før «Bruk». Lysprøvens bekreftelse ligger over rulleområdet. Vifter og Klokker og effekt viser når prøven venter på bekreftelse.
 
 Layoutrevisjonen av de tre sidene ga 0 funn i lyst og mørkt tema ved 640, 1024, 1280 og 1920 px. Den separate kontrollen av forkortede etiketter registrerte maskinopplysninger og simuleringsmerket i sidefeltet ved 116 % skrift. Spektrumvelgeren ble kontrollert visuelt i begge temaer, og RGB-bekreftelsen ved 640 px. Alle maskinvareprøver brukte simulerte arbeidere eller private testfiler.
+
+## 2026-11-29 · Wattmåler (Claude Code, Opus 5.5)
+
+Ny side **Wattmåler** under Overvåking (`--side wattmaler`, ikon `zap`). Regnestykket står i `rigg-core/src/power.rs` og er rent og testbart: trapesintegrasjon over faktisk tid mellom prøvene, hull over 10 s (eller tre ganger takten) telles ikke, så dvale og klokkehopp aldri blåser opp Wh. Økten (`rigg/src/watt.rs`) teller fra appen starter, også når siden ikke vises, og kan tilbakestilles fra flisa.
+
+Målt og estimert holdes adskilt hele veien. Målt er NVML-effekten for alle skjermkort og RAPL-pakken når Linux lar en vanlig bruker lese `energy_uj` (ny leser `rigg-hw/src/sys/powercap.rs`, nøkkel `rapl/<sone>/power`). På denne maskinen er `intel-rapl:0` bare lesbar for root; da står sonen med `err = "root"`, siden forklarer det rolig, og prosessoren estimeres fra målt CPU-last mellom hvile og TDP (105 W for 2700X fra `cpu_specs`). Minne (W per 8 GB), disker (per type fra `get_system`), hovedkort og vifter og PSU-tapet er estimater med merket «Estimat». Antakelsene og strømprisen lagres i `ui.json` › `power` med standardverdier for eldre filer, og felt for felt i `lenient`.
+
+Energi-panelet summerer tjenestens historikk (1 t, 24 t, 48 t) bøtte for bøtte og viser måletiden. Anslaget over oppetid bruker historikken når den har mer data enn økten, ellers økten, og sier hvilket grunnlag som er brukt. `power_supply` (batteri) og andre hwmon-effektsensorer er ikke tatt med.
+
+Kontroller: clippy og `cargo test --workspace` grønne, `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn (alle 11 språk). Layoutrevisjonen (`RIGG_REVISJON_SIDER=wattmaler`) ga 0 funn i mørkt (fire tettheter/skrifter) og lyst tema ved 640, 1024, 1280 og 1920 px, og uten skjermkort (`RIGG_REVISJON_BACKEND=ingen`, ny bryter i `bilder.sh`). Ingen skriving til maskinvare, ingen sudo.

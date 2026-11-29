@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg-core/src/power.rs:104
+msgid "power må være et objekt"
+msgstr "power はオブジェクトである必要があります"
+
+#: crates/rigg-core/src/power.rs:108
+msgid "Valutaen må være tekst"
+msgstr "通貨は文字列である必要があります"
+
+#: crates/rigg-core/src/power.rs:111
+msgid "Valutaen kan ha høyst 8 tegn"
+msgstr "通貨は 8 文字以内にしてください"
+
+#: crates/rigg-core/src/power.rs:120
+msgid "{felt} må være et tall"
+msgstr "{felt} は数値である必要があります"

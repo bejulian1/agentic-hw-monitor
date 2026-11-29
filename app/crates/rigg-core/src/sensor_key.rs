@@ -7,6 +7,7 @@
 //! - `net/rx`, `net/tx` (sum over fysiske kort), `net/<grensesnitt>/rx`
 //! - `hwmon/<navn>/<fil>`: `hwmon/k10temp/temp1`
 //! - `disk/<serie>/read|write|busy|temp` (byte/s, %, °C) og `disk/read|write` (sum)
+//! - `rapl/<sone>/power`: `rapl/intel-rapl:0/power` (W, bare når sonen kan leses)
 //!
 //! Samme mønster som demoens `KEY_RE`: `^[A-Za-z0-9_.:/-]{1,80}$`.
 
@@ -145,8 +146,16 @@ pub fn flatten(t: &Telemetry) -> Vec<(String, f64)> {
             put(format!("hwmon/{name}/{}", x.key), x.value);
         }
     }
+    for z in &sys.powercap {
+        put(rapl(&z.id), z.power);
+    }
     out.retain(|(k, _)| valid(k));
     out
+}
+
+/// Nøkkelen for effekten i en powercap-sone.
+pub fn rapl(zone_id: &str) -> String {
+    format!("rapl/{zone_id}/power")
 }
 
 #[cfg(test)]
