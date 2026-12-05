@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.7.3",
+    "build": 36,
+    "date": "2026-12-05",
+    "title": "Nytt GitHub-reponavn for Agentic HW Monitor",
+    "changes": [
+      "GitHub-repoet heter nå bejulian1/agentic-hw-monitor, og installasjon av systemkomponenter fra appen henter direkte fra det nye reponavnet.",
+      "Oppdater appen til 1.7.3 før du bruker «Oppdater systemkomponenter» i Innstillinger › Skjermkortstyring.",
+      "Kommandoer, app-ID, innstillinger, historikk og allerede autoriserte GPU- og RGB-hjelpere fra 1.7.1–1.7.2 virker videre uten nytt administratorpassord.",
+      "Oppdatert dokumentasjon og nye skjermbilder i repoet, inkludert Wattmåler."
+    ]
+  },
+  {
     "version": "1.7.2",
     "build": 35,
     "date": "2026-11-29",
