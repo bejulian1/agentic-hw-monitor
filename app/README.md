@@ -1,6 +1,6 @@
 # Agentic HW Monitor
 
-Appen het «Agentic Rigg» til og med 1.6.0. Bare visningsnavnet er nytt. Kommandoene (`agentic-rigg`, `agentic-riggd`, `agentic-rigg-helper`), app-ID-en `io.github.AgenticRigg`, repoet `bejulian1/agentic-rigg` og alle mapper og systemstier heter det samme som før, så innstillinger, historikk, logger (`~/Dokumenter/Agentic Rigg/`) og en allerede aktivert GPU-hjelper følger med uten nytt passord. Se [REGLER.md](../docs/produksjon/REGLER.md#navn).
+Appen het «Agentic Rigg» til og med 1.6.0. Visningsnavnet er nytt, og fra 5. desember 2026 heter GitHub-repoet `bejulian1/agentic-hw-monitor` (før `bejulian1/agentic-rigg`). Kommandoene (`agentic-rigg`, `agentic-riggd`, `agentic-rigg-helper`), app-ID-en `io.github.AgenticRigg`, arkivnavnene og alle mapper og systemstier heter det samme som før, så innstillinger, historikk, logger (`~/Dokumenter/Agentic Rigg/`) og en allerede aktivert GPU-hjelper følger med uten nytt passord. Se [REGLER.md](../docs/produksjon/REGLER.md#navn).
 
 Appen har også **Oppgaver** under Overvåking (Ctrl+Shift+Esc), med prosess-CPU, RSS-minne, tilgjengelig GPU-minne, prosesstre, søk, sortering og bekreftet SIGTERM. Systemgrafene deler eksisterende telemetri. GPU-prosent per prosess er ikke implementert. Se [måledefinisjoner og begrensninger](../docs/produksjon/oppgavebehandling.md).
 

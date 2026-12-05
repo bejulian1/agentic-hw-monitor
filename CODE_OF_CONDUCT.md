@@ -61,7 +61,7 @@ Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the project maintainer via GitHub at
 [https://github.com/bejulian1](https://github.com/bejulian1) (or via GitHub
 private reporting on this repository at
-[https://github.com/bejulian1/agentic-rigg/security/advisories/new](https://github.com/bejulian1/agentic-rigg/security/advisories/new)
+[https://github.com/bejulian1/agentic-hw-monitor/security/advisories/new](https://github.com/bejulian1/agentic-hw-monitor/security/advisories/new)
 for sensitive reports). All complaints will be reviewed and investigated
 promptly and fairly.
 

@@ -4,11 +4,11 @@ Agentic HW Monitor is a native hardware monitor for Linux desktops, written in R
 
 It is meant for people who use Linux on a desktop PC and want what tools like MSI Afterburner, HWiNFO, GPU-Z and the Windows Task Manager offer on Windows: gamers checking temperatures and clocks under load, people building or tuning a PC, and anyone who wants to know what their machine is doing without opening several terminal tools.
 
-[Latest release](https://github.com/bejulian1/agentic-rigg/releases/latest) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Contributors](CONTRIBUTORS.md)
+[Latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Contributors](CONTRIBUTORS.md)
 
-<a href="docs/images/overview.png"><img src="docs/images/overview.png" alt="Overview page: tiles for processor, GPU, memory, VRAM, drives and network, a drive warning, and one-minute graphs for usage, temperatures, GPU power, memory, disk I/O and network (simulated data)" width="880"></a>
+<a href="docs/images/overview.png"><img src="docs/images/overview.png" alt="Overview page: sidebar with Power meter under Monitoring, tiles for processor, GPU, memory, VRAM, drives and network, a drive warning, and one-minute graphs for usage, temperatures, GPU power, memory, disk I/O and network (simulated data)" width="880"></a>
 
-> **Renamed:** Up to and including 1.6.0 the app was called *Agentic Rigg*. Only the display name changed. The repository, the `agentic-rigg` commands, the app ID `io.github.AgenticRigg` and all paths are unchanged, so settings, history, logs and an authorized GPU helper carry over.
+> **Renamed:** Up to and including 1.6.0 the app was called *Agentic Rigg*. The display name is now **Agentic HW Monitor**, and the GitHub repository is [`bejulian1/agentic-hw-monitor`](https://github.com/bejulian1/agentic-hw-monitor) (old `agentic-rigg` links redirect). The `agentic-rigg*` binaries, the app ID `io.github.AgenticRigg`, the release archive names and all local and system paths are unchanged, so existing users keep their settings, history, logs and authorized helpers.
 
 ## Contents
 
@@ -47,23 +47,25 @@ Readings come from `/proc`, sysfs/DMI, `powercap`/RAPL, hwmon, UDisks2, NetworkM
 
 ## Screenshots
 
-All screenshots are real GTK 4 windows from private test sessions with **simulated data**: a simulated RTX 2080 under game load, simulated drives and network interfaces (documentation addresses), and an invented process list. Click an image for full size.
+All screenshots are real GTK 4 windows (English UI, 1.7.2) from private test sessions with **simulated data**: a simulated RTX 2080 alternating between game load and a menu, simulated drives and network interfaces (documentation addresses), an invented process list and a simulated RGB controller. Click an image for full size.
+
+<a href="docs/images/power-meter.png"><img src="docs/images/power-meter.png" alt="Power meter page: tiles for measured power, session energy, estimated wall draw and estimated energy since boot; a five-minute chart with measured GPU power as a filled solid line and the wall estimate as a dashed line; energy totals for the last hour, 24 hours and 48 hours; and the component table with measured and estimated rows (simulated GPU)" width="880"></a>
 
 <table>
+  <tr><th>Fans</th><th>Clocks &amp; Power</th></tr>
+  <tr>
+    <td><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page in the Advanced view (Basic/Advanced switch in the panel header) with a draft balanced fan curve, hysteresis band, control points and the current reading (simulated GPU)" width="430"></a></td>
+    <td><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and Power page with live readings, a draft that raises the power limit and both clock offsets, and five-minute charts for core clock, temperature and power (simulated GPU)" width="430"></a></td>
+  </tr>
+  <tr><th>RGB lighting</th><th>Overview, dark theme</th></tr>
+  <tr>
+    <td><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the 2D card preview, the card lighting switch, mode, colour picker button, hex field and presets, brightness, the Keep after the app closes option, and a pending static colour test with Roll back and Keep (simulated RGB data)" width="430"></a></td>
+    <td><a href="docs/images/overview-dark.png"><img src="docs/images/overview-dark.png" alt="Overview page in the dark theme with tiles and one-minute graphs (simulated data)" width="430"></a></td>
+  </tr>
   <tr><th>Tasks</th><th>Network</th></tr>
   <tr>
     <td><a href="docs/images/tasks.png"><img src="docs/images/tasks.png" alt="Tasks page with processes grouped by app, an expanded rustc group and the detail panel for one process (simulated data)" width="430"></a></td>
     <td><a href="docs/images/network.png"><img src="docs/images/network.png" alt="Network page with the active Ethernet connection, routing and DNS, Wi-Fi details and an expanded interface row (simulated data)" width="430"></a></td>
-  </tr>
-  <tr><th>Fans</th><th>Clocks &amp; Power</th></tr>
-  <tr>
-    <td><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page in the Advanced view with a draft fan curve, control points and the current reading (simulated GPU)" width="430"></a></td>
-    <td><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and Power page with live readings and a draft that raises the power limit and both clock offsets (simulated GPU)" width="430"></a></td>
-  </tr>
-  <tr><th>RGB lighting</th><th>Overview, dark theme</th></tr>
-  <tr>
-    <td><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the 2D card preview, the card lighting switch, mode, colour picker and brightness, the Keep after the app closes option, and a pending static colour test with Keep and Roll back (simulated RGB data)" width="430"></a></td>
-    <td><a href="docs/images/overview-dark.png"><img src="docs/images/overview-dark.png" alt="Overview page in the dark theme (simulated data)" width="430"></a></td>
   </tr>
 </table>
 
@@ -81,7 +83,7 @@ The normal install is per user and needs no `sudo`. It gives you all the monitor
 
 ### From a GitHub release
 
-Download the `.tar.gz` archive and `SHA256SUMS` from the [latest release](https://github.com/bejulian1/agentic-rigg/releases/latest), then run:
+Download the `.tar.gz` archive and `SHA256SUMS` from the [latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest), then run:
 
 ```bash
 sha256sum --check SHA256SUMS
@@ -95,8 +97,8 @@ Start the app from the application menu (*Agentic HW Monitor*) or with `~/.local
 ### From source
 
 ```bash
-git clone https://github.com/bejulian1/agentic-rigg.git
-cd agentic-rigg
+git clone https://github.com/bejulian1/agentic-hw-monitor.git
+cd agentic-hw-monitor
 ./install.sh
 ```
 
@@ -118,7 +120,7 @@ Turn off the card permission in **Settings › GPU control** first, then run `./
 2. Download and verify the new release as above, then run `./install.sh --bin-dir "$PWD/bin"` from the new folder. From source: `git pull` and `./install.sh`.
 3. Start the app again. Settings, history, logs and profiles are kept.
 
-**Upgrading from 1.7.1 (build 34).** No administrator re-authorization is needed; your existing GPU and lighting helpers keep working.
+**Upgrading from 1.7.1 or later (build 34+).** No administrator re-authorization is needed; your existing GPU and lighting helpers keep working.
 
 **Upgrading from build 32 or 33.** For 1.7.1+ (build 34 or later), open **Settings › GPU control** and choose **Update system components** to authorize the expanded scope for the selected card. If only lighting was enabled, use **Allow GPU tuning** in the same place. Migration preserves the saved lighting, factory reference and any unresolved lighting journal. You can resolve it after the workers start.
 
@@ -156,7 +158,7 @@ The Rust workspace is in [`app/`](app/):
 | Crate | Binary | Responsibility |
 |---|---|---|
 | [`rigg`](app/crates/rigg) | `agentic-rigg` | GTK 4 user interface. Never loads NVML and never talks to the root helpers directly. |
-| [`riggd`](app/crates/riggd) | `agentic-riggd` | Unprivileged user daemon: NVML, `/proc`, `/sys`, hwmon, UDisks2, NetworkManager, processes, 48 h history, CSV logging, alerts, the tray icon and the per-user socket. |
+| [`riggd`](app/crates/riggd) | `agentic-riggd` | Unprivileged user daemon: NVML, `/proc`, `/sys`, hwmon, `powercap`/RAPL, UDisks2, NetworkManager, processes, 48 h history, CSV logging, alerts, the tray icon and the per-user socket. |
 | [`rigg-helper`](app/crates/rigg-helper) | `agentic-rigg-helper` | Optional, card-bound root helpers for NVML writes and, as a separate service, Palit RGB, started with fresh device rules by the boot coordinator (`agentic-rigg-card.service`). Minimal dependencies. |
 | [`rigg-core`](app/crates/rigg-core) | — | Data model, IPC protocol, history, settings, formatting, translations (`i18n`) and helper compatibility checks. |
 | [`rigg-hw`](app/crates/rigg-hw) | — | Hardware readers and writers, plus a simulated backend used only by isolated tests. |
@@ -169,11 +171,12 @@ Everything runs locally. The app sends no telemetry or crash reports and does no
 
 ## Status and roadmap
 
-See [CHANGELOG.md](CHANGELOG.md) for the release history (in Norwegian) and the [Releases](https://github.com/bejulian1/agentic-rigg/releases) page for downloads and release notes. Known limits and ideas:
+See [CHANGELOG.md](CHANGELOG.md) for the release history (in Norwegian) and the [Releases](https://github.com/bejulian1/agentic-hw-monitor/releases) page for downloads and release notes. Known limits and ideas:
 
 - AMD and Intel GPU backends.
 - More RGB controllers. Each needs its own controller identification and an explicit hardware test.
 - Per-process GPU utilisation in Tasks (GPU memory is shown today).
+- Power meter: battery (`power_supply`) and non-NVIDIA GPU power are not yet counted in the measured total.
 - RAM module (SPD) and display details. Motherboard sensor kernel modules (`nct6775` and others) are not loaded by the app.
 - Signed `SHA256SUMS` for releases (issue #19).
 
@@ -181,7 +184,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the release history (in Norwegian) and the 
 
 Contributions are welcome, in English or Norwegian. [CONTRIBUTING.md](CONTRIBUTING.md) covers build setup, test isolation, hardware-safety rules, translations and the pull request checklist. Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/bejulian1/agentic-rigg/security/advisories/new). See [SECURITY.md](SECURITY.md).
+Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/bejulian1/agentic-hw-monitor/security/advisories/new). See [SECURITY.md](SECURITY.md).
 
 [MIT](LICENSE). UI icons are from [Lucide](https://lucide.dev) (ISC) with some [Feather](https://feathericons.com) icons (MIT). Third-party notices are in [app/data/LISENSER.md](app/data/LISENSER.md) and ship with the release packages.
 

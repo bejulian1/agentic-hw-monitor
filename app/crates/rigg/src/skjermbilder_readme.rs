@@ -3,6 +3,8 @@
 //! så GPU, disker og nett er simulerte. `RIGG_README_DEL=oppgaver` tar
 //! Oppgaver mot en falsk `--root` med simulerte prosesser og brukere
 //! (`scripts/readme-prosesser.py`), aldri maskinens egen prosessliste.
+//! Hovedplanen tar Oversikt, Wattmåler, Vifter, Klokker og effekt, Oversikt
+//! i mørkt tema, RGB-lys, Nettverk, Grafikkort og Sensorer.
 use super::Step;
 use crate::state::App;
 use crate::widgets::locked;
@@ -141,6 +143,16 @@ fn game() -> Vec<Step> {
         Go("oversikt"),
         Wait(3000 + wait_for_game_ms()),
         Shot("overview"),
+        // Wattmåler med fem minutter spill/meny-veksling i grafen (målt
+        // effekt og det stiplede vegganslaget), så siden med komponenttabellen.
+        Set(serde_json::json!({"windows": {"wattmaler": 300}})),
+        Go("wattmaler"),
+        Wait(3000),
+        Shot("power-meter"),
+        Scroll(1.0),
+        Wait(600),
+        Shot("power-meter-table"),
+        Scroll(0.0),
         Go("viftekurve"),
         Wait(1500),
         Eval(draft_fans),

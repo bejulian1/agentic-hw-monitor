@@ -400,7 +400,7 @@ mod tests {
         let pack = include_str!("../../../scripts/pakk-utgivelse.py");
         assert!(pack.contains("ubuntu26.04-amd64.tar.gz"));
         assert!(FETCH.contains("ASSET = 'agentic-rigg-{version}-build{build}-ubuntu26.04-amd64.tar.gz'"));
-        assert!(FETCH.contains("REPO = 'bejulian1/agentic-rigg'"));
+        assert!(FETCH.contains("REPO = 'bejulian1/agentic-hw-monitor'"));
         let parts: Vec<_> = rigg_core::version::VERSION.split('.').collect();
         assert_eq!(parts.len(), 3);
         assert!(parts.iter().all(|p| !p.is_empty() && p.len() <= 4 && p.bytes().all(|b| b.is_ascii_digit())));

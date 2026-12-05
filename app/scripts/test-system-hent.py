@@ -114,7 +114,7 @@ class HentTest(unittest.TestCase):
         self.assertEqual(request.get_header('User-agent'), 'agentic-rigg-system-install')
         if url.startswith('https://api.github.com/'):
             return Response(json.dumps({'assets': self.assets}).encode(), url)
-        self.assertEqual(url, f'https://github.com/bejulian1/agentic-rigg/releases/download/v1.5.2/{NAME}')
+        self.assertEqual(url, f'https://github.com/bejulian1/agentic-hw-monitor/releases/download/v1.5.2/{NAME}')
         self.assertEqual(hosts, ('github.com', '.githubusercontent.com'))
         return Response(self.data, 'https://release-assets.githubusercontent.com/x')
 
@@ -144,7 +144,7 @@ class HentTest(unittest.TestCase):
 
     def test_henter_kontrollerer_og_installerer(self):
         self.assertEqual(self.main(), 0)
-        self.assertEqual(self.urls[0], 'https://api.github.com/repos/bejulian1/agentic-rigg/releases/tags/v1.5.2')
+        self.assertEqual(self.urls[0], 'https://api.github.com/repos/bejulian1/agentic-hw-monitor/releases/tags/v1.5.2')
         self.assertEqual(self.runs[0][:3], ['/usr/bin/python3', '-I', '-S'])
         self.assertEqual(self.runs[0][-1], self.digest)
         self.assertEqual(list(self.staging.iterdir()), [])
