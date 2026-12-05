@@ -1,6 +1,6 @@
 # Agentic HW Monitor
 
-Appen het «Agentic Rigg» til og med 1.6.0. Bare visningsnavnet er nytt. Kommandoene (`agentic-rigg`, `agentic-riggd`, `agentic-rigg-helper`), app-ID-en `io.github.AgenticRigg`, repoet `bejulian1/agentic-rigg` og alle mapper og systemstier heter det samme som før, så innstillinger, historikk, logger (`~/Dokumenter/Agentic Rigg/`) og en allerede aktivert GPU-hjelper følger med uten nytt passord. Se [REGLER.md](../docs/produksjon/REGLER.md#navn).
+Appen het «Agentic Rigg» til og med 1.6.0. Visningsnavnet er nytt, og fra 5. desember 2026 heter GitHub-repoet `bejulian1/agentic-hw-monitor` (før `bejulian1/agentic-rigg`). Kommandoene (`agentic-rigg`, `agentic-riggd`, `agentic-rigg-helper`), app-ID-en `io.github.AgenticRigg`, arkivnavnene og alle mapper og systemstier heter det samme som før, så innstillinger, historikk, logger (`~/Dokumenter/Agentic Rigg/`) og en allerede aktivert GPU-hjelper følger med uten nytt passord. Se [REGLER.md](../docs/produksjon/REGLER.md#navn).
 
 Appen har også **Oppgaver** under Overvåking (Ctrl+Shift+Esc), med prosess-CPU, RSS-minne, tilgjengelig GPU-minne, prosesstre, søk, sortering og bekreftet SIGTERM. Systemgrafene deler eksisterende telemetri. GPU-prosent per prosess er ikke implementert. Se [måledefinisjoner og begrensninger](../docs/produksjon/oppgavebehandling.md).
 
@@ -14,11 +14,17 @@ Agentic HW Monitor er et overvåkingsverktøy for skjermkort og maskin på Ubunt
 
 En allerede åpen app følger nå `--innstillinger DEL`. Hjelperstatus sjekkes også mens styring er låst, slik at ny administratoraktivering oppdages uten å starte vinduet på nytt.
 
-Sidefeltet har et maskinhode med skjermkortet og prosessoren, og tastene 1–9 og 0 går til de ti sidene. Klikk på skjermkortet øverst åpner Grafikkort direkte. Kortet under Skjermkortstyring åpner en smal detaljmeny i sidefeltets bredde, med kortvalg når det finnes flere kort. Ikonene står sentrert også når sidefeltet er lagt sammen. Versjon og byggnummer står i Innstillinger › Om, sammen med signaturen Code Pro. Grafene kutter aldri en verdi: aksen utvides når temperaturen går over 100 °C eller under 20 °C, og krymper først når kurven har roet seg. Denne fila gjelder 1.7.2 · bygg 35. Sensorfilteret slipper fokus ved klikk utenfor og ved sideskifte; Esc tømmer/avslutter søket. Nedtrekksmenyene har tydelige tilstander for valgt rad og tastaturfokus.
+Sidefeltet har et maskinhode med skjermkortet og prosessoren, og tastene 1–9 og 0 går til de ti sidene. Klikk på skjermkortet øverst åpner Grafikkort direkte. Kortet under Skjermkortstyring åpner en smal detaljmeny i sidefeltets bredde, med kortvalg når det finnes flere kort. Ikonene står sentrert også når sidefeltet er lagt sammen. Versjon og byggnummer står i Innstillinger › Om, sammen med signaturen Code Pro. Grafene kutter aldri en verdi: aksen utvides når temperaturen går over 100 °C eller under 20 °C, og krymper først når kurven har roet seg. Denne fila gjelder 1.7.3 · bygg 36. Sensorfilteret slipper fokus ved klikk utenfor og ved sideskifte; Esc tømmer/avslutter søket. Nedtrekksmenyene har tydelige tilstander for valgt rad og tastaturfokus.
 
 Prosessor viser også lanseringsdato når den konkrete modellen er i det lokale oppslaget. Ryzen 7 2700X viser 19. april 2018, med AMD som kilde. Ukjente modeller får ingen antatt dato. Gjennomgangen av øvrige spesifikasjoner og mangler står i `docs/produksjon/spesifikasjoner-revisjon-2026-11-14.md`.
 
 Måleaksene utvides også for 110 °C og klokker over kortets oppgitte maksimum. Ferske topper i langtidsvinduer og viftekurvens målte punkter tas med; lovlige redigeringsgrenser og 0–100 % for last og brukt minne beholdes.
+
+## Nytt i 1.7.3
+
+- GitHub-repoet heter nå `bejulian1/agentic-hw-monitor`, og systemhentingen (`system-hent.py`) peker direkte til det nye reponavnet. Oppdater appen til 1.7.3 før du bruker **Oppdater systemkomponenter** fra appen.
+- Kommandoer, app-ID, lokale stier og allerede autoriserte bygg 34-hjelpere er uendret og krever ikke nytt passord.
+- Oppdaterte engelske README-bilder (inkludert Wattmåler) og polerte repo-dokumenter.
 
 ## Nytt i 1.7.2
 

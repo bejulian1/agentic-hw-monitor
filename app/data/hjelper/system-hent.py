@@ -48,12 +48,16 @@ import urllib.request
 
 # Visningsnavnet i arkivets `version.json`. Appen het «Agentic Rigg» til og
 # med 1.6.0 (bygg 32), så utgivelser fra den tiden godtas med det gamle
-# navnet. Senere bygg må oppgi det nye. Repo, arkivnavn, stier og enheter er
+# navnet. Senere bygg må oppgi det nye. Arkivnavn, stier og enheter er
 # tekniske identifikatorer og er uendret.
 NAME = 'Agentic HW Monitor'
 OLD_NAME = 'Agentic Rigg'
 OLD_NAME_LAST_BUILD = 32
-REPO = 'bejulian1/agentic-rigg'
+# GitHub-repoet heter `bejulian1/agentic-hw-monitor` fra 5. desember 2026
+# (før: `bejulian1/agentic-rigg`). Det må være det gjeldende navnet:
+# `published_digest` godtar ingen videresending fra API-et, så et gammelt
+# reponavn gir feil i stedet for å følge GitHubs omdirigering.
+REPO = 'bejulian1/agentic-hw-monitor'
 API = 'https://api.github.com/repos/' + REPO + '/releases/tags/v{version}'
 DOWNLOAD = 'https://github.com/' + REPO + '/releases/download/v{version}/{name}'
 ASSET = 'agentic-rigg-{version}-build{build}-ubuntu26.04-amd64.tar.gz'

@@ -4,7 +4,7 @@ Les `docs/produksjon/REGLER.md` før arbeid på appen. Gjeldende brukerbeskjeder
 
 ## Fast utgivelsesrutine
 
-Brukeren ga 14. november 2026 en stående instruks: **Alle nye, ferdige appversjoner skal committes og pushes til `bejulian1/agentic-rigg`, med oppdatert versjon og en tilhørende GitHub Release.** Gjennomfør dette som del av leveransen, uten å spørre på nytt for hver versjon, med mindre brukeren senere endrer ønsket eller en konkret hindring krever avklaring.
+Brukeren ga 14. november 2026 en stående instruks: **Alle nye, ferdige appversjoner skal committes og pushes til GitHub-repoet, med oppdatert versjon og en tilhørende GitHub Release.** Repoet heter `bejulian1/agentic-hw-monitor` etter brukerens beslutning 5. desember 2026 (før: `bejulian1/agentic-rigg`; se [REGLER.md](docs/produksjon/REGLER.md#navn)). Gjennomfør dette som del av leveransen, uten å spørre på nytt for hver versjon, med mindre brukeren senere endrer ønsket eller en konkret hindring krever avklaring.
 
 1. Oppdater appversjon og øk byggnummeret i `app/version.json`. Hold workspace-versjon i `app/Cargo.toml`, `Cargo.lock` og aktuelle README-/statusfiler i samsvar. Rene dokumentasjonsendringer trenger ingen ny appversjon eller Release.
 2. Oppdater `CHANGELOG.md` og `app/PATCHLOG.md` med faktiske endringer og begrensninger. Lag versjonerte utgivelsesnotater i `.github/release-notes/vVERSJON.md`. Oppdater også `app/data/version-log.json` med versjon, bygg, dato og korte brukerrettede endringer, nyeste først; behold eldre desktoputgaver. Denne innebygde UI-loggen skal ikke inneholde løpende testtall eller påstander om uferdig installasjon/publisering.

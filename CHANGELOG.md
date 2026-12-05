@@ -1,6 +1,12 @@
 # Versjonslogg
 
-Gjeldende kildeversjon er **1.7.2 · bygg 35**.
+Gjeldende kildeversjon er **1.7.3 · bygg 36**.
+
+## 1.7.3 · bygg 36 – 5. desember 2026
+
+- **Nytt GitHub-reponavn:** Repoet heter nå `bejulian1/agentic-hw-monitor`. Den innebygde systemhentingen (`system-hent.py`) peker direkte til det nye reponavnet uten å avhenge av API-videresendinger. Oppdater appen til 1.7.3 før du bruker **Innstillinger › Skjermkortstyring › Oppdater systemkomponenter** (offline-valget med arkiv og SHA-256 virker som før).
+- **Tekniske identifikatorer bevart:** Kommandoer (`agentic-rigg`, `agentic-riggd`, `agentic-rigg-helper`), app-ID (`io.github.AgenticRigg`), innstillings-/historikkmapper, systemd-enheter og arkivnavn er uendret, så innstillinger, historikk og allerede autoriserte hjelpere fra bygg 34 virker videre uten nytt administratorpassord.
+- **Oppdatert dokumentasjon og skjermbilder:** `README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` og feilrapportmalen er oppdatert for `agentic-hw-monitor`, med åtte oppdaterte engelske skjermbilder (inkludert nytt bilde av **Power meter**) og opprydding av eldre ubrukte bilder.
 
 ## 1.7.2 · bygg 35 – 29. november 2026
 

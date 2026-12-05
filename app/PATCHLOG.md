@@ -1,5 +1,11 @@
 # Patchlog
 
+## 1.7.3 · bygg 36 – 5. desember 2026: reponavn `agentic-hw-monitor` og oppdaterte README-bilder
+
+- **`system-hent.py` og tester (`system_install.rs`, `test-system-hent.py`):** `REPO` er oppdatert til `bejulian1/agentic-hw-monitor` fordi `published_digest` avviser HTTPS-videresendinger på GitHub-API-et. Eldre bygg (≤ 35) må oppgraderes til 1.7.3 før nedlasting av systemkomponenter fra appen (offline-valg med arkiv + SHA-256 er upåvirket).
+- **Kompatibilitet:** `rigg_core::hjelper::MIN_COMPATIBLE_BUILD` og `rgb_auth::MIN_COMPATIBLE_BUILD` står uendret på 34. Binærer, app-ID, lokale/systemstier og arkivnavn (`agentic-rigg-…`) er uendret, så eksisterende brukere beholder innstillinger, historikk og autoriserte hjelpere uten nytt passord.
+- **Dokumentasjon og skjermbilder:** `README.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/*`, `AGENTS.md`, `app/README.md` og `docs/produksjon/REGLER.md` (`#navn`) oppdatert. `skjermbilder_readme.rs` tar nå også `power-meter.png` (5-minuttersvindu); alle åtte README-bilder er tatt på nytt på engelsk (1440 × 1000, simulerte data), og de tre ubrukte norske 1.3.3-bildene er fjernet.
+
 ## 1.7.2 · bygg 35 – 29. november 2026: Wattmåler og hwmon-effektsensorer
 
 - **Wattmåler (`rigg-core/src/power.rs`, `rigg/src/watt.rs`, `rigg/src/pages/wattmaler.rs`):** Ny side under Overvåking (`--side wattmaler`). Integrerer målt effekt i Wh/kWh fra appstart med trapesintegrasjon og hullgrense (`> 10 s` eller `3 × takten`, pluss vern mot baklengs klokke). Komponenttabellen skiller tydelig mellom «Målt» og «Estimat», med redigerbare forutsetninger i `ui.json › power` (bakoverkompatibelt, lest felt for felt) og «Tilbakestill til standard».

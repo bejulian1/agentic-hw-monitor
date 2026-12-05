@@ -11,8 +11,8 @@ body:
     id: version
     attributes:
       label: App version and build
-      description: Found in `Innstillinger › Om` (or run `agentic-rigg --version`).
-      placeholder: e.g. 1.4.1 · bygg 24
+      description: Found in `Settings › About` (or run `agentic-rigg --version`).
+      placeholder: e.g. 1.7.2 · bygg 35
     validations:
       required: true
   - type: input

@@ -50,7 +50,9 @@ Tekniske identifikatorer er **ikke** endret og skal ikke endres uten en egen mig
 - binærene `agentic-rigg`, `agentic-riggd` og `agentic-rigg-helper`, og crate-navnene
 - `~/.config/agentic-rigg`, `~/.local/state/agentic-rigg`, `~/.local/share/agentic-rigg`, `/usr/local/libexec/agentic-rigg*`, `/etc/agentic-rigg`, `/run/agentic-rigg*`, `/var/lib/agentic-rigg*`, socketene og systemd-enhetene
 - standardmappa for logger, `~/Dokumenter/Agentic Rigg/`, så eksisterende CSV-logger blir liggende der brukeren finner dem
-- repoet `bejulian1/agentic-rigg` og arkivnavnet `agentic-rigg-VERSJON-buildBYGG-ubuntu26.04-amd64.tar.gz`, som systeminstallasjonen laster ned
+- arkivnavnet `agentic-rigg-VERSJON-buildBYGG-ubuntu26.04-amd64.tar.gz` med rotmappa `agentic-rigg-VERSJON`, som systeminstallasjonen laster ned
+
+**GitHub-repoet** heter `bejulian1/agentic-hw-monitor` etter brukerens beslutning 5. desember 2026 (før: `bejulian1/agentic-rigg`). GitHub videresender de gamle adressene, men `system-hent.py` godtar ingen videresending fra API-et, så `REPO` der må alltid være det gjeldende navnet. Lenker i README, maler og øvrige dokumenter bruker det nye navnet. Tekniske identifikatorer, binærer, stier og arkivnavn over er uendret.
 
 `system-hent.py` kontrollerer navnet i arkivets `version.json`. Utgivelser til og med bygg 32 godtas med det gamle navnet, senere bygg må oppgi det nye (`known_name`). `i18n-revisjon.py --check` feiler hvis en oversettelse endrer appnavnet eller bruker det gamle utenfor loggmappestien. Eldre utgivelsesnotater, PATCHLOG, CHANGELOG og LOGG beskriver historikken og skrives ikke om.
 
