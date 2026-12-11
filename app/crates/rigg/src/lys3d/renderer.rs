@@ -402,6 +402,15 @@ impl Renderer {
             if let Some(u) = prog.u("u_rough") {
                 gl.uniform_1_f32(Some(u), m.rough);
             }
+            if let Some(location) = prog.u("u_finish") {
+                let finish = match m.map {
+                    Some(Tex::PcbFront | Tex::PcbBack) => 1,
+                    Some(Tex::Backplate) => 2,
+                    Some(Tex::FinStripe) => 3,
+                    _ => 0,
+                };
+                gl.uniform_1_i32(Some(location), finish);
+            }
             if let Some(u) = prog.u("u_metal") {
                 gl.uniform_1_f32(Some(u), m.metal);
             }
@@ -432,6 +441,8 @@ impl Renderer {
         let gl = &self.gl;
         // SAFETY: kalleren har gjort konteksten gjeldende.
         unsafe {
+            let radius = (super::layout::RING_R0 + super::layout::RING_R1) * 0.5;
+            gl.uniform_1_f32(prog.u("u_ringRadius"), radius as f32);
             for (n, v) in [("u_barA", l.bar_a), ("u_barB", l.bar_b), ("u_barCol", l.bar_col), ("u_f1Pos", l.f1_pos), ("u_f1Col", l.f1_col), ("u_f2Pos", l.f2_pos), ("u_f2Col", l.f2_col)] {
                 if let Some(u) = prog.u(n) {
                     gl.uniform_3_f32_slice(Some(u), &v);
@@ -605,8 +616,8 @@ impl Renderer {
                 gl.depth_mask(false);
                 gl.uniform_matrix_4_f32_slice(gp.u("u_view"), false, &f.view.to_cols_array());
                 gl.uniform_matrix_4_f32_slice(gp.u("u_proj"), false, &f.proj.to_cols_array());
-                gl.uniform_1_f32(gp.u("u_size"), 5.2);
-                gl.uniform_1_f32(gp.u("u_gain"), 2.2);
+                gl.uniform_1_f32(gp.u("u_size"), 9.0);
+                gl.uniform_1_f32(gp.u("u_gain"), 0.92);
                 gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.glow_buf));
                 gl.buffer_sub_data_u8_slice(glow::ARRAY_BUFFER, 0, bytes(&f.glow[..f.glow_count as usize * 6]));
                 gl.bind_vertex_array(Some(self.glow_vao));
@@ -641,6 +652,9 @@ impl Renderer {
         // SAFETY: GL-kall med gjeldende kontekst.
         unsafe {
             gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.pick_fbo));
+            gl.disable(glow::BLEND);
+            gl.disable(glow::SCISSOR_TEST);
+            gl.disable(glow::CULL_FACE);
             gl.viewport(0, 0, 1, 1);
             gl.color_mask(true, true, true, true);
             gl.depth_mask(true);
@@ -665,6 +679,7 @@ impl Renderer {
             gl.read_pixels(0, 0, 1, 1, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(&mut px4)));
             gl.bind_vertex_array(None);
             gl.bind_framebuffer(glow::FRAMEBUFFER, target);
+            gl.viewport(0, 0, w, h);
         }
         if px4[3] > 0 { px4[0] as u32 + ((px4[1] as u32) << 8) } else { 0 }
     }

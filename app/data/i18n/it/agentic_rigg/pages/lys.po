@@ -27,9 +27,9 @@ msgstr "2D"
 msgid "Visning"
 msgstr "Vista"
 
-#: crates/rigg/src/pages/lys.rs:184
-msgid "Dra for å vri · rull for zoom · 0 tilbakestiller"
-msgstr "Trascina per ruotare · scorri per lo zoom · 0 reimposta"
+#: crates/rigg/src/pages/lys.rs:1068
+msgid "Dra: vri · Rull: zoom · Klikk: fest info · 0: tilbakestill"
+msgstr "Trascina: ruota · Scorri: zoom · Clic: fissa i dettagli · 0: reimposta"
 
 #: crates/rigg/src/pages/lys.rs:190
 msgid "Bygger 3D-kortet …"
