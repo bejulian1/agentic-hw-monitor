@@ -46,7 +46,7 @@ pub const STEPS: [fn() -> &'static str; 4] = [
     || tr!("Uten kjøler"),
     || tr!("Bare kretskort"),
 ];
-const STEP_TEXT: [fn() -> &'static str; 4] = [
+pub const STEP_TEXT: [fn() -> &'static str; 4] = [
     || tr!("Alle deler er på: deksel med vifter og lys, kjøler, kretskort, brakett og bakplate."),
     || tr!("Dekselet og viftene er tatt av, så kjøleribben og varmerørene synes."),
     || tr!("Kjøleren er også tatt av. Kretskortet synes med brakett og bakplate."),
@@ -234,6 +234,8 @@ impl View {
         }
         let up = n > self.step;
         self.step = n;
+        self.shadow_dirty = true;
+        self.hover = None;
         let m = self.motion;
         let changing: Vec<usize> = (0..7).filter(|i| (self.layers[*i].goal == 1.0) != (n >= LAYERS[*i].step)).collect();
         let mut order: Vec<usize> = changing.iter().map(|i| LAYERS[*i].step).collect();
@@ -345,7 +347,7 @@ impl View {
         let fwd = Vec3::new(pitch.cos() * yaw.sin(), pitch.sin(), pitch.cos() * yaw.cos());
         let right = Vec3::new(yaw.cos(), 0.0, -yaw.sin());
         let up = Vec3::new(-pitch.sin() * yaw.sin(), pitch.cos(), -pitch.sin() * yaw.cos());
-        let margin = 0.86;
+        let margin = 0.92;
         let mut dist = 0.0f32;
         for i in 0..8 {
             let p = Vec3::new(if i & 1 != 0 { max.x } else { min.x }, if i & 2 != 0 { max.y } else { min.y }, if i & 4 != 0 { max.z } else { min.z });
@@ -507,11 +509,11 @@ impl View {
         };
         let lights = Lights {
             key: rot(Vec3::new(-0.45, 0.78, 0.68)),
-            key_col: [2.0, 1.96, 1.88],
+            key_col: [1.75, 1.73, 1.68],
             fill: rot(Vec3::new(0.8, 0.22, 0.55)),
-            fill_col: [0.5, 0.52, 0.57],
+            fill_col: [0.45, 0.50, 0.58],
             rim: rot(Vec3::new(0.2, 0.55, -0.85)),
-            rim_col: [0.75, 0.8, 0.9],
+            rim_col: [0.95, 1.05, 1.2],
             sky: [0.1, 0.105, 0.12],
             ground: [0.028, 0.029, 0.033],
             exposure: 1.0,
@@ -520,6 +522,7 @@ impl View {
         let offsets: Vec<Vec3> = (0..7).map(|i| self.layer_offset(i)).collect();
         let alphas: Vec<f32> = (0..7).map(|i| self.layer_alpha(i)).collect();
         let hl = self.hover.or(self.focus);
+        let substrate = model::group_index("pcb");
         // Nivådetaljer for lamellene: detaljert først når de ikke gir moaré (≈ 9 px per periode).
         let px_per_mm = h as f32 / (2.0 * dist * (FOV / 2.0).tan());
         let pitch_px = layout::FINS.pitch as f32 * px_per_mm;
@@ -548,7 +551,7 @@ impl View {
                 nmat: Mat3::from_mat4(model).inverse().transpose(),
                 alpha,
                 visible: alpha > 0.004 && p.lod.is_none_or(|l| (l == "near") == near),
-                highlight: if hl == Some(p.group) { 1.0 } else { 0.0 },
+                highlight: if hl != Some(p.group) { 0.0 } else if p.group == substrate { 0.26 } else { 1.0 },
                 depth: cz.distance(eye),
                 pick_id: p.group as u32 + 1,
                 cast: p.cast,
@@ -642,7 +645,7 @@ impl View {
         } else {
             tr!("rett bakfra, mot bakplaten").to_string()
         };
-        let ex = if self.explode_goal > 0.05 {
+        let ex = if self.step < 3 && self.explode_goal > 0.05 {
             format!(" {}", trf!("Lagene er skilt fra hverandre ({prosent}).", prosent = fmt::pct(Some(f64::from(self.explode_goal) * 100.0), 0)))
         } else {
             String::new()
@@ -692,6 +695,21 @@ pub struct PartInfo {
     pub zone: Option<&'static str>,
 }
 
+impl PartInfo {
+    pub fn title(&self) -> String {
+        let reference = match self.id {
+            "gpu" => "U1",
+            "memory" => "M1–M8",
+            "chokes" => "L1–L10",
+            "stages" => "Q1–Q10",
+            "power" => "J2 / J3",
+            "headers" => "J5 / J6",
+            _ => return self.name.to_owned(),
+        };
+        format!("{} · {reference}", self.name)
+    }
+}
+
 pub fn group_info(i: usize) -> PartInfo {
     let g = GROUPS[i.min(GROUPS.len() - 1)];
     PartInfo { id: g.0, name: (g.1)(), desc: (g.2)(), zone: g.3 }
@@ -726,7 +744,7 @@ pub struct CardView {
     pending_pick: Cell<Option<(f32, f32)>>,
     pick_idle: Cell<bool>,
     pub on_hover: crate::widgets::Slot<dyn Fn(Option<PartInfo>, f32, f32)>,
-    pub on_part: crate::widgets::Slot<dyn Fn(PartInfo)>,
+    pub on_part: crate::widgets::Slot<dyn Fn(Option<PartInfo>)>,
     pub on_change: RefCell<Option<Box<dyn Fn()>>>,
     pub on_wake: RefCell<Option<Box<dyn Fn()>>>,
     pub on_fail: crate::widgets::Slot<dyn Fn(String)>,
@@ -1355,11 +1373,14 @@ impl CardView {
         let (w, h) = self.size.get();
         let s = self.area.scale_factor() as f32;
         let id = r.pick(f, (x * s).round() as i32, (y * s).round() as i32, w, h);
-        (id > 0).then(|| id as usize - 1)
+        (1..=GROUPS.len() as u32).contains(&id).then(|| id as usize - 1)
     }
 
     fn do_hover(&self) {
         let Some((x, y)) = self.pending_pick.take() else { return };
+        if self.view.borrow().as_ref().is_some_and(|view| view.drag) {
+            return;
+        }
         let g = self.pick_at(x, y);
         let mut changed = false;
         self.with(|s| {
@@ -1378,10 +1399,33 @@ impl CardView {
     }
 
     fn click(&self, x: f32, y: f32) {
-        let Some(g) = self.pick_at(x, y) else { return };
-        let info = group_info(g);
         if let Some(f) = self.on_part.borrow().as_ref() {
-            f(info);
+            f(self.pick_at(x, y).map(group_info));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn kretskort_uten_animasjon_fjerner_skygger_og_peking_fra_skjulte_lag() {
+        let mut view = View::new(&model::build());
+        view.motion = Level::Off;
+        view.shadow_dirty = false;
+        view.hover = Some(model::group_index("fan1"));
+        view.set_step(3);
+        assert!(view.shadow_dirty);
+        assert!(view.hover.is_none());
+        let visible = view.visible_groups();
+        assert!(visible.contains(&model::group_index("gpu")));
+        assert!(!visible.contains(&model::group_index("fan1")));
+        let bounds = view.visible_bounds(false);
+        view.set_explode(1.0, true);
+        assert_eq!(bounds, view.visible_bounds(false));
+        view.set_step(0);
+        assert!(view.visible_groups().contains(&model::group_index("fan1")));
+        assert_ne!(bounds, view.visible_bounds(false));
     }
 }

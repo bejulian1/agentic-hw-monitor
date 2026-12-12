@@ -9,7 +9,7 @@ uniform float u_gain;
 out vec4 o;
 void main() {
   float d2 = dot(v_c, v_c);
-  float a = max(exp(-d2 * 3.2) - 0.04, 0.0);
+  float a = (0.48 * exp(-d2 * 10.0) + 0.52 * exp(-d2 * 2.4)) * (1.0 - smoothstep(0.42, 1.0, d2));
   vec3 c = 1.0 - exp(-v_col * a * u_gain);
   o = vec4(c, 0.0);
 }

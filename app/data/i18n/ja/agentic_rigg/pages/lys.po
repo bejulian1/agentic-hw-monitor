@@ -27,9 +27,9 @@ msgstr "2D"
 msgid "Visning"
 msgstr "表示"
 
-#: crates/rigg/src/pages/lys.rs:184
-msgid "Dra for å vri · rull for zoom · 0 tilbakestiller"
-msgstr "ドラッグで回転 · スクロールで拡大縮小 · 0 でリセット"
+#: crates/rigg/src/pages/lys.rs:1068
+msgid "Dra: vri · Rull: zoom · Klikk: fest info · 0: tilbakestill"
+msgstr "ドラッグ：回転 · スクロール：ズーム · クリック：詳細を固定 · 0：リセット"
 
 #: crates/rigg/src/pages/lys.rs:190
 msgid "Bygger 3D-kortet …"

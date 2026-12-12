@@ -46,7 +46,6 @@ fn region(name: &str) -> [f64; 4] {
         "cap" => [220.0, 360.0, 128.0, 128.0],
         "hub" => [16.0, 500.0, 256.0, 256.0],
         "ic" => [360.0, 410.0, 160.0, 160.0],
-        "hdr" => [280.0, 580.0, 168.0, 64.0],
         _ => [960.0, 960.0, 64.0, 64.0],
     }
 }
@@ -115,6 +114,7 @@ fn text_at(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold:
     };
     cr.move_to(x - w * align, y - mid);
     let _ = cr.show_text(s);
+    cr.new_sub_path();
 }
 
 fn surface(w: i32, h: i32) -> (ImageSurface, Context) {
@@ -185,11 +185,12 @@ fn make_atlas() -> Image {
     }
     // GPU-brikken: mørk, med svak struktur og kant.
     {
-        let [x, y, w, h] = reg(&g, "die", "#1d1c26");
+        let [x, y, w, h] = reg(&g, "die", "#34374c");
         let gr = cairo::LinearGradient::new(x, y, x + w, y + h);
-        gr.add_color_stop_rgba(0.0, 120.0 / 255.0, 110.0 / 255.0, 170.0 / 255.0, 0.10);
+        gr.add_color_stop_rgba(0.0, 0.44, 0.46, 0.66, 0.46);
+        gr.add_color_stop_rgba(0.28, 0.53, 0.67, 0.78, 0.34);
         gr.add_color_stop_rgba(0.5, 0.0, 0.0, 0.0, 0.0);
-        gr.add_color_stop_rgba(1.0, 90.0 / 255.0, 120.0 / 255.0, 150.0 / 255.0, 0.08);
+        gr.add_color_stop_rgba(1.0, 0.38, 0.23, 0.47, 0.42);
         let _ = g.set_source(&gr);
         fill_rect(&g, x, y, w, h);
         rgba(&g, 160.0, 160.0, 190.0, 0.10);
@@ -206,7 +207,7 @@ fn make_atlas() -> Image {
     }
     // Substratet: mørk grønnbrun, gylne merker og små kondensatorer.
     {
-        let [x, y, w, h] = reg(&g, "sub", "#2a3324");
+        let [x, y, w, h] = reg(&g, "sub", "#243f32");
         for _ in 0..1600 {
             let light = r.next() < 0.5;
             let a = 0.03 + r.next() * 0.05;
@@ -223,25 +224,11 @@ fn make_atlas() -> Image {
         g.line_to(x + 14.0, y + 44.0);
         g.close_path();
         let _ = g.fill();
-        let sc = w / 40.0;
-        let (dw, dh) = (GPU.die_w * sc, GPU.die_h * sc);
-        let (ox, oy) = (x + (w - dw) / 2.0, y + (h - dh) / 2.0);
-        for i in 0..18 {
-            let fi = i as f64 / 17.0;
-            for (px, py, rot) in [(ox + fi * dw, oy - 2.6 * sc, false), (ox + fi * dw, oy + dh + 2.6 * sc, false), (ox - 2.6 * sc, oy + fi * dh, true), (ox + dw + 2.6 * sc, oy + fi * dh, true)] {
-                let cw = if rot { 0.5 } else { 1.0 } * sc;
-                let ch = if rot { 1.0 } else { 0.5 } * sc;
-                hex(&g, "#9c8a64");
-                fill_rect(&g, px - cw / 2.0, py - ch / 2.0, cw, ch);
-                hex(&g, "#c9cbc8");
-                if rot {
-                    fill_rect(&g, px - cw / 2.0, py - ch / 2.0, cw, ch * 0.22);
-                    fill_rect(&g, px - cw / 2.0, py + ch / 2.0 - ch * 0.22, cw, ch * 0.22);
-                } else {
-                    fill_rect(&g, px - cw / 2.0, py - ch / 2.0, cw * 0.22, ch);
-                    fill_rect(&g, px + cw / 2.0 - cw * 0.22, py - ch / 2.0, cw * 0.22, ch);
-                }
-            }
+        for (cx, cy, vertical) in package_caps() {
+            let px = x + w * (0.5 + (cx - GPU.cx) / GPU.sub);
+            let py = y + h * (0.5 - (cy - GPU.cy) / GPU.sub);
+            let (dw, dh) = if vertical { (4.0, 7.0) } else { (7.0, 4.0) };
+            fill_rect(&g, px - dw, py - dh, 2.0 * dw, 2.0 * dh);
         }
         rgba(&g, 210.0, 205.0, 170.0, 0.55);
         text_at(&g, "GPU-545", x + 26.0, y + h - 30.0, 22.0, MONO, true, 0.0);
@@ -304,18 +291,30 @@ fn make_atlas() -> Image {
     {
         let [x, y, w, h] = reg(&g, "hub", "#1f2226");
         let (cx, cy) = (x + w / 2.0, y + h / 2.0);
-        hex(&g, "#3b4048");
-        g.set_line_width(3.0);
+        let finish = cairo::LinearGradient::new(x, y, x + w, y + h);
+        finish.add_color_stop_rgb(0.0, 0.29, 0.32, 0.35);
+        finish.add_color_stop_rgb(0.65, 0.09, 0.10, 0.12);
+        finish.add_color_stop_rgb(1.0, 0.22, 0.24, 0.26);
+        let _ = g.set_source(&finish);
+        circle(&g, cx, cy, w * 0.46);
+        hex(&g, "#636b77");
+        g.set_line_width(5.0);
         g.new_sub_path();
-        g.arc(cx, cy, w * 0.36, 0.0, TAU);
+        g.arc(cx, cy, w * 0.42, 0.0, TAU);
         let _ = g.stroke();
         hex(&g, "#2c3036");
         g.set_line_width(2.0);
         g.new_sub_path();
         g.arc(cx, cy, w * 0.2, 0.0, TAU);
         let _ = g.stroke();
-        hex(&g, "#2a2e34");
-        circle(&g, cx, cy, w * 0.06);
+        hex(&g, "#a1aab3");
+        g.set_line_width(8.0);
+        g.set_line_join(cairo::LineJoin::Round);
+        g.move_to(cx, cy - 41.0);
+        g.line_to(cx + 36.0, cy + 30.0);
+        g.line_to(cx - 36.0, cy + 30.0);
+        g.close_path();
+        let _ = g.stroke();
     }
     // Generisk IC.
     {
@@ -325,14 +324,6 @@ fn make_atlas() -> Image {
         hex(&g, "#74787f");
         text_at(&g, "8+2", x + w / 2.0, y + h / 2.0 - 12.0, 26.0, MONO, true, 0.5);
         text_at(&g, "2042A", x + w / 2.0, y + h / 2.0 + 20.0, 18.0, MONO, false, 0.5);
-    }
-    // Pinnehode: hvit plast med åpninger.
-    {
-        let [x, y, _, _] = reg(&g, "hdr", "#e8e6df");
-        hex(&g, "#3b3c3e");
-        for i in 0..4 {
-            fill_rect(&g, x + 12.0 + i as f64 * 40.0, y + 18.0, 24.0, 28.0);
-        }
     }
     finish(Tex::Atlas, s, g, false)
 }
@@ -344,13 +335,13 @@ const PH: f64 = 1024.0;
 const SX: f64 = PW / (PCB_TEX.x1 - PCB_TEX.x0);
 const SY: f64 = PH / (PCB_TEX.y1 - PCB_TEX.y0);
 
-const MASK: &str = "#0e1f17";
-const COPPER: &str = "#15322a";
+const MASK: &str = "#0a1919";
+const COPPER: &str = "#193e38";
 const GOLD: &str = "#c9a24e";
 const PAD: &str = "#b9b8ae";
 
 fn trace(g: &Context, a: f64) {
-    rgba(g, 46.0, 96.0, 72.0, a);
+    rgba(g, 61.0, 115.0, 94.0, a);
 }
 fn silk(g: &Context) {
     rgba(g, 226.0, 232.0, 226.0, 0.86);
@@ -464,14 +455,132 @@ fn traces_to(g: &Context, pts: &[(f64, f64, f64, f64)], n: usize, spread: f64, w
     }
 }
 
-fn vias(g: &Context, r: &mut Rng, x0: f64, y0: f64, x1: f64, y1: f64, n: usize) {
-    for _ in 0..n {
-        let x = x0 + r.next() * (x1 - x0);
-        let y = y0 + r.next() * (y1 - y0);
-        rgba(g, 60.0, 90.0, 74.0, 0.9);
-        circle(g, x, y, 0.32);
-        hex(g, "#07100c");
-        circle(g, x, y, 0.14);
+fn via(g: &Context, cx: f64, cy: f64) {
+    hex(g, "#548573");
+    circle(g, cx, cy, 0.32);
+    hex(g, "#050c0c");
+    circle(g, cx, cy, 0.16);
+}
+
+fn stitching(g: &Context) {
+    for index in 0..106 {
+        let cx = 2.0 + 2.5 * f64::from(index);
+        if !(47.0..134.0).contains(&cx) {
+            via(g, cx, 2.4);
+        }
+        if cx < 223.0 {
+            via(g, cx, 108.6);
+        }
+    }
+    for index in 0..36 {
+        let cy = 5.0 + 2.5 * f64::from(index);
+        for cx in [16.2, 201.4, 264.5] {
+            via(g, cx, cy);
+        }
+    }
+    for index in 0..22 {
+        let offset = (f64::from(index) - 10.5) * 1.75;
+        for side in [-18.0, 18.0] {
+            via(g, GPU.cx + offset, GPU.cy + side);
+            via(g, GPU.cx + side, GPU.cy + offset);
+        }
+    }
+    for (cx, cy) in powerstages() {
+        for col in 0..4 {
+            for row in 0..4 {
+                via(g, cx + f64::from(col) - 1.5, cy + f64::from(row) - 1.5);
+            }
+        }
+    }
+    for chip in memory() {
+        for row in [-1.0, 1.0] {
+            for index in 0..10 {
+                let offset = (f64::from(index) - 4.5) * 1.05;
+                if chip.r {
+                    via(g, chip.x + row * 4.6, chip.y + offset);
+                } else {
+                    via(g, chip.x + offset, chip.y + row * 4.6);
+                }
+            }
+        }
+    }
+}
+
+fn express_bus(g: &Context, back: bool) {
+    for (lane, [left, right]) in lane_pairs(back).into_iter().enumerate() {
+        let center = (left + right) / 2.0;
+        let bend = 15.5 + lane as f64 * 0.27;
+        let shift = (GPU.cx - center) * 0.27;
+        for side in [-1.0, 1.0] {
+            let trunk = center + 0.24 * side;
+            let end = trunk + shift;
+            trace(g, 0.83);
+            g.set_line_width(0.19);
+            g.move_to(center + 0.5 * side, -0.6);
+            g.line_to(center + 0.5 * side, 4.0);
+            g.line_to(trunk, 4.26);
+            if !back {
+                let pad = center + 0.7 * side;
+                g.line_to(trunk, 11.4);
+                g.line_to(pad, 11.86);
+                g.line_to(pad, 14.14);
+                g.line_to(trunk, 14.6);
+            }
+            g.line_to(trunk, bend);
+            g.line_to(end, bend + shift.abs());
+            g.line_to(end, 30.0);
+            g.line_to(end + side * 0.26, 30.26);
+            let _ = g.stroke();
+            via(g, end + side * 0.26, 30.26);
+        }
+        via(g, center - 1.4, 6.0);
+        via(g, center + 1.4, 6.0);
+    }
+}
+
+fn phase_planes(g: &Context, back: bool) {
+    for (index, ((stage, cy), (coil, _, _))) in powerstages().into_iter().zip(chokes()).enumerate() {
+        let sink = coil + 14.0;
+        trace(g, 0.42);
+        g.set_line_width(4.2);
+        g.move_to(stage, cy);
+        g.line_to(coil - 4.0, cy);
+        g.move_to(coil + 4.0, cy);
+        g.line_to(sink, cy);
+        let _ = g.stroke();
+        for offset in [-1.4, 0.0, 1.4] {
+            via(g, coil + 8.6, cy + offset);
+            via(g, coil + 9.8, cy + offset);
+        }
+        if back {
+            let target = if index < 8 { 133.0 } else { 63.0 };
+            trace(g, 0.23);
+            g.set_line_width(5.2);
+            g.move_to(coil + 9.0, cy);
+            g.line_to(coil, cy);
+            g.line_to(target, cy + (GPU.cy - cy) * 0.54);
+            let _ = g.stroke();
+        }
+    }
+    for socket in &POWER {
+        let cols = socket.pins / 2;
+        let pitch = (socket.x1 - socket.x0 - 0.9) / cols as f64;
+        for col in 0..cols {
+            let cx = socket.x0 + 0.45 + pitch * (col as f64 + 0.5);
+            trace(g, 0.28);
+            g.set_line_width(2.4);
+            g.move_to(cx, 101.0);
+            g.line_to(cx, 94.0);
+            g.line_to(cx - 8.0, 86.0);
+            g.line_to(204.0, 86.0);
+            let _ = g.stroke();
+            for cy in [101.0, 105.5] {
+                hex(g, PAD);
+                circle(g, cx, cy, 1.25);
+                hex(g, "#525d59");
+                circle(g, cx, cy, 0.65);
+            }
+        }
     }
 }
 
@@ -505,40 +614,40 @@ fn make_pcb_front() -> Image {
     base_board(&g, &mut r);
     pours(&g, false);
     mm(&g, false);
-    let gx0 = GPU.cx - GPU.sub / 2.0;
-    let gx1 = GPU.cx + GPU.sub / 2.0;
     let gy1 = GPU.cy + GPU.sub / 2.0;
     let p = |x: f64, y: f64| (x, y, 0.0, 1.0);
-    let px = |x: f64, y: f64| (x, y, 1.0, 0.0);
-    for m in memory() {
-        if m.r && m.x < GPU.cx {
-            traces_to(&g, &[p(m.x + m.w / 2.0, m.y), p(m.x + m.w / 2.0 + 4.0, m.y), p(gx0 - 4.0, m.y + (GPU.cy - m.y) * 0.55), p(gx0, m.y + (GPU.cy - m.y) * 0.55)], 22, 0.42, 0.16);
-        } else if m.r {
-            traces_to(&g, &[p(m.x - m.w / 2.0, m.y), p(m.x - m.w / 2.0 - 4.0, m.y), p(gx1 + 4.0, m.y + (GPU.cy - m.y) * 0.55), p(gx1, m.y + (GPU.cy - m.y) * 0.55)], 22, 0.42, 0.16);
+    for chip in memory() {
+        let _ = g.save();
+        g.translate(chip.x, chip.y);
+        let (reach, shift) = if chip.r {
+            g.scale((GPU.cx - chip.x).signum(), 1.0);
+            ((chip.x - GPU.cx).abs() - GPU.sub / 2.0, (GPU.cy - chip.y) * 0.5)
         } else {
-            traces_to(&g, &[px(m.x, m.y - m.h / 2.0), px(m.x, m.y - m.h / 2.0 - 3.0), px(m.x + (GPU.cx - m.x) * 0.5, gy1 + 2.0), px(m.x + (GPU.cx - m.x) * 0.5, gy1)], 22, 0.36, 0.16);
+            g.rotate(-PI / 2.0);
+            (chip.y - gy1, (GPU.cx - chip.x) * 0.5)
+        };
+        for (offset, count) in [(-3.0, 8), (0.0, 2), (3.0, 8)] {
+            let elbow = (6.0 + reach - shift.abs()) / 2.0;
+            let wires = [p(5.5, offset), p(elbow, offset), p(elbow + shift.abs(), offset + shift), p(reach + 0.5, offset + shift)];
+            traces_to(&g, &wires, count, 0.46, if count == 2 { 0.24 } else { 0.18 });
         }
+        let _ = g.restore();
     }
-    for i in 0..16 {
-        let fx = 66.8 + i as f64 * 4.2;
-        let tx = GPU.cx - 15.0 + i as f64 * 2.0;
-        traces_to(&g, &[px(fx, -1.0), px(fx, 11.0), px(fx, 15.0), px(tx + (fx - tx) * 0.2, 26.0), px(tx, GPU.cy - GPU.sub / 2.0)], 2, 0.34, 0.14);
-    }
+    express_bus(&g, false);
     for (k, pt) in PORTS.iter().enumerate() {
         let y = (pt.y0 + pt.y1) / 2.0;
-        let yk = 104.0 - k as f64 * 2.4;
-        traces_to(&g, &[p(15.0, y), p(24.0, y), p(30.0, yk), p(60.0, yk), p(GPU.cx - 24.0, yk), p(GPU.cx - 18.0, gy1)], 4, 0.3, 0.13);
+        let shift = (GPU.cy - y) * 0.25;
+        let end = 56.0 + (k % 2) as f64 * 2.0;
+        for pair in [-2.25, -0.75, 0.75, 2.25] {
+            let start = y + pair;
+            let dest = start + shift;
+            traces_to(&g, &[p(13.5, start), p(20.0, start), p(20.0 + shift.abs(), dest), p(end, dest)], 2, 0.45, 0.2);
+            via(&g, end, dest - 0.37);
+            via(&g, end, dest + 0.37);
+        }
     }
-    trace(&g, 0.35);
-    g.set_line_width(3.2);
-    for ch in chokes().iter().take(8) {
-        g.move_to(ch.0 - 6.0, ch.1);
-        g.line_to(162.0, ch.1 + (GPU.cy - ch.1) * 0.25);
-        let _ = g.stroke();
-    }
-    vias(&g, &mut r, 160.0, 4.0, 262.0, 108.0, 420);
-    vias(&g, &mut r, 4.0, 4.0, 160.0, 108.0, 520);
-    vias(&g, &mut r, GPU.cx - 24.0, GPU.cy - 24.0, GPU.cx + 24.0, GPU.cy + 24.0, 220);
+    phase_planes(&g, false);
+    stitching(&g);
     hex(&g, PAD);
     for q in small_parts() {
         if q.w > q.h {
@@ -567,13 +676,29 @@ fn make_pcb_front() -> Image {
     text(&g, "U1", GPU.cx - GPU.sub / 2.0 - 0.6, GPU.cy - GPU.sub / 2.0 - 2.2, 2.2, 0.0, None, SANS, true, false, 0.0);
     for m in memory() {
         corners(&g, m.x, m.y, m.w + 1.2, m.h + 1.2, 1.8);
+        circle(&g, m.x - m.w / 2.0 - 0.9, m.y + m.h / 2.0 + 0.9, 0.38);
         let (tx, ty) = if m.r { (m.x + if m.x < GPU.cx { -m.w / 2.0 - 2.6 } else { m.w / 2.0 + 2.6 }, m.y) } else { (m.x, m.y + m.h / 2.0 + 1.9) };
         text(&g, &format!("M{}", m.n), tx, ty, 1.7, 0.5, None, SANS, true, false, 0.0);
     }
     for ch in chokes() {
         silk_rect(&g, ch.0, ch.1, 11.2, 10.4, false);
-        text(&g, &ch.2, ch.0 + if ch.0 > 100.0 { 7.6 } else { -7.4 }, ch.1 + 4.3, 1.5, 0.5, None, SANS, true, false, 0.0);
+        text(&g, &ch.2, ch.0 + 7.8, ch.1 + 4.1, 1.75, 0.5, None, MONO, true, false, 0.0);
     }
+    for (index, (cx, cy)) in powerstages().into_iter().enumerate() {
+        silk_rect(&g, cx, cy, 6.6, 6.6, true);
+        text(&g, &format!("Q{}", index + 1), cx + 4.8, cy, 1.75, 0.5, None, MONO, true, false, -PI / 2.0);
+    }
+    for (cx, cy, net) in TEST_PADS {
+        silk(&g);
+        g.set_line_width(0.18);
+        g.arc(cx, cy, 1.55, 0.0, TAU);
+        let _ = g.stroke();
+        hex(&g, GOLD);
+        circle(&g, cx, cy, 1.1);
+        text(&g, net, cx, cy - 3.0, 1.65, 0.5, None, MONO, true, false, 0.0);
+    }
+    text(&g, "VCORE  1-8", 181.0, 104.5, 2.0, 0.5, None, MONO, true, false, 0.0);
+    text(&g, "VDDQ  9-10", 40.0, 102.0, 2.0, 0.5, None, MONO, true, false, 0.0);
     for c in caps() {
         silk(&g);
         g.set_line_width(0.16);
@@ -620,32 +745,61 @@ fn make_pcb_back() -> Image {
     base_board(&g, &mut r);
     pours(&g, true);
     mm(&g, true);
-    trace(&g, 0.55);
-    g.set_line_width(0.16);
-    for _ in 0..46 {
-        let x = 20.0 + r.next() * 230.0;
-        let y = 6.0 + r.next() * 98.0;
-        let len = 10.0 + r.next() * 40.0;
-        let dx = if r.next() < 0.5 { 1.0 } else { -1.0 };
-        let dy = if r.next() < 0.5 { 1.0 } else { -1.0 };
-        let n = 3 + (r.next() * 6.0) as usize;
-        for k in 0..n {
-            let o = k as f64 * 0.5;
-            g.move_to(x, y + o);
-            g.line_to(x + dx * len * 0.6, y + o);
-            g.line_to(x + dx * len * 0.6 + dy * 6.0, y + o + dy * 6.0);
-            g.line_to(x + dx * len, y + o + dy * 6.0);
+    phase_planes(&g, true);
+    express_bus(&g, true);
+    stitching(&g);
+    for chip in memory() {
+        let _ = g.save();
+        g.translate(chip.x, chip.y);
+        let (shift, end) = if chip.r {
+            g.scale((GPU.cx - chip.x).signum(), 1.0);
+            ((GPU.cy - chip.y) * 0.5, 22.0)
+        } else {
+            g.rotate(-PI / 2.0);
+            ((GPU.cx - chip.x) * 0.5, 17.5)
+        };
+        let axis = |cx, cy| (cx, cy, 0.0, 1.0);
+        traces_to(&g, &[axis(4.6, 0.0), axis(7.0, 0.0), axis(7.0 + shift.abs(), shift), axis(end, shift)], 10, 1.05, 0.19);
+        let _ = g.restore();
+    }
+    for port in &PORTS {
+        let center = (port.y0 + port.y1) / 2.0;
+        for side in [-1.0, 1.0] {
+            for cx in [3.0, 11.0] {
+                let cy = center + side * ((port.y1 - port.y0) * 0.5 - 1.2);
+                hex(&g, PAD);
+                circle(&g, cx, cy, 0.95);
+                hex(&g, MASK);
+                fill_rect(&g, cx - 0.55, cy - 0.24, 1.1, 0.48);
+            }
+        }
+        for index in 0..8 {
+            let cy = center + (f64::from(index) - 3.5) * 0.9;
+            let shift = (GPU.cy - cy) * 0.35;
+            trace(&g, 0.52);
+            g.set_line_width(0.18);
+            g.move_to(13.0, cy);
+            g.line_to(28.0, cy);
+            g.line_to(28.0 + shift.abs(), cy + shift);
+            g.line_to(57.0, cy + shift);
             let _ = g.stroke();
+            via(&g, 13.0, cy);
+            via(&g, 57.0, cy + shift);
         }
     }
-    for i in 0..16 {
-        let fx = 66.8 + i as f64 * 4.2;
-        g.move_to(fx, -1.0);
-        g.line_to(fx, 10.0);
-        let _ = g.stroke();
+    for header in &HEADERS {
+        for offset in [-2.7, -0.9, 0.9, 2.7] {
+            hex(&g, PAD);
+            circle(&g, header.x + offset, header.y, 0.64);
+            hex(&g, MASK);
+            circle(&g, header.x + offset, header.y, 0.31);
+        }
+        text(&g, header.reference, header.x - 5.0, header.y, 1.6, 0.0, None, MONO, true, true, 0.0);
     }
-    vias(&g, &mut r, 4.0, 4.0, 262.0, 108.0, 1300);
-    vias(&g, &mut r, GPU.cx - 22.0, GPU.cy - 22.0, GPU.cx + 22.0, GPU.cy + 22.0, 380);
+    for cap in back_caps() {
+        via(&g, cap.x - 0.68, cap.y + 0.96);
+        via(&g, cap.x + 0.68, cap.y - 0.96);
+    }
     hex(&g, PAD);
     for q in back_caps() {
         fill_rect(&g, q.x - q.w / 2.0 - 0.15, q.y - q.h / 2.0 - 0.1, q.w * 0.36, q.h + 0.2);
@@ -665,10 +819,10 @@ fn make_pcb_back() -> Image {
         bx += w + 0.25 + r.next() * 0.6;
     }
     text(&g, "AR-2080-8G", 221.0, 76.3, 2.0, 0.5, Some("#1b1c1e"), MONO, true, true, 0.0);
-    text(&g, "S/N 0000-0000-0001", 221.0, 73.6, 1.6, 0.5, Some("#3b3c3e"), MONO, false, true, 0.0);
+    text(&g, "PCB REV A", 221.0, 73.6, 1.6, 0.5, Some("#3b3c3e"), MONO, false, true, 0.0);
     text(&g, "AR-2080 · REV A", 60.0, 56.0, 2.4, 0.5, None, SANS, true, true, 0.0);
     for (k, pw) in POWER.iter().enumerate() {
-        text(&g, if k == 1 { "+12V 6P" } else { "+12V 8P" }, (pw.x0 + pw.x1) / 2.0, 104.0, 1.6, 0.5, None, SANS, true, true, 0.0);
+        text(&g, if k == 1 { "+12V 6P" } else { "+12V 8P" }, (pw.x0 + pw.x1) / 2.0, 97.5, 1.6, 0.5, None, SANS, true, true, 0.0);
     }
     rgba(&g, 226.0, 232.0, 226.0, 0.22);
     g.set_line_width(0.18);
@@ -727,7 +881,7 @@ fn make_backplate() -> Image {
     let mut r = Rng::new(55);
     for _ in 0..9000 {
         let v = if r.next() < 0.5 { 0.0 } else { 255.0 };
-        let a = 0.02 + r.next() * 0.035;
+        let a = 0.04 + r.next() * 0.08;
         rgba(&g, v, v, v, a);
         let (x, y, l) = (r.next() * w, r.next() * h, 20.0 + r.next() * 120.0);
         fill_rect(&g, x, y, l, 1.0);
@@ -772,12 +926,12 @@ fn make_backplate() -> Image {
 /// Kjøleribben på avstand: én periode (lamell + mellomrom), gjentatt.
 fn make_fin_stripe(fill: f64) -> Image {
     let (s, g) = surface(64, 8);
-    hex(&g, "#26292d");
+    hex(&g, "#161b20");
     fill_rect(&g, 0.0, 0.0, 64.0, 8.0);
     let w = (64.0 * fill).round().max(2.0);
-    hex(&g, "#dfe3e8");
+    hex(&g, "#bbc4cc");
     fill_rect(&g, 0.0, 0.0, w, 8.0);
-    hex(&g, "#9ea4ab");
+    hex(&g, "#edf1f5");
     fill_rect(&g, w, 0.0, 2.0, 8.0);
     finish(Tex::FinStripe, s, g, true)
 }
