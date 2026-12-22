@@ -1,4 +1,12 @@
 
+### 22. desember 2026 – README etter 1.8.0 (Claude Code, Opus 5.6)
+
+Bare dokumentasjon. README har fått ny innledning, egen meny for funksjonene og korte avsnitt med ett hovedbilde hver. PC-visning og Kretskort har bilderuter med forklaring, og resten av bildene ligger i to grupper som kan åpnes. Forbehold om illustrerte modeller, anslag, NVIDIA og Palit er beholdt.
+
+Ni nye bilder: hele PC-en og strømveien til GPU-kjernen (begge temaer), kondensatoren C120 i kort og koblingsskjema (begge temaer), byggetrinn og termisk visning i lyst tema, og Sensorer. De kommer fra de isolerte engelske README-øktene som ble kjørt før utgivelsen av 1.8.0, med simulert maskin, prosesser og historikk. PNG-ene er bare komprimert tapsfritt; pikslene er kontrollert like. Ingen nye økter og ingen kode, versjon eller maskinvare er rørt.
+
+Kontrollerte lokale lenker, ankere, alternativ tekst, at alle 31 bildene er i bruk, og visningen i lyst, mørkt og smalt vindu.
+
 ## 2026-11-07 · Appikon og varianter (ikonagenten)
 
 - Nytt appikon «Vifte i måler»: skjermkortvifte i en måleskala med PCIe-kontakt, på samme flis som Klipp. Valgt blant fire skisser (vifte, skjermkort, vifte i måler, brikke) og en runde til med antall blad. Håndtegnede utgaver for 16, 24, 32 og 48 px, og symbolsk ikon. Filer i `app/data/icons/`, valg og mål i `ikon.md`.
