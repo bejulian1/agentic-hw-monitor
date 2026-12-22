@@ -8,78 +8,82 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pages/mod.rs:89
+#: crates/rigg/src/pages/mod.rs:90
 msgid "Oversikt"
 msgstr "Översikt"
 
-#: crates/rigg/src/pages/mod.rs:90
+#: crates/rigg/src/pages/mod.rs:91
 msgid "Sensorer"
 msgstr "Sensorer"
 
-#: crates/rigg/src/pages/mod.rs:91
+#: crates/rigg/src/pages/mod.rs:92
 msgid "Grafer"
 msgstr "Grafer"
 
-#: crates/rigg/src/pages/mod.rs:92
+#: crates/rigg/src/pages/mod.rs:93
 msgid "Grafikkort"
 msgstr "Grafikkort"
 
-#: crates/rigg/src/pages/mod.rs:93
+#: crates/rigg/src/pages/mod.rs:94
 msgid "Prosessor"
 msgstr "Processor"
 
-#: crates/rigg/src/pages/mod.rs:94
+#: crates/rigg/src/pages/mod.rs:95
 msgid "Disker"
 msgstr "Diskar"
 
-#: crates/rigg/src/pages/mod.rs:95
+#: crates/rigg/src/pages/mod.rs:96
 msgid "System"
 msgstr "System"
 
-#: crates/rigg/src/pages/mod.rs:96
+#: crates/rigg/src/pages/mod.rs:97
 msgid "Klokker og effekt"
 msgstr "Klockor och effekt"
 
-#: crates/rigg/src/pages/mod.rs:97
+#: crates/rigg/src/pages/mod.rs:98
 msgid "Vifter"
 msgstr "Fläktar"
 
-#: crates/rigg/src/pages/mod.rs:98
+#: crates/rigg/src/pages/mod.rs:99
 msgid "RGB-lys"
 msgstr "RGB-belysning"
 
-#: crates/rigg/src/pages/mod.rs:99
+#: crates/rigg/src/pages/mod.rs:100
 msgid "Oppgaver"
 msgstr "Aktiviteter"
 
-#: crates/rigg/src/pages/mod.rs:102
+#: crates/rigg/src/pages/mod.rs:103
 msgid "Nettverk"
 msgstr "Nätverk"
 
-#: crates/rigg/src/pages/mod.rs:104
+#: crates/rigg/src/pages/mod.rs:105
 msgid "Wattmåler"
 msgstr "Wattmätare"
 
-#: crates/rigg/src/pages/mod.rs:105
+#: crates/rigg/src/pages/mod.rs:106
 msgid "PC-visning"
 msgstr "PC-vy"
 
-#: crates/rigg/src/pages/mod.rs:106
+#: crates/rigg/src/pages/mod.rs:107
 msgid "Skjema"
 msgstr "Schema"
 
-#: crates/rigg/src/pages/mod.rs:115
+#: crates/rigg/src/pages/mod.rs:108
+msgid "Kretskort"
+msgstr "Kretskort"
+
+#: crates/rigg/src/pages/mod.rs:117
 msgid "Overvåking"
 msgstr "Övervakning"
 
-#: crates/rigg/src/pages/mod.rs:116
+#: crates/rigg/src/pages/mod.rs:118
 msgid "Maskinvare"
 msgstr "Maskinvara"
 
-#: crates/rigg/src/pages/mod.rs:117
+#: crates/rigg/src/pages/mod.rs:119
 msgid "Skjermkortstyring"
 msgstr "Grafikkortsstyrning"
 
-#: crates/rigg/src/pages/mod.rs:124
+#: crates/rigg/src/pages/mod.rs:126
 msgid "Skjermkort"
 msgstr "Grafikkort"

@@ -9,10 +9,10 @@
 
 use super::lys_kort::{CardLight, VisualState};
 use super::{Key, Page};
-use crate::lys3d::{self, CardView, STEPS, VIEWS, flat::FlatCard};
+use crate::lys3d::{self, CardView, STEPS, VIEWS, fans, flat::FlatCard, pcbtex::Mask};
 use crate::motion::Level;
 use crate::rgb::{Engine, PreviewTarget};
-use crate::state::App;
+use crate::state::{App, Conn};
 use crate::widgets::locked;
 use crate::widgets::{Panel, Seg, button, class, hbox, label, set_text, tip, vbox};
 use gtk::prelude::*;
@@ -57,6 +57,8 @@ struct Ui {
     readout_dot: gtk::DrawingArea,
     readout_color: Rc<Cell<Option<[u8; 3]>>>,
     readout_label: gtk::Label,
+    mask_seg: Seg,
+    fan_label: gtk::Label,
     caption: gtk::Label,
     keys: gtk::Label,
     loading: gtk::Label,
@@ -83,7 +85,6 @@ struct Lys {
     visible: Cell<bool>,
     ticking: Cell<bool>,
     last_us: Cell<i64>,
-    flat_draw: Cell<i64>,
     quiet: Cell<bool>,
     pinned: Cell<Option<&'static str>>,
     release: RefCell<Option<glib::SourceId>>,
@@ -93,7 +94,23 @@ struct Lys {
 }
 
 thread_local! {
+    /// Merkede testdata for viftefarten i skjermbildeplanene.
+    static TEST_FANS: Cell<Option<[fans::Fan; 2]>> = const { Cell::new(None) };
     static CURRENT: RefCell<std::rc::Weak<Lys>> = const { RefCell::new(std::rc::Weak::new()) };
+}
+
+/// Viftene på det valgte kortet, eller ukjent uten forbindelse til tjenesten.
+pub(crate) fn readings(app: &App) -> [fans::Fan; 2] {
+    if let Some(test) = TEST_FANS.with(Cell::get) {
+        return test;
+    }
+    let live = app.conn.get() == Conn::Connected;
+    fans::readings(if live { app.gpu_sample() } else { None }.as_ref())
+}
+
+/// Fargen kortlyset viser på Lys nå, for kretskortet. Bare visning.
+pub(crate) fn shown_light() -> Option<PreviewTarget> {
+    current().map(|p| p.engine.borrow().target().clone())
 }
 
 fn current() -> Option<Rc<Lys>> {
@@ -102,6 +119,25 @@ fn current() -> Option<Rc<Lys>> {
 
 pub(crate) fn debug_ready() -> bool {
     current().is_some_and(|p| p.mode() == "2d" || p.view.borrow().as_ref().is_some_and(|v| v.ready()))
+}
+
+pub(crate) fn debug_fans(fans: Option<[fans::Fan; 2]>) {
+    TEST_FANS.with(|t| t.set(fans));
+    if let Some(p) = current() {
+        p.sync_fans();
+    }
+}
+
+/// Vinklene til viftehjulene (radianer) og tegningen på RGB-lys, for målingene.
+pub(crate) fn debug_state() -> String {
+    let Some(p) = current() else { return "RGB-lys er ikke åpnet".into() };
+    match p.view.borrow().as_ref() {
+        Some(v) => {
+            let t = v.timing.get();
+            format!("lys 3D vinkel {:.3?}, {} bilder, {:.2} ms i GL, {:.0} ms per bilde", v.spin_angle(), t.frames, t.draw_ms_sum / t.frames.max(1) as f64, v.frame_cost())
+        }
+        None => format!("lys 2D vinkel {:.3?}", p.ui.flat.spin_angle()),
+    }
 }
 
 pub(crate) fn debug_mode(mode: &str) {
@@ -310,6 +346,23 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     readout_box.set_visible(false);
     bar.append(&readout_box);
 
+    let fan_label = label("", &["muted", "sm", "mono"]);
+    fan_label.set_valign(gtk::Align::Center);
+    fan_label.set_tooltip_text(Some(tr!("Viftehjulene følger turtallet som leses fra kortet, men går 48 ganger saktere så bladene kan ses. Uten turtall følger de prosenten.")));
+    bar.append(&fan_label);
+
+    let mask_seg = Seg::new(&[("svart", tr!("Sort")), ("gronn", tr!("Grønt"))], "svart", tr!("Kretskort")).small();
+    let mask_pair = hbox(4, &["pair"]);
+    mask_pair.set_valign(gtk::Align::Center);
+    mask_pair.append(&label(tr!("Kretskort"), &["muted", "sm"]));
+    mask_pair.append(&mask_seg.root);
+    bar.append(&mask_pair);
+    let explore = button(Some("microchip"), Some(tr!("Utforsk kretskortet")), &["flat", "sm"]);
+    tip(&explore, tr!("Kretskortet og skjemaet side om side, med forklaring av hver komponent."), None);
+    let a = app.clone();
+    explore.connect_clicked(move |_| a.go("kretskort"));
+    bar.append(&explore);
+
     prev.body.append(&bar);
 
     let parts_list = vbox(2, &["rgb-parts"]);
@@ -363,6 +416,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         readout_dot,
         readout_color,
         readout_label,
+        mask_seg,
+        fan_label,
         caption,
         keys,
         loading,
@@ -389,7 +444,6 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         visible: Cell::new(false),
         ticking: Cell::new(false),
         last_us: Cell::new(0),
-        flat_draw: Cell::new(0),
         quiet: Cell::new(false),
         pinned: Cell::new(None),
         release: RefCell::new(None),
@@ -407,6 +461,22 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
 impl Lys {
     fn motion(&self) -> Level {
         crate::motion::level(&self.app)
+    }
+
+    /// Viftene slik de er lest nå. Uten forbindelse finnes det ingen fart.
+    fn sync_fans(self: &Rc<Self>) {
+        if !self.visible.get() {
+            return;
+        }
+        let now = readings(&self.app);
+        self.ui.flat.spin_like(now);
+        if let Some(cv) = self.view.borrow().as_ref() {
+            cv.spin_like(now);
+        }
+        set_text(&self.ui.fan_label, &fans::summary(now));
+        if now.iter().any(|f| f.rate() > 0.0) && self.motion() == Level::Full {
+            self.kick();
+        }
     }
 
     fn wire(self: &Rc<Self>) {
@@ -494,15 +564,35 @@ impl Lys {
         });
         let w = Rc::downgrade(self);
         self.app.on_telemetry.connect(move |_| {
-            if let Some(p) = w.upgrade()
-                && p.visible.get()
-                && let Some(f) = p.app.gpu_sample().and_then(|s| s.fan)
-            {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        self.app.on_devices.connect(move |_| {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        self.app.on_conn.connect(move |_| {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        ui.mask_seg.connect(move |v| {
+            if let Some(p) = w.upgrade() {
+                let mask = Mask::from_id(v);
+                locked::update(&p.app, "lys", |s| {
+                    if !s.lys.is_object() {
+                        s.lys = json!({});
+                    }
+                    s.lys["mask"] = json!(mask.id());
+                });
+                p.ui.flat.set_mask(mask);
                 if let Some(cv) = p.view.borrow().as_ref() {
-                    cv.show_fan_speed(f);
-                }
-                if f > 0.0 && p.motion() == Level::Full {
-                    p.kick();
+                    cv.set_mask(mask);
                 }
             }
         });
@@ -619,6 +709,13 @@ impl Lys {
         }
         self.theme_colors();
         self.sync_notes();
+        let mask = Mask::from_id(locked::stored(&self.app).lys["mask"].as_str().unwrap_or(""));
+        self.ui.mask_seg.set(mask.id());
+        self.ui.flat.set_mask(mask);
+        if let Some(cv) = self.view.borrow().as_ref() {
+            cv.set_mask(mask);
+        }
+        self.sync_fans();
         self.kick();
     }
 
@@ -788,9 +885,7 @@ impl Lys {
         let ac = crate::theme::rgba(&self.app, "--stage-focus");
         cv.set_colors(bg, ac);
         cv.set_ambient_enabled(self.ambient_on.get());
-        if let Some(f) = self.app.gpu_sample().and_then(|s| s.fan) {
-            cv.show_fan_speed(f);
-        }
+        cv.spin_like(readings(&self.app));
         cv.set_running(self.visible.get());
         cv.set_lights(&self.engine.borrow());
         *self.view.borrow_mut() = Some(cv);
@@ -841,9 +936,8 @@ impl Lys {
             );
             cv.set_motion(self.motion());
             cv.set_ambient_enabled(self.ambient_on.get());
-            if let Some(f) = self.app.gpu_sample().and_then(|s| s.fan) {
-                cv.show_fan_speed(f);
-            }
+            cv.spin_like(readings(&self.app));
+            cv.set_mask(Mask::from_id(locked::stored(&self.app).lys["mask"].as_str().unwrap_or("")));
             cv.set_lights(&self.engine.borrow());
         }
     }
@@ -985,7 +1079,7 @@ impl Lys {
         }
         let last = self.last_us.replace(now_us);
         let dt = if last > 0 {
-            ((now_us - last) as f64 / 1e6).min(0.1)
+            ((now_us - last) as f64 / 1e6).min(0.5)
         } else {
             1.0 / 60.0
         };
@@ -1025,15 +1119,7 @@ impl Lys {
             if changed {
                 self.ui.flat.set_lights(&self.engine.borrow(), self.ambient_on.get());
             }
-            let fan = self.app.gpu_sample().and_then(|s| s.fan).unwrap_or(0.0);
-            if full && fan > 0.0 {
-                let prev = self.flat_draw.get();
-                if prev == 0 || now_us - prev >= 30_000 {
-                    self.flat_draw.set(now_us);
-                    self.ui.flat.spin(dt as f32, fan);
-                }
-                busy = true;
-            }
+            busy |= self.ui.flat.advance_fans(dt as f32, full, 0.03);
         }
         busy
     }
@@ -1065,7 +1151,7 @@ impl Lys {
         if let Some(part) = selected {
             set_text(&self.ui.keys, &format!("{} · {}", part.title(), part.desc));
         } else {
-            set_text(&self.ui.keys, tr!("Dra: vri · Rull: zoom · Klikk: fest info · 0: tilbakestill"));
+            set_text(&self.ui.keys, tr!("Dra: vri · Høyre knapp: flytt · Rull: zoom · Klikk: fest info · 0: tilbakestill"));
         }
     }
 
@@ -1195,7 +1281,8 @@ impl Lys {
             return;
         };
         set_text(&self.ui.tip_name, &i.title());
-        set_text(&self.ui.tip_desc, i.desc);
+        let desc = i.comp.map_or_else(|| i.desc.to_owned(), |c| crate::board::text::purpose(&crate::board::parts::all()[c]));
+        set_text(&self.ui.tip_desc, &desc);
         self.ui.tip_desc.set_visible(i.zone.is_none());
         self.ui.tip_zone.set_visible(i.zone.is_some());
         set_text(&self.ui.tip_zone, tr!("Kortet har én fysisk lyssone."));

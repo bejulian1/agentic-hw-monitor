@@ -1,0 +1,141 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/board/tours.rs:42
+msgid "Strøm til GPU-kjernen"
+msgstr "Corrente al core della GPU"
+
+#: crates/rigg/src/board/tours.rs:44
+msgid "12 V kommer inn fra strømforsyningen gjennom 8-pin-kontakten."
+msgstr "I 12 V arrivano dall’alimentatore dal connettore a 8 pin."
+
+#: crates/rigg/src/board/tours.rs:45
+msgid "Sikringen er det første strømmen møter."
+msgstr "Il fusibile è la prima cosa che incontra la corrente."
+
+#: crates/rigg/src/board/tours.rs:46
+msgid "Målemotstanden viser hvor mye strøm som går."
+msgstr "La resistenza di misura mostra quanta corrente passa."
+
+#: crates/rigg/src/board/tours.rs:47
+msgid "Store kondensatorer lagrer 12 V nær fasene."
+msgstr "Grandi condensatori accumulano 12 V vicino alle fasi."
+
+#: crates/rigg/src/board/tours.rs:48
+msgid "Fasestyringen gir hvert MOSFET-trinn sin tur."
+msgstr "Il controller delle fasi dà il turno a ogni stadio MOSFET."
+
+#: crates/rigg/src/board/tours.rs:51
+msgid "MOSFET-trinnet hakker 12 V opp i korte pulser. Her følger vi fase 4 av 8."
+msgstr "Lo stadio MOSFET spezza i 12 V in brevi impulsi. Qui seguiamo la fase 4 di 8."
+
+#: crates/rigg/src/board/tours.rs:58
+msgid "Spolen glatter pulsene til rundt 1 V med høy strøm."
+msgstr "L’induttanza livella gli impulsi a circa 1 V con molta corrente."
+
+#: crates/rigg/src/board/tours.rs:59
+msgid "Utgangskondensatoren tar unna de raske svingningene."
+msgstr "Il condensatore di uscita assorbe le oscillazioni rapide."
+
+#: crates/rigg/src/board/tours.rs:60
+msgid "Alle åtte fasene møtes i en kobberflate inne i kortet og ender i GPU-en."
+msgstr "Le otto fasi si uniscono in un piano di rame dentro la scheda e finiscono nella GPU."
+
+#: crates/rigg/src/board/tours.rs:65
+msgid "Strøm til minnet"
+msgstr "Corrente alla memoria"
+
+#: crates/rigg/src/board/tours.rs:67
+msgid "Hovedkortet gir 12 V gjennom de første kontaktene i PCIe-sporet."
+msgstr "La scheda madre fornisce 12 V dai primi contatti dello slot PCIe."
+
+#: crates/rigg/src/board/tours.rs:68
+msgid "Denne inngangen har også en egen sikring."
+msgstr "Anche questo ingresso ha il suo fusibile."
+
+#: crates/rigg/src/board/tours.rs:69
+msgid "Strømmen måles her, slik at sporet ikke belastes for hardt."
+msgstr "Qui si misura la corrente, per non sovraccaricare lo slot."
+
+#: crates/rigg/src/board/tours.rs:70
+msgid "Minnet har sin egen fasestyring med to faser."
+msgstr "La memoria ha un proprio controller con due fasi."
+
+#: crates/rigg/src/board/tours.rs:71
+msgid "Fase 9 slår 12 V av og på."
+msgstr "La fase 9 commuta i 12 V."
+
+#: crates/rigg/src/board/tours.rs:72
+msgid "Spolen glatter strømmen til omtrent 1,35 V."
+msgstr "L’induttanza regolarizza la corrente a circa 1,35 V."
+
+#: crates/rigg/src/board/tours.rs:73
+msgid "Kondensatoren holder spenningen jevn."
+msgstr "Il condensatore mantiene stabile la tensione."
+
+#: crates/rigg/src/board/tours.rs:74
+msgid "Spenningen fordeles til de åtte minnebrikkene."
+msgstr "La tensione viene distribuita agli otto chip di memoria."
+
+#: crates/rigg/src/board/tours.rs:79
+msgid "Fra spill til skjerm"
+msgstr "Dal gioco allo schermo"
+
+#: crates/rigg/src/board/tours.rs:81
+msgid "Prosessoren sender tegneordrer og data over PCIe."
+msgstr "Il processore invia comandi di disegno e dati su PCIe."
+
+#: crates/rigg/src/board/tours.rs:84
+msgid "Hver datalinje går gjennom små kondensatorer som bare slipper signalet videre."
+msgstr "Ogni linea dati attraversa piccoli condensatori che lasciano passare solo il segnale."
+
+#: crates/rigg/src/board/tours.rs:92
+msgid "GPU-en regner ut hvert bilde."
+msgstr "La GPU calcola ogni immagine."
+
+#: crates/rigg/src/board/tours.rs:98
+msgid "Teksturer og ferdige bilder ligger i minnet. Lederne er tilpasset i lengde."
+msgstr "Texture e immagini finite stanno nella memoria. Le piste hanno lunghezze pareggiate."
+
+#: crates/rigg/src/board/tours.rs:99
+msgid "Det ferdige bildet går ut til skjermen gjennom DisplayPort."
+msgstr "L’immagine finita esce verso lo schermo dalla DisplayPort."
+
+#: crates/rigg/src/board/tours.rs:104
+msgid "Slik går viften"
+msgstr "Come gira la ventola"
+
+#: crates/rigg/src/board/tours.rs:106
+msgid "GPU-en setter ønsket fart med et pulset signal på viftekontakten."
+msgstr "La GPU imposta la velocità con un segnale a impulsi sul connettore della ventola."
+
+#: crates/rigg/src/board/tours.rs:107
+msgid "Fire ledninger går opp til motoren i midten av viften."
+msgstr "Quattro fili salgono al motore al centro della ventola."
+
+#: crates/rigg/src/board/tours.rs:108
+msgid "Driveren sender strøm til to av de tre fasene om gangen."
+msgstr "Il driver alimenta due delle tre fasi alla volta."
+
+#: crates/rigg/src/board/tours.rs:109
+msgid "Viklingen blir magnetisk og drar i rotoren."
+msgstr "L’avvolgimento si magnetizza e tira il rotore."
+
+#: crates/rigg/src/board/tours.rs:110
+msgid "Magnetringen følger feltet rundt."
+msgstr "L’anello magnetico segue il campo che ruota."
+
+#: crates/rigg/src/board/tours.rs:111
+msgid "Hall-sensoren melder posisjonen tilbake. Turtallet du ser i appen, telles slik."
+msgstr "Il sensore Hall comunica la posizione. Così si contano i giri che vedi nell’app."
+
+#: crates/rigg/src/board/tours.rs:112
+msgid "Rotoren og bladene flytter luft gjennom kjøleribben."
+msgstr "Il rotore e le pale spingono l’aria attraverso il dissipatore."

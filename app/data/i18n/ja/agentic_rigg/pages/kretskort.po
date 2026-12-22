@@ -1,0 +1,259 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Kretskort"
+msgstr "基板"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Viftemotor"
+msgstr "ファンモーター"
+
+#: crates/rigg/src/pages/kretskort.rs:202 crates/rigg/src/pages/kretskort.rs:204
+msgid "Modell"
+msgstr "モデル"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Begge"
+msgstr "両方"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Skjema"
+msgstr "回路図"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Visning"
+msgstr "表示"
+
+#: crates/rigg/src/pages/kretskort.rs:205
+msgid "Vis"
+msgstr "表示"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "2D"
+msgstr "2D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "Tegnemåte"
+msgstr "描画方法"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Forside"
+msgstr "表面"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Bakside"
+msgstr "裏面"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Side"
+msgstr "面"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Sort"
+msgstr "黒"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Grønt"
+msgstr "緑"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Farge på kretskortet"
+msgstr "基板の色"
+
+#: crates/rigg/src/pages/kretskort.rs:213 crates/rigg/src/pages/kretskort.rs:214
+msgid "Rotor"
+msgstr "ローター"
+
+#: crates/rigg/src/pages/kretskort.rs:221 crates/rigg/src/pages/kretskort.rs:222
+msgid "Skill delene"
+msgstr "部品を展開"
+
+#: crates/rigg/src/pages/kretskort.rs:224 crates/rigg/src/pages/kretskort.rs:225
+msgid "Lys fra kortet"
+msgstr "カードの光"
+
+#: crates/rigg/src/pages/kretskort.rs:235
+msgid "Kretskortet"
+msgstr "基板"
+
+#: crates/rigg/src/pages/kretskort.rs:244
+msgid "Tegner kretskortet …"
+msgstr "基板を描画しています…"
+
+#: crates/rigg/src/pages/kretskort.rs:255
+msgid "Prinsippskjema for skjermkortet"
+msgstr "グラフィックスカードの原理回路図"
+
+#: crates/rigg/src/pages/kretskort.rs:270
+msgid "Søk: spole, Q4, +12V …"
+msgstr "検索: チョーク、Q4、+12V …"
+
+#: crates/rigg/src/pages/kretskort.rs:271
+msgid "Søk etter komponent"
+msgstr "部品を検索"
+
+#: crates/rigg/src/pages/kretskort.rs:280
+msgid "Illustrert modell og prinsippskjema. Plassering, verdier og ledere er typiske, ikke målt på kortet ditt."
+msgstr "イメージモデルと原理回路図です。配置、値、配線は一般的なもので、お使いのカードの実測ではありません。"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom ut"
+msgstr "縮小"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom inn"
+msgstr "拡大"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Vis alt"
+msgstr "全体を表示"
+
+#: crates/rigg/src/pages/kretskort.rs:765
+msgid "Prinsippskjema · ikke målt · klikk en blokk, et symbol eller en ledning"
+msgstr "原理回路図 · 実測ではありません · ブロック、記号、配線をクリック"
+
+#: crates/rigg/src/pages/kretskort.rs:766
+msgid "Illustrert modell · dra for å vri, høyre knapp flytter, rull for å zoome"
+msgstr "イメージモデル · ドラッグで回転、右ボタンで移動、スクロールでズーム"
+
+#: crates/rigg/src/pages/kretskort.rs:767
+msgid "Illustrert modell · dra for å flytte, rull for å zoome"
+msgstr "イメージモデル · ドラッグで移動、スクロールでズーム"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "Kretskortet vises i 2D"
+msgstr "基板を 2D で表示しています"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "3D kunne ikke tegnes med grafikken her."
+msgstr "このグラフィックスでは 3D を描画できませんでした。"
+
+#: crates/rigg/src/pages/kretskort.rs:959
+msgid "Vifte 1: ingen data"
+msgstr "ファン 1: データなし"
+
+#: crates/rigg/src/pages/kretskort.rs:960
+msgid "Vifte 1: {fart} (illustrert fart)"
+msgstr "ファン 1: {fart} (速さはイメージ)"
+
+#: crates/rigg/src/pages/kretskort.rs:961
+msgid "Vifte 1: {fart}"
+msgstr "ファン 1: {fart}"
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Fargen er den som vises på RGB-lys. Her endres ingenting på kortet."
+msgstr "色は RGBライティングに表示されているものです。ここではカードを何も変更しません。"
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Åpne RGB-lys først, så brukes fargen derfra."
+msgstr "先に RGBライティングを開くと、その色が使われます。"
+
+#: crates/rigg/src/pages/kretskort.rs:1069
+msgid "Ingen treff. Prøv en type, en referanse som L3, eller et nett som VCORE."
+msgstr "見つかりません。種類、L3 のような部品番号、VCORE のようなネットを試してください。"
+
+#: crates/rigg/src/pages/kretskort.rs:1072
+msgid "{n} treff"
+msgid_plural "{n} treff"
+msgstr[0] "{n} 件"
+
+#: crates/rigg/src/pages/kretskort.rs:1079
+msgid "Skriv mer for å snevre inn."
+msgstr "さらに入力すると絞り込めます。"
+
+#: crates/rigg/src/pages/kretskort.rs:1084
+msgid "Utforsk skjermkortet"
+msgstr "グラフィックスカードを探る"
+
+#: crates/rigg/src/pages/kretskort.rs:1085
+msgid "Klikk en komponent på kretskortet eller i skjemaet. Den samme delen vises begge steder, med forklaring her."
+msgstr "基板か回路図の部品をクリックしてください。同じ部品が両方に表示され、ここに説明が出ます。"
+
+#: crates/rigg/src/pages/kretskort.rs:1086
+msgid "Følg veien"
+msgstr "経路をたどる"
+
+#: crates/rigg/src/pages/kretskort.rs:1103
+msgid "Finn en komponent"
+msgstr "部品を探す"
+
+#: crates/rigg/src/pages/kretskort.rs:1106
+msgid "I viftemotoren"
+msgstr "ファンモーター内"
+
+#: crates/rigg/src/pages/kretskort.rs:1125
+msgid "Fargene"
+msgstr "色の意味"
+
+#: crates/rigg/src/pages/kretskort.rs:1140
+msgid "Koblet til"
+msgstr "接続先"
+
+#: crates/rigg/src/pages/kretskort.rs:1160 crates/rigg/src/pages/kretskort.rs:1250
+msgid "+ {n} til"
+msgstr "ほか {n} 個"
+
+#: crates/rigg/src/pages/kretskort.rs:1176
+msgid "{nr} av {antall}"
+msgstr "{nr}/{antall}"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Forrige av samme type"
+msgstr "同じ種類の前の部品"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Neste av samme type"
+msgstr "同じ種類の次の部品"
+
+#: crates/rigg/src/pages/kretskort.rs:1194
+msgid "Typisk verdi: {verdi}"
+msgstr "一般的な値: {verdi}"
+
+#: crates/rigg/src/pages/kretskort.rs:1197 crates/rigg/src/pages/kretskort.rs:1317
+msgid "Slik kjenner du den igjen"
+msgstr "見分け方"
+
+#: crates/rigg/src/pages/kretskort.rs:1200
+msgid "Sitter på baksiden av kortet."
+msgstr "カードの裏面にあります。"
+
+#: crates/rigg/src/pages/kretskort.rs:1204
+msgid "Skjemaet tegner {id} for alle delene med samme oppgave."
+msgstr "回路図では、同じ役割の部品をまとめて {id} で表しています。"
+
+#: crates/rigg/src/pages/kretskort.rs:1210 crates/rigg/src/pages/kretskort.rs:1211
+msgid "Lukk"
+msgstr "閉じる"
+
+#: crates/rigg/src/pages/kretskort.rs:1240
+msgid "{n} del er koblet til dette nettet."
+msgid_plural "{n} deler er koblet til dette nettet."
+msgstr[0] "このネットには {n} 個の部品がつながっています。"
+
+#: crates/rigg/src/pages/kretskort.rs:1242
+msgid "Jord er den felles returveien. Nesten alle delene er koblet til den gjennom hele kobberlag i kortet."
+msgstr "グランドは共通の戻り道です。ほとんどの部品が、カード内の銅の層全体を通じてつながっています。"
+
+#: crates/rigg/src/pages/kretskort.rs:1266
+msgid "Forrige"
+msgstr "前へ"
+
+#: crates/rigg/src/pages/kretskort.rs:1268
+msgid "Neste"
+msgstr "次へ"
+
+#: crates/rigg/src/pages/kretskort.rs:1279
+msgid "Steg {nr} av {antall}"
+msgstr "ステップ {nr}/{antall}"

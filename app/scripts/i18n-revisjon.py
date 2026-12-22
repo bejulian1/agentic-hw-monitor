@@ -145,6 +145,7 @@ ALLOWLIST_EXACT: dict[tuple[str, str], str] = {
     ("crates/rigg/src/pages/grafer.rs", "grafer.pause"): "Intern nøkkel for engangstips",
     ("crates/rigg/src/pages/grafer.rs", "grafer.markor"): "Intern nøkkel for engangstips",
     ("crates/rigg/src/pages/grafikkort.rs", "uuid"): "Intern rad-ID",
+    ("crates/rigg/src/pages/kretskort.rs", "velg="): "Kommando i skjermbildeplanen (utvikling)",
     ("crates/rigg/src/pages/oppgaver.rs", "CPU ↓"): "Teknisk kolonneoverskrift (forkortelse + pil)",
     ("crates/rigg/src/pages/oppgaver.rs", "{} · PID {}"): "Prosessnavn og numerisk prosess-ID",
     ("crates/rigg/src/pages/oversikt.rs", "sensorer?vis=net/rx"): "Intern navigasjonsrute",

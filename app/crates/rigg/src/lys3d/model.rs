@@ -38,7 +38,7 @@ pub fn layer_index(id: &str) -> usize {
 pub type GroupDef = (&'static str, fn() -> &'static str, fn() -> &'static str, Option<&'static str>);
 
 /// Delene som kan pekes på: id, navn, kort beskrivelse og sone (én fysisk lyssone).
-pub const GROUPS: [GroupDef; 28] = [
+pub const GROUPS: [GroupDef; 35] = [
     ("shroud", || tr!("Deksel"), || tr!("Plast, med lyslist og to lysringer"), None),
     ("bar", || tr!("Lyslist"), || tr!("Del av kortets ene fysiske lyssone"), Some("card")),
     ("ring1", || tr!("Lysring, vifte 1"), || tr!("Del av kortets ene fysiske lyssone"), Some("card")),
@@ -57,7 +57,7 @@ pub const GROUPS: [GroupDef; 28] = [
     ("chokes", || tr!("Spoler"), || tr!("Strømfaser: 8 for kjernen, 2 for minnet"), None),
     ("stages", || tr!("Effekttrinn"), || tr!("Én MOSFET-pakke per fase"), None),
     ("caps", || tr!("Polymerkondensatorer"), || tr!("Glatter spenningen fra fasene"), None),
-    ("smd", || tr!("Små komponenter"), || tr!("Kondensatorer og motstander (0402 og 0603)"), None),
+    ("smd", || tr!("Små komponenter"), || tr!("Kondensatorer og motstander (0402 til 0805)"), None),
     ("ics", || tr!("Kontrollere"), || tr!("Spenningsregulering, BIOS og lys"), None),
     ("pcie", || tr!("PCIe x16-kontakt"), || tr!("Gullbelagte kontakter, 82 per side"), None),
     ("power", || tr!("Strømkontakter"), || tr!("8-pin og 6-pin, 12 V"), None),
@@ -67,6 +67,13 @@ pub const GROUPS: [GroupDef; 28] = [
     ("backcaps", || tr!("Kondensatorer bak GPU-en"), || tr!("Keramiske (MLCC)"), None),
     ("bracket", || tr!("Brakett"), || tr!("Stål, to spor"), None),
     ("backplate", || tr!("Bakplate"), || tr!("Aluminium, med vindu bak GPU-en"), None),
+    ("inline", || tr!("Sikringer og målemotstander"), || tr!("I hver 12 V-inngang"), None),
+    ("m-rotor", || tr!("Rotor"), || tr!("Viftehjulet, med ankerkoppen i stål"), None),
+    ("m-magnet", || tr!("Magnetring"), || tr!("Permanentmagnet med vekslende poler"), None),
+    ("m-coils", || tr!("Viklinger"), || tr!("Seks spoler i kobbertråd, to per fase"), None),
+    ("m-stator", || tr!("Stator"), || tr!("Kjerne av laminert stål med seks poler"), None),
+    ("m-pcb", || tr!("Driverkort"), || tr!("Styrer strømmen i de tre fasene"), None),
+    ("m-base", || tr!("Motorfeste og lager"), || tr!("Holder akselen og statoren"), None),
 ];
 
 pub fn group_index(id: &str) -> usize {
@@ -122,6 +129,10 @@ pub struct Card {
     pub fan_light: [[f32; 3]; 2],
     pub fan_centers: [[f32; 2]; 2],
     pub center: [f32; 3],
+    /// Hvor langt lagene skilles, i forhold til `LAYERS`.
+    pub spread: f32,
+    /// Viftemotoren: ingen lysdioder og ikke noe gulv.
+    pub motor: bool,
 }
 
 struct Opts {
@@ -162,9 +173,9 @@ pub fn build() -> Card {
     let nocast = || Opts { cast: false, ..Opts::default() };
 
     // ---- Materialer ----
-    let pcb_front = mt(Tex::PcbFront, 0.34, 0.08);
-    let pcb_back = mt(Tex::PcbBack, 0.34, 0.08);
-    let pcb_edge = m("#3d4934", 0.8, 0.0);
+    let pcb_front = mt(Tex::PcbFront, 0.34, 0.0);
+    let pcb_back = mt(Tex::PcbBack, 0.34, 0.0);
+    let pcb_edge = m("#4a4733", 0.8, 0.0);
     let gold = m("#e4ae52", 0.3, 0.76);
     let tin = m("#c9cbcd", 0.35, 1.0);
     let mem_m = mt(Tex::Atlas, 0.55, 0.0);
@@ -173,11 +184,12 @@ pub fn build() -> Card {
     let choke = mt(Tex::Atlas, 0.5, 0.3);
     let ps_m = mt(Tex::Atlas, 0.5, 0.0);
     let cap_m = mt(Tex::Atlas, 0.32, 0.76);
-    let ic_m = mt(Tex::Atlas, 0.5, 0.0);
+    let ic_m = mt(Tex::Atlas, 0.42, 0.0);
     let hdr_m = m("#d0cdc3", 0.64, 0.0);
     let hub_m = mt(Tex::Atlas, 0.5, 0.0);
     let bga = m("#08090a", 0.9, 0.0);
-    let smd_cap = m("#9d8460", 0.6, 0.0);
+    let solder = m("#b9bcc0", 0.28, 1.0);
+    let smd_cap = m("#8c7049", 0.5, 0.0);
     let smd_res = m("#141415", 0.5, 0.0);
     let plastic = m("#141518", 0.55, 0.0);
     let hole = m("#040404", 1.0, 0.0);
@@ -301,8 +313,15 @@ pub fn build() -> Card {
     });
     part("chokes", "kretskort", tin, o(), &mut |b| {
         for c in chokes() {
-            b.boxs([c.0 - 5.55, c.1, 0.9], [0.5, 6.4, 1.8]);
-            b.boxs([c.0 + 5.55, c.1, 0.9], [0.5, 6.4, 1.8]);
+            b.boxs([c.0 - 5.42, c.1, 1.1], [0.3, 6.4, 2.2]);
+            b.boxs([c.0 + 5.42, c.1, 1.1], [0.3, 6.4, 2.2]);
+        }
+    });
+    part("chokes", "kretskort", solder, nocast(), &mut |b| {
+        for c in chokes() {
+            for side in [-1.0, 1.0] {
+                b.fillet([c.0 + side * 5.56, c.1, 0.0], [side, 0.0], 6.6, 0.48, 0.95, 1.0);
+            }
         }
     });
     part("stages", "kretskort", ps_m, ou(atlas_point("ps")), &mut |b| {
@@ -315,6 +334,7 @@ pub fn build() -> Card {
             for side in [-2.62, 2.62] {
                 for index in 0..8 {
                     b.boxs([cx + side, cy + (f64::from(index) - 3.5) * 0.67, 0.15], [0.46, 0.34, 0.3]);
+                    b.fillet([cx + side * 1.088, cy + (f64::from(index) - 3.5) * 0.67, 0.0], [side.signum(), 0.0], 0.34, 0.3, 0.24, 1.0);
                 }
             }
         }
@@ -335,9 +355,65 @@ pub fn build() -> Card {
             b.boxs([c.0, c.1, 0.22], [6.6, 6.6, 0.44]);
         }
     });
-    part("ics", "kretskort", ic_m, ou(atlas_point("ic")), &mut |b| {
-        for i in &ICS {
-            b.bx([i.x, i.y, 0.45], [i.w, i.h, 0.9], BoxUv { pz: Some(atlas_uv("ic", 6.0)), skip: &[] });
+    part("ics", "kretskort", ic_m, ou(atlas_point("ic0")), &mut |b| {
+        for (i, ic) in ICS.iter().enumerate() {
+            b.rounded_box([ic.x, ic.y, 0.49], [ic.w, ic.h, 0.9], 0.12, 1, Some(atlas_uv(&format!("ic{i}"), 3.0)));
+        }
+        let (x, y, s) = AUX_COIL;
+        b.rounded_box([x, y, 1.2], [s, s, 2.3], 0.45, 2, Some(atlas_uv("aux", 3.0)));
+    });
+    part("ics", "kretskort", tin, nocast(), &mut |b| {
+        for ic in &ICS {
+            for (dx, dy, vertical) in super::pcbtex::ic_pins(ic) {
+                let (x, y) = (ic.x + dx, ic.y + dy);
+                let dir = if vertical { [0.0, dy.signum()] } else { [dx.signum(), 0.0] };
+                if ic.reference == "U12" {
+                    // SOIC: bøyde bein utenfor kapslingen.
+                    b.boxs([x, ic.y + dir[1] * (ic.h / 2.0 + 0.15), 0.5], [0.42, 0.34, 0.14]);
+                    b.boxs([x, ic.y + dir[1] * (ic.h / 2.0 + 0.33), 0.3], [0.42, 0.14, 0.5]);
+                    b.boxs([x, ic.y + dir[1] * (ic.h / 2.0 + 0.6), 0.09], [0.42, 0.6, 0.14]);
+                } else {
+                    b.boxs([x - dir[0] * 0.1, y - dir[1] * 0.1, 0.1], if vertical { [0.24, 0.3, 0.2] } else { [0.3, 0.24, 0.2] });
+                    b.fillet([x + dir[0] * 0.05, y + dir[1] * 0.05, 0.0], dir, 0.24, 0.26, 0.2, 1.0);
+                }
+            }
+        }
+        let (x, y, s) = AUX_COIL;
+        for side in [-1.0, 1.0] {
+            b.boxs([x + side * s / 2.0, y, 0.35], [0.12, 3.0, 0.7]);
+            b.fillet([x + side * (s / 2.0 + 0.06), y, 0.0], [side, 0.0], 3.2, 0.3, 0.5, 1.0);
+        }
+        // Krystallen: metallokk på en keramisk sokkel.
+        let (x, y, w, h) = CRYSTAL;
+        for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+            b.boxs([x + sx * 1.1, y + sy * 0.8, 0.12], [1.1, 0.95, 0.2]);
+        }
+        let _ = (w, h);
+    });
+    part("ics", "kretskort", mt(Tex::Atlas, 0.28, 0.85), ou(atlas_point("xtal")), &mut |b| {
+        let (x, y, w, h) = CRYSTAL;
+        b.rounded_box([x, y, 0.56], [w - 0.3, h - 0.3, 0.42], 0.15, 1, Some(atlas_uv("xtal", 3.0)));
+    });
+    part("ics", "kretskort", m("#c9c3ae", 0.7, 0.0), nocast(), &mut |b| {
+        let (x, y, w, h) = CRYSTAL;
+        b.boxs([x, y, 0.26], [w, h, 0.34]);
+    });
+    // Sikringer og målemotstander i 12 V-inngangene.
+    for (fuse, tex, rough) in [(true, "fuse", 0.55), (false, "shunt", 0.4)] {
+        part("inline", "kretskort", mt(Tex::Atlas, rough, 0.0), ou(atlas_point(tex)), &mut |b| {
+            for i in INLINE.iter().filter(|i| i.fuse == fuse) {
+                let t = if fuse { 1.4 } else { 0.8 };
+                b.bx([i.x, i.y, t / 2.0 + 0.05], [i.w - 0.1, i.h * 0.66, t], BoxUv { pz: Some(atlas_uv(tex, 3.0)), skip: &[] });
+            }
+        });
+    }
+    part("inline", "kretskort", tin, nocast(), &mut |b| {
+        for i in &INLINE {
+            let t = if i.fuse { 1.42 } else { 0.84 };
+            for side in [-1.0, 1.0] {
+                b.boxs([i.x, i.y + side * i.h * 0.415, t / 2.0 + 0.04], [i.w, i.h * 0.17, t + 0.04]);
+                b.fillet([i.x, i.y + side * i.h / 2.0, 0.0], [0.0, side], i.w, 0.55, t * 0.62, 1.0);
+            }
         }
     });
     part("headers", "kretskort", hdr_m, o(), &mut |b| {
@@ -371,18 +447,20 @@ pub fn build() -> Card {
             }
         });
     }
-    part("smd", "kretskort", tin, nocast(), &mut |b| {
-        for p in &smd {
-            let along = p.w > p.h;
-            let e = (if along { p.w } else { p.h }) * 0.2;
-            for s in [-1.0, 1.0] {
-                if along {
-                    b.bx([p.x + s * (p.w / 2.0 - e / 2.0), p.y, p.t / 2.0], [e, p.h + 0.02, p.t + 0.02], BoxUv { skip: &["ny"], ..Default::default() });
-                } else {
-                    b.bx([p.x, p.y + s * (p.h / 2.0 - e / 2.0), p.t / 2.0], [p.w + 0.02, e, p.t + 0.02], BoxUv { skip: &["nz"], ..Default::default() });
-                }
-            }
+    let ends = |b: &mut MeshBuilder, p: &Smd, back: bool| {
+        let along = p.w > p.h;
+        let (length, width) = if along { (p.w, p.h) } else { (p.h, p.w) };
+        let e = length * 0.2;
+        let (z, sz) = if back { (-PCB_T - p.t / 2.0, -1.0) } else { (p.t / 2.0, 1.0) };
+        for s in [-1.0, 1.0] {
+            let c = s * (length / 2.0 - e / 2.0);
+            let (cx, cy, size, dir) = if along { (p.x + c, p.y, [e, width + 0.03, p.t + 0.03], [s, 0.0]) } else { (p.x, p.y + c, [width + 0.03, e, p.t + 0.03], [0.0, s]) };
+            b.bx([cx, cy, z], size, BoxUv { skip: if back { &["pz"] } else { &["nz"] }, ..Default::default() });
+            b.fillet([p.x + dir[0] * length / 2.0, p.y + dir[1] * length / 2.0, if back { -PCB_T } else { 0.0 }], dir, width, 0.14 + length * 0.03, p.t * 0.72, sz);
         }
+    };
+    part("smd", "kretskort", solder, nocast(), &mut |b| {
+        smd.iter().for_each(|p| ends(b, p, false));
     });
     let back = back_caps();
     part("backcaps", "kretskort", smd_cap, nocast(), &mut |b| {
@@ -390,10 +468,40 @@ pub fn build() -> Card {
             b.boxs([p.x, p.y, -PCB_T - p.t / 2.0], [p.w * 0.62, p.h, p.t]);
         }
     });
-    part("backcaps", "kretskort", tin, nocast(), &mut |b| {
-        for p in &back {
-            for s in [-1.0, 1.0] {
-                b.boxs([p.x + s * (p.w / 2.0 - p.w * 0.1), p.y, -PCB_T - p.t / 2.0], [p.w * 0.2, p.h + 0.02, p.t + 0.02]);
+    part("backcaps", "kretskort", solder, nocast(), &mut |b| {
+        back.iter().for_each(|p| ends(b, p, true));
+    });
+    // Loddede bein på baksiden: små kjegler rundt hvert gjennomhull.
+    let joint = |b: &mut MeshBuilder, x: f64, y: f64, r: f64| {
+        b.with(t(x, y, -PCB_T) * Mat4::from_rotation_x(PI as f32), |b| {
+            b.cylinder(0.0, 0.0, r, 0.0, r * 0.5, 14, (false, false), None, Some(r * 0.42));
+            b.cylinder(0.0, 0.0, r * 0.42, r * 0.5, r * 1.05, 10, (false, true), None, Some(r * 0.3));
+        });
+    };
+    part("power", "kretskort", solder, nocast(), &mut |b| {
+        for p in &POWER {
+            let cols = p.pins / 2;
+            let pitch = (p.x1 - p.x0 - 0.9) / cols as f64;
+            for i in 0..cols {
+                for y in [101.0, 105.5] {
+                    joint(b, p.x0 + 0.45 + pitch * (i as f64 + 0.5), y, 1.15);
+                }
+            }
+        }
+    });
+    part("headers", "kretskort", solder, nocast(), &mut |b| {
+        for header in &HEADERS {
+            for offset in [-2.7, -0.9, 0.9, 2.7] {
+                joint(b, header.x + offset, header.y, 0.62);
+            }
+        }
+    });
+    part("ports", "kretskort", solder, nocast(), &mut |b| {
+        for p in &PORTS {
+            for side in [-1.0, 1.0] {
+                for x in [3.0, 11.0] {
+                    joint(b, x, (p.y0 + p.y1) / 2.0 + side * ((p.y1 - p.y0) / 2.0 - 1.2), 0.8);
+                }
             }
         }
     });
@@ -536,9 +644,9 @@ pub fn build() -> Card {
     part("vrmsink", "kjoler", alu, o(), &mut |b| {
         let v = &VRM;
         b.rounded_box([(v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0, (v.z0 + v.z1) / 2.0], [v.x1 - v.x0, v.y1 - v.y0, v.z1 - v.z0], 0.8, 1, None);
-        b.rounded_box([169.25, (v.y0 + v.y1) / 2.0, 6.0], [10.5, v.y1 - v.y0, 7.2], 0.8, 1, None);
-        b.rounded_box([40.0, 86.5, 8.25], [12.0, 24.0, 2.7], 0.8, 1, None);
-        b.rounded_box([29.25, 86.5, 6.0], [10.5, 24.0, 7.2], 0.8, 1, None);
+        b.rounded_box([192.5, (v.y0 + v.y1) / 2.0, 6.0], [8.0, v.y1 - v.y0, 7.2], 0.8, 1, None);
+        b.rounded_box([44.0, 86.5, 8.25], [12.0, 24.0, 2.7], 0.8, 1, None);
+        b.rounded_box([33.6, 86.5, 6.0], [9.6, 24.0, 7.2], 0.8, 1, None);
     });
     let f = &FINS;
     let banks = [(f.x0, 94.0), (102.0, 191.0), (199.0, f.x1)];
@@ -762,6 +870,217 @@ pub fn build() -> Card {
         fan_light: [f32v([FANS[0].cx, FANS[0].cy, s.z_front + 7.0]), f32v([FANS[1].cx, FANS[1].cy, s.z_front + 7.0])],
         fan_centers: [[FANS[0].cx as f32, FANS[0].cy as f32], [FANS[1].cx as f32, FANS[1].cy as f32]],
         center: [((s.x0 + s.x1) / 2.0 - 2.0) as f32, 56.0, 20.0],
+        spread: 1.0,
+        motor: false,
+    }
+}
+
+/// Viftemotoren, løftet fra hverandre i de samme lagene som kortet: rotoren
+/// er «deksel», magnetringen «vifter», statoren «kjoler», driverkortet
+/// «kretskort» og festet «bakplate». Midten av akselen er (0, 0).
+pub fn build_motor() -> Card {
+    use crate::board::motor as mo;
+    let mut parts: Vec<Part> = Vec::new();
+    let mut part = |group: &'static str, layer: &'static str, mat: Mat, rotor: i32, f: &mut dyn FnMut(&mut MeshBuilder)| {
+        let mut b = MeshBuilder::new();
+        if mat.map == Some(Tex::Atlas) {
+            b.default_uv = atlas_point("mdrv");
+        }
+        f(&mut b);
+        parts.push(Part { group, layer, mat, data: b.build(), cast: rotor < 0, rotor, lod: None });
+    };
+    let steel = m("#9aa1a9", 0.36, 0.95);
+    let lamination = m("#6f757c", 0.42, 0.9);
+    let copper = m("#c8703a", 0.26, 0.95);
+    let tin = m("#c9cbcd", 0.3, 1.0);
+    let black = m("#17191c", 0.5, 0.0);
+    let bobbin = m("#1d2025", 0.6, 0.0);
+    let cap = m("#8c7049", 0.5, 0.0);
+
+    // Driverkortet.
+    let (ri, ro) = mo::PCB_R;
+    part("m-pcb", "kretskort", mt(Tex::Motor, 0.34, 0.0), -1, &mut |b| {
+        let seg = 96;
+        let base = b.count();
+        for i in 0..=seg {
+            let a = i as f64 / seg as f64 * std::f64::consts::TAU;
+            for r in [ro, ri] {
+                let (x, y) = (a.cos() * r, a.sin() * r);
+                b.vert([x, y, 0.0], [0.0, 0.0, 1.0], Some([(0.5 + x / ro / 2.0) as f32, (0.5 + y / ro / 2.0) as f32]));
+            }
+        }
+        for i in 0..seg as u32 {
+            let a = base + i * 2;
+            b.add_quad_oriented(a, a + 2, a + 3, a + 1);
+        }
+    });
+    part("m-pcb", "kretskort", m("#4a4733", 0.8, 0.0), -1, &mut |b| {
+        b.tube(0.0, 0.0, ro, ri, -mo::PCB_T, -0.02, 96);
+    });
+    part("m-pcb", "kretskort", mt(Tex::Atlas, 0.45, 0.0), -1, &mut |b| {
+        let (x, y, s) = mo::DRIVER;
+        b.rounded_box([x, y, 0.49], [s, s, 0.85], 0.12, 1, Some(atlas_uv("mdrv", 3.0)));
+        b.rounded_box([mo::HALL.0, mo::HALL.1, 0.55], [2.9, 1.4, 0.9], 0.15, 1, None);
+    });
+    part("m-pcb", "kretskort", tin, -1, &mut |b| {
+        let (x, y, s) = mo::DRIVER;
+        for k in 0..6 {
+            let along = (f64::from(k) - 2.5) * 0.6;
+            for side in [-1.0, 1.0] {
+                b.fillet([x + side * s / 2.0, y + along, 0.0], [side, 0.0], 0.28, 0.3, 0.22, 1.0);
+                b.fillet([x + along, y + side * s / 2.0, 0.0], [0.0, side], 0.28, 0.3, 0.22, 1.0);
+            }
+        }
+        for (dx, dy) in [(-0.95, -1.0), (0.95, -1.0), (0.0, 1.0)] {
+            b.boxs([mo::HALL.0 + dx, mo::HALL.1 + dy * 0.95, 0.12], [0.4, 0.6, 0.16]);
+        }
+        for (x, y) in mo::CAPS {
+            for side in [-1.0, 1.0] {
+                b.boxs([x + side * 0.65, y, 0.3], [0.32, 0.83, 0.6]);
+                b.fillet([x + side * 0.81, y, 0.0], [side, 0.0], 0.8, 0.22, 0.4, 1.0);
+            }
+        }
+        // Loddede ledninger, og endene av viklingene.
+        for (x, _) in mo::WIRES {
+            b.cylinder(x, mo::WIRE_Y, 0.85, 0.0, 0.35, 16, (false, true), None, Some(0.55));
+        }
+        for i in 0..mo::POLES {
+            let a = mo::pole_angle(i) + 0.3;
+            b.cylinder(a.cos() * 17.6, a.sin() * 17.6, 0.7, 0.0, 0.4, 14, (false, true), None, Some(0.4));
+        }
+    });
+    part("m-pcb", "kretskort", cap, -1, &mut |b| {
+        for (x, y) in mo::CAPS {
+            b.boxs([x, y, 0.29], [1.0, 0.8, 0.57]);
+        }
+    });
+    for (i, color) in ["#25272b", "#b8382d", "#c9a227", "#2f6fb3"].into_iter().enumerate() {
+        part("m-pcb", "kretskort", m(color, 0.5, 0.0), -1, &mut |b| {
+            let x = mo::WIRES[i].0;
+            let bend: Vec<[f64; 3]> = (0..=14).map(|k| f64::from(k) / 14.0).map(|u| [x + (x * 0.25) * u, mo::WIRE_Y + 0.4 + u * 15.0, 0.75 + (u * PI).sin() * 1.6 - u * 1.2]).collect();
+            b.tube_path(&bend, [1.0, 0.0, 0.0], 0.52, 10, false);
+        });
+    }
+
+    // Statoren: poler, isolasjon og viklinger.
+    let zc = (mo::COIL_Z.0 + mo::COIL_Z.1) / 2.0;
+    let poles = |b: &mut MeshBuilder, f: &mut dyn FnMut(&mut MeshBuilder)| {
+        for i in 0..mo::POLES {
+            b.with(rz(mo::pole_angle(i)), |b| f(b));
+        }
+    };
+    part("m-stator", "kjoler", lamination, -1, &mut |b| {
+        // Lameller: tynne plater med en liten sprekk mellom.
+        for layer in 0..9 {
+            let z = 3.4 + f64::from(layer) * 0.86;
+            b.tube(0.0, 0.0, 6.6, mo::HOUSING_R + 0.1, z, z + 0.74, 48);
+            poles(b, &mut |b| {
+                b.boxs([10.6, 0.0, z + 0.37], [9.4, 3.0, 0.74]);
+                let span = 0.4;
+                let tip: Vec<[f64; 2]> = (0..=8).map(|k| (f64::from(k) / 4.0 - 1.0) * span).map(|a| [a.cos() * mo::TOOTH_R, a.sin() * mo::TOOTH_R]).chain([[14.6, 2.0], [14.6, -2.0]]).collect();
+                b.extrude_convex(&tip, z, z + 0.74, true, true, true);
+            });
+        }
+    });
+    part("m-stator", "kjoler", bobbin, -1, &mut |b| {
+        poles(b, &mut |b| {
+            for r in [mo::COIL_R.0 - 0.35, mo::COIL_R.1 + 0.35] {
+                b.rounded_box([r, 0.0, zc], [0.5, mo::COIL_W + 0.9, mo::COIL_Z.1 - mo::COIL_Z.0 + 1.2], 0.2, 1, None);
+            }
+        });
+        b.tube(0.0, 0.0, 6.9, mo::HOUSING_R + 0.15, 2.4, 3.3, 48);
+        b.tube(0.0, 0.0, 6.9, mo::HOUSING_R + 0.15, 11.1, 12.0, 48);
+    });
+    part("m-coils", "kjoler", copper, -1, &mut |b| {
+        let wire = 0.215;
+        let turns = ((mo::COIL_R.1 - mo::COIL_R.0) / (wire * 2.0)) as usize;
+        poles(b, &mut |b| {
+            for turn in 0..turns {
+                // To lag, det ytterste litt kortere, som i en ekte vikling.
+                for layer in 0..2 {
+                    if layer == 1 && (turn == 0 || turn + 1 == turns) {
+                        continue;
+                    }
+                    let r = mo::COIL_R.0 + wire + turn as f64 * wire * 2.0 + if layer == 1 { wire } else { 0.0 };
+                    let grow = f64::from(layer) * 0.38;
+                    let (hw, hh) = (mo::COIL_W / 2.0 - 0.6 + grow, (mo::COIL_Z.1 - mo::COIL_Z.0) / 2.0 - 0.6 + grow);
+                    let c = 1.2;
+                    let mut loop_pts = Vec::with_capacity(20);
+                    for (sx, sz, from) in [(1.0, 1.0, 0.0), (-1.0, 1.0, 0.5), (-1.0, -1.0, 1.0), (1.0, -1.0, 1.5)] {
+                        for k in 0..5 {
+                            let a = (from + f64::from(k) / 8.0) * PI;
+                            loop_pts.push([r, sx * (hw - c) + a.cos() * c, zc + sz * (hh - c) + a.sin() * c]);
+                        }
+                    }
+                    b.tube_path(&loop_pts, [1.0, 0.0, 0.0], wire, 7, true);
+                }
+            }
+        });
+    });
+
+    // Magnetringen og rotoren går rundt; festet og lageret står.
+    part("m-magnet", "vifter", m("#33363b", 0.62, 0.25), 0, &mut |b| {
+        b.tube(0.0, 0.0, mo::MAGNET_R.1, mo::MAGNET_R.0, mo::COIL_Z.0, mo::COIL_Z.1 + 0.4, 96);
+    });
+    part("m-magnet", "vifter", m("#8f969e", 0.5, 0.3), 0, &mut |b| {
+        // Merkene mellom polene.
+        for i in 0..8 {
+            let a = f64::from(i) / 8.0 * std::f64::consts::TAU;
+            b.with(rz(a), |b| {
+                b.boxs([(mo::MAGNET_R.0 + mo::MAGNET_R.1) / 2.0, 0.0, mo::COIL_Z.1 + 0.42], [mo::MAGNET_R.1 - mo::MAGNET_R.0 - 0.3, 0.3, 0.06]);
+            });
+        }
+    });
+    let (z0, z1) = mo::HUB_Z;
+    part("m-rotor", "deksel", Mat { double: true, ..steel }, 0, &mut |b| {
+        b.tube(0.0, 0.0, mo::CUP_R - 0.7, mo::MAGNET_R.1 + 0.1, z0, z1 - 1.2, 96);
+        b.cylinder(0.0, 0.0, 1.5, -2.0, z1 - 1.0, 24, (true, false), None, None);
+    });
+    part("m-rotor", "deksel", Mat { double: true, ..m("#22272e", 0.48, 0.12) }, 0, &mut |b| {
+        b.cylinder(0.0, 0.0, mo::CUP_R, z0, z1 - 0.6, 96, (false, false), None, None);
+        b.cylinder(0.0, 0.0, mo::CUP_R, z1 - 0.6, z1, 96, (false, false), None, Some(mo::CUP_R - 0.6));
+        b.disc(0.0, 0.0, mo::CUP_R - 0.6, z1, 1.0, 96, None, 0.0);
+        b.disc(0.0, 0.0, mo::CUP_R - 0.8, z1 - 1.1, -1.0, 96, None, 0.0);
+        for k in 0..FAN.blades {
+            let phi = k as f64 / FAN.blades as f64 * std::f64::consts::TAU;
+            b.grid(8, 7, |u, v| {
+                let r = mo::CUP_R - 0.3 + (FAN.r_rotor - mo::CUP_R + 0.3) * v;
+                let th = phi - 0.3 * v * v + (u - 0.5) * (0.46 + 0.1 * v);
+                let z = 8.2 - (u - 0.5) * (9.0 - 3.4 * v) + 0.9 * (u * PI).sin() * (1.0 - 0.3 * v);
+                [th.cos() * r, th.sin() * r, z]
+            });
+        }
+    });
+    part("m-rotor", "deksel", m("#5d6570", 0.4, 0.3), 0, &mut |b| {
+        b.tube(0.0, 0.0, mo::CUP_R - 1.6, mo::CUP_R - 2.0, z1, z1 + 0.08, 96);
+        b.tube(0.0, 0.0, 6.4, 6.1, z1, z1 + 0.08, 64);
+    });
+    let (b0, b1) = mo::BASE_Z;
+    part("m-base", "bakplate", black, -1, &mut |b| {
+        b.tube(0.0, 0.0, mo::PCB_R.1 + 1.6, 3.0, b0, b1, 96);
+        b.tube(0.0, 0.0, mo::PCB_R.1 + 1.6, mo::PCB_R.1 + 0.4, b1, 0.6, 96);
+    });
+    part("m-base", "bakplate", steel, -1, &mut |b| {
+        b.tube(0.0, 0.0, mo::HOUSING_R - 0.1, 3.0, b1, mo::COIL_Z.1 + 0.4, 48);
+        // Kulelageret øverst: to ringer.
+        b.tube(0.0, 0.0, 2.9, 2.45, 10.6, mo::COIL_Z.1 + 0.6, 40);
+        b.tube(0.0, 0.0, 1.95, 1.55, 10.6, mo::COIL_Z.1 + 0.6, 40);
+        for i in 0..9 {
+            let a = f64::from(i) / 9.0 * std::f64::consts::TAU;
+            b.rounded_box([a.cos() * 2.2, a.sin() * 2.2, mo::COIL_Z.1 + 0.2], [0.6, 0.6, 0.6], 0.29, 2, None);
+        }
+    });
+
+    Card {
+        parts,
+        led_pos: vec![[0.0; 3]; 56],
+        bar_a: [0.0; 3],
+        bar_b: [1.0, 0.0, 0.0],
+        fan_light: [[0.0; 3]; 2],
+        fan_centers: [[0.0; 2]; 2],
+        center: [0.0, 0.0, 5.0],
+        spread: 0.24,
+        motor: true,
     }
 }
 
@@ -781,5 +1100,24 @@ mod tests {
         }
         let leds: f32 = c.parts.iter().filter(|p| p.mat.led).flat_map(|p| p.data.led.iter()).cloned().fold(-1.0, f32::max);
         assert_eq!(leds, 55.0);
+    }
+
+    #[test]
+    fn motoren_har_en_vikling_per_pol_og_gyldig_geometri() {
+        let c = build_motor();
+        for p in &c.parts {
+            assert!(GROUPS.iter().any(|g| g.0 == p.group), "{}", p.group);
+            assert!(p.data.pos.iter().chain(&p.data.nrm).all(|v| v.is_finite()), "{}", p.group);
+            assert!(p.data.idx.iter().all(|i| (*i as usize) < p.data.verts()));
+        }
+        let coils = c.parts.iter().find(|p| p.group == "m-coils").unwrap();
+        let r = crate::board::motor::COIL_R;
+        for i in 0..crate::board::motor::POLES {
+            let a = crate::board::motor::pole_angle(i);
+            let (x, y) = ((a.cos() * (r.0 + r.1) / 2.0) as f32, (a.sin() * (r.0 + r.1) / 2.0) as f32);
+            assert!(coils.data.pos.chunks_exact(3).any(|p| (p[0] - x).hypot(p[1] - y) < 3.2), "pol {i}");
+        }
+        // Rotoren går klar av statoren, og viklingene av magnetringen.
+        assert!(crate::board::motor::TOOTH_R < crate::board::motor::MAGNET_R.0);
     }
 }

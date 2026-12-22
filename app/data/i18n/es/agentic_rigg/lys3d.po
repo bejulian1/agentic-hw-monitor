@@ -7,130 +7,130 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/rigg/src/lys3d/mod.rs:38
+#: crates/rigg/src/lys3d/mod.rs:57
 msgid "Forfra"
 msgstr "Frente"
 
-#: crates/rigg/src/lys3d/mod.rs:39
+#: crates/rigg/src/lys3d/mod.rs:58
 msgid "Skrått"
 msgstr "Oblicuo"
 
-#: crates/rigg/src/lys3d/mod.rs:40
+#: crates/rigg/src/lys3d/mod.rs:59
 msgid "Ovenfra"
 msgstr "Arriba"
 
-#: crates/rigg/src/lys3d/mod.rs:41
+#: crates/rigg/src/lys3d/mod.rs:60
 msgid "Bakfra"
 msgstr "Atrás"
 
-#: crates/rigg/src/lys3d/mod.rs:44
+#: crates/rigg/src/lys3d/mod.rs:63
 msgid "Hel"
 msgstr "Completa"
 
-#: crates/rigg/src/lys3d/mod.rs:45
+#: crates/rigg/src/lys3d/mod.rs:64
 msgid "Uten deksel"
 msgstr "Sin carcasa"
 
-#: crates/rigg/src/lys3d/mod.rs:46
+#: crates/rigg/src/lys3d/mod.rs:65
 msgid "Uten kjøler"
 msgstr "Sin disipador"
 
-#: crates/rigg/src/lys3d/mod.rs:47
+#: crates/rigg/src/lys3d/mod.rs:66
 msgid "Bare kretskort"
 msgstr "Solo PCB"
 
-#: crates/rigg/src/lys3d/mod.rs:50
+#: crates/rigg/src/lys3d/mod.rs:69
 msgid "Alle deler er på: deksel med vifter og lys, kjøler, kretskort, brakett og bakplate."
 msgstr "Todas las piezas montadas: carcasa con ventiladores y luces, disipador, PCB, soporte y placa trasera."
 
-#: crates/rigg/src/lys3d/mod.rs:51
+#: crates/rigg/src/lys3d/mod.rs:70
 msgid "Dekselet og viftene er tatt av, så kjøleribben og varmerørene synes."
 msgstr "La carcasa y los ventiladores están retirados, mostrando las aletas y los tubos de calor."
 
-#: crates/rigg/src/lys3d/mod.rs:52
+#: crates/rigg/src/lys3d/mod.rs:71
 msgid "Kjøleren er også tatt av. Kretskortet synes med brakett og bakplate."
 msgstr "También se ha retirado el disipador. El PCB se ve con el soporte y la placa trasera."
 
-#: crates/rigg/src/lys3d/mod.rs:53
+#: crates/rigg/src/lys3d/mod.rs:72
 msgid "Bare kretskortet: GPU-brikken, åtte minnebrikker, strømfaser, kontakter og utganger."
 msgstr "Solo PCB: chip GPU, ocho chips de memoria, fases de alimentación, conectores y salidas."
 
-#: crates/rigg/src/lys3d/mod.rs:624
+#: crates/rigg/src/lys3d/mod.rs:835
+msgid "Viftemotor i 3D: rotor, magnetring, stator med viklinger og driverkort."
+msgstr "Motor del ventilador en 3D: rotor, anillo magnético, estátor con bobinados y placa de control."
+
+#: crates/rigg/src/lys3d/mod.rs:839
 msgid "fra venstre"
 msgstr "desde la izquierda"
 
-#: crates/rigg/src/lys3d/mod.rs:624
+#: crates/rigg/src/lys3d/mod.rs:839
 msgid "fra høyre"
 msgstr "desde la derecha"
 
-#: crates/rigg/src/lys3d/mod.rs:627
+#: crates/rigg/src/lys3d/mod.rs:842
 msgid "ovenfra, med lyslisten mot deg"
 msgstr "desde arriba, con la barra de luz hacia ti"
 
-#: crates/rigg/src/lys3d/mod.rs:629
+#: crates/rigg/src/lys3d/mod.rs:844
 msgid "nedenfra"
 msgstr "desde abajo"
 
-#: crates/rigg/src/lys3d/mod.rs:631
+#: crates/rigg/src/lys3d/mod.rs:846
 msgid "rett forfra"
 msgstr "de frente"
 
-#: crates/rigg/src/lys3d/mod.rs:633
+#: crates/rigg/src/lys3d/mod.rs:848
 msgid "skrått forfra {side}"
 msgstr "en ángulo frontal ({side})"
 
-#: crates/rigg/src/lys3d/mod.rs:636
+#: crates/rigg/src/lys3d/mod.rs:851
 msgid "fra siden med braketten og utgangene"
 msgstr "desde el lado del soporte y las salidas"
 
-#: crates/rigg/src/lys3d/mod.rs:638
+#: crates/rigg/src/lys3d/mod.rs:853
 msgid "fra enden"
 msgstr "desde el extremo"
 
-#: crates/rigg/src/lys3d/mod.rs:641
+#: crates/rigg/src/lys3d/mod.rs:856
 msgid "skrått bakfra {side}"
 msgstr "en ángulo trasero ({side})"
 
-#: crates/rigg/src/lys3d/mod.rs:643
+#: crates/rigg/src/lys3d/mod.rs:858
 msgid "rett bakfra, mot bakplaten"
 msgstr "desde atrás, frente a la placa trasera"
 
-#: crates/rigg/src/lys3d/mod.rs:646
+#: crates/rigg/src/lys3d/mod.rs:861
 msgid "Lagene er skilt fra hverandre ({prosent})."
 msgstr "Las capas están separadas ({prosent})."
 
-#: crates/rigg/src/lys3d/mod.rs:653
-msgid "Viftene går på {fart}."
-msgstr "Los ventiladores funcionan al {fart}."
-
-#: crates/rigg/src/lys3d/mod.rs:655
-msgid "Viftene står stille."
-msgstr "Los ventiladores están detenidos."
-
-#: crates/rigg/src/lys3d/mod.rs:657
+#: crates/rigg/src/lys3d/mod.rs:870
 msgid "Skjermkort i 3D, sett {vinkel}. {lag}"
 msgstr "Tarjeta gráfica en 3D, vista {vinkel}. {lag}"
 
-#: crates/rigg/src/lys3d/mod.rs:755
+#: crates/rigg/src/lys3d/mod.rs:1033
 msgid "Skjermkortet i 3D"
 msgstr "Tarjeta gráfica en 3D"
 
-#: crates/rigg/src/lys3d/mod.rs:756
+#: crates/rigg/src/lys3d/mod.rs:1033
+msgid "Viftemotoren i 3D"
+msgstr "El motor del ventilador en 3D"
+
+#: crates/rigg/src/lys3d/mod.rs:1034
 msgid "3D-visning"
 msgstr "Vista 3D"
 
-#: crates/rigg/src/lys3d/mod.rs:835
+#: crates/rigg/src/lys3d/mod.rs:1122
 msgid "GL kunne ikke startes: {feil}"
 msgstr "No se pudo iniciar GL: {feil}"
 
-#: crates/rigg/src/lys3d/mod.rs:898
+#: crates/rigg/src/lys3d/mod.rs:1185
 msgid "GL-feil i GLArea"
 msgstr "Error de GL en GLArea"
 
-#: crates/rigg/src/lys3d/mod.rs:917
+#: crates/rigg/src/lys3d/mod.rs:1204
 msgid "3D-kortet kunne ikke startes: {feil}"
 msgstr "No se pudo iniciar la tarjeta 3D: {feil}"
 
-#: crates/rigg/src/lys3d/mod.rs:1134
+#: crates/rigg/src/lys3d/mod.rs:1503
 msgid "Bygger 3D-kortet …"
 msgstr "Construyendo la tarjeta 3D …"

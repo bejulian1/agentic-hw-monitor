@@ -1237,3 +1237,12 @@ Clippy med advarsler som feil var grønn. 929 Rust-tester besto, fire maskinvare
 ### 22. desember 2026 – Peking bak temperaturforklaringen
 
 I den eksploderte sidevisningen kan bakradiatoren havne delvis bak temperaturforklaringen. På hele PC-en går pekerhendelsene nå gjennom forklaringen til modellen. Forklaringen tones ned når pekeren treffer en del bak den. GTK-prøven sjekket trefflaten, nedtoningen og at forklaringen kom tilbake. Clippy og begge kjøringer av de 15 termiske skjermbildene var grønne.
+## 2026-12-22 · Kretskortet: komponenter, prinsippskjema og ekte viftefart (Claude Code, Opus 5.6)
+
+Ny side **Kretskort** under Maskinvare (`--side kretskort`, ikon `microchip`). Kortet og viftemotoren vises i 2D og 3D ved siden av et prinsippskjema med IEC-symboler, referanser, nett og elleve blokker. Alle delene (`rigg/src/board/parts.rs`) er én liste som både modellen og skjemaet leser, så et valg følger med begge veier. Hver del har forklaring, kjennetegn, typisk verdi og nett. Fire turer følger strømmen til kjernen og minnet, bildet til skjermen og viften. Alt er merket som illustrert modell, ikke målt på brukerens kort. 3D-kortet har nytt kobber, viaer, loddinger og silketrykk i egne kart (`lys3d/pcbtex.rs`), sort eller grønn loddemaske og en egen motormodell med stator og viklinger.
+
+Viftehjulene følger lest turtall per vifte (`lys3d/fans.rs`), 48 ganger saktere enn de ekte. Målt 0 står stille uansett prosent. Uten turtall følger de prosenten, merket «illustrert fart», og uten data står de. Når bare viftene går, tegnes høyst rundt 30 bilder/s, og færre på en travel maskin, uten at hjulene kan se ut til å gå baklengs. Viftene alene sender ikke lenger 3D til 2D på grunn av kortvarig last fra andre programmer.
+
+Rettet underveis: appen krasjet én gang (SIGSEGV i cairo/FreeType) når en arbeidertråd tegnet tekst i teksturene samtidig med vinduet. Tekst i teksturene bruker nå omriss laget i hovedtråden (`textures::prepare_text`). Samme svakhet lå i 3D-kortet på RGB-lys.
+
+Målt i isolert økt med simulerte data: 1800 og 900 o/min dreide 4,16 og 2,08 radianer på like lang tid (forhold 2,0), og 0 o/min, ingen data og redusert bevegelse ga ingen dreining og ingen nye bilder. Kretskort i ro (2D, 3D og tur) tegnet 0 bilder på 3 s. GPU-, RGB- og hjelperstyringen er ikke rørt, og ingenting er skrevet til maskinvare.

@@ -33,7 +33,7 @@ fn err<T>(m: impl Into<String>) -> Result<T, ValidationError> {
 /// Oppgaver åpnes med Ctrl+Shift+Esc og grupperes under Overvåking.
 /// Prosessor og Disker kom i 1.1.0 (runde 6A), og Styring-sidene fikk nye
 /// navn i runde 6B (`id` er den samme).
-pub const PAGES: [(&str, &str); 15] = [
+pub const PAGES: [(&str, &str); 16] = [
     ("oversikt", "Oversikt"),
     ("sensorer", "Sensorer"),
     ("grafer", "Grafer"),
@@ -49,6 +49,7 @@ pub const PAGES: [(&str, &str); 15] = [
     ("wattmaler", "Wattmåler"),
     ("pcvisning", "PC-visning"),
     ("skjema", "Skjema"),
+    ("kretskort", "Kretskort"),
 ];
 
 /// Lokalisert navn for en side-ID (brukes i Innstillinger).
@@ -69,6 +70,7 @@ pub fn page_name(id: &str) -> &'static str {
         "wattmaler" => tr!("Wattmåler"),
         "pcvisning" => tr!("PC-visning"),
         "skjema" => tr!("Skjema"),
+        "kretskort" => tr!("Kretskort"),
         _ => "",
     }
 }

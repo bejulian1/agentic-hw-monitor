@@ -7,6 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/rigg/src/lys3d/flat.rs:331
+#: crates/rigg/src/lys3d/flat.rs:464
 msgid "Skjermkortets lys, sett forfra"
 msgstr "グラフィックカードのライト（正面表示）"

@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/lys3d/fans.rs:46
+msgid "{turtall} o/min"
+msgstr "{turtall} obr./min"
+
+#: crates/rigg/src/lys3d/fans.rs:72
+msgid "Vifter: ingen data"
+msgstr "Wentylatory: brak danych"
+
+#: crates/rigg/src/lys3d/fans.rs:74
+msgid "Vifte 1: {a} · Vifte 2: {b}"
+msgstr "Wentylator 1: {a} · Wentylator 2: {b}"
+
+#: crates/rigg/src/lys3d/fans.rs:75
+msgid "(illustrert fart)"
+msgstr "(prędkość poglądowa)"
