@@ -371,6 +371,7 @@ fn shape(b: &mut MeshBuilder, look: Look, p: &At, k: &Inside, cfg: &Config) {
             } else if k.target.comp == Comp::Gpu {
                 gpu_board(b, p);
             } else if m == M::Substrate {
+                model::cpu_contacts(b);
                 mat(b, M::Gold);
                 let (x, y) = (p.x0 + 0.7, p.y0 + 0.7);
                 b.quad([x, y, p.z1 + 0.03], [x + 2.6, y, p.z1 + 0.03], [x, y + 2.6, p.z1 + 0.03], [x, y, p.z1 + 0.03], [0.0, 0.0, 1.0], None);

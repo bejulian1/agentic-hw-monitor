@@ -4,14 +4,16 @@
 
 - Integrert PC-visning og Skjema i sideregisteret, språkfilene, hjelpeteksten og GTK-ressursene. Tastene 1–9 og 0 beholder plassene. Den nye innstillingen `pcView` har standardverdier for eldre oppsett.
 - PC-visning har en klikkbar 2D-reserve og en 3D-modell med lag og komponentdetaljer. Automatisk oppsett tegner opptil fire NVMe-disker, seks SATA-SSD-er og seks harddisker. Ytterligere disker finnes i listen. Ved to spalter ruller lange detaljer for seg, slik at modellens verktøylinje og knappene for den valgte delen fortsatt er synlige.
-- Byggeveiledningen følger oppsettet og kan kjøres begge veier med PgUp og PgDn. F viser en del alene, også inni en komponent. Esc gjenoppretter trinn, valg og kameravinkel. I 2D ser du én side. I 3D følger de faste synsvinklene kabinettets retninger.
+- Byggeveiledningen følger oppsettet og kan kjøres begge veier med PgUp og PgDn. F viser en del alene, også inni en komponent. Esc gjenoppretter trinn, valg og kameravinkel. I 2D ser du én side. Når prosessoren vises alene i 3D, viser Over lokket og Under det illustrerte kontaktfeltet.
+- Bakfestet bruker 120 mm radiator med en eller to vifter og utblås bak. Størrelsesvalget for topp eller front huskes. Varmefargene følger temperaturmålingene. Luftstrømmen er skjematisk og skjules under bygging og når en del vises alene.
+- Viftene i PC-visning går med 1/50 av målt turtall, begrenset til 1,1 omdreininger per sekund. Målt null har forrang over prosent. Uten sikker kobling til en sensor står viften stille. 3D samler tegnekall og gjenbruker skyggekartet. 2D gjenbruker bildet av stillestående deler.
 - Skjema fletter historikksvar fra tjenesten på tid. Avspilling gjenbruker maskinbeskrivelsen og oppdaterer måleverdiene når markøren bytter tidsintervall. Ugyldige tidsstempler forskyver ikke senere prøver. Ved kortbytte fjernes toppene fra forrige skjermkort straks. PCIe-bredde og CPU-klokke finnes ikke i historikken.
 - Hurtigsøk finner sider, innstillinger og sensorer på bokmål og valgt språk. Oversikt har klikkbare minne- og nettverksfliser. Sidefeltet skalerer med skriften.
 - RGB-lys har oppdaterte modeller, markering av hurtigfarge og komponentinformasjon. Minste kompatible hjelperbygg er fortsatt 34 for begge arbeidere.
 - Tjenesten leser prosessfilene via én mappe per prosess, gjenbruker lesebuffere og skriver store svar direkte fra datatypene. Oppgaver og Sensorer oppdaterer bare endrede felt. Grafer gjenbruker bildet under markøren.
 - I vekslende målinger av ytelsesgrenen mot 1.7.3 falt CPU-bruken i tjenesten med Oppgaver åpen fra 3,6 til 1,8 %. Markørbevegelse i Grafer over 48 timer gikk fra 24,8 til 8,0 ms CPU-tid per bilde. Målingene ble gjort under annen last. Ingen sikker forbedring i hvile.
 - Testen av feil bruker leser avslaget som hjelperen sender straks ved tilkobling. Den kontrollerer også at forbindelsen lukkes. Hjelperens tilgangskontroll er uendret.
-- README har fire hovedbilder i lyst og mørkt tema og seks bilder i galleriet. Skjermbildeplanene bruker også en simulert prosessor og et simulert hovedkort.
+- README har fire hovedbilder i lyst og mørkt tema og ti bilder i galleriet. Skjermbildeplanene bruker også en simulert prosessor og et simulert hovedkort.
 
 ## 1.7.3 · bygg 36 – 5. desember 2026: reponavn `agentic-hw-monitor` og oppdaterte README-bilder
 

@@ -1114,6 +1114,14 @@ fn rear_io(b: &mut MeshBuilder, bd: &layout::Board) {
 
 // ---------------------------------------------------------------- delene i sporene
 
+/// Samme illustrative kontaktmønster som i sokkelen. Ett felt i
+/// etikettatlaset holder også når prosessoren vises alene.
+pub(super) fn cpu_contacts(b: &mut MeshBuilder) {
+    b.with(Mat4::from_rotation_y(std::f32::consts::PI), |b| {
+        face_z(b, M::Label, -18.0, -21.0, 18.0, 21.0, 0.03, Some(region_uv("pins")));
+    });
+}
+
 pub(super) fn processor(m: &mut Model) {
     let c = m.case.clone();
     let s = c.board.socket;
@@ -1121,6 +1129,7 @@ pub(super) fn processor(m: &mut Model) {
         b.with(shift(c.bx + s.cx(), c.by - s.cy(), c.bz + 3.6), |b| {
             let (w, h) = (39.0, 45.0);
             cube(b, M::Pcb, [-w / 2.0, -h / 2.0, 0.0], [w / 2.0, h / 2.0, 1.4]);
+            cpu_contacts(b);
             // Kondensatorer langs kanten av underlaget.
             for i in 0..9 {
                 let x = -w / 2.0 + 4.0 + 3.9 * f64::from(i);

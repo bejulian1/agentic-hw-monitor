@@ -148,17 +148,37 @@ impl View {
         }
     }
 
+    /// Prosessoren står loddrett i kabinettet. Utenfor sokkelen
+    /// er oversiden lokket (+z) og undersiden kontaktfeltet (−z).
+    /// Åpnede komponenter er allerede lagt flatt av Inner::pose.
+    fn side_angles(&self, side: &SideDef) -> (f32, f32) {
+        if self.solo.on == Some(Comp::Cpu.into()) {
+            match side.0 {
+                "over" => return (0.0, 0.0),
+                "under" => return (180.0, 0.0),
+                "foran" => return (0.0, -90.0),
+                "bak" => return (0.0, 90.0),
+                _ => {}
+            }
+        }
+        (side.2, side.3)
+    }
+
     pub(super) fn set_side(&mut self, id: &str) {
         let Some(s) = SIDES.iter().find(|s| s.0 == id) else { return };
-        self.goal.yaw = self.cam.yaw + wrap(s.2 - self.cam.yaw);
-        self.goal.pitch = self.cam.pitch + wrap(s.3 - self.cam.pitch);
+        let (yaw, pitch) = self.side_angles(s);
+        self.goal.yaw = self.cam.yaw + wrap(yaw - self.cam.yaw);
+        self.goal.pitch = self.cam.pitch + wrap(pitch - self.cam.pitch);
         self.vel = 0.0;
         self.touch_all();
     }
 
     /// Siden du ser rett på.
     pub(super) fn side(&self) -> Option<&'static str> {
-        SIDES.iter().find(|s| wrap(self.goal.yaw - s.2).abs() < 0.5 && wrap(self.goal.pitch - s.3).abs() < 0.5).map(|s| s.0)
+        SIDES.iter().find(|s| {
+            let (yaw, pitch) = self.side_angles(s);
+            wrap(self.goal.yaw - yaw).abs() < 0.5 && wrap(self.goal.pitch - pitch).abs() < 0.5
+        }).map(|s| s.0)
     }
 
     /// Tilbake til vinkelen og avstanden delen ble vist i først.

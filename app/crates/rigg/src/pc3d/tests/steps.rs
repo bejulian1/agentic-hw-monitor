@@ -479,7 +479,11 @@ fn det_tegnes_bare_mens_noe_beveger_seg() {
     settle(&mut v, "delen alene");
     v.set_side("under");
     settle(&mut v, "undersiden");
-    assert!((wrap(v.cam.pitch + 90.0)).abs() < 0.1);
+    assert_eq!(v.side(), Some("under"));
+    assert!(View::axes(v.cam.yaw, v.cam.pitch).0.dot(Vec3::NEG_Z) > 0.999, "kontaktfeltet vender mot kameraet");
+    v.set_side("over");
+    settle(&mut v, "oversiden");
+    assert!(View::axes(v.cam.yaw, v.cam.pitch).0.dot(Vec3::Z) > 0.999, "lokket vender mot kameraet");
     v.set_solo(None);
     settle(&mut v, "tilbake");
     assert_eq!(v.guide.unwrap().id, Id::Cpu);

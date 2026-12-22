@@ -33,6 +33,8 @@ Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and 
 
 Choose **Build the PC** to fit the parts one step at a time or take them out in reverse order. Use <kbd>PgUp</kbd> and <kbd>PgDn</kbd> to move between steps. Select a part and press <kbd>F</kbd> to inspect it on its own. Drag to turn it through 360° in 3D, then press <kbd>Esc</kbd> to return to the same step. The 2D view shows one side.
 
+Switch to **Thermal** to see measured temperatures on the CPU, graphics card and drives. Grey parts have no reading. **Airflow** draws illustrative paths through the chosen cooling setup. For a rear exhaust, choose **Customize** → **AIO, push-pull** → **Rear**. A pair of fans moves air through the 120 mm radiator in the same direction.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png">
   <img src="docs/images/pc-view.png" alt="PC view with the case, radiator, fans, power supply and drives pulled apart in 3D, the graphics card selected, and its measured values in the details panel (simulated data)" width="880">
@@ -47,7 +49,7 @@ Open the graphics card, motherboard, processor, power supply, cooler or a drive 
   <img src="docs/images/gpu-inside.png" alt="The graphics card opened in PC view: fans, shroud, heatsink, circuit board and backplate separated, with the GPU die selected (simulated data)" width="880">
 </picture>
 
-<sub>The models are illustrations, not replicas of your exact hardware. Layout and part counts differ from model to model, and the case fans spin for show.</sub>
+<sub>The models illustrate typical layouts. Fan motion is slowed down for visibility. A measured zero stops the fan. If the GPU reports only a percentage, the panel labels the animation as illustrative. Fans with no usable reading stay still.</sub>
 
 ### Follow power, data and heat, then rewind
 
@@ -80,10 +82,20 @@ Open the graphics card, motherboard, processor, power supply, cooler or a drive 
 Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and actions from anywhere. The interface comes in 11 languages (English, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Norwegian Bokmål, Swedish, Simplified Chinese and Japanese) and follows your system language and light or dark theme.
 
 <details>
-<summary><b>More screenshots</b>: quick search, tuning, tasks, power meter, fans and RGB</summary>
+<summary><b>More screenshots</b> · Assembly, cooling, search, tuning and monitoring</summary>
 <br>
 
 <table>
+  <tr><th>Build the PC</th><th>Inspect a part</th></tr>
+  <tr>
+    <td width="50%"><a href="docs/images/pc-build-dark.png"><img src="docs/images/pc-build-dark.png" alt="The graphics card lined up with its PCIe slot in the assembly guide (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/gpu-solo-dark.png"><img src="docs/images/gpu-solo-dark.png" alt="The underside of a three-fan graphics card in 3D (simulated data)"></a></td>
+  </tr>
+  <tr><th>Rear exhaust</th><th>Thermal view</th></tr>
+  <tr>
+    <td width="50%"><a href="docs/images/pc-rear-dark.png"><img src="docs/images/pc-rear-dark.png" alt="A 120 mm radiator between the push and pull fans at the rear of the case (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/pc-thermal-dark.png"><img src="docs/images/pc-thermal-dark.png" alt="CPU, graphics card and drive temperatures with illustrative airflow through the rear radiator (simulated data)"></a></td>
+  </tr>
   <tr><th>Quick search</th><th>Clocks and power</th></tr>
   <tr>
     <td width="50%"><a href="docs/images/quick-search.png"><img src="docs/images/quick-search.png" alt="Quick search over the Overview page, listing temperature sensors with live values (simulated data)"></a></td>

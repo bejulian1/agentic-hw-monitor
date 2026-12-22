@@ -24,6 +24,7 @@ Måleaksene utvides også for 110 °C og klokker over kortets oppgitte maksimum.
 
 - **PC-visning** (`--side pcvisning`) lar deg ta maskinen fra hverandre på skjermen. Velg en del for å se målinger og forklaringer. Dobbeltklikk for å åpne en komponent som har innvendige detaljer. Esc går tilbake. Tilpass modellen til maskinen din. 2D-visningen fungerer også uten OpenGL.
 - **Bygg PC-en** viser deg ett trinn om gangen. Bruk PgUp og PgDn for å bla og velg Ta fra hverandre for å snu rekkefølgen. Trykk F for å se en del alene. Dra for å vri den i 3D. Esc tar deg tilbake til trinnet.
+- **Termisk** viser målte temperaturer og lar deler uten temperatur stå grå. Luftstrømmen er en illustrasjon. Under Tilpass kan du velge AIO, push-pull og plassering Bak. Bakfestet bruker 120 mm og erstatter den vanlige bakviften. De to viftene blåser i samme retning.
 - **Skjema** (`--side skjema`) viser strømvei, databusser og målte temperaturer. Velg Historikk for å spille av 1, 6, 24 eller 48 timer med tilgjengelige data. Toppknappene viser maksimum, mens skjemaet viser snittet i valgt tidsrom.
 - **Hurtigsøk** (Ctrl+K) finner sider, sensorer, innstillinger og handlinger. Bruk piltastene og Enter for å velge, eller Esc for å lukke søket.
 - **RGB-lys** viser flere detaljer på begge sider av kretskortet. Klikk på en komponent i 3D for å feste informasjonen.

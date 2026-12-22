@@ -224,6 +224,17 @@ fn thermal() -> Vec<Step> {
     v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), on(json!({"view": "2d"})), Wait(SETTLE), Shot("pc-a2-termisk-2d")]);
     v.extend([on(json!({"view": "2d", "cooler": "air"})), Eval(|_| debug_scene("skraatt", 1.0, Hide::None, None, false)), Wait(SETTLE), Shot("pc-a3-termisk-2d-luft")]);
     v.extend([on(json!({"placement": "front", "thermal": false})), Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)), Wait(BUILD), Shot("pc-a4-luftstrom-front")]);
+    // Bakfestet erstatter bakviften. Det skal velge 120 mm selv om
+    // profilen fortsatt husker 360 mm fra toppfestet.
+    v.extend([
+        on(json!({"placement": "rear"})), Wait(BUILD),
+        Eval(|_| debug_custom(true)), Wait(SETTLE), Shot("pc-b2-tilpass-bak"),
+        Eval(|_| debug_custom(false)), on(json!({"placement": "rear", "view": "2d"})),
+        Wait(SETTLE), Shot("pc-b3-utblaas-bak-2d"),
+        Eval(|_| debug_scene("side", 1.0, Hide::None, Some("radiator"), false)),
+        Wait(SETTLE), Shot("pc-b4-utblaas-bak-2d-eksplodert"),
+        Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)),
+    ]);
     v.extend([on(json!({})), Eval(|_| debug_open("board", 1.0)), Wait(BUILD), Shot("pc-a5-termisk-hovedkort")]);
     v.extend([on(json!({"view": "2d"})), Eval(|_| debug_open("board", 1.0)), Wait(SETTLE), Shot("pc-a7-termisk-2d-hovedkort")]);
     // Viftene går: skjermkortet etter målt turtall, resten står.

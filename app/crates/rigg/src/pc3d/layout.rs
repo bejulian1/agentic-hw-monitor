@@ -310,7 +310,9 @@ pub fn rad_place(c: &Case, cfg: &Config) -> RadPlace {
     if cfg.mount == Mount::Top {
         // Luften går opp og ut: push under, pull over.
         let y = c.h / 2.0 - from_wall - if pp { FAN_T } else { 0.0 } - RAD_T / 2.0;
-        let x = c.l / 2.0 - WALL - 6.0 - r.len / 2.0;
+        // Én vifte sitter midt i taket, så lufta rekker å passere
+        // hovedkortet før den svinger opp fra frontinntaket.
+        let x = if r.fans == 1 { 0.0 } else { c.l / 2.0 - WALL - 6.0 - r.len / 2.0 };
         let m = Mat4::from_translation(Vec3::new(x as f32, y as f32, 18.0)) * Mat4::from_rotation_x(-std::f32::consts::FRAC_PI_2);
         RadPlace { m, push: -gap, pull: gap }
     } else {
