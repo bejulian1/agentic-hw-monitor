@@ -17,6 +17,8 @@
 
 use super::batch::{self, Batch, SLOTS, Shared, Span, Vertex};
 use super::model::{MATS, MatDef};
+use super::screen::{Moved, Reader, Source};
+pub use super::screen::Redraw;
 use super::textures::{Image, Tex};
 use super::{flow, heat};
 use glam::{Mat4, Vec3, Vec4};
@@ -147,16 +149,6 @@ pub struct Frame {
     pub phase: f32,
 }
 
-/// Hva som må tegnes på nytt siden forrige bilde.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub enum Redraw {
-    Nothing,
-    /// Bare viftene har gått videre: rektangelet rundt dem (x, y, bredde,
-    /// høyde, y nedenfra som i GL).
-    Part([i32; 4]),
-    All,
-}
-
 impl Frame {
     /// Sammenligner med bildet som sist ble tegnet i samme størrelse.
     pub fn since(&self, old: &Frame, w: i32, h: i32) -> Redraw {
@@ -176,44 +168,25 @@ impl Frame {
         if !same {
             return Redraw::All;
         }
-        let (mut lo, mut hi) = (glam::Vec2::INFINITY, glam::Vec2::NEG_INFINITY);
+        let mut moved = Moved::new(w, h);
         for (a, b) in self.draws.iter().zip(&old.draws) {
             let look = |d: &Draw| (d.mesh, d.still, d.disc, d.heat, d.pass, d.fade, d.highlight, d.pick, d.cast, d.selected, d.hovered);
             if look(a) != look(b) {
                 return Redraw::All;
             }
-            if a.model == b.model {
-                continue;
+            if a.model != b.model && !a.disc.is_some_and(|d| moved.disc(&(self.view_proj * a.still), d)) {
+                return Redraw::All;
             }
-            let Some([r, z0, z1]) = a.disc else { return Redraw::All };
-            let m = self.view_proj * a.still;
-            for i in 0..8 {
-                let c = m * Vec4::new(if i & 1 == 0 { -r } else { r }, if i & 2 == 0 { -r } else { r }, if i & 4 == 0 { z0 } else { z1 }, 1.0);
-                // Bak kameraet: ingen trygg ramme.
-                if c.w < 1e-3 {
-                    return Redraw::All;
-                }
-                let p = glam::Vec2::new((c.x / c.w * 0.5 + 0.5) * w as f32, (c.y / c.w * 0.5 + 0.5) * h as f32);
-                (lo, hi) = (lo.min(p), hi.max(p));
-            }
-        }
-        if lo.x > hi.x {
-            return Redraw::Nothing;
         }
         // Plass til kantutjevningen og konturen rundt en valgt del.
-        let pad = 3.0 + 6.0 * self.scale;
-        let x0 = ((lo.x - pad).floor().max(0.0) as i32).min(w);
-        let y0 = ((lo.y - pad).floor().max(0.0) as i32).min(h);
-        let x1 = ((hi.x + pad).ceil().min(w as f32) as i32).max(x0);
-        let y1 = ((hi.y + pad).ceil().min(h as f32) as i32).max(y0);
-        if x1 == x0 || y1 == y0 { Redraw::Nothing } else { Redraw::Part([x0, y0, x1 - x0, y1 - y0]) }
+        moved.redraw(3.0 + 6.0 * self.scale)
     }
 }
 
 struct Target {
     fbo: glow::NativeFramebuffer,
     color: glow::NativeRenderbuffer,
-    depth: glow::NativeRenderbuffer,
+    depth: Option<glow::NativeRenderbuffer>,
     w: i32,
     h: i32,
 }
@@ -273,6 +246,7 @@ pub struct Renderer {
     samples: i32,
     /// Eget mål når bildet leses tilbake til GTK (`screen`).
     own: Option<Target>,
+    reader: Reader,
     flow: Prog,
     flow_vao: glow::NativeVertexArray,
     flow_buf: [glow::NativeBuffer; 2],
@@ -394,22 +368,28 @@ fn drop_target(gl: &glow::Context, t: Target) {
     unsafe {
         gl.delete_framebuffer(t.fbo);
         gl.delete_renderbuffer(t.color);
-        gl.delete_renderbuffer(t.depth);
+        if let Some(d) = t.depth {
+            gl.delete_renderbuffer(d);
+        }
     }
 }
 
-/// Et mål med farge, dybde og sjablong, med `samples` prøver per piksel.
-fn target(gl: &glow::Context, w: i32, h: i32, samples: i32) -> Option<Target> {
+/// Et mål med farge, og med dybde og sjablong når det tegnes rett i det.
+/// `samples` er prøver per piksel.
+fn target(gl: &glow::Context, w: i32, h: i32, samples: i32, depth: bool) -> Option<Target> {
     // SAFETY: GL-kall med gjeldende kontekst.
     unsafe {
-        let (fbo, color, depth) = (gl.create_framebuffer().ok()?, gl.create_renderbuffer().ok()?, gl.create_renderbuffer().ok()?);
-        for (rb, format) in [(color, glow::RGBA8), (depth, glow::DEPTH24_STENCIL8)] {
+        let fbo = gl.create_framebuffer().ok()?;
+        gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));
+        let buffer = |format: u32, at: u32| {
+            let rb = gl.create_renderbuffer().ok()?;
             gl.bind_renderbuffer(glow::RENDERBUFFER, Some(rb));
             gl.renderbuffer_storage_multisample(glow::RENDERBUFFER, samples, format, w, h);
-        }
-        gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));
-        gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, glow::COLOR_ATTACHMENT0, glow::RENDERBUFFER, Some(color));
-        gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, glow::DEPTH_STENCIL_ATTACHMENT, glow::RENDERBUFFER, Some(depth));
+            gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, at, glow::RENDERBUFFER, Some(rb));
+            Some(rb)
+        };
+        let color = buffer(glow::RGBA8, glow::COLOR_ATTACHMENT0)?;
+        let depth = if depth { Some(buffer(glow::DEPTH24_STENCIL8, glow::DEPTH_STENCIL_ATTACHMENT)?) } else { None };
         let t = Target { fbo, color, depth, w, h };
         if gl.check_framebuffer_status(glow::FRAMEBUFFER) == glow::FRAMEBUFFER_COMPLETE {
             Some(t)
@@ -523,6 +503,7 @@ impl Renderer {
                 mask: None,
                 samples,
                 own: None,
+                reader: Reader::default(),
                 flow,
                 flow_vao,
                 flow_buf,
@@ -657,7 +638,7 @@ impl Renderer {
                 if let Some(m) = self.msaa.take() {
                     drop_target(gl, m);
                 }
-                self.msaa = target(gl, w, h, self.samples);
+                self.msaa = target(gl, w, h, self.samples, true);
                 if self.msaa.is_none() {
                     self.samples = 0;
                 }
@@ -778,15 +759,16 @@ impl Renderer {
     pub fn render_own(&mut self, f: &Frame, w: i32, h: i32, part: Option<[i32; 4]>) -> Result<(), String> {
         let bound = fbo_binding(&self.gl);
         let mut part = part;
+        self.ensure_targets(w, h);
         if self.own.as_ref().is_none_or(|m| m.w != w || m.h != h) {
             if let Some(m) = self.own.take() {
                 drop_target(&self.gl, m);
             }
-            self.own = target(&self.gl, w, h, 0);
+            // Med MSAA kopieres bare fargen hit.
+            self.own = target(&self.gl, w, h, 0, self.msaa.is_none());
             part = None;
         }
         let own = self.own.as_ref().map(|t| t.fbo).ok_or("framebuffer")?;
-        self.ensure_targets(w, h);
         self.paint(f, w, h, Some(own), part);
         // SAFETY: GL-kall med gjeldende kontekst.
         unsafe { self.gl.bind_framebuffer(glow::FRAMEBUFFER, bound) };
@@ -1020,6 +1002,7 @@ impl Renderer {
         for t in [self.msaa.take(), self.own.take()].into_iter().flatten() {
             drop_target(&self.gl, t);
         }
+        self.reader.destroy(&self.gl);
         let gl = &self.gl;
         // SAFETY: GL-kall med gjeldende kontekst; ingenting brukes etterpå.
         unsafe {
@@ -1045,6 +1028,28 @@ impl Renderer {
             gl.delete_buffer(self.ubo);
             self.flow_buf.into_iter().for_each(|b| gl.delete_buffer(b));
         }
+    }
+}
+
+impl Source for Renderer {
+    type Frame = Frame;
+    fn changes(&self) -> u32 {
+        self.changes
+    }
+    fn bgra(&self) -> bool {
+        self.bgra
+    }
+    fn since(new: &Frame, old: &Frame, w: i32, h: i32) -> Redraw {
+        new.since(old, w, h)
+    }
+    fn render_own(&mut self, f: &Frame, w: i32, h: i32, part: Option<[i32; 4]>) -> Result<(), String> {
+        Renderer::render_own(self, f, w, h, part)
+    }
+    fn read(&self, area: [i32; 4], out: &mut [u8]) {
+        Renderer::read(self, area, out);
+    }
+    fn reader(&mut self) -> (&mut Reader, Option<glow::NativeFramebuffer>, &glow::Context) {
+        (&mut self.reader, self.own.as_ref().map(|t| t.fbo), &self.gl)
     }
 }
 

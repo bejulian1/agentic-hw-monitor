@@ -42,6 +42,9 @@ mod pc;
 #[path = "skjermbilder_skjema.rs"]
 mod skjema;
 
+#[path = "skjermbilder_ytelse.rs"]
+mod ytelse;
+
 #[path = "skjermbilder_readme.rs"]
 mod readme;
 
@@ -112,6 +115,7 @@ fn plan() -> Vec<Step> {
         Ok("kretskort") => kretskort::plan(),
         Ok("vifter") => kretskort::fans_plan(),
         Ok("readme") => readme::plan(),
+        Ok("ytelse") => ytelse::plan(),
         Ok("revisjon") => revisjon::plan(),
         _ => plan_grunnmur(),
     }

@@ -18,8 +18,9 @@
 //!   skjematisk. Forklaringen i hjørnet skiller det målte fra det skjematiske.
 //! - **Tilpass:** oppsettet i `ui.json › pcView` (`rigg_core::pcview`).
 //!
-//! 3D-visningen stopper når siden er skjult eller vinduet minimert, og
-//! ressursene frigjøres etter 30 s.
+//! 3D-visningen stopper når siden er skjult eller vinduet minimert, og alt på
+//! grafikkortet frigjøres etter noen sekunder (`widgets::lease`). Kameraet, det
+//! som er åpnet og valgt, og det siste bildet står til siden vises igjen.
 
 pub(crate) mod guide;
 
@@ -30,6 +31,7 @@ use crate::pc3d::parts::GROUPS;
 use crate::pc3d::{self, Comp, Config, Fan, Fans, Found, Heat, Hide, LAYERS, Labels, PcView, Saved, Sub, Target, VIEWS};
 use crate::state::{App, Data};
 use crate::widgets::chart::Cols;
+use crate::widgets::lease::{self, Lease};
 use crate::widgets::setrow::SetRow;
 use crate::widgets::{Icon, Panel, Seg, button, class, clear, hbox, label, popover, set_text, tip, vbox};
 use gtk::prelude::*;
@@ -44,8 +46,6 @@ use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-/// 3D-ressursene frigjøres når du har vært borte fra siden så lenge.
-const RELEASE_S: u32 = 30;
 /// Under denne bredden står detaljene under scenen.
 const STACK_BELOW: i32 = 900;
 /// Plass til gruppeoverskrift og tre–fire deler når detaljene er lange.
@@ -547,7 +547,7 @@ struct Pc {
     ticking: Cell<bool>,
     last_us: Cell<i64>,
     quiet: Cell<bool>,
-    release: RefCell<Option<glib::SourceId>>,
+    lease: Rc<Lease>,
     name_save: RefCell<Option<glib::SourceId>>,
 }
 
@@ -597,6 +597,10 @@ pub(crate) fn debug_sub(id: &str, focus: bool) {
     let at = p.rows.borrow().iter().map(|r| r.at).find(|t| t.sub.is_some_and(|s| s.id() == id));
     p.select(at);
     p.focus_on(at.filter(|_| focus));
+}
+
+pub(crate) fn debug_view() -> Option<(String, bool)> {
+    current()?.view.borrow().as_ref().map(|v| v.debug_state())
 }
 
 pub(crate) fn debug_custom(on: bool) {
@@ -704,8 +708,13 @@ impl Page for Wrap {
         self.0.leave();
     }
     fn window_hidden(&self, hidden: bool) {
-        self.0.away.set(hidden);
+        if self.0.away.replace(hidden) == hidden {
+            return;
+        }
         self.0.set_running();
+        if self.0.active() {
+            self.0.live();
+        }
     }
     fn on_key(&self, k: &Key) -> bool {
         self.0.key(k)
@@ -1123,7 +1132,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
 pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     let flat = FlatPc::new();
     let ui = build_ui(&flat);
-    let page = Rc::new(Pc {
+    let page = Rc::new_cyclic(|me: &std::rc::Weak<Pc>| Pc {
         app: app.clone(),
         ui,
         flat,
@@ -1155,7 +1164,14 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         ticking: Cell::new(false),
         last_us: Cell::new(0),
         quiet: Cell::new(false),
-        release: RefCell::new(None),
+        lease: {
+            let w = me.clone();
+            Lease::new(move || {
+                if let Some(p) = w.upgrade() {
+                    p.release();
+                }
+            })
+        },
         name_save: RefCell::new(None),
     });
     CURRENT.with(|c| *c.borrow_mut() = Rc::downgrade(&page));
@@ -1756,9 +1772,6 @@ impl Pc {
 
     fn show(self: &Rc<Self>) {
         self.visible.set(true);
-        if let Some(t) = self.release.borrow_mut().take() {
-            t.remove();
-        }
         if !self.app.watt.borrow().facts_done {
             crate::watt::load_facts(&self.app);
         }
@@ -1774,27 +1787,39 @@ impl Pc {
         self.visible.set(false);
         self.set_running();
         self.hide_tip();
-        if self.view.borrow().is_some() && self.release.borrow().is_none() {
-            let w = Rc::downgrade(self);
-            *self.release.borrow_mut() = Some(glib::timeout_add_seconds_local_once(RELEASE_S, move || {
-                if let Some(p) = w.upgrade() {
-                    p.release.borrow_mut().take();
-                    if !p.visible.get() {
-                        p.drop_3d();
-                    }
-                }
-            }));
-        }
     }
 
+    /// Starter eller stopper tegningen, og henter eller slipper 3D-ressursene.
     fn set_running(self: &Rc<Self>) {
         let on = self.active();
-        if let Some(v) = self.view.borrow().clone() {
-            v.set_running(on);
+        let view = self.view.borrow().clone();
+        if !on {
+            if let Some(v) = view {
+                v.set_running(false);
+                self.lease.later(if self.visible.get() { lease::WINDOW } else { lease::PAGE }, true);
+            }
+            return;
         }
-        if on {
-            self.kick();
+        self.lease.hold(view.is_some());
+        if let Some(v) = view {
+            if v.dock.parked() {
+                v.wake_up();
+                self.ui.loading.set_visible(!v.dock.has_still());
+            }
+            v.set_running(true);
         }
+        self.kick();
+    }
+
+    /// Slipper alt 3D-visningen har på grafikkortet.
+    fn release(&self) {
+        if self.active() {
+            return;
+        }
+        if let Some(v) = self.view.borrow().as_ref() {
+            v.park();
+        }
+        self.ui.loading.set_visible(false);
     }
 
     fn ensure_renderer(self: &Rc<Self>) {
@@ -1878,10 +1903,9 @@ impl Pc {
                 p.app.toast(crate::toast::Toast::new(tr!("PC-en vises i 2D")).body(tr!("3D-visningen kunne ikke tegnes med grafikken her. 2D-visningen har de samme delene og detaljene.")));
             });
         }));
-        let off = gtk::GraphicsOffload::new(Some(&v.area));
-        off.set_hexpand(true);
-        off.set_vexpand(true);
-        self.ui.stack.add_named(&off, Some("3d"));
+        // Den andre 3D-siden slipper grafikkminnet før denne tar sitt.
+        self.lease.hold(true);
+        self.ui.stack.add_named(&v.dock.root, Some("3d"));
         self.ui.loading.set_visible(true);
         v.set_running(self.active());
         *self.view.borrow_mut() = Some(v);
@@ -1897,8 +1921,7 @@ impl Pc {
         self.saved.set(Some(v.saved()));
         self.hide_tip();
         v.set_running(false);
-        let child: gtk::Widget = v.area.parent().filter(|p| p.is::<gtk::GraphicsOffload>()).unwrap_or_else(|| v.area.clone().upcast());
-        self.ui.stack.remove(&child);
+        self.ui.stack.remove(&v.dock.root);
         self.ui.loading.set_visible(false);
         glib::idle_add_local_once(crate::widgets::trim_memory);
     }
@@ -2438,8 +2461,12 @@ impl Pc {
         if !self.active() {
             return false;
         }
+        crate::maal::count("lokke-pc");
         let last = self.last_us.get();
         if crate::widgets::cairo_renderer() && last > 0 && now_us - last < 30_000 {
+            if let Some(v) = self.view.borrow().as_ref() {
+                v.poll();
+            }
             return true;
         }
         self.last_us.set(now_us);

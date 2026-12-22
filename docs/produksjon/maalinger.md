@@ -699,3 +699,28 @@ Første forsøk ga Oversikt 4,60–5,85 %. Med `profil8a.sh`:
 **Kald start:** 236 ms median (7C: 182 ms). Oversikt har nå seks grafer og seks fliser å bygge, og lasten var høyere. Første start (309 ms) kom rett etter release-bygget.
 
 **P-tilstanden:** P0 kom fra andre programmer, ikke fra tjenesten eller vinduet: kortet sto i P0 i 170 av 183 prøver mens bare tjenesten gikk, før noe vindu var åpnet, og i 7C (samme kode for lesingen) var det P8 hele veien.
+
+## Skjulte 3D-sider og tegning (22. desember 2026, etter 1.8.0 · bygg 37)
+
+**Slik er det målt:** `RIGG_BIN=/mappe app/scripts/maal-3d.sh UTFIL` i en privat, hodeløs økt med den simulerte kilden, vindu 1440 × 900, cairo-tegneren og alle bevegelser på. Hver fase måles i 8 s. Grafikkminnet er appens egen prosess i `nvidia-smi` (bare spørring). Før er commit `b26d0cb`. Begge er optimaliserte målebygg uten LTO, ikke produksjonsbygget. Tallene er fra to kjøringer av hver. Maskinen var ikke rolig (lastsnitt rundt 30 fra andre programmer, kortet for det meste i P8), så små forskjeller sier ingenting.
+
+| Fase | VRAM før | VRAM nå | CPU før | CPU nå |
+|---|---|---|---|---|
+| PC-visning i 3D | 187 MiB | 183 MiB | 13,9 / 16,1 % | 12,3 / 10,4 % |
+| RGB-lys i 3D, vifter | 372 MiB | 203 MiB | 15,1 / 15,2 % | 6,6 / 6,1 % |
+| RGB-lys i 3D, effekt | 372 MiB | 203 MiB | 27,9 / 29,4 % | 14,6 / 16,0 % |
+| Kretskort, viftemotor i 3D | 85 MiB | 69 MiB | 27,0 / 27,4 % | 9,9 / 10,0 % |
+| Rask runde innom alle tre | maks 251–252 MiB | maks 203 MiB | 39,1 / 38,3 % | 25,1 / 23,5 % |
+| PC-visning skjult | 187 MiB | 4 MiB | 1,5 / 1,4 % | 2,0 / 1,6 % |
+| PC-visning minimert | 187 MiB | 2 MiB | under 0,1 % | 0,5 / 0,2 % |
+| RGB-lys minimert | 323 MiB | 2 MiB | 0,3 % | 0,2 / 0,3 % |
+| Kretskort skjult | 85 MiB | 2 MiB | 2,3 / 2,3 % | 1,9 / 1,9 % |
+| Kretskort minimert | 85 MiB | 2 MiB | 0,3 / 0,4 % | 0,1 / 0,2 % |
+| Alle skjult til slutt | 251–252 MiB | 2 MiB | 2,2 / 2,6 % | 2,2 / 1,9 % |
+
+- **PC-visning svinger mest.** Fire ekstra par på 6 s ga 26,3 / 19,8 / 23,5 / 18,7 % før og 12,3 / 12,8 / 13,2 / 12,5 % nå. Gevinsten er 1,3× i tabellen og 1,5–2× i parene. De andre 3D-fasene er 1,6–2,7× billigere med omtrent like mange bilder i sekundet.
+- **Skjulte flater tegner ikke.** Tellerne for tegning og løkke sto stille i alle de skjulte fasene, både før og nå (unntatt ett bilde i Skjema rett etter minimering i den ene førkjøringen). Kostnaden før var grafikkminnet, ikke tegningen. CPU-tallene for skjulte sider er derfor uendret innenfor usikkerheten.
+- **Minne (RSS):** ca. 350 MB til slutt, mot 523–527 MB. Etter 6 runder innom sidene (`RIGG_YTELSE_RUNDER`): 309 MB med to malloc-arenaer, 565–623 MB uten grensen. VRAM sto på 2 MiB etter hver av 20 runder.
+- **Retur tar lengre tid.** Første nye bilde kommer etter 0,3–1,1 s når grafikkminnet er sluppet (før: ca. 60 ms, 250 ms for PC-visning etter minimering). Det siste bildet står imens.
+- **GL-tegneren (`GSK_RENDERER=gl`), én kjøring:** 28–41 MiB når alt er skjult. Det er GTKs egen bruk. Ingen avvik.
+- **Hele skjermkortet:** brukerens installerte 1.8.0 brukte 174 MiB da den ble lest av, og alle programmer til sammen 844–1081 MiB. 1 GB er altså hele maskinens bruk. Før kunne appen likevel vokse: en ny GL-kontekst på ca. 130 MiB ble liggende hver gang PC-visning ble lukket og åpnet igjen etter 30 s.

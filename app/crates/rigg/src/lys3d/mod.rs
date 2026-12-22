@@ -6,7 +6,8 @@
 //! endrer seg (input, lag eller kamera som glir, effekter eller vifter som
 //! går), og løpende animasjoner høyst ca. 60 ganger i sekundet. I ro tegnes
 //! ingenting. Geometrien og teksturene lages i en egen tråd første gang
-//! Lys vises, og GL-ressursene frigjøres når GLArea-en tas bort.
+//! Lys vises. [`CardView::park`] frigjør alt på grafikkortet når ingen ser
+//! visningen; kameraet, lagene og merkingen står til [`CardView::wake_up`].
 //!
 //! **Eies av 2C (Styring og Lys).**
 
@@ -21,6 +22,7 @@ pub mod textures;
 
 use crate::board::parts::{self, Comp, Kind};
 use crate::motion::Level;
+use crate::pc3d::screen::{Dock, Screen, Tiles};
 use glam::{Mat3, Mat4, Vec3, Vec4};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -40,6 +42,8 @@ const FOV: f32 = 26.0 * DEG;
 const ZOOM: (f32, f32) = (0.6, 18.0);
 /// Hvor sterkt kortets lys farger det bare kretskortet når dekselet er av.
 const WASH: f32 = 0.6;
+/// Lengre enn dette mellom to steg er et opphold, ikke ett tregt bilde.
+const PAUSE_MS: f64 = 1000.0;
 
 /// Hva visningen bygges av.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -127,6 +131,8 @@ struct PartMeta {
     rotor: i32,
     lod: Option<&'static str>,
     cast: bool,
+    /// Skiven et viftehjul går i, i hjulets egne koordinater.
+    disc: Option<[f32; 3]>,
 }
 
 /// Det visningen husker mellom økter.
@@ -221,7 +227,8 @@ impl View {
             let lb = &mut layer_bounds[layer];
             lb.0 = lb.0.min(min);
             lb.1 = lb.1.max(max);
-            parts.push(PartMeta { group: model::group_index(p.group), layer, mat: p.mat, rotor: p.rotor, lod: p.lod, cast: p.cast });
+            let disc = (p.rotor >= 0).then(|| [p.data.pos.chunks_exact(3).map(|v| v[0].hypot(v[1])).fold(0.0, f32::max), p.data.min[2], p.data.max[2]]);
+            parts.push(PartMeta { group: model::group_index(p.group), layer, mat: p.mat, rotor: p.rotor, lod: p.lod, cast: p.cast, disc });
         }
         let cam = Cam { yaw: VIEWS[1].2, pitch: VIEWS[1].3, zoom: 1.0, dist: 700.0, target: Vec3::ZERO };
         View {
@@ -586,7 +593,7 @@ impl View {
         busy |= turning;
         // Tiden fra et tegnet bilde til neste tikk er det bildet kostet.
         let drew = std::mem::take(&mut self.drew);
-        if drew {
+        if drew && interval < PAUSE_MS {
             self.cost = if self.cost > 0.0 { self.cost + (interval - self.cost) * 0.25 } else { interval };
         }
         // Tegn: alltid ved endring fra input, ellers høyst ~60 bilder i sekundet.
@@ -613,6 +620,8 @@ impl View {
     }
 
     fn watch_speed(&mut self, now: f64, interval: f64, steady: bool, limit: f64) {
+        // Et opphold (hvilemodus, skjult vindu) sier ingenting om grafikken.
+        let steady = steady && interval < PAUSE_MS;
         if self.slow || !steady || now < self.adapt_after {
             self.slow_n = 0;
             self.slow_ema = 0.0;
@@ -691,11 +700,12 @@ impl View {
         for (i, p) in self.parts.iter().enumerate() {
             let off = offsets[p.layer];
             let base = Mat4::from_translation(off - self.center);
-            let model = if p.rotor >= 0 {
+            let (still, model) = if p.rotor >= 0 {
                 let fc = self.fan_centers[p.rotor as usize];
-                base * Mat4::from_translation(Vec3::new(fc[0], fc[1], 0.0)) * Mat4::from_rotation_z(-self.spin.angle[p.rotor as usize])
+                let still = base * Mat4::from_translation(Vec3::new(fc[0], fc[1], 0.0));
+                (still, still * Mat4::from_rotation_z(-self.spin.angle[p.rotor as usize]))
             } else {
-                base
+                (base, base)
             };
             let alpha = alphas[p.layer];
             let lb = self.layer_bounds[p.layer];
@@ -705,6 +715,8 @@ impl View {
                 mat: p.mat,
                 model,
                 nmat: Mat3::from_mat4(model).inverse().transpose(),
+                still,
+                disc: p.disc,
                 alpha,
                 visible: alpha > 0.004 && p.lod.is_none_or(|l| (l == "near") == near),
                 highlight: if hl != Some(p.group) { 0.0 } else if p.group == substrate { 0.26 } else { 1.0 },
@@ -981,20 +993,28 @@ fn fan_interval(cost_ms: f64, rate: f32) -> f64 {
 
 pub struct CardView {
     pub area: gtk::GLArea,
+    /// Det siden setter inn: flaten, eller stillbildet mens den er sluppet.
+    pub dock: Dock,
     subject: Subject,
-    /// Ny merking som venter på neste bilde (krever GL-konteksten).
-    overlay: RefCell<Option<Vec<OverlayMesh>>>,
+    /// Merkingen. Den lastes opp i neste bilde når den er ny for grafikkortet.
+    overlay: RefCell<Vec<OverlayMesh>>,
+    overlay_dirty: Cell<bool>,
     view: RefCell<Option<View>>,
     gpu: RefCell<Option<Renderer>>,
+    /// Ferdig bygd, venter på opplasting. Slippes når grafikkortet har det.
     built: RefCell<Option<Built>>,
-    /// Teksturene bygges på nytt fordi CPU-kopiene er sluppet (se `render`).
-    rebuilding: Cell<bool>,
+    building: Cell<bool>,
+    /// Siden har fått satt opp visningen (`on_ready`).
+    seen: Cell<bool>,
     last: RefCell<Option<Frame>>,
+    tiles: RefCell<Tiles>,
     size: Cell<(i32, i32)>,
     failed: Cell<bool>,
     running: Cell<bool>,
     started: std::time::Instant,
     pub timing: Cell<Timing>,
+    /// Bildet må tegnes på nytt før det vises.
+    stale: Cell<bool>,
     pending_pick: Cell<Option<(f32, f32)>>,
     pointer: Cell<(f32, f32)>,
     pick_idle: Cell<bool>,
@@ -1003,7 +1023,9 @@ pub struct CardView {
     pub on_change: RefCell<Option<Box<dyn Fn()>>>,
     pub on_wake: RefCell<Option<Box<dyn Fn()>>>,
     pub on_fail: crate::widgets::Slot<dyn Fn(String)>,
-    pub on_ready: RefCell<Option<Box<dyn Fn()>>>,
+    /// Lastet opp og klar. `true` den første gangen; siden kommer den etter
+    /// hver hvile, og da er kameraet og lagene de samme som før.
+    pub on_ready: crate::widgets::Slot<dyn Fn(bool)>,
     pending_saved: Cell<Option<Saved>>,
     drag_last: Cell<(f64, f64)>,
     drag_moved: Cell<bool>,
@@ -1013,11 +1035,17 @@ pub struct CardView {
 
 impl CardView {
     pub fn new() -> Rc<CardView> {
-        Self::with_subject(Subject::Card)
+        Self::make(Subject::Card, true)
     }
 
     pub fn with_subject(subject: Subject) -> Rc<CardView> {
-        let area = gtk::GLArea::new();
+        Self::make(subject, false)
+    }
+
+    fn make(subject: Subject, offload: bool) -> Rc<CardView> {
+        let me: Rc<RefCell<std::rc::Weak<CardView>>> = Rc::default();
+        let w = me.clone();
+        let area: gtk::GLArea = Screen::new(move |snap| w.borrow().upgrade().is_some_and(|v| v.present(snap))).upcast();
         area.set_allowed_apis(gdk::GLAPI::GLES);
         area.set_required_version(3, 0);
         area.set_has_depth_buffer(false);
@@ -1033,20 +1061,27 @@ impl CardView {
             gtk::accessible::Property::Label(if subject == Subject::Card { tr!("Skjermkortet i 3D") } else { tr!("Viftemotoren i 3D") }),
             gtk::accessible::Property::RoleDescription(tr!("3D-visning")),
         ]);
+        // Kretskort har tekst og knapper tett over modellen, og sendes ikke for seg.
+        let dock = Dock::new(&area, offload);
         let v = Rc::new(CardView {
             area,
+            dock,
             subject,
-            overlay: RefCell::new(None),
+            overlay: RefCell::default(),
+            overlay_dirty: Cell::new(false),
             view: RefCell::new(None),
             gpu: RefCell::new(None),
             built: RefCell::new(None),
-            rebuilding: Cell::new(false),
+            building: Cell::new(false),
+            seen: Cell::new(false),
             last: RefCell::new(None),
+            tiles: RefCell::default(),
             size: Cell::new((1, 1)),
             failed: Cell::new(false),
             running: Cell::new(false),
             started: std::time::Instant::now(),
             timing: Cell::new(Timing::default()),
+            stale: Cell::new(true),
             pending_pick: Cell::new(None),
             pointer: Cell::new((0.0, 0.0)),
             pick_idle: Cell::new(false),
@@ -1062,13 +1097,40 @@ impl CardView {
             drag_pan: Cell::new(false),
             drag_vel: Cell::new((0.0, 0.0)),
         });
+        *me.borrow_mut() = Rc::downgrade(&v);
         v.wire();
         v.start_build();
         v
     }
 
-    /// Geometrien og teksturene lages i en egen tråd (ingenting fryser).
+    /// Ingen ser visningen: frigjør alt på grafikkortet. Det siste bildet står.
+    pub fn park(&self) {
+        if self.dock.parked() {
+            return;
+        }
+        self.set_running(false);
+        let still = self.tiles.borrow().still(self.area.scale_factor() as f32);
+        self.dock.park(still);
+        self.built.borrow_mut().take();
+        glib::idle_add_local_once(crate::widgets::trim_memory);
+    }
+
+    /// Bygger og laster opp på nytt etter [`CardView::park`]. Alt står som før.
+    pub fn wake_up(self: &Rc<Self>) {
+        if !self.dock.parked() {
+            return;
+        }
+        self.dock.wake();
+        self.start_build();
+        self.wake();
+    }
+
+    /// Geometrien og teksturene lages i en egen tråd (ingenting fryser). Er
+    /// visningen sluppet når de er ferdige, kastes de.
     fn start_build(self: &Rc<Self>) {
+        if self.building.replace(true) {
+            return;
+        }
         let w = Rc::downgrade(self);
         let t0 = std::time::Instant::now();
         let subject = self.subject;
@@ -1078,22 +1140,31 @@ impl CardView {
             Subject::Motor => (model::build_motor(), textures::motor()),
         });
         glib::spawn_future_local(async move {
-            let Ok(built) = handle.await else { return };
+            let res = handle.await;
             let Some(v) = w.upgrade() else { return };
+            v.building.set(false);
+            let Ok(built) = res else {
+                v.fail(trf!("3D-kortet kunne ikke startes: {feil}", feil = "bygg"));
+                return;
+            };
             let mut t = v.timing.get();
             t.build_ms = t0.elapsed().as_secs_f64() * 1000.0;
+            crate::maal::took("bygg", t0);
             v.timing.set(t);
-            if !v.rebuilding.replace(false) || v.view.borrow().is_none() {
+            if v.view.borrow().is_none() {
                 let mut view = View::new(&built.0);
                 if let Some(s) = v.pending_saved.take() {
                     Self::apply_saved(&mut view, s);
                 }
                 *v.view.borrow_mut() = Some(view);
             }
+            if v.dock.parked() {
+                return;
+            }
             *v.built.borrow_mut() = Some(built);
-            v.area.queue_render();
+            v.with(|s| s.dirty = true);
+            v.repaint();
             v.change();
-            v.wake();
         });
     }
 
@@ -1133,14 +1204,26 @@ impl CardView {
             }
             v.gpu.borrow_mut().take();
             v.last.borrow_mut().take();
-            // Neste gang: last opp på nytt fra geometrien som er bygd.
+            v.tiles.borrow_mut().clear();
+            v.stale.set(true);
+            v.overlay_dirty.set(true);
+            // Skyggekartet er borte.
+            v.with(|s| s.shadow_dirty = true);
         });
         let w = Rc::downgrade(self);
-        self.area.connect_render(move |a, _ctx| {
+        self.area.connect_render(move |_, _ctx| {
             if let Some(v) = w.upgrade() {
-                v.render(a);
+                v.render();
             }
             glib::Propagation::Stop
+        });
+        // En ny størrelse gir nye, tomme buffere, også når ingenting beveger seg.
+        let w = Rc::downgrade(self);
+        self.area.connect_resize(move |_, _, _| {
+            if let Some(v) = w.upgrade() {
+                v.with(|s| s.dirty = true);
+                v.wake();
+            }
         });
         self.bind_input();
     }
@@ -1173,72 +1256,69 @@ impl CardView {
         *self.gpu.borrow_mut() = Some(r);
         let mut t = self.timing.get();
         t.upload_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        crate::maal::took("opplasting", t0);
         self.timing.set(t);
         Ok(())
     }
 
-    fn render(self: &Rc<Self>, a: &gtk::GLArea) {
+    /// Bildet slik det skal se ut nå, og størrelsen i piksler. Laster opp
+    /// modellen først når den er ny. Konteksten er gjeldende.
+    fn next(self: &Rc<Self>) -> Option<(Frame, (i32, i32))> {
         if self.failed.get() {
-            return;
+            return None;
         }
+        let a = &self.area;
         if a.error().is_some() {
             self.fail(tr!("GL-feil i GLArea").into());
-            return;
+            return None;
         }
-        let scale = a.scale_factor();
-        let (w, h) = ((a.width() * scale).max(1), (a.height() * scale).max(1));
+        let (w, h) = self.pixels();
         self.size.set((w, h));
         if self.view.borrow().is_none() {
-            return;
+            return None;
         }
         if self.gpu.borrow().is_none() {
-            // Teksturene er sluppet etter forrige opplasting: bygg dem på nytt
-            // (0,2 s i en egen tråd), og behold kameraet.
-            if self.built.borrow().as_ref().is_some_and(|b| b.1.is_empty()) {
-                if !self.rebuilding.replace(true) {
-                    self.start_build();
-                }
-                return;
+            if self.built.borrow().is_none() {
+                // Konteksten er laget på nytt, og CPU-kopiene er sluppet.
+                self.start_build();
+                return None;
             }
             if let Err(e) = self.upload() {
                 self.fail(trf!("3D-kortet kunne ikke startes: {feil}", feil = e));
-                return;
+                return None;
             }
-            // GPU-en har teksturene nå. CPU-kopiene (ca. 22 MB) og det
-            // byggetråden lot ligge igjen i malloc, gis tilbake (runde 3C).
-            if let Some(b) = self.built.borrow_mut().as_mut() {
-                b.1 = Vec::new();
-            }
-            crate::widgets::trim_memory();
+            // GPU-en har alt nå. CPU-kopiene og det byggetråden lot ligge igjen
+            // i malloc, gis tilbake (runde 3C).
+            self.built.borrow_mut().take();
+            glib::idle_add_local_once(crate::widgets::trim_memory);
+            let first = !self.seen.replace(true);
             if let Some(f) = self.on_ready.borrow().as_ref() {
-                f();
+                f(first);
             }
         }
-        let t0 = std::time::Instant::now();
-        let frame = {
-            let mut vb = self.view.borrow_mut();
-            let Some(v) = vb.as_mut() else { return };
-            if v.adapt_after.is_infinite() {
-                v.adapt_after = self.now() + 2.5;
-            }
-            let aspect_before = v.aspect;
-            v.aspect = w as f32 / h as f32;
-            if (aspect_before - v.aspect).abs() > 1e-3 {
-                v.fit(true, None);
-            }
-            let f = v.frame_data(w, h);
-            v.shadow_dirty = false;
-            v.dirty = false;
-            f
-        };
-        if let Some(r) = self.gpu.borrow_mut().as_mut() {
-            if let Some(meshes) = self.overlay.borrow_mut().take()
-                && let Err(e) = r.set_overlay(&meshes)
-            {
-                eprintln!("Kretskort: {e}");
-            }
-            r.render(&frame, w, h);
+        if self.overlay_dirty.replace(false)
+            && let Some(r) = self.gpu.borrow_mut().as_mut()
+            && let Err(e) = r.set_overlay(&self.overlay.borrow())
+        {
+            eprintln!("Kretskort: {e}");
         }
+        let mut vb = self.view.borrow_mut();
+        let v = vb.as_mut()?;
+        if v.adapt_after.is_infinite() {
+            v.adapt_after = self.now() + 2.5;
+        }
+        let aspect_before = v.aspect;
+        v.aspect = w as f32 / h as f32;
+        if (aspect_before - v.aspect).abs() > 1e-3 {
+            v.fit(true, None);
+        }
+        let f = v.frame_data(w, h);
+        v.shadow_dirty = false;
+        v.dirty = false;
+        Some((f, (w, h)))
+    }
+
+    fn shown(self: &Rc<Self>, frame: Frame, t0: std::time::Instant) {
         let ms = t0.elapsed().as_secs_f64() * 1000.0;
         let mut t = self.timing.get();
         if t.frames == 0 {
@@ -1249,6 +1329,127 @@ impl CardView {
         t.draw_ms_max = t.draw_ms_max.max(ms);
         self.timing.set(t);
         *self.last.borrow_mut() = Some(frame);
+        if self.dock.has_still() {
+            let w = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(v) = w.upgrade().filter(|v| !v.dock.parked()) {
+                    v.dock.drop_still();
+                }
+            });
+        }
+    }
+
+    /// Tegner i bufferen GTK har bundet (render-signalet).
+    fn render(self: &Rc<Self>) {
+        let t0 = std::time::Instant::now();
+        let Some((frame, (w, h))) = self.next() else { return };
+        if let Some(r) = self.gpu.borrow_mut().as_mut() {
+            r.render(&frame, w, h);
+            crate::maal::count("3d-kort");
+        }
+        self.shown(frame, t0);
+    }
+
+    /// Størrelsen på flaten i piksler.
+    fn pixels(&self) -> (i32, i32) {
+        let (a, s) = (&self.area, self.area.scale_factor());
+        ((a.width() * s).max(1), (a.height() * s).max(1))
+    }
+
+    /// Med brutt skala ville skjøtene mellom rutene synes. Da er alt én rute.
+    fn whole(&self) -> bool {
+        let scale = f64::from(self.area.scale_factor());
+        self.area.native().and_then(|n| n.surface()).is_some_and(|s| (s.scale() - scale).abs() > 1e-6)
+    }
+
+    /// Et nytt bilde i neste øyeblikksbilde av vinduet.
+    fn repaint(&self) {
+        self.stale.set(true);
+        self.area.queue_render();
+    }
+
+    /// Tegner fra løkka. Står kameraet, hentes bildet uten å vente på
+    /// grafikkortet ([`CardView::poll`]). Ellers vises det nå, så det følger hånden.
+    fn draw(self: &Rc<Self>) {
+        if !crate::widgets::cairo_renderer() || self.stale.get() || self.last.borrow().is_none() || !self.tiles.borrow().shows(self.pixels(), self.whole()) {
+            return self.repaint();
+        }
+        self.area.make_current();
+        let t0 = std::time::Instant::now();
+        let Some((frame, size)) = self.next() else { return };
+        let whole = self.whole();
+        let done = {
+            let (mut gpu, last, mut tiles) = (self.gpu.borrow_mut(), self.last.borrow(), self.tiles.borrow_mut());
+            let (Some(r), Some(old)) = (gpu.as_mut(), last.as_ref()) else { return };
+            if frame.view_proj == old.view_proj {
+                tiles.start(r, &frame, Some(old), size, whole)
+            } else {
+                tiles.update(r, &frame, Some(old), size, whole).map(|n| (n > 0, n > 0))
+            }
+        };
+        match done {
+            Ok((new, now)) => {
+                if new {
+                    crate::maal::count("3d-kort");
+                }
+                if now {
+                    self.area.queue_draw();
+                }
+                self.shown(frame, t0);
+            }
+            Err(e) => {
+                eprintln!("Lys: {e}");
+                *self.last.borrow_mut() = None;
+                self.repaint();
+            }
+        }
+    }
+
+    /// Viser bildet fra forrige steg når det er framme. Siden kaller den i hvert
+    /// steg, også når det er for tidlig å tegne et nytt.
+    pub fn poll(&self) {
+        if !self.tiles.borrow().waiting() {
+            return;
+        }
+        self.area.make_current();
+        let mut gpu = self.gpu.borrow_mut();
+        let Some(r) = gpu.as_mut() else { return };
+        if self.tiles.borrow_mut().finish(r, false).is_some_and(|n| n > 0) {
+            self.area.queue_draw();
+        }
+    }
+
+    /// Leverer bildet i ruter når vinduet tegnes med cairo (`pc3d::screen`).
+    /// `false` når det ikke er noe å vise ennå.
+    fn present(self: &Rc<Self>, snap: &gtk::Snapshot) -> bool {
+        // Løkka har tegnet det som er nytt.
+        if !self.stale.get() && self.last.borrow().is_some() && self.tiles.borrow().shows(self.pixels(), self.whole()) {
+            self.tiles.borrow().show(snap, self.area.scale_factor() as f32);
+            return true;
+        }
+        self.area.make_current();
+        let t0 = std::time::Instant::now();
+        let Some((frame, size)) = self.next() else { return false };
+        let scale = self.area.scale_factor();
+        let whole = self.whole();
+        self.stale.set(false);
+        let done = {
+            let mut gpu = self.gpu.borrow_mut();
+            let Some(r) = gpu.as_mut() else { return false };
+            self.tiles.borrow_mut().update(r, &frame, self.last.borrow().as_ref(), size, whole)
+        };
+        match done {
+            Ok(_) => {
+                crate::maal::count("3d-kort");
+                self.tiles.borrow().show(snap, scale as f32);
+                self.shown(frame, t0);
+                true
+            }
+            Err(e) => {
+                self.fail(trf!("3D-kortet kunne ikke startes: {feil}", feil = e));
+                false
+            }
+        }
     }
 
     fn now(&self) -> f64 {
@@ -1256,7 +1457,7 @@ impl CardView {
     }
 
     /// Ett steg i løkka (fra sidens tick). Gir `true` så lenge det er mer å gjøre.
-    pub fn advance(&self) -> bool {
+    pub fn advance(self: &Rc<Self>) -> bool {
         if !self.running.get() || self.failed.get() {
             return false;
         }
@@ -1268,9 +1469,10 @@ impl CardView {
             (busy, draw, v.dirty)
         };
         if draw {
-            self.area.queue_render();
+            self.draw();
         }
-        busy || dirty
+        self.poll();
+        busy || dirty || self.tiles.borrow().waiting()
     }
 
     pub fn set_running(&self, on: bool) {
@@ -1390,7 +1592,8 @@ impl CardView {
             v.reveal = (if v.motion == Level::Full { 0.0 } else { length }, length);
             v.dirty = true;
         });
-        *self.overlay.borrow_mut() = Some(overlay);
+        *self.overlay.borrow_mut() = overlay;
+        self.overlay_dirty.set(true);
         self.wake();
     }
 
@@ -1439,11 +1642,18 @@ impl CardView {
     }
 
     pub fn set_colors(&self, bg: gdk::RGBA, accent: gdk::RGBA) {
+        let mut other = false;
         self.with(|v| {
+            let before = v.bg;
             v.bg = [bg.red(), bg.green(), bg.blue()];
+            other = before != v.bg;
             v.accent = [srgb_lin(accent.red()), srgb_lin(accent.green()), srgb_lin(accent.blue())];
             v.dirty = true;
         });
+        if other {
+            // Et stillbilde i det gamle temaet passer ikke lenger.
+            self.dock.drop_still();
+        }
         self.wake();
     }
 
@@ -1510,6 +1720,13 @@ impl CardView {
     /// Det som huskes mellom økter.
     pub fn saved(&self) -> Option<Saved> {
         self.view.borrow().as_ref().map(|v| Saved { yaw: wrap(v.goal.yaw), pitch: v.goal.pitch, zoom: v.goal.zoom, step: v.step, explode: v.explode_goal })
+    }
+
+    /// Kameraet, lagene og merkingen som tekst, og om grafikkortet er sluppet.
+    pub(crate) fn debug_state(&self) -> (String, bool) {
+        let v = self.view.borrow();
+        let text = v.as_ref().map(|v| format!("{:.2?} steg {} skilt {:.2} valgt {:?} {:?} demp {:.2} masken {:?} bane {}", v.goal, v.step, v.explode_goal, v.selected, v.marked, v.dim, v.mask, self.overlay.borrow().len()));
+        (text.unwrap_or_default(), self.dock.parked() && self.gpu.borrow().is_none() && self.built.borrow().is_none() && !self.area.is_realized())
     }
 
     /// Setter kamera og lag direkte (ved oppstart, uten animasjon).
@@ -1882,5 +2099,116 @@ mod tests {
         }
         view.dirty = false;
         assert_eq!(view.advance(20.0), (false, false));
+    }
+
+    #[test]
+    fn bare_viftene_tegnes_paa_nytt_naar_bare_de_gaar() {
+        use crate::pc3d::screen::Redraw;
+        for (card, motor) in [(model::build(), false), (model::build_motor(), true)] {
+            let mut v = still(&card, 0);
+            v.frame_data(1280, 800);
+            v.shadow_dirty = false;
+            let a = v.frame_data(1280, 800);
+            assert_eq!(v.frame_data(1280, 800).since(&a, 1280, 800), Redraw::Nothing);
+            v.spin.angle[0] += 0.3;
+            let b = v.frame_data(1280, 800);
+            let Redraw::Part([x, y, w, h]) = b.since(&a, 1280, 800) else { panic!("motor: {motor}") };
+            assert!(x >= 0 && y >= 0 && x + w <= 1280 && y + h <= 800 && w * h < 1280 * 800 * 3 / 4, "{x} {y} {w} {h}");
+            // Lyset, kameraet og skyggen gjelder hele bildet.
+            v.led_lin[0] += 0.1;
+            let c = v.frame_data(1280, 800);
+            assert_eq!(c.since(&b, 1280, 800), Redraw::All);
+            v.cam.yaw += 1.0;
+            assert_eq!(v.frame_data(1280, 800).since(&c, 1280, 800), Redraw::All);
+            v.cam.yaw -= 1.0;
+            v.shadow_dirty = true;
+            assert_eq!(v.frame_data(1280, 800).since(&c, 1280, 800), Redraw::All);
+        }
+    }
+
+    #[test]
+    fn hjul_som_ikke_synes_gir_ikke_nytt_bilde() {
+        use crate::pc3d::screen::Redraw;
+        let mut v = still(&model::build(), 3);
+        let a = v.frame_data(1280, 800);
+        v.shadow_dirty = false;
+        v.spin.angle = [1.0, 2.0];
+        assert_eq!(v.frame_data(1280, 800).since(&a, 1280, 800), Redraw::Nothing);
+    }
+
+    #[test]
+    fn et_opphold_stopper_ikke_animasjonene() {
+        // Vinduet var minimert midt i animasjonen: ett steg tok tjue sekunder.
+        let mut v = still(&model::build(), 0);
+        v.motion = Level::Full;
+        v.adapt_after = 0.0;
+        v.spin.set([fans::Fan::Rpm(1200.0); 2]);
+        let mut now = 10.0;
+        for i in 0..200 {
+            now += if i == 40 { 20.0 } else { 0.033 };
+            let (_, draw) = v.advance(now);
+            if draw {
+                v.dirty = false;
+            }
+        }
+        assert!(!v.slow && v.cost < 100.0, "{}", v.cost);
+        // En maskin som virkelig er treg, får fortsatt 2D.
+        for _ in 0..80 {
+            now += 0.4;
+            if v.advance(now).1 {
+                v.dirty = false;
+            }
+        }
+        assert!(v.slow);
+    }
+
+    /// Det som bare tegnes i rammen rundt viftene, blir likt et helt nytt bilde.
+    #[test]
+    #[ignore = "krever et grafikkort med EGL"]
+    fn delvis_tegning_gir_samme_bilde_som_hel() {
+        use crate::pc3d::screen::{Redraw, Source};
+        let egl = crate::pc3d::bench::Egl::new().expect("EGL uten vindu");
+        let (w, h) = (1000, 620);
+        for (name, card, images, step) in [
+            ("kort", model::build(), textures::all(), 0),
+            ("motor", model::build_motor(), textures::motor(), 0),
+        ] {
+            let mut r = Renderer::new(egl.context(false)).unwrap();
+            for p in &card.parts {
+                r.add_mesh(&p.data).unwrap();
+            }
+            for i in &images {
+                r.add_texture(i).unwrap();
+            }
+            let mut v = still(&card, step);
+            v.aspect = w as f32 / h as f32;
+            v.led_lin = std::array::from_fn(|i| [0.1, 0.5, 0.9][i % 3]);
+            v.set_explode(0.55, true);
+            v.set_view("skraatt");
+            let read = |r: &Renderer| {
+                let mut px = vec![0u8; (w * h * 4) as usize];
+                r.read([0, 0, w, h], &mut px);
+                px
+            };
+            let mut old = v.frame_data(w, h);
+            v.shadow_dirty = false;
+            r.render_own(&old, w, h, None).unwrap();
+            let start = read(&r);
+            for _ in 0..12 {
+                v.spin.angle.iter_mut().for_each(|a| *a += 0.37);
+                let f = v.frame_data(w, h);
+                let Redraw::Part(p) = f.since(&old, w, h) else { panic!("{name}") };
+                r.render_own(&f, w, h, Some(p)).unwrap();
+                old = f;
+            }
+            let part = read(&r);
+            r.render_own(&old, w, h, None).unwrap();
+            let whole = read(&r);
+            // Avrundingen kan skille ett trinn, også mellom to hele bilder.
+            let differ = |a: &[u8], b: &[u8]| a.chunks_exact(4).zip(b.chunks_exact(4)).filter(|(a, b)| a.iter().zip(*b).any(|(x, y)| x.abs_diff(*y) > 2)).count();
+            assert!(differ(&start, &part) > 1000, "{name}: viftene har gått");
+            assert_eq!(differ(&part, &whole), 0, "{name}");
+            r.destroy();
+        }
     }
 }

@@ -251,7 +251,7 @@ counted! {
 type Proc = unsafe extern "C" fn();
 
 /// En GLES 3-kontekst uten flate på det første EGL-kortet.
-struct Egl {
+pub(crate) struct Egl {
     get: unsafe extern "C" fn(*const c_char) -> Option<Proc>,
 }
 
@@ -261,7 +261,7 @@ impl Egl {
         unsafe { (self.get)(n.as_ptr()) }.map_or(std::ptr::null(), |f| f as *const c_void)
     }
 
-    fn new() -> Option<Egl> {
+    pub(crate) fn new() -> Option<Egl> {
         type Ptr = *mut c_void;
         // SAFETY: signaturene er de fra EGL 1.5; pekerne er lokale og gyldige.
         unsafe {
@@ -302,7 +302,7 @@ impl Egl {
         }
     }
 
-    fn context(&self, count: bool) -> glow::Context {
+    pub(crate) fn context(&self, count: bool) -> glow::Context {
         // SAFETY: konteksten er gjeldende i denne tråden.
         unsafe { glow::Context::from_loader_function_cstr(|n| if count { wrap_gl(n, self.sym(n)) } else { self.sym(n) }) }
     }

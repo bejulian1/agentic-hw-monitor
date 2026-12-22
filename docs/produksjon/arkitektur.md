@@ -357,7 +357,10 @@ Målerne (temperatur og effekt) og stolpene er også egne små widgeter med `sna
 - `GtkGLArea` med `set_allowed_apis(GdkGLAPI::GLES)` og GLES 3.0. Shaderne i `web/js/lys3d/gl/renderer.js` er `#version 300 es`, så de kan brukes nesten uendret. `card-model.js`, `layout.js`, `textures.js`, `mesh.js` og `math.js` porteres til Rust (`glam` for matriser er nok).
 - GL-kall med `glow`, med funksjonspekere fra libepoxy, som GTK alt har lastet (samme mønster som eksempelet `glium_gl_area` i gtk4-rs).
 - Tegnes bare ved behov: `queue_render()` ved input, endret effekt eller mens en animasjon går (frame clock). I ro tegnes ingenting, som i demoen («ingen bilder i ro»).
-- GL-ressursene lages første gang Lys vises, og frigjøres i `unrealize` og når du går fra siden etter 30 s.
+- GL-ressursene lages første gang Lys vises, og frigjøres i `unrealize`.
+- **Skjulte 3D-sider (22. desember 2026, gjelder PC-visning, RGB-lys og Kretskort):** `widgets::lease::Lease` slipper grafikkminnet 3 s etter sidebytte og 10 s etter at vinduet er minimert. Åpnes en annen 3D-side, slippes den forrige med en gang, så bare én modell ligger i grafikkminnet. Kamera, lag og valg blir i visningen. `pc3d::screen::Dock` tar GL-flaten ut, viser det siste bildet, og setter flaten inn igjen når modellen er bygd på nytt i bakgrunnen.
+- **Henting av bildet (cairo):** alle tre visningene bruker `pc3d::screen::Tiles`. Bare rutene som er endret, tegnes og byttes. Når kameraet står stille, hentes bildet uten å vente (PBO og gjerde) og vises ett steg senere.
+- `Screen::create_context` må bli stående så lenge gtk4-rs (0.11.5) tar en ekstra referanse i standarden: uten den blir hele GL-konteksten liggende hver gang visningen lukkes.
 - **Reserve:** det flate kortet tegnet med `snapshot()` når GL ikke er tilgjengelig (`GtkGLArea::error`), med `GSK_RENDERER=cairo`, eller når et bilde tar over 12 ms (som demoen). Valget «3D | 2D» i overskriften beholdes.
 - RGB-motoren (`web/js/rgb.js`, `RgbEngine`) porteres til `rigg/src/rgb.rs` og gir fargen per LED for begge tegnerne.
 

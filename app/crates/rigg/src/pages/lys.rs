@@ -2,8 +2,9 @@
 //!
 //! 2D/3D-kortet ligger øverst som visning av kortets ene fysiske lyssone og
 //! speiler valgene og sist leste tilstand fra `CardLight`. 3D-kortet
-//! (`lys3d::CardView`) lastes bare når 3D er valgt, og frigjøres 30 s etter
-//! sidebytte for å spare minne og unngå unødvendig GPU-vekking. Det flate
+//! (`lys3d::CardView`) lastes bare når 3D er valgt. Når ingen ser det (en annen
+//! side eller minimert vindu), stopper løkka, og alt på grafikkortet frigjøres
+//! etter noen sekunder (`widgets::lease`). Kameraet og valgene står. Det flate
 //! 2D-kortet (`lys3d::flat::FlatCard`) er standard i «Auto» og reserve ved
 //! manglende eller treg GL.
 
@@ -13,6 +14,7 @@ use crate::lys3d::{self, CardView, STEPS, VIEWS, fans, flat::FlatCard, pcbtex::M
 use crate::motion::Level;
 use crate::rgb::{Engine, PreviewTarget};
 use crate::state::{App, Conn};
+use crate::widgets::lease::{self, Lease};
 use crate::widgets::locked;
 use crate::widgets::{Panel, Seg, button, class, hbox, label, set_text, tip, vbox};
 use gtk::prelude::*;
@@ -34,9 +36,6 @@ pub fn initial_view(setting: &str, picked: Option<&str>) -> &'static str {
         _ => "2d",
     }
 }
-
-/// 3D-ressursene frigjøres når du har vært borte fra Lys så lenge.
-const RELEASE_S: u32 = 30;
 
 struct Ui {
     root: gtk::Box,
@@ -87,7 +86,9 @@ struct Lys {
     last_us: Cell<i64>,
     quiet: Cell<bool>,
     pinned: Cell<Option<&'static str>>,
-    release: RefCell<Option<glib::SourceId>>,
+    /// Vinduet er minimert, dekket eller på et annet arbeidsområde.
+    away: Cell<bool>,
+    lease: Rc<Lease>,
     save_view: RefCell<Option<glib::SourceId>>,
     describe_t: RefCell<Option<glib::SourceId>>,
     slow_warned: Cell<bool>,
@@ -140,6 +141,10 @@ pub(crate) fn debug_state() -> String {
     }
 }
 
+pub(crate) fn debug_view() -> Option<(String, bool)> {
+    current()?.view.borrow().as_ref().map(|v| v.debug_state())
+}
+
 pub(crate) fn debug_mode(mode: &str) {
     if let Some(p) = current()
         && matches!(mode, "2d" | "3d")
@@ -186,6 +191,11 @@ impl Page for Wrap {
     }
     fn hide(&self) {
         self.0.hide();
+    }
+    fn window_hidden(&self, hidden: bool) {
+        self.0.away.set(hidden);
+        self.0.sync_awake();
+        self.0.sync_fans();
     }
     fn on_key(&self, k: &Key) -> bool {
         self.0.key(k)
@@ -431,7 +441,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         desc,
     };
 
-    let page = Rc::new(Lys {
+    let page = Rc::new_cyclic(|me: &std::rc::Weak<Lys>| Lys {
         app: app.clone(),
         ui,
         engine: RefCell::new(Engine::new()),
@@ -446,7 +456,15 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         last_us: Cell::new(0),
         quiet: Cell::new(false),
         pinned: Cell::new(None),
-        release: RefCell::new(None),
+        away: Cell::new(false),
+        lease: {
+            let w = me.clone();
+            Lease::new(move || {
+                if let Some(p) = w.upgrade() {
+                    p.release();
+                }
+            })
+        },
         save_view: RefCell::new(None),
         describe_t: RefCell::new(None),
         slow_warned: Cell::new(false),
@@ -465,7 +483,7 @@ impl Lys {
 
     /// Viftene slik de er lest nå. Uten forbindelse finnes det ingen fart.
     fn sync_fans(self: &Rc<Self>) {
-        if !self.visible.get() {
+        if !self.active() {
             return;
         }
         let now = readings(&self.app);
@@ -638,7 +656,7 @@ impl Lys {
                 brightness: v.selected_brightness.min(100),
             }
         };
-        let animate = self.visible.get() && self.motion() == Level::Full;
+        let animate = self.active() && self.motion() == Level::Full;
         self.engine.borrow_mut().set_target(target, animate);
         self.engine.borrow_mut().tick(0.0, animate);
         let amb = self.ambient_on.get();
@@ -700,13 +718,7 @@ impl Lys {
     fn show(self: &Rc<Self>) {
         self.visible.set(true);
         self.ui.card_light.show();
-        if let Some(t) = self.release.borrow_mut().take() {
-            t.remove();
-        }
         self.ensure_renderer();
-        if let Some(cv) = self.view.borrow().as_ref() {
-            cv.set_running(true);
-        }
         self.theme_colors();
         self.sync_notes();
         let mask = Mask::from_id(locked::stored(&self.app).lys["mask"].as_str().unwrap_or(""));
@@ -722,21 +734,46 @@ impl Lys {
     fn hide(self: &Rc<Self>) {
         self.visible.set(false);
         self.ui.card_light.hide();
-        if let Some(cv) = self.view.borrow().as_ref() {
-            cv.set_running(false);
-        }
         self.hide_tip();
-        if self.view.borrow().is_some() && self.release.borrow().is_none() {
-            let w = Rc::downgrade(self);
-            *self.release.borrow_mut() = Some(glib::timeout_add_seconds_local_once(RELEASE_S, move || {
-                if let Some(p) = w.upgrade() {
-                    p.release.borrow_mut().take();
-                    if !p.visible.get() {
-                        p.drop_3d();
-                    }
-                }
-            }));
+        self.sync_awake();
+    }
+
+    /// Kan noen se kortet nå?
+    fn active(&self) -> bool {
+        self.visible.get() && !self.away.get()
+    }
+
+    /// Starter eller stopper tegningen, og henter eller slipper 3D-ressursene.
+    fn sync_awake(self: &Rc<Self>) {
+        let on = self.active();
+        let view = self.view.borrow().clone();
+        if !on {
+            if let Some(cv) = view {
+                cv.set_running(false);
+                self.lease.later(if self.visible.get() { lease::WINDOW } else { lease::PAGE }, true);
+            }
+            return;
         }
+        self.lease.hold(view.is_some());
+        if let Some(cv) = view {
+            if cv.dock.parked() {
+                cv.wake_up();
+                self.ui.loading.set_visible(!cv.dock.has_still());
+            }
+            cv.set_running(true);
+        }
+        self.kick();
+    }
+
+    /// Slipper alt 3D-visningen har på grafikkortet. Kameraet, lagene og valgene står.
+    fn release(&self) {
+        if self.active() {
+            return;
+        }
+        if let Some(cv) = self.view.borrow().as_ref() {
+            cv.park();
+        }
+        self.ui.loading.set_visible(false);
     }
 
     fn key(self: &Rc<Self>, k: &Key) -> bool {
@@ -794,7 +831,7 @@ impl Lys {
         }
         self.render_mode();
         self.describe_soon();
-        self.kick();
+        self.sync_awake();
     }
 
     fn create_3d(self: &Rc<Self>) {
@@ -847,7 +884,7 @@ impl Lys {
             }
         }));
         let w = Rc::downgrade(self);
-        *cv.on_ready.borrow_mut() = Some(Box::new(move || {
+        *cv.on_ready.borrow_mut() = Some(Box::new(move |_| {
             if let Some(p) = w.upgrade() {
                 p.sync_3d_state();
             }
@@ -876,35 +913,26 @@ impl Lys {
                 );
             });
         }));
-        let offload = gtk::GraphicsOffload::new(Some(&cv.area));
-        offload.set_hexpand(true);
-        offload.set_vexpand(true);
-        self.ui.stack.add_named(&offload, Some("3d"));
+        // Den andre 3D-siden slipper grafikkminnet før denne tar sitt.
+        self.lease.hold(true);
+        self.ui.stack.add_named(&cv.dock.root, Some("3d"));
         self.ui.loading.set_visible(true);
         let bg = crate::theme::rgba(&self.app, "--stage");
         let ac = crate::theme::rgba(&self.app, "--stage-focus");
         cv.set_colors(bg, ac);
         cv.set_ambient_enabled(self.ambient_on.get());
         cv.spin_like(readings(&self.app));
-        cv.set_running(self.visible.get());
+        cv.set_running(self.active());
         cv.set_lights(&self.engine.borrow());
         *self.view.borrow_mut() = Some(cv);
     }
 
     fn drop_3d(&self) {
-        if let Some(t) = self.release.borrow_mut().take() {
-            t.remove();
-        }
         let Some(cv) = self.view.borrow_mut().take() else { return };
         self.persist_view_now(Some(&cv));
         self.hide_tip();
         cv.set_running(false);
-        let child: gtk::Widget = cv
-            .area
-            .parent()
-            .filter(|p| p.is::<gtk::GraphicsOffload>())
-            .unwrap_or_else(|| cv.area.clone().upcast());
-        self.ui.stack.remove(&child);
+        self.ui.stack.remove(&cv.dock.root);
         self.ui.loading.set_visible(false);
         glib::idle_add_local_once(crate::widgets::trim_memory);
     }
@@ -1051,7 +1079,7 @@ impl Lys {
     }
 
     fn kick(self: &Rc<Self>) {
-        if !self.visible.get() || self.ticking.replace(true) {
+        if !self.active() || self.ticking.replace(true) {
             return;
         }
         self.last_us.set(0);
@@ -1068,12 +1096,16 @@ impl Lys {
     }
 
     fn step(self: &Rc<Self>, now_us: i64) -> bool {
-        if !self.visible.get() {
+        if !self.active() {
             return false;
         }
+        crate::maal::count("lokke-lys");
         if crate::widgets::cairo_renderer() {
             let prev = self.last_us.get();
             if prev > 0 && now_us - prev < 30_000 {
+                if let Some(cv) = self.view.borrow().as_ref() {
+                    cv.poll();
+                }
                 return true;
             }
         }
