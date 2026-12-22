@@ -301,8 +301,7 @@ impl Daemon {
             };
             return Some(proto::response_line(&req.id, &result));
         }
-        let res = self.handle(id, &req);
-        Some(proto::response_line(&req.id, &res))
+        Some(self.reply(id, &req))
     }
 
     /// Sender til én klient. En klient som ikke tar imot, kobles fra.
@@ -367,10 +366,13 @@ impl Daemon {
 
     /// Sender en hendelse til alle som abonnerer på emnet (`shutdown` til alle).
     pub fn broadcast(&mut self, event: &str, data: &Value) {
-        let line = proto::event_line(event, data);
+        self.broadcast_line(event, &proto::event_line(event, data));
+    }
+
+    fn broadcast_line(&mut self, event: &str, line: &[u8]) {
         let ids: Vec<u64> = self.sessions.values().filter(|s| s.hello && (event == "shutdown" || s.wants(event))).map(|s| s.id).collect();
         for id in ids {
-            self.send(id, &line);
+            self.send(id, line);
         }
     }
 
@@ -596,8 +598,7 @@ impl Daemon {
         }
         // Uten noen som abonnerer (bakgrunnen), lages ingen JSON.
         if self.sessions.values().any(|s| s.wants("telemetry")) {
-            let data = serde_json::to_value(&tele).unwrap_or(Value::Null);
-            self.broadcast("telemetry", &data);
+            self.broadcast_line("telemetry", &proto::event_line("telemetry", &tele));
         }
         self.latest = Some(tele);
         if !changed.is_empty() {
@@ -623,8 +624,8 @@ impl Daemon {
         if now - self.last_stats_event >= 5_000 {
             self.last_stats_event = now;
             if self.sessions.values().any(|s| s.wants("stats")) {
-                let s = self.stats.to_json(None);
-                self.broadcast("stats", &s);
+                let line = proto::event_line("stats", &self.stats.view(None));
+                self.broadcast_line("stats", &line);
             }
         }
         if now - self.last_history_save >= 60_000 {

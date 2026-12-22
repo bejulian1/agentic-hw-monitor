@@ -27,6 +27,10 @@ mod imp {
     pub struct Spark {
         /// Punkter som (x 0–1, y 0–1). `None` er et hull.
         pub pts: RefCell<Vec<Option<(f32, f32)>>>,
+        /// Bufferen de neste punktene regnes ut i (bytter plass med `pts`).
+        pub next: RefCell<Vec<Option<(f32, f32)>>>,
+        /// Nivået klassene på noden viser (0 = ingen, 1 = gul, 2 = rød).
+        pub level: Cell<u8>,
         pub width: Cell<i32>,
     }
 
@@ -63,21 +67,16 @@ mod imp {
             let fill = gdk::RGBA::new(color.red(), color.green(), color.blue(), color.alpha() * 0.16);
             let inset = 1.0;
             let y = |v: f32| inset + (1.0 - v) * (hh - 2.0 * inset);
-            let mut runs: Vec<Vec<(f32, f32)>> = vec![Vec::new()];
-            for p in pts.iter() {
-                match p {
-                    Some((px, py)) => runs.last_mut().unwrap().push((px * ww, y(*py))),
-                    None => runs.push(Vec::new()),
-                }
-            }
+            // Stykkene mellom hullene, med minst to punkter.
+            let runs = || pts.split(Option::is_none).filter(|r| r.len() >= 2).map(|r| r.iter().flatten().map(|(px, py)| (px * ww, y(*py))));
             let paint = crate::widgets::Painter::new(snapshot, &gtk::graphene::Rect::new(-1.0, -1.0, ww + 2.0, hh + 2.0));
-            for run in runs.iter().filter(|r| r.len() >= 2) {
-                let first = (run[0].0, hh);
-                let last = (run[run.len() - 1].0, hh);
-                paint.fill(std::iter::once(first).chain(run.iter().copied()).chain(std::iter::once(last)), &fill);
+            for run in runs() {
+                let foot = |p: Option<(f32, f32)>| p.map(|(x, _)| (x, hh));
+                let (first, last) = (foot(run.clone().next()), foot(run.clone().next_back()));
+                paint.fill(first.into_iter().chain(run).chain(last), &fill);
             }
-            for run in runs.iter().filter(|r| r.len() >= 2) {
-                paint.stroke(run.iter().copied(), 1.25, true, None, &color);
+            for run in runs() {
+                paint.stroke(run, 1.25, true, None, &color);
             }
         }
     }
@@ -99,6 +98,14 @@ impl Spark {
 
     /// Nivået (gul/rød) gir linja advarselsfargen.
     pub fn set_level(&self, level: &str) {
+        let number = match level {
+            "warn" => 1,
+            "danger" => 2,
+            _ => 0,
+        };
+        if self.imp().level.replace(number) == number {
+            return;
+        }
         for l in ["warn", "danger"] {
             if l == level {
                 self.add_css_class(l);
@@ -112,15 +119,18 @@ impl Spark {
     pub fn set_points(&self, pts: &[(i64, f64)], now: i64, opts: SparkOpts) {
         let span = opts.span_ms.max(1000);
         let t0 = now - span;
-        let vis: Vec<(i64, f64)> = pts.iter().copied().filter(|(t, v)| *t >= t0 - 2000 && v.is_finite()).collect();
-        let Some((lo, hi)) = rigg_core::downsample::range(vis.iter().map(|p| p.1), opts.min_span, opts.fixed) else {
-            self.imp().pts.borrow_mut().clear();
-            self.queue_draw();
+        let vis = || pts.iter().copied().filter(|(t, v)| *t >= t0 - 2000 && v.is_finite());
+        let mut out = self.imp().next.borrow_mut();
+        out.clear();
+        let Some((lo, hi)) = rigg_core::downsample::range(vis().map(|p| p.1), opts.min_span, opts.fixed) else {
+            if !self.imp().pts.borrow().is_empty() {
+                self.imp().pts.borrow_mut().clear();
+                self.queue_draw();
+            }
             return;
         };
-        let mut out: Vec<Option<(f32, f32)>> = Vec::with_capacity(vis.len());
         let mut prev: Option<i64> = None;
-        for (t, v) in vis {
+        for (t, v) in vis() {
             if let Some(p) = prev
                 && t - p > 3_500
             {
@@ -131,7 +141,11 @@ impl Spark {
             let yv = ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32;
             out.push(Some((x, yv)));
         }
-        *self.imp().pts.borrow_mut() = out;
-        self.queue_draw();
+        // De samme punktene gir det samme bildet.
+        let mut shown = self.imp().pts.borrow_mut();
+        if *shown != *out {
+            std::mem::swap(&mut *shown, &mut *out);
+            self.queue_draw();
+        }
     }
 }

@@ -1122,3 +1122,27 @@ Samordnet PR #53–56 i #57. PC-visning og Skjema har hver sin plass i samme sid
 Skjema flytter historikksvar uten å kopiere hele JSON-treet. Svar fra et skjult vindu brukes ikke. Tidslinja flytter markøren mens verdiene oppdateres ved bytte av måleintervall. Maskinbeskrivelsen kan gjenbrukes mellom oppdateringene. Ved hull i tidsaksen beholder hver verdi sin plass.
 
 En lokal Rust-mikrotest sammenlignet den opprinnelige og den nye behandlingen av ferdig dekodede svar, inkludert fletting og frigjøring. Tre svar med 16 serier hver, 2880 minuttpunkter per serie og snitt, min og maks ga samme tidsakse, snitt og maksimum. Medianen av 21 målinger per variant etter to oppvarmingsrunder med vekslende rekkefølge var 19,17 ms før og 6,06 ms etter. Målingen omfatter bare denne operasjonen, uten IPC, JSON-dekoding og tegning. Testen brukte syntetiske data og `rustc -C opt-level=3 -C codegen-units=1`.
+
+## 2026-12-22 · Ytelse i tjenesten, Grafer, Sensorer og Oppgaver (Claude Code, Opus 5.6)
+
+Ingen ny appversjon og ingen endret oppførsel. Målt med de samme prøvene mot 1.7.3 · bygg 36 og denne grenen, begge i release, vekselvis på samme maskin (last 20–40 fra andre jobber; medianer, så enkelttall svinger). UI-prøvene gikk i den private økta med cairo-tegneren.
+
+| Måling | Før | Etter |
+|---|---|---|
+| Prosessprøve, 450 faste prosesser | 26,8 ms, 21 178 allokeringer | 12,0 ms, 4 513 |
+| Prosessprøve, ekte `/proc` | 76,5 ms, 33 469 allokeringer | 43,8 ms, 7 171 |
+| Prosesside (`page`), gruppert | 5,70 ms | 0,35 ms |
+| `get_tasks` i tjenesten, 100 rader / gruppert | 6,7 / 7,2 ms CPU | 0,8 / 1,1 ms |
+| `get_history` 48 t, 14 serier | 6,8 ms CPU | 3,9 ms |
+| Telemetri- / statistikklinje | 129 / 292 µs | 11 / 29 µs |
+| Tjenesten, 1 Hz telemetri og Oppgaver åpen | 3,6 % CPU | 1,8 % |
+| Markør i Grafer, 48 t / 5 min (CPU per bilde) | 24,8 / 10,1 ms | 8,0 / 6,8 ms |
+| Sensorer, alle verdier nye (CPU per bilde) | 20,2 ms | 12,1 ms |
+| `Oppgaver.apply`, like rader / 20 av 100 endret | 2,98 / 3,06 ms | 0,17 / 0,38 ms |
+| Oppgaver, hele bildet (CPU per bilde) | 13,8 ms | 11,6 ms |
+
+Der gevinsten uteble: Grafer, Sensorer og Oppgaver i ro (0,7–4,5 % CPU) og tjenesten med bare telemetri (0,2 %) er uendret innenfor støyen. Der er det GTKs layout og cairo som koster, ikke koden vår. `history.query` for 16 serier over 48 t bruker like lang tid (minnebundet), men allokerer 767 kB i stedet for 2,1 MB.
+
+Det som er gjort: `/proc/<pid>` leses gjennom én mappe-fd bundet til prosessen, med gjenbrukt buffer; sysfs-verdier leses med ett `pread`. Sidestørrelsen regnes ut rad for rad i stedet for å serialisere hele siden på nytt. Svar og hendelser serialiseres rett fra typene, uten `Value` imellom, og skrives rett på sokkelen når køen er tom. `LineBuffer` leter bare i nye byte. Grafen beholder bildet uten markør som én node, og mens markøren vises med cairo i hel skala, som ferdige piksler; nøkkelen (`FrameKey`) har alt som bestemmer utseendet. Avviket mot vektorbildet er høyst 1 av 255 i noen hundre piksler per seks grafer. Sensorer og Oppgaver husker hva som står i radene og rører bare widgetene som får noe nytt.
+
+Kontroller: `cargo clippy --workspace --all-targets -- -D warnings` uten funn, `cargo test --workspace` 783 bestått og 0 feil (4 ignorert); i en senere kjøring på den ferdige koden feilet `feil_uid_avvises` i `rigg-helper` én gang med «Broken pipe». Det er et kappløp testen hadde fra før: hjelperen svarer og lukker før klienten har skrevet. Gjentatt 250 ganger hver, vekselvis: 3 feil med koden før endringen, 0 etter. Hjelperen er ikke rørt. `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Skjermbilder av de tre sidene ved 1280 og 640 px før og etter har samme oppsett. Ingen eksisterende test er endret. Ingen skriving til maskinvare, ingen sudo.

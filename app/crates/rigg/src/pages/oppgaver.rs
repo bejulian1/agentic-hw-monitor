@@ -59,7 +59,147 @@ struct RowView {
     expander: gtk::Button,
     arrow: Icon,
     cells: Vec<gtk::Label>,
+    /// Raden som står her nå, og visningen den ble satt opp i. En lik rad
+    /// rører ingen widgeter.
+    shown: RefCell<Option<Shown>>,
 }
+
+/// Det en rad viser: oppgaven, visningen og tallformatet.
+struct Shown {
+    row: ProcessRow,
+    view: View,
+    format: F::Format,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum View {
+    Group,
+    Tree,
+    List,
+}
+
+impl View {
+    fn of(mode: &str) -> View {
+        match mode {
+            "group" => View::Group,
+            "tree" => View::Tree,
+            _ => View::List,
+        }
+    }
+}
+
+/// Verktøytipset til en widget, satt bare når teksten er ny. GTK lager ellers
+/// en ny streng og sender varsel om endring for hver kall.
+fn set_tip(w: &impl IsA<gtk::Widget>, text: &str) {
+    if w.tooltip_text().as_deref() != Some(text) {
+        w.set_tooltip_text(Some(text));
+    }
+}
+
+impl RowView {
+    /// Viser raden. Bare det som er nytt siden sist, settes i widgetene.
+    fn fill(&self, row: &ProcessRow, view: View, format: &F::Format) {
+        let mut shown = self.shown.borrow_mut();
+        let old = shown.as_ref().filter(|s| s.view == view && s.format == *format).map(|s| &s.row);
+        // Hvem raden er: alt utenom tallene. Nye tall rører bare sine egne celler.
+        let same_task = old.is_some_and(|o| {
+            o.identity == row.identity
+                && o.group_count == row.group_count
+                && o.group_key == row.group_key
+                && o.expanded == row.expanded
+                && o.depth == row.depth
+                && o.kernel == row.kernel
+                && o.ppid == row.ppid
+                && o.name == row.name
+                && o.user == row.user
+                && o.uid == row.uid
+        });
+        if !same_task {
+            self.fill_task(row, view);
+        }
+        let old = old.filter(|_| same_task);
+        if old.is_none_or(|o| o.cpu_percent != row.cpu_percent) {
+            set_text(&self.cells[3], &F::pct(row.cpu_percent, F::dec(1)));
+        }
+        if old.is_none_or(|o| o.private_bytes != row.private_bytes) {
+            set_text(&self.cells[4], &bytes(row.private_bytes));
+        }
+        if old.is_none_or(|o| o.rss_bytes != row.rss_bytes) {
+            if row.kernel {
+                set_tip(&self.cells[4], tr!("Kjernetråder har ikke eget minne i brukerrommet."));
+            } else {
+                set_tip(&self.cells[4], &trf!("Privat minne i RAM (uten delte sider). RSS med delte sider: {rss}.", rss = bytes(row.rss_bytes)));
+            }
+        }
+        if old.is_none_or(|o| o.swap_bytes != row.swap_bytes) {
+            set_text(&self.cells[5], &bytes(row.swap_bytes));
+        }
+        if old.is_none_or(|o| o.gpu_vram_bytes != row.gpu_vram_bytes) {
+            set_text(&self.cells[6], &bytes(row.gpu_vram_bytes));
+        }
+        if old.is_none_or(|o| o.state != row.state) {
+            set_text(&self.cells[7], state_name(&row.state));
+        }
+        match &mut *shown {
+            Some(s) => {
+                s.row.clone_from(row);
+                s.view = view;
+                s.format.clone_from(format);
+            }
+            none => *none = Some(Shown { row: row.clone(), view, format: format.clone() }),
+        }
+    }
+
+    /// Navnet, PID-en, brukeren og pilen: det som følger oppgaven, ikke målingen.
+    fn fill_task(&self, row: &ProcessRow, view: View) {
+        let group = row.group_count > 0;
+        // Gruppevisning: pilen på grupperader, tom plass ellers, så navnene står på linje.
+        self.expander.set_visible(view == View::Group);
+        self.expander.set_opacity(if group { 1.0 } else { 0.0 });
+        self.expander.set_can_target(group);
+        self.expander.set_focusable(group);
+        if group {
+            self.arrow.set_icon(if row.expanded { "chevron-down" } else { "chevron-right" });
+            set_tip(&self.expander, if row.expanded { tr!("Fold sammen gruppen") } else { tr!("Fold ut gruppen") });
+            self.expander.update_property(&[gtk::accessible::Property::Label(&trf!("{navn}: {antall} prosesser", navn = row.name, antall = row.group_count))]);
+        }
+        self.expander.set_margin_start(if view == View::Group { i32::from(row.depth.min(4)) * 16 } else { 0 });
+        let name = if view == View::Tree && row.depth > 0 {
+            format!(
+                "{}↳ {}",
+                "  ".repeat(usize::from(row.depth.min(8))),
+                row.name
+            )
+        } else if group {
+            format!("{} ({})", row.name, row.group_count)
+        } else {
+            row.name.clone()
+        };
+        self.row.set_widget_name(&match (&row.group_key, group) {
+            (Some(key), true) => format!("task-group-{key}"),
+            _ => format!("task-{}-{}", row.identity.pid, row.identity.start_ticks),
+        });
+        class(&self.row, "task-group", group);
+        class(&self.row, "task-kernel", row.kernel);
+        set_text(&self.cells[0], &name);
+        set_text(&self.cells[1], &if group { String::new() } else { row.identity.pid.to_string() });
+        let user = row
+            .user
+            .clone()
+            .or_else(|| row.uid.map(|uid| uid.to_string()))
+            .unwrap_or_else(|| "–".into());
+        set_text(&self.cells[2], &user);
+        set_tip(&self.cells[2], &user);
+        set_tip(&self.cells[0], &if group {
+            trf!("{navn}: {antall} prosesser. Tallene er summen for gruppen.", navn = row.name, antall = row.group_count)
+        } else if row.kernel {
+            trf!("{navn}\nKjernetråd · PID {pid}", navn = row.name, pid = row.identity.pid)
+        } else {
+            trf!("{navn}\nPID {pid} · forelder {forelder}", navn = row.name, pid = row.identity.pid, forelder = row.ppid)
+        });
+    }
+}
+
 struct Summary {
     value: gtk::Label,
     spark: Spark,
@@ -129,6 +269,8 @@ struct State {
     detail_scroll: gtk::ScrolledWindow,
     detail_note: gtk::Label,
     detail_items: Vec<DetailItem>,
+    /// Linjene i `detail_items` som gjelder raden (én bit per linje).
+    detail_used: Cell<u32>,
     detail: RefCell<Option<ProcessDetail>>,
     detail_gpu: Cell<Option<u64>>,
     detail_busy: Cell<bool>,
@@ -366,7 +508,7 @@ impl State {
         });
     }
     fn apply(self: &Rc<Self>, v: &Value) {
-        let parsed = serde_json::from_value::<Vec<ProcessRow>>(v["rows"].clone());
+        let parsed = rigg_core::process::rows_from(&v["rows"]);
         let Ok(mut data) = parsed else {
             self.stale.set(true);
             set_text(
@@ -391,75 +533,15 @@ impl State {
         self.updating.set(true);
         self.list.unselect_all();
         let mut restored = None;
+        let shown_as = View::of(&view);
+        let format = F::format();
         for (i, view_row) in self.rows.iter().enumerate() {
             let Some(row) = data.get(i) else {
                 view_row.row.set_visible(false);
                 continue;
             };
             view_row.row.set_visible(true);
-            let group = row.group_count > 0;
-            // Gruppevisning: pilen på grupperader, tom plass ellers, så navnene står på linje.
-            view_row.expander.set_visible(view == "group");
-            view_row.expander.set_opacity(if group { 1.0 } else { 0.0 });
-            view_row.expander.set_can_target(group);
-            view_row.expander.set_focusable(group);
-            if group {
-                view_row.arrow.set_icon(if row.expanded { "chevron-down" } else { "chevron-right" });
-                view_row.expander.set_tooltip_text(Some(if row.expanded { tr!("Fold sammen gruppen") } else { tr!("Fold ut gruppen") }));
-                view_row.expander.update_property(&[gtk::accessible::Property::Label(&trf!("{navn}: {antall} prosesser", navn = row.name, antall = row.group_count))]);
-            }
-            view_row.expander.set_margin_start(if view == "group" { i32::from(row.depth.min(4)) * 16 } else { 0 });
-            let name = if view == "tree" && row.depth > 0 {
-                format!(
-                    "{}↳ {}",
-                    "  ".repeat(usize::from(row.depth.min(8))),
-                    row.name
-                )
-            } else if group {
-                format!("{} ({})", row.name, row.group_count)
-            } else {
-                row.name.clone()
-            };
-            view_row.row.set_widget_name(&match (&row.group_key, group) {
-                (Some(key), true) => format!("task-group-{key}"),
-                _ => format!("task-{}-{}", row.identity.pid, row.identity.start_ticks),
-            });
-            class(&view_row.row, "task-group", group);
-            class(&view_row.row, "task-kernel", row.kernel);
-            let user = row
-                .user
-                .clone()
-                .or_else(|| row.uid.map(|uid| uid.to_string()))
-                .unwrap_or_else(|| "–".into());
-            let values = [
-                name,
-                if group { String::new() } else { row.identity.pid.to_string() },
-                user,
-                F::pct(row.cpu_percent, F::dec(1)),
-                bytes(row.private_bytes),
-                bytes(row.swap_bytes),
-                bytes(row.gpu_vram_bytes),
-                state_name(&row.state).into(),
-            ];
-            for (cell, text) in view_row.cells.iter().zip(values) {
-                set_text(cell, &text);
-            }
-            view_row.cells[0].set_tooltip_text(Some(&if group {
-                trf!("{navn}: {antall} prosesser. Tallene er summen for gruppen.", navn = row.name, antall = row.group_count)
-            } else if row.kernel {
-                trf!("{navn}\nKjernetråd · PID {pid}", navn = row.name, pid = row.identity.pid)
-            } else {
-                trf!("{navn}\nPID {pid} · forelder {forelder}", navn = row.name, pid = row.identity.pid, forelder = row.ppid)
-            }));
-            view_row.cells[2].set_tooltip_text(Some(&view_row.cells[2].text()));
-            view_row.cells[3].set_tooltip_text(Some(tr!("100 % tilsvarer én logisk CPU. Flertrådede oppgaver kan overstige 100 %. Første prøve vises som –.")));
-            view_row.cells[4].set_tooltip_text(Some(&if row.kernel {
-                tr!("Kjernetråder har ikke eget minne i brukerrommet.").to_string()
-            } else {
-                trf!("Privat minne i RAM (uten delte sider). RSS med delte sider: {rss}.", rss = bytes(row.rss_bytes))
-            }));
-            view_row.cells[5].set_tooltip_text(Some(tr!("Minne prosessen har fått flyttet til swap på disk.")));
-            view_row.cells[6].set_tooltip_text(Some(tr!("Videominne rapportert per prosess av NVIDIA-driveren. – betyr at målingen ikke er tilgjengelig, ikke null.")));
+            view_row.fill(row, shown_as, &format);
             if selected.as_ref() == Some(&Selected::of(row)) {
                 restored = selected.clone();
                 self.list.select_row(Some(&view_row.row));
@@ -470,7 +552,7 @@ impl State {
         let lost = restored.is_none() && selected.is_some();
         *self.selected.borrow_mut() = restored;
         self.updating.set(false);
-        if let Ok(totals) = serde_json::from_value::<ProcessTotals>(v["totals"].clone()) {
+        if let Ok(totals) = rigg_core::process::totals_from(&v["totals"]) {
             *self.totals.borrow_mut() = totals;
         }
         self.offset.set(v["offset"].as_u64().unwrap_or(0) as usize);
@@ -519,9 +601,9 @@ impl State {
             message.push_str(&trf!(" · {unreadable} utilgjengelige", unreadable = unreadable));
         }
         if let Some(note) = v["gpuNote"].as_str().filter(|n| !n.is_empty()) {
-            self.headers[5].set_tooltip_text(Some(&trf!("Sorter etter GPU-minne. {note}", note = note)));
+            set_tip(&self.headers[5], &trf!("Sorter etter GPU-minne. {note}", note = note));
         }
-        self.status.set_tooltip_text(Some(&message));
+        set_tip(&self.status, &message);
         set_text(&self.status, &message);
         if lost {
             self.clear_detail();
@@ -565,7 +647,7 @@ impl State {
             Some(r) => format!("{} · PID {}", r.name, r.identity.pid),
             None => tr!("Ingen oppgave valgt").into(),
         };
-        self.selection.set_tooltip_text(Some(&text));
+        set_tip(&self.selection, &text);
         set_text(&self.selection, &text);
         class(&self.selection, "muted", row.is_none());
         // Hvorfor oppgaven ikke kan avsluttes, står synlig (ikke bare i verktøytipset).
@@ -579,8 +661,8 @@ impl State {
             },
         };
         set_text(&self.reason, &reason);
-        self.reason.set_tooltip_text(Some(&reason));
-        self.stop.set_tooltip_text(Some(&reason));
+        set_tip(&self.reason, &reason);
+        set_tip(&self.stop, &reason);
         self.render_detail(row.as_ref());
     }
     fn clear_detail(&self) {
@@ -636,19 +718,27 @@ impl State {
         });
     }
     fn set_item(&self, key: &str, value: &str, tip: Option<&str>) {
-        if let Some(item) = self.detail_items.iter().find(|i| i.key == key) {
+        if let Some((i, item)) = self.detail_items.iter().enumerate().find(|(_, i)| i.key == key) {
+            self.detail_used.set(self.detail_used.get() | 1 << i);
             show_item(&item.item, true);
             set_text(&item.value, value);
-            item.value.set_tooltip_text(Some(tip.unwrap_or(value)));
+            set_tip(&item.value, tip.unwrap_or(value));
             class(&item.value, "muted", value == "–" || value == tr!("ingen tilgang"));
         }
     }
     /// Fyller detaljfeltet for raden (prosess eller gruppe). Felt kjernen ikke
     /// lar appen lese, står som – med forklaring.
     fn render_detail(&self, row: Option<&ProcessRow>) {
-        for item in &self.detail_items {
-            show_item(&item.item, false);
+        self.detail_used.set(0);
+        self.fill_detail(row);
+        // Linjene som står, skjules ikke og vises igjen: det ga ny layout.
+        for (i, item) in self.detail_items.iter().enumerate() {
+            if self.detail_used.get() & 1 << i == 0 {
+                show_item(&item.item, false);
+            }
         }
+    }
+    fn fill_detail(&self, row: Option<&ProcessRow>) {
         self.detail_note.set_visible(row.is_some_and(|r| r.group_count == 0 && !r.kernel));
         let Some(row) = row else {
             self.detail_scroll.set_visible(false);
@@ -810,12 +900,13 @@ impl State {
             };
             for (label, (text, tip)) in summary.lines.iter().zip(lines) {
                 set_text(label, &text);
-                label.set_tooltip_text(Some(tip.as_deref().unwrap_or(&text)));
+                set_tip(label, tip.as_deref().unwrap_or(&text));
             }
         }
     }
     fn cpu_lines(&self) -> Vec<(String, Option<String>)> {
-        let sys = self.app.sys();
+        let telemetry = self.app.telemetry();
+        let sys = telemetry.as_ref().map(|t| &t.sys);
         let cpu = sys.as_ref().map(|s| &s.cpu);
         let mhz: Vec<f64> = cpu.map(|c| c.core_mhz.iter().flatten().copied().collect()).unwrap_or_default();
         let avg = (!mhz.is_empty()).then(|| mhz.iter().sum::<f64>() / mhz.len() as f64);
@@ -842,7 +933,7 @@ impl State {
         ]
     }
     fn mem_lines(&self) -> Vec<(String, Option<String>)> {
-        let Some(m) = self.app.sys().map(|s| s.mem) else {
+        let Some(m) = self.app.telemetry().map(|t| t.sys.mem.clone()) else {
             self.mem_split.set(MemSplit::default());
             self.mem_bar.queue_draw();
             return vec![("–".into(), None), ("–".into(), None), ("–".into(), None)];
@@ -1282,10 +1373,13 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
             line.add(&l);
             cells.push(l);
         }
+        cells[3].set_tooltip_text(Some(tr!("100 % tilsvarer én logisk CPU. Flertrådede oppgaver kan overstige 100 %. Første prøve vises som –.")));
+        cells[5].set_tooltip_text(Some(tr!("Minne prosessen har fått flyttet til swap på disk.")));
+        cells[6].set_tooltip_text(Some(tr!("Videominne rapportert per prosess av NVIDIA-driveren. – betyr at målingen ikke er tilgjengelig, ikke null.")));
         row.set_child(Some(&line));
         row.set_visible(false);
         list.append(&row);
-        rows.push(RowView { row, expander, arrow, cells });
+        rows.push(RowView { row, expander, arrow, cells, shown: RefCell::new(None) });
     }
     let vertical = gtk::ScrolledWindow::new();
     vertical.set_vexpand(true);
@@ -1485,6 +1579,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         detail_scroll,
         detail_note,
         detail_items,
+        detail_used: Cell::new(0),
         detail: RefCell::new(None),
         detail_gpu: Cell::new(None),
         detail_busy: Cell::new(false),

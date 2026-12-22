@@ -55,7 +55,7 @@ impl Net {
         for (name, i) in &mut self.ifaces {
             let rx = i.rx.as_mut().and_then(|f| f.read_f64());
             let tx = i.tx.as_mut().and_then(|f| f.read_f64());
-            let state = i.oper.as_mut().and_then(|f| f.read(32).ok().map(|s| s.trim().to_string()));
+            let state = i.oper.as_mut().and_then(|f| f.read_once().ok().map(|s| s.trim().to_string()));
             let (mut rrx, mut rtx) = (None, None);
             if let (Some(r), Some(t)) = (rx, tx) {
                 if let Some((pr, pt, pt0)) = i.prev

@@ -32,6 +32,16 @@ pub struct ProcessIdentity {
     pub start_ticks: u64,
 }
 
+/// Radene i et `get_tasks`-svar, uten å kopiere JSON-en først.
+pub fn rows_from(v: &serde_json::Value) -> Result<Vec<ProcessRow>, serde_json::Error> {
+    Vec::deserialize(v)
+}
+
+/// Summene i et `get_tasks`-svar, uten å kopiere JSON-en først.
+pub fn totals_from(v: &serde_json::Value) -> Result<ProcessTotals, serde_json::Error> {
+    ProcessTotals::deserialize(v)
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProcessRow {
@@ -162,6 +172,23 @@ pub struct ProcessPage {
     pub totals: ProcessTotals,
 }
 
+/// Svaret på `get_tasks`: siden og hvilket prosessbilde den er fra.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskPage {
+    #[serde(flatten)]
+    pub page: ProcessPage,
+    pub snapshot_id: Option<u64>,
+    pub snapshot_changed: bool,
+    pub age_ms: Option<u64>,
+    pub loading: bool,
+    pub stale: bool,
+    pub interval_ms: u32,
+    pub gpu_sampled_at_ms: Option<i64>,
+    pub gpu_source: &'static str,
+    pub gpu_note: String,
+}
+
 /// Felt i [`ProcessDetail`] som ikke kunne leses fordi prosessen tilhører en
 /// annen bruker eller root (kjernen krever samme bruker eller root).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -219,6 +246,75 @@ fn optional_order<T: PartialOrd>(a: Option<T>, b: Option<T>, descending: bool) -
     }
 }
 
+/// Som `a.to_lowercase().cmp(&b.to_lowercase())`, uten kopier for ren ASCII.
+fn lower_cmp(a: &str, b: &str) -> Ordering {
+    if a.is_ascii() && b.is_ascii() {
+        a.bytes()
+            .map(|c| c.to_ascii_lowercase())
+            .cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
+    } else {
+        a.to_lowercase().cmp(&b.to_lowercase())
+    }
+}
+
+/// Som `text.to_lowercase().contains(needle)` (`needle` er alt små bokstaver
+/// og ikke tom), uten kopier for ren ASCII.
+fn lower_contains(text: &str, needle: &str) -> bool {
+    if text.is_ascii() {
+        text.as_bytes()
+            .windows(needle.len())
+            .any(|w| w.eq_ignore_ascii_case(needle.as_bytes()))
+    } else {
+        text.to_lowercase().contains(needle)
+    }
+}
+
+/// Som `number.to_string().contains(needle)`, uten kopier.
+fn number_contains(mut number: u32, needle: &str) -> bool {
+    let mut digits = [0u8; 10];
+    let mut at = digits.len();
+    loop {
+        at -= 1;
+        digits[at] = b'0' + (number % 10) as u8;
+        number /= 10;
+        if number == 0 {
+            break;
+        }
+    }
+    digits[at..].windows(needle.len()).any(|w| w == needle.as_bytes())
+}
+
+/// De første `max` tegnene, uten kopi.
+fn first_chars(text: &str, max: usize) -> &str {
+    match text.char_indices().nth(max) {
+        Some((end, _)) if text.len() > max => &text[..end],
+        _ => text,
+    }
+}
+
+fn truncate_chars(text: &mut String, max: usize) {
+    let end = first_chars(text, max).len();
+    text.truncate(end);
+}
+
+/// Teller byte i JSON-en uten å lage den.
+struct ByteCount(usize);
+impl std::io::Write for ByteCount {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0 += buf.len();
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+/// Lengden på `value` som JSON (`None` når den ikke kan serialiseres).
+fn json_len(value: &impl Serialize) -> Option<usize> {
+    let mut n = ByteCount(0);
+    serde_json::to_writer(&mut n, value).ok().map(|()| n.0)
+}
+
 fn compare(a: &ProcessRow, b: &ProcessRow, q: &ProcessQuery) -> Ordering {
     let mut order = match q.sort {
         ProcessSort::Cpu => optional_order(a.cpu_percent, b.cpu_percent, q.descending),
@@ -228,7 +324,7 @@ fn compare(a: &ProcessRow, b: &ProcessRow, q: &ProcessQuery) -> Ordering {
         ProcessSort::User => optional_order(a.user.as_deref(), b.user.as_deref(), q.descending)
             .then_with(|| optional_order(a.uid, b.uid, q.descending)),
         ProcessSort::Pid => a.identity.pid.cmp(&b.identity.pid),
-        ProcessSort::Name => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
+        ProcessSort::Name => lower_cmp(&a.name, &b.name),
         ProcessSort::State => a.state.cmp(&b.state),
     };
     if q.descending
@@ -249,8 +345,13 @@ pub fn group_key(row: &ProcessRow) -> String {
     if row.kernel {
         KERNEL_GROUP.into()
     } else {
-        format!("name:{}", row.name.chars().take(MAX_GROUP_KEY - 5).collect::<String>())
+        format!("name:{}", group_name(row))
     }
+}
+
+/// Navnedelen av [`group_key`].
+fn group_name(row: &ProcessRow) -> &str {
+    first_chars(&row.name, MAX_GROUP_KEY - 5)
 }
 
 /// Summen av de kjente verdiene, `None` når ingen er kjent.
@@ -265,7 +366,7 @@ fn group_row(key: &str, members: &[&ProcessRow], expanded: bool) -> ProcessRow {
         .min_by_key(|r| (r.identity.start_ticks, r.identity.pid))
         .copied()
         .unwrap_or(members[0]);
-    let users: HashSet<_> = members.iter().map(|r| r.uid).collect();
+    let one_user = members.iter().all(|r| r.uid == leader.uid);
     let state = ["R", "D", "S", "I", "T", "t", "Z"]
         .into_iter()
         .find(|s| members.iter().any(|r| r.state == *s))
@@ -276,8 +377,8 @@ fn group_row(key: &str, members: &[&ProcessRow], expanded: bool) -> ProcessRow {
         ppid: 0,
         name: if key == KERNEL_GROUP { tr!("Kjernetråder").into() } else { leader.name.clone() },
         state,
-        uid: if users.len() == 1 { leader.uid } else { None },
-        user: if users.len() == 1 { leader.user.clone() } else { Some(tr!("flere").into()) },
+        uid: if one_user { leader.uid } else { None },
+        user: if one_user { leader.user.clone() } else { Some(tr!("flere").into()) },
         effective_uid: None,
         rss_bytes: sum(members.iter().map(|r| r.rss_bytes)),
         cpu_percent: sum(members.iter().map(|r| r.cpu_percent)),
@@ -335,46 +436,43 @@ impl ProcessSnapshot {
             .iter()
             .filter(|r| {
                 needle.is_empty()
-                    || r.name.to_lowercase().contains(&needle)
-                    || r.identity.pid.to_string().contains(&needle)
-                    || r.uid.is_some_and(|u| u.to_string().contains(&needle))
-                    || r.user
-                        .as_ref()
-                        .is_some_and(|u| u.to_lowercase().contains(&needle))
+                    || lower_contains(&r.name, &needle)
+                    || number_contains(r.identity.pid, &needle)
+                    || r.uid.is_some_and(|u| number_contains(u, &needle))
+                    || r.user.as_ref().is_some_and(|u| lower_contains(u, &needle))
             })
             .collect();
         rows.sort_by(|a, b| compare(a, b, query));
         let mut ordered: Vec<(std::borrow::Cow<ProcessRow>, u16)> = Vec::with_capacity(rows.len());
         if query.group {
-            let mut groups: BTreeMap<String, Vec<&ProcessRow>> = BTreeMap::new();
+            // Kjernetrådene først, så navnene: rekkefølgen til gruppenøklene.
+            let mut kernel: Vec<&ProcessRow> = Vec::new();
+            let mut names: BTreeMap<&str, Vec<&ProcessRow>> = BTreeMap::new();
             for row in &rows {
-                groups.entry(group_key(row)).or_default().push(*row);
+                if row.kernel { kernel.push(row) } else { names.entry(group_name(row)).or_default().push(row) }
             }
-            let mut heads: Vec<(String, ProcessRow, Vec<&ProcessRow>)> = groups
+            let mut heads: Vec<(std::borrow::Cow<ProcessRow>, Vec<&ProcessRow>)> = Some(kernel)
+                .filter(|members| !members.is_empty())
                 .into_iter()
-                .map(|(key, members)| {
-                    let open = query.expanded.contains(&key);
-                    let head = if members.len() == 1 {
-                        let mut row = members[0].clone();
-                        row.group_key = Some(key.clone());
-                        row
+                .chain(names.into_values())
+                .map(|members| {
+                    let head = if let [one] = members[..] {
+                        std::borrow::Cow::Borrowed(one)
                     } else {
-                        group_row(&key, &members, open)
+                        let key = group_key(members[0]);
+                        let open = query.expanded.contains(&key);
+                        std::borrow::Cow::Owned(group_row(&key, &members, open))
                     };
-                    (key, head, members)
+                    (head, members)
                 })
                 .collect();
-            heads.sort_by(|a, b| compare(&a.1, &b.1, query));
-            for (key, head, members) in heads {
+            heads.sort_by(|a, b| compare(&a.0, &b.0, query));
+            for (head, members) in heads {
                 let open = head.group_count > 0 && head.expanded;
-                ordered.push((std::borrow::Cow::Owned(head), 0));
+                ordered.push((head, 0));
                 if open {
                     // Medlemmene er allerede sortert (de kom fra `rows`).
-                    for member in members {
-                        let mut row = member.clone();
-                        row.group_key = Some(key.clone());
-                        ordered.push((std::borrow::Cow::Owned(row), 1));
-                    }
+                    ordered.extend(members.into_iter().map(|r| (std::borrow::Cow::Borrowed(r), 1)));
                 }
             }
         } else if query.tree {
@@ -394,8 +492,9 @@ impl ProcessSnapshot {
             }
             let mut seen = HashSet::new();
             // Iterativ traversering tåler dype trær og feilaktige fixtures med sykluser.
+            let mut stack = Vec::new();
             for root in roots.into_iter().chain(rows.iter().copied()) {
-                let mut stack = vec![(root, 0u16)];
+                stack.push((root, 0u16));
                 while let Some((row, depth)) = stack.pop() {
                     if !seen.insert(row.identity) {
                         continue;
@@ -431,25 +530,38 @@ impl ProcessSnapshot {
             error: self.error.as_ref().map(|s| s.chars().take(256).collect()),
             totals: self.totals(),
         };
+        // Siden som JSON uten rader og uten verdien av nextOffset («null»);
+        // hver rad legger til sin egen lengde og et komma.
+        let mut bytes = json_len(&page).map_or(usize::MAX, |n| n - "null".len());
         for (row, depth) in ordered
             .into_iter()
             .skip(offset)
             .take(limit)
         {
+            // Bare hoder for flere prosesser har nøkkelen fra før.
+            let key = (query.group && row.group_count == 0).then(|| group_key(&row));
             let mut row = row.into_owned();
-            row.name = row.name.chars().take(128).collect();
-            row.user = row.user.map(|s| s.chars().take(64).collect());
-            row.state = row.state.chars().take(8).collect();
-            row.protected_reason = row.protected_reason.map(|s| s.chars().take(160).collect());
-            row.group_key = row.group_key.map(|s| s.chars().take(MAX_GROUP_KEY).collect());
+            truncate_chars(&mut row.name, 128);
+            truncate_chars(&mut row.state, 8);
+            row.group_key = key.or(row.group_key);
+            for (text, max) in [
+                (&mut row.user, 64),
+                (&mut row.protected_reason, 160),
+                (&mut row.group_key, MAX_GROUP_KEY),
+            ] {
+                if let Some(text) = text {
+                    truncate_chars(text, max);
+                }
+            }
             row.depth = depth;
-            page.rows.push(row);
+            let comma = usize::from(!page.rows.is_empty());
+            bytes = bytes.saturating_add(json_len(&row).unwrap_or(usize::MAX)).saturating_add(comma);
             // Reserverer også plass til nextOffset før endelig serialisering.
-            page.next_offset = Some(offset + page.rows.len());
-            if serde_json::to_vec(&page).map_or(true, |bytes| bytes.len() > MAX_PAGE_BYTES) {
-                page.rows.pop();
+            let next = (offset + page.rows.len() + 1).to_string().len();
+            if bytes.saturating_add(next) > MAX_PAGE_BYTES {
                 break;
             }
+            page.rows.push(row);
         }
         page.next_offset = (offset + page.rows.len() < matched).then_some(offset + page.rows.len());
         page
@@ -539,6 +651,61 @@ mod tests {
             p.rows.iter().find(|r| r.identity.pid == 6).unwrap().depth,
             0
         );
+    }
+    /// Grensen på 48 KiB regnes ut rad for rad. Den skal treffe nøyaktig der
+    /// hele siden som JSON ville gått over, uansett tegn og søk.
+    #[test]
+    fn sidegrensen_er_den_samme_som_for_hele_json_en() {
+        let s = ProcessSnapshot {
+            error: Some("feil \"æ\"\n".into()),
+            rows: (2..400)
+                .map(|pid| {
+                    let mut r = row(pid, pid / 3, u64::from(pid), (pid % 4 != 0).then_some(f64::from(pid) / 3.0));
+                    r.name = ["a", "Ærlig \"x\"", "\u{1}\n", "日本"][pid as usize % 4].repeat(pid as usize % 60 + 1);
+                    r.kernel = pid % 9 == 0;
+                    r.protected_reason = (pid % 2 == 0).then(|| "\t".repeat(pid as usize % 200));
+                    r
+                })
+                .collect(),
+            ..Default::default()
+        };
+        for (group, tree, offset, limit) in
+            [(false, false, 0, 100), (false, false, 90, 100), (false, true, 7, 60), (true, false, 0, 100), (true, false, 3, 9)]
+        {
+            let q = ProcessQuery { group, tree, offset, limit, expanded: vec![KERNEL_GROUP.into()], ..Default::default() };
+            let p = s.page(&q);
+            let full = |p: &ProcessPage| {
+                let next_offset = Some(p.offset + p.rows.len());
+                serde_json::to_vec(&ProcessPage { next_offset, ..p.clone() }).unwrap().len()
+            };
+            assert!(full(&p) <= MAX_PAGE_BYTES);
+            if p.rows.len() < limit && p.offset + p.rows.len() < p.matched {
+                // Neste rad får ikke plass.
+                let next = s.page(&ProcessQuery { offset: p.offset + p.rows.len(), limit: 1, ..q });
+                let mut more = p.clone();
+                more.rows.extend(next.rows);
+                assert!(full(&more) > MAX_PAGE_BYTES, "{group} {tree} {offset}");
+            }
+        }
+    }
+    #[test]
+    fn sammenligning_uten_kopier_er_lik_to_lowercase() {
+        let texts = ["", "a", "Abc", "aBD", "ÅSE", "åse", "K", "k", "İx", "chrome", "Chrome-2", "ß"];
+        for a in texts {
+            for b in texts {
+                assert_eq!(lower_cmp(a, b), a.to_lowercase().cmp(&b.to_lowercase()), "{a} {b}");
+                let needle = b.to_lowercase();
+                if !needle.is_empty() {
+                    assert_eq!(lower_contains(a, &needle), a.to_lowercase().contains(&needle), "{a} {b}");
+                }
+            }
+        }
+        for n in [0, 7, 10, 1000, 4_294_967_295u32] {
+            for needle in ["0", "10", "94", "x", "42949672951"] {
+                assert_eq!(number_contains(n, needle), n.to_string().contains(needle));
+            }
+        }
+        assert_eq!((first_chars("æøå", 2), first_chars("æøå", 3), first_chars("", 0)), ("æø", "æøå", ""));
     }
     #[test]
     fn page_is_bounded_even_with_escaped_text() {

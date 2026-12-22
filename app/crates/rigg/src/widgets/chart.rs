@@ -746,6 +746,67 @@ struct BgCache {
     node: gsk::RenderNode,
 }
 
+/// Alt som bestemmer hvordan grafen ser ut uten markøren. Er nøkkelen lik,
+/// er bildet likt. Farger, skrift og skjulte serier står ikke her: de
+/// tømmer bufferen selv ([`Chart::invalidate`]).
+#[derive(PartialEq)]
+struct FrameKey {
+    size: (f32, f32),
+    /// Dataene: versjonen i visningen, eller tidspunktet de er fryst på.
+    version: u64,
+    loads: u64,
+    paused_at: Option<i64>,
+    loading: bool,
+    win: i64,
+    t_now: i64,
+    gap: i64,
+    step_ms: i64,
+    axis: math::Axis,
+    limits: Vec<LimitLine>,
+    /// Siste prøve per synlige serie, og hva seriens omregning gjør med 1.
+    latest: Vec<(Option<f64>, f64)>,
+    unit: String,
+    fill: bool,
+    stopped: Option<String>,
+    format: F::Format,
+    utc_offset: i64,
+    /// Klokka i hele minutter («i dag» og «i går» i tekstene).
+    minute: i64,
+}
+
+/// Grafen uten markør, som én node, og oppsettet markøren trenger. Når bare
+/// markøren flytter seg, brukes noden om igjen: da bygges ingenting på nytt,
+/// og GTK tegner bare flaten under markøren og verktøytipset.
+struct Frame {
+    key: FrameKey,
+    node: Option<gsk::RenderNode>,
+    /// `node` som ferdige piksler for skalaen, brukt mens markøren vises
+    /// (se [`Chart::pixels`]).
+    pixels: RefCell<Option<(i32, gsk::RenderNode)>>,
+    /// Aksen dataene ønsker seg (før [`AxisHold`]), og den som er tegnet.
+    want: Scale,
+    has_data: bool,
+    yr: Scale,
+    pad_l: f32,
+    pw: f32,
+    ph: f32,
+    start: usize,
+    holes: Vec<(i64, i64, HoleKind)>,
+    first: Option<i64>,
+}
+
+/// Hva den holdte aksen gjelder for: skala, enhet, synlige serier og vindu.
+#[derive(Default, PartialEq)]
+struct HoldKey {
+    auto: bool,
+    unit: String,
+    visible: Vec<usize>,
+    win: i64,
+}
+
+/// Luft mellom kanten og plottet (over og til høyre).
+const PAD: f32 = 8.0;
+
 /// Det siste oppsettet, så musa kan regnes om til tid.
 #[derive(Clone, Copy, Default)]
 struct Geom {
@@ -769,8 +830,10 @@ mod imp {
         pub(super) geom: Cell<Geom>,
         pub(super) bg: RefCell<Option<BgCache>>,
         /// Aksen som holdes (math::AxisHold), med nøkkelen den gjelder for.
-        pub(super) hold: RefCell<(String, AxisHold)>,
-        pub(super) layouts: RefCell<HashMap<(String, bool), pango::Layout>>,
+        pub(super) hold: RefCell<(HoldKey, AxisHold)>,
+        pub(super) frame: RefCell<Option<Rc<Frame>>>,
+        /// Tekstene, i vanlig og liten skrift.
+        pub(super) layouts: RefCell<[HashMap<String, pango::Layout>; 2]>,
         pub(super) timer: RefCell<Option<glib::SourceId>>,
         pub(super) last_data_draw: Cell<i64>,
         /// Flytter seg bare med nye prøver, ikke hver piksel (Oversikt, 8A).
@@ -873,8 +936,14 @@ impl Chart {
             i.colors = c;
         }
         // Temaet kan også ha endret skriftstørrelsen.
-        self.imp().layouts.borrow_mut().clear();
-        *self.imp().bg.borrow_mut() = None;
+        self.imp().layouts.borrow_mut().iter_mut().for_each(HashMap::clear);
+        self.invalidate();
+    }
+
+    /// Bygger bildet helt på nytt ved neste tegning.
+    fn invalidate(&self) {
+        self.imp().bg.take();
+        self.imp().frame.take();
         self.queue_draw();
     }
 
@@ -890,8 +959,7 @@ impl Chart {
             h.remove(&i);
         }
         drop(h);
-        *self.imp().bg.borrow_mut() = None;
-        self.queue_draw();
+        self.invalidate();
     }
 
     pub fn paused(&self) -> bool {
@@ -957,7 +1025,7 @@ impl Chart {
     }
 
     fn hover(&self, x: Option<f32>) {
-        self.imp().hover_x.set(x);
+        let moved = self.imp().hover_x.replace(x) != x;
         let g = self.imp().geom.get();
         let th = x.filter(|x| g.pw > 0.0 && *x >= g.pad_l && *x <= g.pad_l + g.pw).map(|x| g.t0 + (((x - g.pad_l) / g.pw) as f64 * g.span as f64) as i64);
         if let Some(sy) = self.with(|i| i.sync.clone()).flatten() {
@@ -967,7 +1035,10 @@ impl Chart {
                 sy.set(None);
             }
         }
-        self.queue_draw();
+        // Pekeren flyttet seg loddrett: markøren står der den står.
+        if moved {
+            self.queue_draw();
+        }
     }
 
     /// Neste tegning når tidsaksen har gått en hel piksel.
@@ -1025,8 +1096,8 @@ impl Chart {
     // ------------------------------------------------------------ Tekst
 
     fn layout(&self, text: &str, small: bool) -> pango::Layout {
-        let key = (text.to_string(), small);
-        if let Some(l) = self.imp().layouts.borrow().get(&key) {
+        let size = usize::from(small);
+        if let Some(l) = self.imp().layouts.borrow()[size].get(text) {
             return l.clone();
         }
         let l = self.create_pango_layout(Some(text));
@@ -1037,10 +1108,10 @@ impl Chart {
             l.set_attributes(Some(&attrs));
         }
         let mut cache = self.imp().layouts.borrow_mut();
-        if cache.len() > 400 {
-            cache.clear();
+        if cache.iter().map(HashMap::len).sum::<usize>() > 400 {
+            cache.iter_mut().for_each(HashMap::clear);
         }
-        cache.insert(key, l.clone());
+        cache[size].insert(text.to_string(), l.clone());
         l
     }
 
@@ -1075,7 +1146,6 @@ impl Chart {
         if w < 40.0 || h < 40.0 {
             return;
         }
-        let c = &inner.colors;
         let view = &inner.view;
         imp.drawn_loads.set(view.loads.get());
         let snap_guard = imp.snap.borrow();
@@ -1097,9 +1167,9 @@ impl Chart {
         let t_now = if imp.paused.get() { imp.paused_at.get() } else { math::quantize(real_now - if math::is_long(win) { 0 } else { lag }, ms_px) };
         let t0 = t_now - span;
         let gap = view.gap_ms();
-        let start = math::first_index(&data.t, t0 - gap);
         let hidden = imp.hidden.borrow();
         let visible: Vec<usize> = (0..inner.series.len()).filter(|i| !hidden.contains(i)).collect();
+        let known: Vec<usize> = visible.iter().copied().filter(|k| *k < data.s.len()).collect();
         let sv = |k: usize| {
             let col = &data.s[k];
             SeriesView { avg: &col.avg, lo: Some(&col.lo), hi: Some(&col.hi), step: inner.series[k].step, band: inner.series[k].band }
@@ -1107,51 +1177,158 @@ impl Chart {
 
         // ---- Y-aksen ----
         let fixed = (inner.opts.range)();
-        let mut dr: Option<(f64, f64)> = None;
-        for &k in &visible {
-            if k >= data.s.len() {
-                continue;
-            }
-            let map = inner.series[k].map.clone();
-            if let Some((a, b)) = math::window_range(&data.t, &sv(k), t0, t_now, gap, &*map) {
-                dr = Some(dr.map_or((a, b), |(x, y)| (x.min(a), y.max(b))));
-            }
-            if !imp.paused.get()
-                && let Some(v) = view.latest_value(&inner.series[k].key, real_now).map(|v| map(v)).filter(|v| v.is_finite())
-            {
-                dr = Some(dr.map_or((v, v), |(lo, hi)| (lo.min(v), hi.max(v))));
-            }
-        }
         // Temperaturgrafene har én felles regel og følger ikke «Tilpass».
         let axis = if inner.opts.temp { math::temp_axis(fixed, F::fahrenheit()) } else { math::Axis { pref: fixed, hard: inner.opts.hard, min_span: (inner.opts.min_span)(), auto: (inner.opts.auto)() } };
-        let auto = axis.auto;
-        let limits = (inner.opts.limits)();
-        let limit_vals: Vec<f64> = limits.iter().map(|l| l.v).collect();
-        let want = math::y_axis(dr, &axis, &limit_vals);
+        let off = utc_offset(t_now);
+        let latest = known
+            .iter()
+            .map(|&k| {
+                let def = &inner.series[k];
+                let v = if imp.paused.get() { None } else { view.latest_value(&def.key, real_now).map(|v| (def.map)(v)).filter(|v| v.is_finite()) };
+                (v, (def.map)(1.0))
+            })
+            .collect();
+        let key = FrameKey {
+            size: (w, h),
+            version: view.version.get(),
+            loads: view.loads.get(),
+            paused_at: imp.paused.get().then(|| imp.paused_at.get()),
+            loading: view.loading(),
+            win,
+            t_now,
+            gap,
+            step_ms: view.step_ms(),
+            axis,
+            limits: (inner.opts.limits)(),
+            latest,
+            unit: (inner.opts.unit)(),
+            fill: (inner.opts.fill)(),
+            stopped: (inner.opts.stopped)(),
+            format: F::format(),
+            utc_offset: off,
+            minute: real_now.div_euclid(60_000),
+        };
+        let kept = imp.frame.borrow().clone().filter(|f| f.key == key);
+        let (want, has_data) = match &kept {
+            Some(f) => (f.want, f.has_data),
+            None => {
+                let mut dr: Option<(f64, f64)> = None;
+                for (&k, (latest, _)) in known.iter().zip(&key.latest) {
+                    let range = math::window_range(&data.t, &sv(k), t0, t_now, gap, &*inner.series[k].map);
+                    for (a, b) in range.into_iter().chain(latest.map(|v| (v, v))) {
+                        dr = Some(dr.map_or((a, b), |(lo, hi)| (lo.min(a), hi.max(b))));
+                    }
+                }
+                let limit_vals: Vec<f64> = key.limits.iter().map(|l| l.v).collect();
+                (math::y_axis(dr, &axis, &limit_vals), dr.is_some())
+            }
+        };
         // Aksen pumper ikke: utvides straks, krymper først etter en stund. Ny
         // enhet, skala, serie eller tidsvindu begynner på nytt.
         let yr = {
-            let hold_key = format!("{auto}|{}|{visible:?}|{win}", (inner.opts.unit)());
             let mut h = imp.hold.borrow_mut();
-            if h.0 != hold_key {
-                h.0 = hold_key;
+            if h.0.auto != axis.auto || h.0.unit != key.unit || h.0.visible != visible || h.0.win != win {
+                h.0 = HoldKey { auto: axis.auto, unit: key.unit.clone(), visible: visible.clone(), win };
                 h.1.reset();
             }
-            if dr.is_some() { h.1.apply(want, real_now) } else { h.1.idle(want) }
+            if has_data { h.1.apply(want, real_now) } else { h.1.idle(want) }
         };
+        let (frame, reused) = match kept.filter(|f| f.yr == yr) {
+            Some(f) => (f, true),
+            None => {
+                let Some(f) = self.build_frame(inner, data, &known, &sv, key, want, has_data, yr, real_now) else { return };
+                let f = Rc::new(f);
+                *imp.frame.borrow_mut() = Some(f.clone());
+                (f, false)
+            }
+        };
+        // Første tegning av et nytt bilde er alltid vektorer: uten markør
+        // kommer det sjelden en tegning til av det samme bildet.
+        let marker = imp.hover_x.get().is_some() || inner.sync.as_ref().is_some_and(|sy| (sy.on)() && sy.t.get().is_some());
+        let pixels = if reused && marker { self.pixels(&frame) } else { None };
+        if let Some(n) = pixels.as_ref().or(frame.node.as_ref()) {
+            s.append_node(n);
+        }
+        self.draw_marker(s, inner, data, &visible, &frame, real_now);
+    }
+
+    /// Grafen som piksler. Cairo fyller og stryker hele kurvene på nytt også
+    /// når bare en smal stripe skal tegnes; et ferdig bilde kopieres bare der
+    /// markøren var og er. `None` når bildet ikke ville blitt likt: med en
+    /// annen tegner enn cairo, brøkskala eller en plassering mellom piksler.
+    fn pixels(&self, frame: &Frame) -> Option<gsk::RenderNode> {
+        if !crate::widgets::cairo_renderer() {
+            return None;
+        }
+        let node = frame.node.as_ref()?;
+        let native = self.native()?;
+        let scale = native.surface()?.scale();
+        let at = self.compute_point(&native, &graphene::Point::zero())?;
+        let (dx, dy) = native.surface_transform();
+        let whole = |v: f64| (v * scale).fract() == 0.0;
+        if scale.fract() != 0.0 || !whole(f64::from(at.x()) + dx) || !whole(f64::from(at.y()) + dy) {
+            return None;
+        }
+        let scale = scale as i32;
+        if let Some((_, n)) = frame.pixels.borrow().as_ref().filter(|(s, _)| *s == scale) {
+            return Some(n.clone());
+        }
+        let area = node.bounds().round_extents();
+        let image = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, area.width() as i32 * scale, area.height() as i32 * scale).ok()?;
+        image.set_device_scale(f64::from(scale), f64::from(scale));
+        let cr = gtk::cairo::Context::new(&image).ok()?;
+        cr.translate(-f64::from(area.x()), -f64::from(area.y()));
+        node.draw(&cr);
+        drop(cr);
+        let s = gtk::Snapshot::new();
+        {
+            let cr = s.append_cairo(&area);
+            cr.set_source_surface(&image, f64::from(area.x()), f64::from(area.y())).ok()?;
+            cr.source().set_filter(gtk::cairo::Filter::Nearest);
+            cr.paint().ok()?;
+        }
+        let n = s.to_node()?;
+        *frame.pixels.borrow_mut() = Some((scale, n.clone()));
+        Some(n)
+    }
+
+    /// Alt unntatt markøren: bakgrunnen, hullene, kurvene og navnene på
+    /// grenselinjene. `None` når det ikke er plass til en graf.
+    #[allow(clippy::too_many_arguments)]
+    fn build_frame<'a>(
+        &self,
+        inner: &Inner,
+        data: &'a Data,
+        known: &[usize],
+        sv: &dyn Fn(usize) -> SeriesView<'a>,
+        key: FrameKey,
+        want: Scale,
+        has_data: bool,
+        yr: Scale,
+        real_now: i64,
+    ) -> Option<Frame> {
+        let imp = self.imp();
+        let (c, view) = (&inner.colors, &inner.view);
+        let ((w, h), win, t_now, gap, off) = (key.size, key.win, key.t_now, key.gap, key.utc_offset);
+        let (limits, stopped) = (&key.limits, &key.stopped);
+        let span = win * 1000;
+        let t0 = t_now - span;
+        let start = math::first_index(&data.t, t0 - gap);
+        let snapshot = gtk::Snapshot::new();
+        let s = &snapshot;
         let dec = math::axis_decimals(yr.step);
         let lw = |v: f64| Self::text_size(&self.layout(&F::num(Some(v), dec), false)).0;
         let label_w = Self::text_size(&self.layout(&F::num(Some(8888.0), 0), false)).0.max(lw(yr.hi)).max(lw(yr.lo));
         let cap_h = Self::text_size(&self.layout("0", false)).1;
         let pad_l = label_w.ceil() + 12.0;
-        let (pad_r, pad_t) = (8.0f32, 8.0f32);
+        let (pad_r, pad_t) = (PAD, PAD);
         let pad_b = cap_h + 8.0;
         let pw = (w - pad_l - pad_r).floor();
         let ph = (h - pad_t - pad_b).floor();
         if pw < 20.0 || ph < 20.0 {
-            return;
+            return None;
         }
-        if (g_old.pw - pw).abs() > 0.5
+        if (imp.geom.get().pw - pw).abs() > 0.5
             && let Some(f) = imp.on_points.borrow().as_ref()
         {
             f(pw as usize);
@@ -1161,7 +1338,6 @@ impl Chart {
         let y_of = move |v: f64| math::y_position(v, yr, pad_t, ph);
 
         // ---- Bakgrunn: rutenett, aksetall og tidsaksen ----
-        let off = utc_offset(t_now);
         let now_label = if imp.paused.get() {
             trf!("pauset {verdi}", verdi = F::time(F::local(imp.paused_at.get(), off), win <= 300))
         } else {
@@ -1169,17 +1345,17 @@ impl Chart {
         };
         let ticks = if win <= 300 { math::rel_ticks(win, t_now) } else { math::clock_ticks(t0, t_now, pw, off) };
         let tick_xs: Vec<i32> = ticks.iter().map(|t| x_of(t.t).round() as i32).collect();
-        let key = format!("{w}x{h}|{:?}|{dec}|{now_label}|{:?}|{}|{:?}|{}|{limits:?}", (yr.lo, yr.hi, yr.step), tick_xs, ticks.iter().map(|t| t.label.as_str()).collect::<String>(), c.grid, c.hc);
-        let cached = imp.bg.borrow().as_ref().filter(|b| b.key == key).map(|b| b.node.clone());
+        let bg_key = format!("{w}x{h}|{:?}|{dec}|{now_label}|{:?}|{}|{:?}|{}|{limits:?}", (yr.lo, yr.hi, yr.step), tick_xs, ticks.iter().map(|t| t.label.as_str()).collect::<String>(), c.grid, c.hc);
+        let cached = imp.bg.borrow().as_ref().filter(|b| b.key == bg_key).map(|b| b.node.clone());
         let bg = match cached {
             Some(n) => Some(n),
             None => {
                 let b = gtk::Snapshot::new();
                 self.draw_background(&b, c, &yr, dec, &ticks, &tick_xs, &now_label, pad_l, pad_t, pw, ph, w, h, &y_of);
-                self.draw_limits(&b, c, &yr, &limits, pad_l, pw, &y_of);
+                self.draw_limits(&b, c, &yr, limits, pad_l, pw, &y_of);
                 let node = b.to_node();
                 if let Some(n) = &node {
-                    *imp.bg.borrow_mut() = Some(BgCache { key, node: n.clone() });
+                    *imp.bg.borrow_mut() = Some(BgCache { key: bg_key, node: n.clone() });
                 }
                 node
             }
@@ -1191,12 +1367,10 @@ impl Chart {
         // ---- Hull ----
         let first = view.first(data).filter(|f| *f <= t_now);
         let mut holes = math::holes(&data.t, start, t0, t_now, gap, if start < data.t.len() { first.map(|f| f.max(data.t[start] - if view.step_ms() > 1000 { view.step_ms() / 2 } else { 0 })) } else { None });
-        let stopped = (inner.opts.stopped)();
         if stopped.is_some() {
             // Siste punkt med en verdi i en av seriene som vises.
-            let last = visible
+            let last = known
                 .iter()
-                .filter(|&&k| k < data.s.len())
                 .filter_map(|&k| data.s[k].avg.iter().rposition(Option::is_some).and_then(|i| data.t.get(i).copied()))
                 .max();
             match last {
@@ -1242,18 +1416,14 @@ impl Chart {
 
         // ---- Seriene ----
         s.push_clip(&graphene::Rect::new(pad_l, pad_t - 2.0, pw, ph + 4.0));
-        let fill_on = (inner.opts.fill)() && yr.lo <= fixed.0 + 1e-9;
+        let fill_on = key.fill && yr.lo <= (inner.opts.range)().0 + 1e-9;
         let hc = c.hc;
         {
             let paint = crate::widgets::Painter::new(s, &graphene::Rect::new(pad_l - 2.0, pad_t - 4.0, pw + 4.0, ph + 8.0));
-            for &k in &visible {
-                if k >= data.s.len() {
-                    continue;
-                }
+            for &k in known {
                 let def = &inner.series[k];
                 let col = c.series(def.color);
-                let map = def.map.clone();
-                let m = Mapping { x: &x_of, y: &y_of, val: &*map };
+                let m = Mapping { x: &x_of, y: &y_of, val: &*def.map };
                 let segs = math::segments(&data.t, &sv(k), start, t_now, gap, &m, pw);
                 for seg in &segs {
                     if seg.line.is_empty() {
@@ -1289,9 +1459,21 @@ impl Chart {
         s.pop();
 
         // ---- Tekstene til grenselinjene, over kurvene ----
-        self.draw_limit_labels(s, c, &yr, &limits, pad_l, pad_t, pw, ph, &y_of);
+        self.draw_limit_labels(s, c, &yr, limits, pad_l, pad_t, pw, ph, &y_of);
+        Some(Frame { key, node: snapshot.to_node(), pixels: RefCell::default(), want, has_data, yr, pad_l, pw, ph, start, holes, first })
+    }
 
-        // ---- Markøren ----
+    /// Markøren og verktøytipset over grafen.
+    fn draw_marker(&self, s: &gtk::Snapshot, inner: &Inner, data: &Data, visible: &[usize], frame: &Frame, real_now: i64) {
+        let imp = self.imp();
+        let (c, view) = (&inner.colors, &inner.view);
+        let &Frame { yr, pad_l, pw, ph, start, first, ref holes, ref key, .. } = frame;
+        let &FrameKey { win, t_now, gap, utc_offset: off, ref stopped, ref unit, .. } = key;
+        let pad_t = PAD;
+        let span = win * 1000;
+        let t0 = t_now - span;
+        let x_of = move |t: i64| pad_l + ((t - t0) as f64 / span as f64 * pw as f64) as f32;
+        let y_of = move |v: f64| math::y_position(v, yr, pad_t, ph);
         let own = imp.hover_x.get().filter(|x| *x >= pad_l && *x <= pad_l + pw);
         let th = match own {
             Some(x) => Some(t0 + (((x - pad_l) / pw) as f64 * span as f64) as i64),
@@ -1322,7 +1504,7 @@ impl Chart {
             s.append_color(&c.axis, &graphene::Rect::new(x, yy, 1.0, 2.0_f32.min(pad_t + ph - yy)));
             yy += 5.0;
         }
-        for &k in &visible {
+        for &k in visible {
             if k >= data.s.len() {
                 continue;
             }
@@ -1336,14 +1518,13 @@ impl Chart {
             return;
         }
         // Verktøytips (bare på grafen pekeren er over): tidspunkt og verdier.
-        let unit = (inner.opts.unit)();
         let d = inner.opts.decimals;
         let fmt = |def: &SeriesDef, v: f64| match &def.fmt {
             Some(f) => f(v),
-            None => F::with_unit(F::num(Some(v), d), &unit),
+            None => F::with_unit(F::num(Some(v), d), unit),
         };
         let mut lines: Vec<(Option<gdk::RGBA>, String)> = vec![(None, math::hover_head(data.t[bi], t_now, win, view.step_ms(), real_now, off))];
-        for &k in &visible {
+        for &k in visible {
             if k >= data.s.len() {
                 continue;
             }
@@ -1811,15 +1992,15 @@ impl ChartPanel {
         if !self.show_stats && !self.show_now {
             return;
         }
-        let series = self.chart.series();
-        let Some(k) = (0..series.len()).find(|i| !self.chart.is_hidden(*i)) else { return };
-        let def = &series[k];
+        let inner = self.chart.imp().inner.borrow();
+        let Some(inner) = inner.as_ref() else { return };
+        let Some((k, def)) = inner.series.iter().enumerate().find(|(i, _)| !self.chart.is_hidden(*i)) else { return };
         let paused = self.chart.paused();
         let snap = self.chart.imp().snap.borrow();
         let live = self.view.data.borrow();
         let data: &Data = if paused { snap.as_ref().unwrap_or(&live) } else { &live };
         let Some(col) = data.s.get(k) else { return };
-        let (d, unit) = self.chart.with(|i| (i.opts.decimals, (i.opts.unit)())).unwrap_or((0, String::new()));
+        let (d, unit) = (inner.opts.decimals, (inner.opts.unit)());
         let t_now = if paused { self.chart.paused_at() } else { rigg_core::now_ms() };
         let t0 = t_now - self.view.window() * 1000;
         if self.show_stats {
@@ -1900,9 +2081,8 @@ impl ChartSet {
             let Some(s) = w.upgrade() else { return };
             if keys.iter().any(|k| matches!(k.as_str(), "unit" | "chartScale" | "chartFill" | "chartSync" | "netUnit" | "decimals" | "clock" | "motion" | "highContrast")) {
                 for p in s.panels() {
-                    p.chart.imp().bg.replace(None);
                     p.chart.schedule();
-                    p.chart.queue_draw();
+                    p.chart.invalidate();
                     p.render_numbers();
                 }
             }

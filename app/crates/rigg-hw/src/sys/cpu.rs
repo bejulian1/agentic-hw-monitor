@@ -41,7 +41,7 @@ pub fn parse_stat(text: &str) -> Vec<(u64, u64)> {
 /// noen CPU-er er frakoblet. Aggregertraden «cpu» er en egen teller.
 fn parse_counters(text: &str) -> Counters {
     let mut out = Counters::default();
-    for line in text.lines() {
+    for line in text.lines().filter(|l| l.trim_start().starts_with("cpu")) {
         let mut words = line.split_whitespace();
         let Some(name) = words.next() else { continue };
         let id = if name == "cpu" {
@@ -52,15 +52,14 @@ fn parse_counters(text: &str) -> Counters {
             };
             Some(id)
         };
-        let Some(v) = words
-            .take(8)
-            .map(str::parse::<u64>)
-            .collect::<Result<Vec<_>, _>>()
-            .ok()
-        else {
-            continue;
-        };
-        if v.len() < 5 {
+        let (mut v, mut n) = ([0u64; 8], 0);
+        let valid = words.take(8).all(|word| {
+            let number = word.parse();
+            v[n] = number.as_ref().copied().unwrap_or(0);
+            n += 1;
+            number.is_ok()
+        });
+        if !valid || n < 5 {
             continue;
         }
         let idle = v[3] + v[4];
@@ -88,27 +87,26 @@ fn load(a: (u64, u64), b: (u64, u64)) -> Option<f64> {
     Some((v.clamp(0.0, 100.0) * 10.0).round() / 10.0)
 }
 
+/// Klokka til CPU `id`: snittet fra APERF/MPERF, ellers den siste kjente.
+fn open_freq(root: &Path, id: u32) -> Option<PreadFile> {
+    let d = root.join(format!("sys/devices/system/cpu/cpu{id}/cpufreq"));
+    PreadFile::open(&d.join("cpuinfo_avg_freq"))
+        .or_else(|_| PreadFile::open(&d.join("scaling_cur_freq")))
+        .ok()
+}
+
+fn open_governor(root: &Path, id: u32) -> Option<PreadFile> {
+    PreadFile::open(&root.join(format!("sys/devices/system/cpu/cpu{id}/cpufreq/scaling_governor"))).ok()
+}
+
 impl Cpu {
     pub fn new(root: &Path) -> Cpu {
         let mut stat = PreadFile::open(&root.join("proc/stat")).ok();
         let initial = stat
             .as_mut()
-            .and_then(|f| f.read(1 << 20).ok().map(parse_counters))
+            .and_then(|f| f.read_once().ok().map(parse_counters))
             .unwrap_or_default();
-        let cpu_dir = root.join("sys/devices/system/cpu");
-        let freq = initial
-            .cpus
-            .keys()
-            .map(|i| {
-                let d = cpu_dir.join(format!("cpu{i}/cpufreq"));
-                (
-                    *i,
-                    PreadFile::open(&d.join("cpuinfo_avg_freq"))
-                        .or_else(|_| PreadFile::open(&d.join("scaling_cur_freq")))
-                        .ok(),
-                )
-            })
-            .collect();
+        let freq = initial.cpus.keys().map(|id| (*id, open_freq(root, *id))).collect();
         let governor_id = initial.cpus.keys().next().copied();
         Cpu {
             stat,
@@ -116,11 +114,9 @@ impl Cpu {
             prev: Counters::default(),
             threads: initial.cpus.len(),
             freq,
-            governor: governor_id.and_then(|id| {
-                PreadFile::open(&cpu_dir.join(format!("cpu{id}/cpufreq/scaling_governor"))).ok()
-            }),
+            governor: governor_id.and_then(|id| open_governor(root, id)),
             governor_id,
-            boost: PreadFile::open(&cpu_dir.join("cpufreq/boost")).ok(),
+            boost: PreadFile::open(&root.join("sys/devices/system/cpu/cpufreq/boost")).ok(),
             gov_cache: None,
             boost_cache: None,
         }
@@ -134,25 +130,17 @@ impl Cpu {
         let cur = self
             .stat
             .as_mut()
-            .and_then(|f| f.read(1 << 20).ok().map(parse_counters))
+            .and_then(|f| f.read_once().ok().map(parse_counters))
             .unwrap_or_default();
         self.threads = cur.cpus.len();
         self.freq.retain(|id, _| cur.cpus.contains_key(id));
-        let cpu_dir = self.root.join("sys/devices/system/cpu");
         for id in cur.cpus.keys() {
-            self.freq.entry(*id).or_insert_with(|| {
-                let d = cpu_dir.join(format!("cpu{id}/cpufreq"));
-                PreadFile::open(&d.join("cpuinfo_avg_freq"))
-                    .or_else(|_| PreadFile::open(&d.join("scaling_cur_freq")))
-                    .ok()
-            });
+            self.freq.entry(*id).or_insert_with(|| open_freq(&self.root, *id));
         }
         let governor_id = cur.cpus.keys().next().copied();
         let governor_changed = governor_id != self.governor_id;
         if governor_changed {
-            self.governor = governor_id.and_then(|id| {
-                PreadFile::open(&cpu_dir.join(format!("cpu{id}/cpufreq/scaling_governor"))).ok()
-            });
+            self.governor = governor_id.and_then(|id| open_governor(&self.root, id));
             self.governor_id = governor_id;
         }
         let total = self.prev.total.zip(cur.total).and_then(|(a, b)| load(a, b));
@@ -180,11 +168,11 @@ impl Cpu {
             self.gov_cache = self
                 .governor
                 .as_mut()
-                .and_then(|f| f.read(64).ok().map(|s| s.trim().to_string()));
+                .and_then(|f| f.read_once().ok().map(|s| s.trim().to_string()));
             self.boost_cache = self
                 .boost
                 .as_mut()
-                .and_then(|f| f.read(8).ok().map(|s| s.trim() == "1"));
+                .and_then(|f| f.read_once().ok().map(|s| s.trim() == "1"));
         }
         CpuSample {
             load: total,
@@ -255,6 +243,14 @@ mod tests {
         assert_eq!(a.len(), 2);
         assert_eq!(load(a[0], b[0]), Some(25.0));
         assert_eq!(load(a[1], b[1]), Some(0.0));
+    }
+
+    #[test]
+    fn ugyldige_cpu_rader_hoppes_over() {
+        let text = "cpu 1 2 3 4\ncpu0 1 2 3 4 5\ncpu1 1 2 x 4 5\ncpux 1 2 3 4 5\n  cpu2 1 2 3 4 5 6 7 8 9 y\ncpufreq 1 2 3 4 5\n";
+        let c = parse_counters(text);
+        assert_eq!(c.total, None, "for få felter");
+        assert_eq!(c.cpus.into_iter().collect::<Vec<_>>(), [(0, (9, 15)), (2, (9, 36))]);
     }
 
     #[test]

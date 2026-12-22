@@ -162,7 +162,20 @@ pub struct History {
 }
 
 fn round3(x: f64) -> f64 {
-    (x * 1000.0).round() / 1000.0
+    round(x * 1000.0) / 1000.0
+}
+
+/// Som [`f64::round`] (halve bort fra null), men uten kall til libm: et svar
+/// på `get_history` avrunder opptil 190 000 verdier.
+fn round(x: f64) -> f64 {
+    // Fra 2^52 (og for NaN) finnes det ingen desimaler.
+    if x.abs() < 4_503_599_627_370_496.0 {
+        let whole = x as i64 as f64;
+        let up = if (x - whole).abs() >= 0.5 { 1.0 } else { 0.0 };
+        (whole.abs() + up).copysign(x)
+    } else {
+        x
+    }
 }
 
 impl History {
@@ -283,27 +296,28 @@ impl History {
         let per = (((window * 1000) as f64 / points as f64 / tier.step_ms as f64).ceil() as i64).max(1);
         let step_ms = per * tier.step_ms;
         let idx: Vec<Option<usize>> = keys.iter().map(|k| self.index.get(k).copied()).collect();
-        let mut rows: Vec<&Row> = tier.rows.iter().filter(|r| r.t >= from).collect();
-        let open = tier.open_row(self.keys.len());
-        if let Some(o) = &open
-            && o.t >= from
-        {
-            rows.push(o);
-        }
+        // Radene er sortert på tid (`append`).
+        let rows = tier.rows.range(tier.rows.partition_point(|r| r.t < from)..);
+        let open = tier.open_row(self.keys.len()).filter(|o| o.t >= from);
+        #[derive(Clone)]
         struct Acc {
             min: f64,
             max: f64,
             sum: f64,
             n: u32,
         }
-        let mut t_out: Vec<i64> = Vec::new();
-        let mut out: Vec<Series> = keys.iter().map(|_| Series::default()).collect();
-        let mut cur: Option<(i64, Vec<Acc>)> = None;
-        let flush = |cur: &mut Option<(i64, Vec<Acc>)>, t_out: &mut Vec<i64>, out: &mut Vec<Series>| {
-            let Some((t, acc)) = cur.take() else { return };
-            if acc.iter().all(|a| a.n == 0) {
-                return;
-            }
+        // Høyst ett punkt per rad, og ett steg mer enn vinduet (se under).
+        let room = (rows.len() + 1).min(points + 2);
+        let mut t_out: Vec<i64> = Vec::with_capacity(room);
+        let mut out: Vec<Series> = keys
+            .iter()
+            .map(|_| Series { min: Vec::with_capacity(room), avg: Vec::with_capacity(room), max: Vec::with_capacity(room) })
+            .collect();
+        const EMPTY: Acc = Acc { min: f64::INFINITY, max: f64::NEG_INFINITY, sum: 0.0, n: 0 };
+        let mut acc = vec![EMPTY; keys.len()];
+        let mut cur: Option<i64> = None;
+        let flush = |t: Option<i64>, acc: &mut [Acc], t_out: &mut Vec<i64>, out: &mut Vec<Series>| {
+            let Some(t) = t.filter(|_| acc.iter().any(|a| a.n > 0)) else { return };
             t_out.push(t);
             for (s, a) in out.iter_mut().zip(acc.iter()) {
                 let has = a.n > 0;
@@ -311,31 +325,27 @@ impl History {
                 s.avg.push(has.then(|| round3(a.sum / a.n as f64)));
                 s.max.push(has.then(|| round3(a.max)));
             }
+            acc.fill(EMPTY);
         };
-        for r in rows {
+        for r in rows.chain(&open) {
             let b = r.t.div_euclid(step_ms) * step_ms;
-            if cur.as_ref().map(|c| c.0) != Some(b) {
-                flush(&mut cur, &mut t_out, &mut out);
-                cur = Some((b, keys.iter().map(|_| Acc { min: f64::INFINITY, max: f64::NEG_INFINITY, sum: 0.0, n: 0 }).collect()));
+            if cur != Some(b) {
+                flush(cur, &mut acc, &mut t_out, &mut out);
+                cur = Some(b);
             }
-            let acc = &mut cur.as_mut().unwrap().1;
-            for (k, i) in idx.iter().enumerate() {
+            for (a, i) in acc.iter_mut().zip(&idx) {
                 let Some(i) = *i else { continue };
-                if i * 3 + 2 >= r.d.len() {
-                    continue;
-                }
-                let lo = r.d[i * 3];
+                let Some(&[lo, avg, hi]) = r.d.get(i * 3..i * 3 + 3) else { continue };
                 if lo.is_nan() {
                     continue;
                 }
-                let a = &mut acc[k];
                 a.min = a.min.min(lo as f64);
-                a.max = a.max.max(r.d[i * 3 + 2] as f64);
-                a.sum += r.d[i * 3 + 1] as f64;
+                a.max = a.max.max(hi as f64);
+                a.sum += avg as f64;
                 a.n += 1;
             }
         }
-        flush(&mut cur, &mut t_out, &mut out);
+        flush(cur, &mut acc, &mut t_out, &mut out);
         // Bøttene er justert til hele steg, så vinduet kan dekke ett steg for mye.
         if t_out.len() > points {
             let extra = t_out.len() - points;
@@ -370,7 +380,8 @@ impl History {
     /// Hele historikken som bytes (de åpne bøttene tas med som rader).
     pub fn serialize(&self, now: i64) -> Vec<u8> {
         let n = self.keys.len();
-        let mut b = Vec::with_capacity(1024);
+        let rows: usize = self.tiers.iter().map(|t| t.rows.len() + 1).sum();
+        let mut b = Vec::with_capacity(1024 + n * 48 + self.cadence.len() * 12 + rows * (12 + n * 12));
         b.extend_from_slice(MAGIC);
         b.extend_from_slice(&FILE_VERSION.to_le_bytes());
         b.extend_from_slice(&now.to_le_bytes());
@@ -392,8 +403,10 @@ impl History {
             for r in tier.rows.iter().chain(open.iter()) {
                 b.extend_from_slice(&r.t.to_le_bytes());
                 b.extend_from_slice(&((r.d.len() / 3) as u32).to_le_bytes());
-                for x in &r.d {
-                    b.extend_from_slice(&x.to_le_bytes());
+                let at = b.len();
+                b.resize(at + r.d.len() * 4, 0);
+                for (to, x) in b[at..].chunks_exact_mut(4).zip(&r.d) {
+                    to.copy_from_slice(&x.to_le_bytes());
                 }
             }
         }
@@ -652,6 +665,16 @@ mod tests {
             assert_eq!(r.step as i64 % step, 0, "{win} s bruker {step} s-laget");
             assert!(r.t.windows(2).all(|w| w[1] > w[0]), "stigende tid");
         }
+    }
+
+    #[test]
+    fn avrunding_er_lik_standardbiblioteket() {
+        let mut xs = vec![0.0, 0.5, 1.5, 2.5, 0.49999999999999994, 4_503_599_627_370_495.5, 4_503_599_627_370_497.0, 1e300, f64::INFINITY, 33.4995, 1e-9];
+        xs.extend((0..20_000).map(|i| i as f64 * 0.0625 + (i % 7) as f64 * 1e-7));
+        for x in xs.iter().flat_map(|x| [*x, -*x]) {
+            assert_eq!(round(x).to_bits(), x.round().to_bits(), "{x}");
+        }
+        assert!(round(f64::NAN).is_nan());
     }
 
     #[test]

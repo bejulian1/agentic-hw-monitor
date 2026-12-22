@@ -6,10 +6,13 @@
 //! Kun SIGTERM: https://man7.org/linux/man-pages/man2/pidfd_send_signal.2.html
 use rigg_core::{tr, trf};
 use rigg_core::process::{ProcessDetail, ProcessIdentity, ProcessRow, ProcessSnapshot, Restricted};
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
+use std::ffi::CStr;
 use std::fs::{self, File};
 use std::io::{self, Read};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -39,8 +42,12 @@ fn parse_stat(text: &str) -> Option<Stat> {
         return None;
     }
     let pid = text[..open].trim().parse::<u32>().ok()?;
-    let fields: Vec<_> = text[close + 1..].split_whitespace().take(22).collect();
-    if fields.len() < 22 || fields[0].len() != 1 {
+    let mut words = text[close + 1..].split_whitespace();
+    let mut fields = [""; 22];
+    for field in &mut fields {
+        *field = words.next()?;
+    }
+    if fields[0].len() != 1 {
         return None;
     }
     let number = |i: usize| fields[i].parse::<u64>().ok();
@@ -84,51 +91,52 @@ struct Status {
 
 /// `Felt:   1234 kB` → byte.
 fn status_kb(text: &str, key: &str) -> Option<u64> {
-    let value = text.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix(':'))?;
+    kb(text.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix(':'))?)
+}
+
+/// `  1234 kB` → byte.
+fn kb(value: &str) -> Option<u64> {
     let mut parts = value.split_whitespace();
     let n = parts.next()?.parse::<u64>().ok()?;
     (parts.next() == Some("kB")).then_some(())?;
     n.checked_mul(1024)
 }
 
-fn parse_memory(text: &str) -> Memory {
-    let file = status_kb(text, "RssFile");
-    let shmem = status_kb(text, "RssShmem");
-    Memory {
-        private: status_kb(text, "RssAnon"),
-        shared: file.zip(shmem).and_then(|(f, s)| f.checked_add(s)),
-        swap: status_kb(text, "VmSwap"),
-        threads: text
-            .lines()
-            .find_map(|l| l.strip_prefix("Threads:"))
-            .and_then(|v| v.trim().parse().ok()),
-    }
-}
-
+/// Ett gjennomløp av fila. Den første linja for hvert felt gjelder.
 fn parse_status(text: &str) -> Option<Status> {
-    let line = text.lines().find_map(|l| l.strip_prefix("Uid:"))?;
-    let values: Vec<u32> = line
-        .split_whitespace()
-        .take(4)
-        .map(str::parse)
-        .collect::<Result<_, _>>()
-        .ok()?;
-    let uids: [u32; 4] = values.try_into().ok()?;
-    let kernel = text
-        .lines()
-        .any(|l| l.strip_prefix("Kthread:").is_some_and(|v| v.trim() == "1"));
+    const FIELDS: [&str; 9] = [
+        "Uid", "Threads", "RssAnon", "RssFile", "RssShmem", "VmSwap", "CapEff", "CapPrm", "CapAmb",
+    ];
+    let mut values = [None::<&str>; FIELDS.len()];
+    let mut kernel = false;
+    for (key, value) in text.lines().filter_map(|l| l.split_once(':')) {
+        if let Some(i) = FIELDS.iter().position(|field| *field == key) {
+            values[i].get_or_insert(value);
+        } else if key == "Kthread" {
+            kernel |= value.trim() == "1";
+        }
+    }
+    let [uid, threads, anon, file, shmem, swap, caps @ ..] = values;
+    let mut words = uid?.split_whitespace();
+    let mut uids = [0u32; 4];
+    for uid in &mut uids {
+        *uid = words.next()?.parse().ok()?;
+    }
     // En ufullstendig/malformet statusfil gir aldri lov til å signalisere.
-    let privileged = ["CapEff:", "CapPrm:", "CapAmb:"].iter().any(|key| {
-        text.lines()
-            .find_map(|line| line.strip_prefix(key))
-            .and_then(|v| u64::from_str_radix(v.trim(), 16).ok())
-            != Some(0)
-    });
+    let privileged = caps
+        .iter()
+        .any(|cap| cap.and_then(|v| u64::from_str_radix(v.trim(), 16).ok()) != Some(0));
+    let [private, file, shmem, swap] = [anon, file, shmem, swap].map(|v| v.and_then(kb));
     Some(Status {
         uids,
         kernel,
         privileged,
-        memory: parse_memory(text),
+        memory: Memory {
+            private,
+            shared: file.zip(shmem).and_then(|(f, s)| f.checked_add(s)),
+            swap,
+            threads: threads.and_then(|v| v.trim().parse().ok()),
+        },
     })
 }
 
@@ -146,9 +154,63 @@ fn read_small(path: &Path) -> io::Result<String> {
     Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
+/// `/proc/PID` åpnet én gang for prosessen som har PID-en nå. Mappa i
+/// procfs er bundet til den ene prosessen: er den borte, gir filene feil,
+/// også når en ny prosess har fått samme PID. Alt som leses herfra, er
+/// derfor fra samme prosess.
+struct ProcDir(OwnedFd);
+
+impl ProcDir {
+    fn open(root: &Path, pid: u32) -> io::Result<ProcDir> {
+        let dir = fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc::O_PATH | libc::O_DIRECTORY)
+            .open(root.join(format!("proc/{pid}")))?;
+        Ok(ProcDir(dir.into()))
+    }
+
+    /// En liten fil i mappa, som [`read_small`], men i en buffer som brukes om igjen.
+    fn read<'a>(&self, name: &CStr, buf: &'a mut Vec<u8>) -> io::Result<Cow<'a, str>> {
+        // SAFETY: gyldig mappe-fd og nullterminert navn; bare lesing.
+        let fd = unsafe { libc::openat(self.0.as_raw_fd(), name.as_ptr(), libc::O_RDONLY | libc::O_CLOEXEC) };
+        if fd < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        // SAFETY: openat ga oss fd-en, og ingen andre eier den.
+        let mut file = File::from(unsafe { OwnedFd::from_raw_fd(fd) });
+        let mut len = 0;
+        loop {
+            if buf.len() == len {
+                buf.resize((len * 2).max(8192), 0);
+            }
+            let n = match file.read(&mut buf[len..]) {
+                Ok(n) => n,
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            };
+            len += n;
+            if len > MAX_PROC_FILE as usize {
+                return Err(io::Error::new(io::ErrorKind::InvalidData, tr!("For stor /proc-fil")));
+            }
+            // `stat` og `status` skrives i én omgang: en hel siste linje i en
+            // buffer med plass igjen er slutten på fila.
+            if n == 0 || len < buf.len() && buf[len - 1] == b'\n' {
+                return Ok(String::from_utf8_lossy(&buf[..len]));
+            }
+        }
+    }
+
+    fn stat(&self, pid: u32, buf: &mut Vec<u8>) -> io::Result<Stat> {
+        valid_stat(&self.read(c"stat", buf)?, pid)
+    }
+}
+
 fn read_stat(root: &Path, pid: u32) -> io::Result<Stat> {
-    let text = read_small(&root.join(format!("proc/{pid}/stat")))?;
-    parse_stat(&text)
+    valid_stat(&read_small(&root.join(format!("proc/{pid}/stat")))?, pid)
+}
+
+fn valid_stat(text: &str, pid: u32) -> io::Result<Stat> {
+    parse_stat(text)
         .filter(|s| s.identity.pid == pid)
         .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, tr!("Ugyldig prosessinformasjon")))
 }
@@ -309,6 +371,8 @@ pub struct ProcessReader {
     ticks_per_second: Option<u64>,
     users: HashMap<u32, String>,
     users_at: Option<Instant>,
+    /// Lesebufferen for `stat` og `status`.
+    buf: Vec<u8>,
 }
 
 impl ProcessReader {
@@ -323,6 +387,7 @@ impl ProcessReader {
             ticks_per_second: u64::try_from(ticks).ok().filter(|n| *n > 0),
             users: HashMap::new(),
             users_at: None,
+            buf: Vec::new(),
         }
     }
 
@@ -370,7 +435,8 @@ impl ProcessReader {
         let uid = unsafe { libc::getuid() };
         let euid = unsafe { libc::geteuid() };
         let protected = ancestors(&self.root).ok();
-        let mut previous = HashMap::new();
+        let mut previous = HashMap::with_capacity(self.previous.len() + 16);
+        result.rows.reserve(self.previous.len() + 16);
         for entry in entries {
             let Ok(entry) = entry else {
                 result.unreadable = result.unreadable.saturating_add(1);
@@ -386,8 +452,9 @@ impl ProcessReader {
             let Ok(pid) = name.parse::<u32>() else {
                 continue;
             };
-            let stat = match read_stat(&self.root, pid) {
-                Ok(stat) => stat,
+            let read = ProcDir::open(&self.root, pid).and_then(|dir| Ok((dir.stat(pid, &mut self.buf)?, dir)));
+            let (stat, dir) = match read {
+                Ok(read) => read,
                 Err(e) => {
                     if e.kind() != io::ErrorKind::NotFound {
                         result.unreadable = result.unreadable.saturating_add(1);
@@ -395,15 +462,14 @@ impl ProcessReader {
                     continue;
                 }
             };
-            let status = read_small(&entry.path().join("status"))
-                .ok()
-                .and_then(|s| parse_status(&s));
-            // status kan ha blitt lest etter en PID-utskifting. Bland aldri UID
-            // fra én instans med stat/CPU/minne fra en annen.
-            if read_identity(&self.root, pid) != Some(stat.identity) {
-                continue;
-            }
+            // Bland aldri UID fra én instans med stat/CPU/minne fra en annen:
+            // begge filene leses fra samme [`ProcDir`].
+            let status = dir.read(c"status", &mut self.buf).ok().and_then(|s| parse_status(&s));
             if status.is_none() {
+                // Avsluttet imens, eller en prosess vi ikke får lese?
+                if dir.stat(pid, &mut self.buf).ok().map(|s| s.identity) != Some(stat.identity) {
+                    continue;
+                }
                 result.unreadable = result.unreadable.saturating_add(1);
             }
             let reason = if self.root != Path::new("/") {
@@ -803,6 +869,39 @@ mod tests {
                 .error
                 .is_some()
         );
+    }
+    #[test]
+    fn mappa_er_bundet_til_prosessen_og_leser_hele_filer() {
+        let fixture = Fixture::new();
+        fixture.write(42, 10, 20, 30);
+        let mut buf = Vec::new();
+        let dir = ProcDir::open(&fixture.0, 42).unwrap();
+        assert_eq!(dir.stat(42, &mut buf).unwrap().identity.start_ticks, 10);
+        assert!(dir.stat(43, &mut buf).is_err(), "feil PID i fila");
+        // En ny instans med samme PID ligger i en ny mappe.
+        fs::rename(fixture.0.join("proc/42"), fixture.0.join("proc/gammel")).unwrap();
+        fixture.write(42, 11, 0, 0);
+        assert_eq!(dir.stat(42, &mut buf).unwrap().identity.start_ticks, 10);
+        for (len, ok) in [(0, true), (8191, true), (8192, true), (8193, true), (65_536, true), (65_537, false)] {
+            fs::write(fixture.0.join("proc/gammel/status"), "a".repeat(len)).unwrap();
+            assert_eq!(dir.read(c"status", &mut buf).map(|s| s.len()).ok(), ok.then_some(len), "{len} byte");
+        }
+        fs::remove_dir_all(fixture.0.join("proc/gammel")).unwrap();
+        assert_eq!(dir.stat(42, &mut buf).unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(ProcDir::open(&fixture.0, 77).err().unwrap().kind(), io::ErrorKind::NotFound);
+    }
+    #[test]
+    #[allow(clippy::disallowed_methods)] // Isolert /bin/sleep startet og ryddet av denne testen; ingen maskinvareverktøy.
+    fn ekte_procfs_gir_feil_for_en_avsluttet_prosess() {
+        let mut child = TestChild(Command::new("/bin/sleep").arg("20").spawn().unwrap());
+        let mut buf = Vec::new();
+        let dir = ProcDir::open(Path::new("/"), child.0.id()).unwrap();
+        assert_eq!(dir.stat(child.0.id(), &mut buf).ok().map(|s| s.identity), read_identity(Path::new("/"), child.0.id()));
+        assert!(parse_status(&dir.read(c"status", &mut buf).unwrap()).is_some());
+        child.0.kill().unwrap();
+        child.0.wait().unwrap();
+        assert!(dir.stat(child.0.id(), &mut buf).is_err());
+        assert!(dir.read(c"status", &mut buf).is_err());
     }
     #[test]
     fn permission_denied_status_keeps_row_unknown_and_cannot_signal() {

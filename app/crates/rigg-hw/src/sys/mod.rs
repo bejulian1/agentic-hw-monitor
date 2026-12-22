@@ -81,7 +81,7 @@ impl SysReader {
             self.loadavg_cache = self
                 .loadavg
                 .as_mut()
-                .and_then(|f| f.read(256).ok().map(|s| s.split_whitespace().take(3).filter_map(|x| x.parse().ok()).collect()))
+                .and_then(|f| f.read_once().ok().map(|s| s.split_whitespace().take(3).filter_map(|x| x.parse().ok()).collect()))
                 .unwrap_or_default();
         }
         let mut cpu = self.cpu.sample(every5);
@@ -101,7 +101,7 @@ impl SysReader {
             mem: self.mem.sample(),
             net: self.net.sample(now_ms),
             hwmon,
-            uptime: self.uptime.as_mut().and_then(|f| f.read(128).ok()?.split_whitespace().next()?.parse().ok()),
+            uptime: self.uptime.as_mut().and_then(|f| f.read_once().ok()?.split_whitespace().next()?.parse().ok()),
             loadavg: self.loadavg_cache.clone(),
             // Fylles av prøvetråden (`disk::DiskReader`).
             disks: vec![],
