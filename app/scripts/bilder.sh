@@ -78,6 +78,7 @@
 #                     adresser) i 1920, 1280 og 1024 px, lyst/mørkt, virtuelle
 #   skjema-ui         sim med syntetisk 48 t: Skjema i de fire lagene, detaljene
 #                     og historikken, lyst/mørkt, 640, 1024, 1440 og 1920 px
+#   skjema-kortbytte  sim:to-kort med historikk og bytte mellom to kort
 #   nettverk-ekte     samme plan mot maskinens egne nettdata uten NetworkManager
 #   readme            bildene til README.md: engelsk brukerflate (standard
 #                     RIGG_BILDER_SPRAK=en), sim:spill, 1440 × 1000 px:
@@ -274,6 +275,7 @@ for plan in "${plans[@]}"; do
         [ -f "$prosrot/rot/.klar" ] || { kill "$prospid" 2>/dev/null; echo "Den simulerte prosesslista startet ikke." >&2; exit 2; }
         vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_README_DEL=oppgaver" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim dargs="--root $prosrot/rot" warm=${RIGG_OPPVARMING:-4}
         ;;
+    skjema-kortbytte) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim:to-kort dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
     skjema-ui) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=skjema-ui") backend=sim dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
     nettverk-ekte) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk" "RIGG_NETT=ekte") backend=ingen warm=${RIGG_OPPVARMING:-8} ;;
     7b-ekte) vars=("RIGG_BILDER_2C=$dir" "RIGG_6C_PLAN=7b-ekte") wargs="--side kontroller" ;;

@@ -244,12 +244,16 @@ fn fristen_ruller_tilbake() {
 fn feil_uid_avvises() {
     let h = Helper::start("uid", my_uid() + 1, &["effekt"], "sim");
     let mut c = h.connect();
-    let v = c.call("status", json!({}));
+    // Hjelperen sjekker UID ved tilkobling og lukker etter avslaget.
+    // En forespørsel her kan treffe en allerede lukket socket.
+    let mut line = String::new();
+    c.r.read_line(&mut line).unwrap();
+    let v: Value = serde_json::from_str(&line).unwrap();
+    assert_eq!(v.get("id"), Some(&Value::Null));
     assert_eq!(v["ok"], false);
     assert_eq!(v["error"]["code"], "permission_denied");
     // Forbindelsen er lukket etterpå.
-    let mut line = String::new();
-    assert_eq!(c.r.read_line(&mut line).unwrap_or(0), 0);
+    assert_eq!(c.r.read_line(&mut line).unwrap(), 0);
 }
 
 #[test]

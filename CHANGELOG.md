@@ -8,6 +8,7 @@ Gjeldende kildeversjon er **1.8.0 · bygg 37**.
 - **Skjema** viser strømvei, databusser og temperaturer. Du kan spole i inntil 48 timers historikk, endre avspillingsfarten og hoppe til topper i temperatur, last og effekt.
 - **Hurtigsøk** åpnes med Ctrl+K og finner sider, innstillinger, måleverdier og handlinger. Minne og Nettverk på Oversikt tar deg til hver sin fagside. Sidefeltet følger skriftstørrelsen.
 - **RGB-lys** har mer detaljerte kortmodeller, festbar komponentinformasjon og tydeligere markering av valgt hurtigfarge.
+- **Ytelse.** Grafer gjenbruker tegningen når du flytter markøren. Oppgaver og Sensorer oppdaterer bare endrede felt. Tjenesten bruker mindre CPU når Oppgaver er åpen. Vi målte ingen sikker forskjell i hvile.
 - **Avgrensninger.** Modellene og tilkoblingene er illustrative. Varmekartet bruker tilgjengelige sensorer. Tidslinjen avhenger av hvilke data tjenesten har lagret.
 - **Kompatibilitet.** Allerede autoriserte GPU- og RGB-hjelpere fra bygg 34 og nyere kan fortsatt brukes innenfor gjeldende protokoll og appens byggnummer.
 

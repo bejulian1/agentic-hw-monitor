@@ -31,13 +31,14 @@ impl PreadFile {
     pub fn read(&mut self, max: usize) -> std::io::Result<&str> {
         use std::os::unix::fs::FileExt;
         let mut len = 0;
-        loop {
-            if self.buf.len() - len < 4096 {
-                self.buf.resize(len + 8192, 0);
+        while len < max {
+            if self.buf.len() < max && self.buf.len() - len < 4096 {
+                self.buf.resize(max.min(len + 8192), 0);
             }
-            let n = self.file.read_at(&mut self.buf[len..], len as u64)?;
+            let end = max.min(self.buf.len());
+            let n = self.file.read_at(&mut self.buf[len..end], len as u64)?;
             len += n;
-            if n == 0 || len >= max {
+            if n == 0 {
                 break;
             }
         }
@@ -90,13 +91,15 @@ mod tests {
     #[test]
     fn ett_kall_gir_hele_fila_ogsaa_naar_den_vokser_og_krymper() {
         let path = std::env::temp_dir().join(format!("rigg-pread-{}", std::process::id()));
-        std::fs::write(&path, "").unwrap();
+        let _created = std::fs::File::create_new(&path).unwrap();
         let mut f = PreadFile::open(&path).unwrap();
         for len in [0usize, 1, 255, 256, 257, 1024, 5000, 40_000, 3] {
             let text = "x7\n".repeat(len / 3 + 1)[..len].to_string();
             std::fs::write(&path, &text).unwrap();
             assert_eq!(f.read_once().unwrap(), text, "{len} byte");
             assert_eq!(f.read(1 << 20).unwrap(), text, "{len} byte i biter");
+            assert_eq!(f.read(64).unwrap(), &text[..len.min(64)]);
+            assert_eq!(f.read(0).unwrap(), "");
         }
         std::fs::write(&path, "2812000\n").unwrap();
         assert_eq!(f.read_f64(), Some(2_812_000.0));

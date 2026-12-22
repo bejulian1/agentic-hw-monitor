@@ -113,3 +113,24 @@ pub fn plan() -> Vec<Step> {
     }
     v
 }
+
+/// Et kortbytte skal fjerne forrige kort sine topper straks, før svar fra tjenesten.
+pub fn kortbytte() -> Vec<Step> {
+    use Step::*;
+    vec![
+        Set(super::base()), Size(1440, 900), Go("skjema"), Wait(2500),
+        Eval(|a| press(a, tr!("Historikk"))), Wait(2500),
+        Eval(|a| {
+            let page = page(a).expect("skjemaet");
+            assert!(find_class(&page, "sk-peak").is_some());
+            let other = a.data.borrow().gpus.iter()
+                .find(|g| Some(&g.id) != a.gpu_id().as_ref())
+                .expect("to simulerte kort").id.clone();
+            a.select_gpu(&other);
+            assert!(find_class(&page, "sk-peak").is_none());
+        }),
+        Wait(2500),
+        Eval(|a| assert!(find_class(&page(a).unwrap(), "sk-peak").is_some())),
+        Shot("skjema-etter-kortbytte"),
+    ]
+}

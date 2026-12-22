@@ -71,6 +71,8 @@ struct State {
     detail: DetailPanel,
     /// Teller forespørslene, så et gammelt svar ikke vinner.
     seq: Cell<u64>,
+    /// Sensorene som tidslinjen og forespørslene underveis gjelder.
+    history_keys: RefCell<replay::Keys>,
     poll: RefCell<Option<gtk::glib::SourceId>>,
 }
 
@@ -128,24 +130,32 @@ impl State {
     }
 
     fn load_history(self: &Rc<Self>) {
-        if !self.timeline.replaying() || !self.app.client.is_connected() {
-            if self.timeline.replaying() {
-                self.timeline.set_note(tr!("Ikke koblet til tjenesten. Historikken hentes når den svarer."));
-            }
+        if !self.timeline.replaying() {
             return;
         }
         let seq = self.seq.get() + 1;
         self.seq.set(seq);
+        let keys = replay::keys(&self.app);
+        if self.history_keys.borrow().gpu != keys.gpu {
+            // Behold aldri toppene fra forrige kort ved frakobling eller feil.
+            self.timeline.set_track(None, None);
+        }
+        if !self.app.client.is_connected() {
+            *self.history_keys.borrow_mut() = keys;
+            self.timeline.set_note(tr!("Ikke koblet til tjenesten. Historikken hentes når den svarer."));
+            return;
+        }
         if self.timeline.track().is_none() {
             self.timeline.set_note(tr!("Henter historikken …"));
         }
         self.rebuild_machine();
-        let keys = replay::keys(&self.app);
         let requests = replay::requests(self.window.get(), &keys, &self.machine.borrow());
+        let gpu = keys.gpu.clone();
+        *self.history_keys.borrow_mut() = keys;
         let n = requests.len();
         let parts: Rc<RefCell<Vec<Result<Value, String>>>> = Rc::default();
         for q in requests {
-            let (w, parts, gpu) = (Rc::downgrade(self), parts.clone(), keys.gpu.clone());
+            let (w, parts, gpu) = (Rc::downgrade(self), parts.clone(), gpu.clone());
             self.app.client.request("get_history", q, move |res| {
                 let Some(s) = w.upgrade() else { return };
                 if s.seq.get() != seq || !s.live() || !s.timeline.replaying() {
@@ -331,8 +341,8 @@ impl State {
 
     fn resume(self: &Rc<Self>) {
         self.load_machine(false);
-        self.refresh();
         self.load_history();
+        self.refresh();
         if self.poll.borrow().is_none() {
             let w = Rc::downgrade(self);
             *self.poll.borrow_mut() = Some(gtk::glib::timeout_add_seconds_local(HISTORY_POLL_S, move || {
@@ -519,6 +529,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         zoom,
         detail,
         seq: Cell::new(0),
+        history_keys: RefCell::default(),
         poll: RefCell::new(None),
     });
 
@@ -563,8 +574,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     let w = Rc::downgrade(&st);
     *st.timeline.events.mode.borrow_mut() = Some(Box::new(move |_| {
         if let Some(s) = w.upgrade() {
-            s.refresh();
             s.load_history();
+            s.refresh();
         }
     }));
     let w = Rc::downgrade(&st);
@@ -596,10 +607,16 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     app.on_telemetry.connect(move |_| {
         if let Some(s) = w.upgrade()
             && s.live()
-            && !s.timeline.replaying()
         {
-            // Nettverket og diskene hentes når de mangler eller er gamle.
-            s.load_machine(false);
+            if s.timeline.replaying() {
+                // Første prøve kan velge kort før enhetslista er klar.
+                if s.history_keys.borrow().gpu == s.app.gpu_id() {
+                    return;
+                }
+                s.load_history();
+            } else {
+                s.load_machine(false);
+            }
             s.refresh();
         }
     });
@@ -608,8 +625,10 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         if let Some(s) = w.upgrade()
             && s.live()
         {
-            // Et annet kort har sin egen historikk.
-            s.load_history();
+            // Flere oppdateringer av faste kortdata kan komme under samme henting.
+            if s.timeline.replaying() && *s.history_keys.borrow() != replay::keys(&s.app) {
+                s.load_history();
+            }
             s.refresh();
         }
     });

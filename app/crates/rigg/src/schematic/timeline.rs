@@ -550,7 +550,8 @@ impl Timeline {
             *self.bar.imp().data.borrow_mut() = BarData::default();
             self.chips.clear();
             self.play.set_sensitive(false);
-            self.bar.queue_draw();
+            set_text(&self.clock, "");
+            self.bar.set_cursor_time(0, "");
             return;
         };
         self.play.set_sensitive(true);

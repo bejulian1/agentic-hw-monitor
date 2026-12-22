@@ -102,6 +102,7 @@ fn plan() -> Vec<Step> {
         Ok("oppgaver") => oppgaver::plan(),
         Ok("nettverk") => nettverk::plan(),
         Ok("skjema-ui") => skjema::plan(),
+        Ok("skjema-kortbytte") => skjema::kortbytte(),
         Ok("readme") => readme::plan(),
         Ok("revisjon") => revisjon::plan(),
         _ => plan_grunnmur(),
