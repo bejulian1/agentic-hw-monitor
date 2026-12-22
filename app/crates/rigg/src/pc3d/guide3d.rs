@@ -5,10 +5,10 @@ use super::guide::{self, Id, Play};
 use super::layout::{self, Layer};
 use super::model::{self, M};
 use super::renderer::{Draw, MeshRef};
-use super::{Comp, Inner, PcView, Scene, Target, View, World, box_corners, wrap};
+use super::{Comp, Inner, PcView, Scene, Target, View, box_corners, wrap};
 use crate::lys3d::mesh::{MeshBuilder, MeshData};
 use crate::motion::Level;
-use glam::{Mat3, Mat4, Quat, Vec3};
+use glam::{Mat4, Quat, Vec3};
 
 fn vec(p: [f64; 3]) -> Vec3 {
     Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32)
@@ -180,7 +180,6 @@ impl View {
         self.guide_view();
         self.fit_soon = true;
         self.ropes_dirty = true;
-        self.shadow_dirty = true;
         self.touch();
     }
 
@@ -211,13 +210,6 @@ impl View {
         }
     }
 
-    /// Er noen av viftene med? Ellers er det ingenting som beveger seg.
-    pub(super) fn fans_shown(&self, w: World) -> bool {
-        let inside = self.into >= 1.0;
-        let any = |t: Target, spin: f32, v: f32| spin != 0.0 && self.solo_vis(t, v) > 0.02;
-        if inside { w.inner.is_some_and(|k| k.pieces.iter().any(|p| any(p.target, p.spin, 1.0))) } else { w.s.pieces.iter().any(|p| any(p.target, p.spin, self.there(w.s, p.target.comp, p.layer))) }
-    }
-
     /// Legger pilene og linjene etter slangene og kablene.
     pub(super) fn set_ropes(&mut self, s: &Scene, comps: &[Comp], data: &mut Vec<MeshData>) {
         self.rope_box = comps.iter().zip(data.iter()).map(|(c, d)| (*c, Vec3::from_array(d.min), Vec3::from_array(d.max))).collect();
@@ -240,7 +232,9 @@ impl View {
                 draws.push(Draw {
                     mesh: MeshRef::Rope(first + i * 2 + j),
                     model,
-                    nmat: Mat3::from_mat4(model).inverse().transpose(),
+                    still: model,
+                    disc: None,
+                    heat: [0.0; 4],
                     pass: 0,
                     fade: vis * g.hint() as f32,
                     highlight: 7.0,
@@ -290,7 +284,6 @@ impl PcView {
             if let Some(g) = v.guide.as_mut() {
                 g.put(t);
                 v.ropes_dirty = true;
-                v.shadow_dirty = true;
                 v.dirty = true;
             }
         });

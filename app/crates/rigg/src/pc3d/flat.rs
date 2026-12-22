@@ -12,7 +12,7 @@ use super::inside::{self, Inside};
 use super::guide::{Id, Play};
 use super::parts::Comp;
 use super::{Mount, guide2d, solo};
-use super::{Config, Found, Hide, Labels, Target, model, textures};
+use super::{Config, Fans, Found, Heat, Hide, Labels, Target, Wheels, flow, heat, model, spin, textures};
 use crate::motion::Level;
 use gtk::cairo::{Context, ImageSurface};
 use gtk::prelude::*;
@@ -293,6 +293,12 @@ pub fn hit_in(list: &[Item], cfg: &Config, c: &Case, e: f64, x: f64, y: f64) -> 
     None
 }
 
+/// Står det meste av en flate bak dem som tegnes etter den?
+fn hidden(r: &Rect, over: &[Item]) -> bool {
+    let cut = |a: f64, b: f64, c: f64, d: f64| (b.min(d) - a.max(c)).max(0.0);
+    over.iter().filter(|o| !matches!(o.kind, Kind::Hoses)).any(|o| cut(r.x, r.x + r.w, o.r.x, o.r.x + o.r.w) * cut(r.y, r.y + r.h, o.r.y, o.r.y + o.r.h) > 0.5 * r.w * r.h)
+}
+
 /// Rammen rundt det som tegnes.
 pub(super) fn hull(rects: impl Iterator<Item = Rect>) -> Rect {
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
@@ -307,7 +313,7 @@ pub(super) fn hull(rects: impl Iterator<Item = Rect>) -> Rect {
 
 // ---------------------------------------------------------------- tegning
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Look {
     pub bg: [f64; 3],
     pub accent: [f64; 3],
@@ -315,8 +321,29 @@ pub struct Look {
     pub light: [f64; 3],
 }
 
+/// Hva fargene i en del blir til i den termiske visningen.
+#[derive(Clone, Copy, PartialEq)]
+enum Tone {
+    Own,
+    /// Ingen måling: dempet grått.
+    Grey,
+    /// Fargen til den målte temperaturen.
+    Heat([f32; 3]),
+}
+
+thread_local! {
+    /// Tonen til delen som tegnes. Alle fargene i den går gjennom [`rgb`].
+    static TONE: Cell<Tone> = const { Cell::new(Tone::Own) };
+}
+
 pub(super) fn rgb(cr: &Context, h: u32, a: f64) {
-    cr.set_source_rgba(f64::from((h >> 16) & 255) / 255.0, f64::from((h >> 8) & 255) / 255.0, f64::from(h & 255) / 255.0, a);
+    let c = [16, 8, 0].map(|s| f64::from((h >> s) & 255) / 255.0);
+    let c = match TONE.with(Cell::get) {
+        Tone::Own => c,
+        Tone::Grey => [heat::grey(c); 3],
+        Tone::Heat(t) => heat::tint(c, t),
+    };
+    cr.set_source_rgba(c[0], c[1], c[2], a);
 }
 
 pub(super) fn rr(cr: &Context, r: &Rect, rad: f64) {
@@ -368,6 +395,51 @@ pub(super) fn say(cr: &Context, s: &str, x: f64, y: f64, size: f64, max: f64, bo
     let _ = cr.show_text(s);
 }
 
+/// Så lenge må utsnittet stå før det ferdige bildet tegnes (s).
+const SETTLE: f64 = 0.15;
+
+/// Kretskortet ferdig forminsket, og matrisen og bildet det er laget av.
+#[derive(Default)]
+struct Shrunk(Option<([f64; 6], usize, ImageSurface, f64, f64)>);
+
+/// Kretskortet i den størrelsen det vises. Forminskingen er det dyreste i hele
+/// tegningen, så den deles på flere tråder og gjøres bare når størrelsen eller
+/// plassen er en annen. Pikslene er de samme som når cairo gjør det i ett.
+fn shrink(c: &mut Shrunk, s: &ImageSurface, m: gtk::cairo::Matrix, room: (i32, i32)) -> Option<(ImageSurface, f64, f64)> {
+    let key = [m.xx(), m.yx(), m.xy(), m.yy(), m.x0(), m.y0()];
+    let id = s.to_raw_none().addr();
+    if let Some((k, i, done, x, y)) = &c.0
+        && *k == key
+        && *i == id
+    {
+        return Some((done.clone(), *x, *y));
+    }
+    let (sw, sh, stride, format) = (s.width(), s.height(), s.stride(), s.format());
+    let (x1, y1) = m.transform_point(f64::from(sw), f64::from(sh));
+    let (x0, y0) = ((m.x0().floor() as i32 - 1).max(0), (m.y0().floor() as i32 - 1).max(0));
+    let (w, h) = ((x1.ceil() as i32 + 1).min(room.0) - x0, (y1.ceil() as i32 + 1).min(room.1) - y0);
+    if w < 1 || h < 1 {
+        return None;
+    }
+    let mut data = None;
+    s.with_data(|src| {
+        let src: &[u8] = src;
+        data = textures::raster(w, h, if h > 200 { 6 } else { 1 }, false, &|cr| {
+            // SAFETY: `src` lever ut `raster`, og flaten brukes bare som kilde.
+            let Ok(s) = (unsafe { ImageSurface::create_for_data_unsafe(src.as_ptr().cast_mut(), format, sw, sh, stride) }) else { return };
+            cr.translate(-f64::from(x0), -f64::from(y0));
+            cr.transform(gtk::cairo::Matrix::new(key[0], key[1], key[2], key[3], key[4], key[5]));
+            let _ = cr.set_source_surface(&s, 0.0, 0.0);
+            cr.source().set_filter(gtk::cairo::Filter::Good);
+            let _ = cr.paint();
+        });
+    })
+    .ok()?;
+    let done = ImageSurface::create_for_data(data?, gtk::cairo::Format::ARgb32, w, h, w * 4).ok()?;
+    c.0 = Some((key, id, done.clone(), f64::from(x0), f64::from(y0)));
+    Some((done, f64::from(x0), f64::from(y0)))
+}
+
 pub(super) struct Paint<'a> {
     pub cr: &'a Context,
     pub cfg: &'a Config,
@@ -376,9 +448,31 @@ pub(super) struct Paint<'a> {
     look: Look,
     pub lcd: Option<&'a str>,
     board: Option<&'a ImageSurface>,
+    /// Det forminskede kretskortet, når det tegnes rett i piksler, og målene.
+    shrunk: Option<&'a RefCell<Shrunk>>,
+    /// `board` er i halv størrelse, og farten teller mer enn kantene.
+    rough: bool,
+    room: (i32, i32),
+    /// Temperaturene, når den termiske visningen er på.
+    heat: Option<&'a Heat>,
+}
+
+/// Tegner en del i tonen den har i den termiske visningen.
+fn toned(heat: Option<&Heat>, t: Target, f: impl FnOnce()) {
+    let tone = match heat {
+        None => Tone::Own,
+        Some(h) => h.of(t).map_or(Tone::Grey, |v| Tone::Heat(heat::color(v))),
+    };
+    TONE.with(|c| c.set(tone));
+    f();
+    TONE.with(|c| c.set(Tone::Own));
 }
 
 impl Paint<'_> {
+    fn toned(&self, t: Target, f: impl FnOnce()) {
+        toned(self.heat, t, f);
+    }
+
     fn steel(&self) -> (u32, u32, u32) {
         match self.cfg.color.as_str() {
             "black" => (0x1c1e20, 0x3b3f44, 0x141517),
@@ -390,7 +484,7 @@ impl Paint<'_> {
     /// Lyset, eller en dempet diffusor når det er av.
     pub fn light(&self) {
         let l = self.look.light;
-        if l.iter().any(|v| *v > 0.02) {
+        if self.heat.is_none() && l.iter().any(|v| *v > 0.02) {
             self.cr.set_source_rgb(l[0], l[1], l[2]);
         } else {
             rgb(self.cr, 0x7d838b, 1.0);
@@ -579,8 +673,15 @@ impl Paint<'_> {
                     cr.clip();
                     cr.translate(r.x, r.y);
                     cr.scale(r.w / f64::from(s.width()), r.h / f64::from(s.height()));
-                    let _ = cr.set_source_surface(s, 0.0, 0.0);
-                    cr.source().set_filter(gtk::cairo::Filter::Good);
+                    let ready = self.shrunk.and_then(|c| shrink(&mut c.borrow_mut(), s, cr.matrix(), self.room));
+                    if let Some((small, x, y)) = ready {
+                        cr.identity_matrix();
+                        let _ = cr.set_source_surface(&small, x, y);
+                        cr.source().set_filter(gtk::cairo::Filter::Nearest);
+                    } else {
+                        let _ = cr.set_source_surface(s, 0.0, 0.0);
+                        cr.source().set_filter(if self.rough { gtk::cairo::Filter::Bilinear } else { gtk::cairo::Filter::Good });
+                    }
                     let _ = cr.paint();
                     let _ = cr.restore();
                 }
@@ -907,7 +1008,19 @@ struct Cam {
     k: f64,
 }
 
-struct State {
+/// Det det ferdige bildet er laget av.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Done {
+    size: (f64, f64),
+    scale: f64,
+    cam: Cam,
+    e: (f64, f64),
+    fade: f64,
+    rev: u64,
+    rough: bool,
+}
+
+pub(super) struct State {
     cfg: Config,
     case: Case,
     labels: Labels,
@@ -924,6 +1037,27 @@ struct State {
     cam: Option<Cam>,
     motion: Level,
     board: Option<ImageSurface>,
+    /// Kretskortet i grått, laget første gang den termiske visningen trenger det.
+    board_grey: Option<ImageSurface>,
+    shrunk: RefCell<Shrunk>,
+    /// Kretskortet i halv størrelse, og bildet det er laget av. Det brukes
+    /// bare mens utsnittet er i bevegelse (`rough`).
+    half: Option<(usize, ImageSurface)>,
+    rough: bool,
+    /// Hvor lenge utsnittet har stått siden, og når glideren sist ble dratt.
+    still_for: f64,
+    dragged: Option<std::time::Instant>,
+    thermal: bool,
+    airflow: bool,
+    heat: Heat,
+    /// Hvor langt pilene har gått (mm).
+    phase: f64,
+    /// Øker når innholdet er endret, så det ferdige bildet må lages på nytt.
+    rev: u64,
+    /// Alt som står stille, ferdig tegnet: markeringen og pilene legges oppå.
+    done: Option<(Done, ImageSurface)>,
+    /// Kameraets mål i en gitt størrelse; regnes bare ut når noe er endret.
+    goal_at: Option<((f64, f64), Cam)>,
     /// Komponenten som er åpnet, og glideren i den.
     inner: Option<Inside>,
     inner_e: f64,
@@ -935,6 +1069,7 @@ struct State {
     /// Delen som vises alene, og utsnittet fra før.
     solo: Option<Target>,
     solo_stash: Option<(f64, (f64, f64), Option<Target>)>,
+    wheels: Wheels,
 }
 
 impl State {
@@ -954,6 +1089,91 @@ impl State {
     fn has(&self, sub: super::Sub) -> bool {
         self.solo.and_then(|t| t.sub).is_none_or(|s| s == sub)
     }
+
+    fn new() -> State {
+        let cfg = Config::resolve(&Default::default(), &Found::default());
+        State {
+            case: layout::case(cfg.form),
+            cfg,
+            labels: Labels::default(),
+            look: Look { bg: [0.086, 0.094, 0.106], accent: [0.3, 0.55, 1.0], light: [0.0; 3] },
+            lcd: None,
+            explode: 0.0,
+            goal: 0.0,
+            hide: Hide::None,
+            hover: None,
+            selected: None,
+            focus: None,
+            zoom: 1.0,
+            pan: (0.0, 0.0),
+            cam: None,
+            motion: Level::Full,
+            board: None,
+            board_grey: None,
+            shrunk: RefCell::default(),
+            half: None,
+            rough: false,
+            still_for: 0.0,
+            dragged: None,
+            thermal: false,
+            airflow: false,
+            heat: Heat::default(),
+            phase: f64::from(flow::SPACING) / 2.0,
+            rev: 0,
+            done: None,
+            goal_at: None,
+            inner: None,
+            inner_e: 0.0,
+            inner_goal: 1.0,
+            fade: 1.0,
+            guide: None,
+            solo: None,
+            solo_stash: None,
+            wheels: Wheels::default(),
+        }
+    }
+}
+
+/// Et ferdig oppsett til målingen i `bench.rs`.
+#[cfg(test)]
+pub(super) fn bench_state(cfg: &Config, labels: &Labels, e: f64, open: Option<Target>, selected: Option<Target>) -> State {
+    State {
+        case: layout::case(cfg.form),
+        cfg: cfg.clone(),
+        labels: labels.clone(),
+        lcd: Some("54 °C".into()),
+        explode: e,
+        goal: e,
+        selected,
+        inner: open.map(|t| inside::plan(t, cfg, labels)),
+        inner_e: e,
+        inner_goal: e,
+        ..State::new()
+    }
+}
+
+#[cfg(test)]
+pub(super) fn bench_thermal(s: &mut State, heat: Heat) {
+    (s.thermal, s.airflow, s.heat) = (true, true, heat);
+}
+
+/// Glemmer det ferdige bildet, så alt må tegnes.
+#[cfg(test)]
+pub(super) fn forget(s: &mut State) {
+    s.done = None;
+}
+
+#[cfg(test)]
+pub(super) fn set_rough(s: &mut State, on: bool) {
+    s.rough = on;
+}
+
+/// Utsnittet i forhold til det ferdige, som mens glideren dras. 1: på plass.
+#[cfg(test)]
+pub(super) fn nudge(s: &mut State, f: f64, w: f64, h: f64) {
+    let g = FlatPc::goal_cam(s, w, h);
+    s.motion = Level::Full;
+    s.cam = Some(Cam { k: g.k * f, ..g });
 }
 
 pub struct FlatPc {
@@ -965,6 +1185,221 @@ pub struct FlatPc {
     moved: Cell<bool>,
     drag: Cell<(f64, f64)>,
     last_click: Cell<(i64, Option<Target>)>,
+}
+
+/// Tegner hele visningen, `w` × `h` logiske piksler. Med `scale` (piksler per
+/// logisk piksel) tegnes alt som står stille, bare når det er endret.
+pub(super) fn paint(s: &mut State, cr: &Context, w: f64, h: f64, scale: Option<f64>) {
+    super::debug_count();
+    let cam = match (s.cam, s.motion) {
+        (Some(c), Level::Full) => c,
+        _ => FlatPc::goal_cam(s, w, h),
+    };
+    s.cam = Some(cam);
+    let view = |cr: &Context| {
+        cr.translate(w / 2.0, h / 2.0);
+        cr.scale(cam.k, cam.k);
+        cr.translate(-cam.x, -cam.y);
+    };
+    let ready = scale.and_then(|scale| {
+        let key = Done { size: (w, h), scale, cam, e: (s.explode, s.inner_e), fade: s.fade, rev: s.rev, rough: s.rough };
+        if s.done.as_ref().is_none_or(|d| d.0 != key) {
+            // En ny flate hver gang: GTK kan fortsatt holde på den forrige.
+            let new = ImageSurface::create(gtk::cairo::Format::Rgb24, (w * scale).ceil() as i32, (h * scale).ceil() as i32).ok()?;
+            let c = Context::new(&new).ok()?;
+            c.scale(scale, scale);
+            still(s, &c, view, Some((new.width(), new.height())));
+            drop(c);
+            s.done = Some((key, new));
+        }
+        let new = &s.done.as_ref()?.1;
+        let _ = cr.save();
+        cr.scale(1.0 / scale, 1.0 / scale);
+        let _ = cr.set_source_surface(new, 0.0, 0.0);
+        cr.source().set_filter(gtk::cairo::Filter::Nearest);
+        let _ = cr.paint();
+        let _ = cr.restore();
+        Some(())
+    });
+    if ready.is_none() {
+        let _ = cr.save();
+        still(s, cr, view, None);
+        let _ = cr.restore();
+    }
+    view(cr);
+    if s.fade < 1.0 {
+        return;
+    }
+    let s = &*s;
+    match &s.inner {
+        Some(k) => {
+            FlatPc::draw_rotors(cr, s, k);
+            FlatPc::mark_inner(cr, s, k);
+        }
+        None => {
+            FlatPc::mark_whole(cr, s);
+            if s.airflow && s.guide.is_none() && s.solo.is_none() && s.hide != Hide::Rest {
+                stream(cr, &s.cfg, &s.case, s.explode, Some(s.phase));
+            }
+        }
+    }
+}
+
+/// Bakgrunnen og alle delene. `room` er målene når `cr` tegner rett i piksler.
+fn still(s: &mut State, cr: &Context, view: impl Fn(&Context), room: Option<(i32, i32)>) {
+    if s.board.is_none() {
+        s.board = textures::board_surface(&s.case.board, s.cfg.green, &s.labels, 5.0);
+        s.board_grey = None;
+        s.shrunk = RefCell::default();
+    }
+    if s.thermal && s.board_grey.is_none() {
+        s.board_grey = s.board.as_ref().and_then(greyed);
+    }
+    let whole = if s.thermal { &s.board_grey } else { &s.board };
+    let id = whole.as_ref().map_or(0, |b| b.to_raw_none().addr());
+    if s.rough && room.is_some() && s.half.as_ref().is_none_or(|h| h.0 != id) {
+        s.half = whole.as_ref().and_then(halved).map(|h| (id, h));
+    }
+    let s = &*s;
+    cr.set_source_rgb(s.look.bg[0], s.look.bg[1], s.look.bg[2]);
+    let _ = cr.paint();
+    view(cr);
+    EXPLODE.with(|e| e.set(s.explode));
+    let whole = if s.thermal { s.board_grey.as_ref() } else { s.board.as_ref() };
+    // I bevegelse tegnes det halve kortet rett inn; forminskingen lønner seg
+    // bare når den kan brukes om igjen.
+    let half = s.half.as_ref().filter(|_| s.rough && room.is_some()).map(|h| &h.1);
+    let board = half.or(whole);
+    let p = Paint { cr, cfg: &s.cfg, c: &s.case, labels: &s.labels, look: s.look, lcd: s.lcd.as_deref(), board, shrunk: room.filter(|_| half.is_none()).map(|_| &s.shrunk), rough: half.is_some(), room: room.unwrap_or_default(), heat: s.thermal.then_some(&s.heat) };
+    if s.fade < 1.0 {
+        cr.push_group();
+    }
+    match &s.inner {
+        Some(k) => FlatPc::draw_inner(&p, s, k),
+        None => {
+            FlatPc::draw_whole(&p, s);
+            if s.airflow && s.guide.is_none() && s.solo.is_none() && s.hide != Hide::Rest {
+                stream(cr, &s.cfg, &s.case, s.explode, None);
+            }
+        }
+    }
+    if s.fade < 1.0 {
+        let _ = cr.pop_group_to_source();
+        let _ = cr.paint_with_alpha(s.fade);
+    }
+}
+
+/// Et bilde i den dempede gråtonen til deler uten måling.
+/// Bildet i halv størrelse: fire piksler blir til én.
+fn halved(s: &ImageSurface) -> Option<ImageSurface> {
+    let (w, h) = ((s.width() + 1) / 2, (s.height() + 1) / 2);
+    let out = ImageSurface::create(s.format(), w, h).ok()?;
+    let cr = Context::new(&out).ok()?;
+    cr.scale(f64::from(w) / f64::from(s.width()), f64::from(h) / f64::from(s.height()));
+    cr.set_source_surface(s, 0.0, 0.0).ok()?;
+    cr.source().set_filter(gtk::cairo::Filter::Good);
+    cr.paint().ok()?;
+    drop(cr);
+    Some(out)
+}
+
+fn greyed(s: &ImageSurface) -> Option<ImageSurface> {
+    let mut out = ImageSurface::create(gtk::cairo::Format::Rgb24, s.width(), s.height()).ok()?;
+    let c = Context::new(&out).ok()?;
+    c.set_source_surface(s, 0.0, 0.0).ok()?;
+    c.paint().ok()?;
+    drop(c);
+    out.flush();
+    for p in out.data().ok()?.as_chunks_mut::<4>().0 {
+        let g = heat::grey([p[2], p[1], p[0]].map(|v| f64::from(v) / 255.0));
+        let g = (g * 255.0).round() as u8;
+        *p = [g, g, g, 255];
+    }
+    Some(out)
+}
+
+/// Punktene på strømningslinjene i planet, når glideren står på `e`.
+fn stream_lines(cfg: &Config, c: &Case, e: f64) -> Vec<Vec<flow::Point>> {
+    flow::streams(c, cfg)
+        .iter()
+        .map(|s| {
+            let pts: Vec<(glam::Vec3, f64)> = s
+                .iter()
+                .map(|w| {
+                    let r = moved(Rect::new(w.p[0], -w.p[1], 0.0, 0.0), w.layer, cfg, e);
+                    (glam::Vec3::new(r.x as f32, r.y as f32, 0.0), w.warm)
+                })
+                .collect();
+            flow::curve(&pts, 7.0)
+        })
+        .collect()
+}
+
+/// Luftstrømmen: linjer med piler, som i 3D. Linjene står i det ferdige
+/// bildet; bare pilene (`phase`) tegnes for hvert steg.
+fn stream(cr: &Context, cfg: &Config, c: &Case, e: f64, phase: Option<f64>) {
+    let at = |p: &flow::Point| (f64::from(p.p.x), f64::from(p.p.y));
+    let paint = |w: f32, a: f64| {
+        let c = heat::air(f64::from(w)).map(f64::from);
+        cr.set_source_rgba(c[0], c[1], c[2], a);
+    };
+    let _ = cr.save();
+    cr.set_line_cap(gtk::cairo::LineCap::Butt);
+    cr.set_line_join(gtk::cairo::LineJoin::Round);
+    for l in stream_lines(cfg, c, e).iter().filter(|l| l.len() > 2) {
+        let Some(phase) = phase else {
+            // En mørk kant skiller linjen fra lyse deler bak.
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.34);
+            cr.set_line_width(4.6);
+            l.iter().for_each(|p| cr.line_to(at(p).0, at(p).1));
+            let _ = cr.stroke();
+            cr.set_line_width(1.5);
+            let step = |p: &flow::Point| (p.warm * 24.0) as i32;
+            let mut i = 0;
+            while i + 1 < l.len() {
+                let mut j = i + 1;
+                while j + 1 < l.len() && step(&l[j]) == step(&l[i]) {
+                    j += 1;
+                }
+                paint(l[i].warm, 0.75);
+                l[i..=j].iter().for_each(|p| cr.line_to(at(p).0, at(p).1));
+                let _ = cr.stroke();
+                i = j;
+            }
+            continue;
+        };
+        let (gap, half) = (f64::from(flow::SPACING), f64::from(flow::HALF) * 0.86);
+        let end = f64::from(l[l.len() - 1].along);
+        let mut s = phase.rem_euclid(gap);
+        let mut i = 1;
+        while s < end {
+            while i + 1 < l.len() && f64::from(l[i].along) < s {
+                i += 1;
+            }
+            let (a, b) = (&l[i - 1], &l[i]);
+            let ((ax, ay), (bx, by)) = (at(a), at(b));
+            let k = ((s - f64::from(a.along)) / f64::from(b.along - a.along).max(1e-6)).clamp(0.0, 1.0);
+            let n = (bx - ax).hypot(by - ay).max(1e-6);
+            let (dx, dy) = ((bx - ax) / n, (by - ay) / n);
+            let (x, y) = (ax + (bx - ax) * k, ay + (by - ay) * k);
+            let edge = (s.min(end - s) / 26.0).clamp(0.0, 1.0);
+            let back = half * 1.15;
+            for (w, dark) in [(5.0, true), (2.6, false)] {
+                if dark {
+                    cr.set_source_rgba(0.0, 0.0, 0.0, 0.34 * edge);
+                } else {
+                    paint(b.warm, edge);
+                }
+                cr.set_line_width(w);
+                cr.move_to(x - dx * back - dy * half, y - dy * back + dx * half);
+                cr.line_to(x, y);
+                cr.line_to(x - dx * back + dy * half, y - dy * back - dx * half);
+                let _ = cr.stroke();
+            }
+            s += gap;
+        }
+    }
+    let _ = cr.restore();
 }
 
 impl FlatPc {
@@ -980,34 +1415,9 @@ impl FlatPc {
             gtk::accessible::Property::Label(tr!("PC-en i 2D, sett fra siden")),
             gtk::accessible::Property::RoleDescription(tr!("2D-visning")),
         ]);
-        let cfg = Config::resolve(&Default::default(), &Found::default());
         let f = Rc::new(FlatPc {
             area,
-            s: RefCell::new(State {
-                case: layout::case(cfg.form),
-                cfg,
-                labels: Labels::default(),
-                look: Look { bg: [0.086, 0.094, 0.106], accent: [0.3, 0.55, 1.0], light: [0.0; 3] },
-                lcd: None,
-                explode: 0.0,
-                goal: 0.0,
-                hide: Hide::None,
-                hover: None,
-                selected: None,
-                focus: None,
-                zoom: 1.0,
-                pan: (0.0, 0.0),
-                cam: None,
-                motion: Level::Full,
-                board: None,
-                inner: None,
-                inner_e: 0.0,
-                inner_goal: 1.0,
-                fade: 1.0,
-                guide: None,
-                solo: None,
-                solo_stash: None,
-            }),
+            s: RefCell::new(State::new()),
             on_hover: RefCell::new(None),
             on_pick: RefCell::new(None),
             on_wake: RefCell::new(None),
@@ -1019,8 +1429,21 @@ impl FlatPc {
         f
     }
 
+    /// Innholdet er endret: alt tegnes på nytt.
     fn change(&self, f: impl FnOnce(&mut State)) {
-        f(&mut self.s.borrow_mut());
+        self.touch(|s| {
+            s.rev += 1;
+            f(s);
+        });
+    }
+
+    /// Noe oppå bildet, eller utsnittet, er endret.
+    fn touch(&self, f: impl FnOnce(&mut State)) {
+        {
+            let mut s = self.s.borrow_mut();
+            s.goal_at = None;
+            f(&mut s);
+        }
         self.area.queue_draw();
         if let Some(w) = self.on_wake.borrow().as_ref() {
             w();
@@ -1047,7 +1470,43 @@ impl FlatPc {
     }
 
     pub fn set_look(&self, look: Look) {
-        self.change(|s| s.look = look);
+        if self.s.borrow().look != look {
+            self.change(|s| s.look = look);
+        }
+    }
+
+    /// Termisk visning og luftstrøm.
+    pub fn set_layers(&self, thermal: bool, airflow: bool) {
+        let old = {
+            let s = self.s.borrow();
+            (s.thermal, s.airflow)
+        };
+        if old != (thermal, airflow) {
+            self.change(|s| (s.thermal, s.airflow) = (thermal, airflow));
+        }
+    }
+
+    /// De siste målte temperaturene, i hele grader.
+    pub fn set_heat(&self, h: &Heat) {
+        if self.s.borrow().heat == *h {
+            return;
+        }
+        if self.s.borrow().thermal {
+            self.change(|s| s.heat.clone_from(h));
+        } else {
+            self.s.borrow_mut().heat.clone_from(h);
+        }
+    }
+
+    /// Viftene slik de er målt. Bildet vekkes bare når en som sto, skal gå.
+    pub fn show_fans(&self, f: &Fans) {
+        let start = {
+            let mut s = self.s.borrow_mut();
+            s.wheels.fans != *f && s.wheels.set(f) && s.inner.is_some()
+        };
+        if start && let Some(f) = self.on_wake.borrow().as_ref() {
+            f();
+        }
     }
 
     pub fn set_lcd(&self, t: Option<String>) {
@@ -1057,17 +1516,25 @@ impl FlatPc {
     }
 
     pub fn set_motion(&self, m: Level) {
-        self.change(|s| s.motion = m);
+        if self.s.borrow().motion != m {
+            self.touch(|s| s.motion = m);
+        }
     }
 
     /// Glideren: den for hele PC-en, eller den for komponenten som er åpnet.
     pub fn set_explode(&self, e: f64, follow: bool) {
-        self.change(|s| {
+        self.touch(|s| {
             let jump = follow || s.motion != Level::Full;
             let (cur, goal) = if s.inner.is_some() { (&mut s.inner_e, &mut s.inner_goal) } else { (&mut s.explode, &mut s.goal) };
             *goal = e.clamp(0.0, 1.0);
             if jump {
                 *cur = *goal;
+                // Dras glideren, er det farten som teller; det ferdige bildet
+                // kommer når den står.
+                let now = std::time::Instant::now();
+                s.rough |= s.dragged.is_some_and(|t| now.duration_since(t).as_secs_f64() < SETTLE);
+                s.dragged = Some(now);
+                s.still_for = 0.0;
             }
         });
     }
@@ -1096,17 +1563,19 @@ impl FlatPc {
     }
 
     pub fn select(&self, c: Option<Target>) {
-        self.change(|s| s.selected = c);
+        if self.s.borrow().selected != c {
+            self.touch(|s| s.selected = c);
+        }
     }
 
     pub fn set_hover(&self, c: Option<Target>) {
         if self.s.borrow().hover != c {
-            self.change(|s| s.hover = c);
+            self.touch(|s| s.hover = c);
         }
     }
 
     pub fn focus_on(&self, c: Option<Target>) {
-        self.change(|s| {
+        self.touch(|s| {
             s.focus = c;
             s.zoom = 1.0;
             s.pan = (0.0, 0.0);
@@ -1164,11 +1633,11 @@ impl FlatPc {
     }
 
     pub fn zoom_by(&self, f: f64) {
-        self.change(|s| s.zoom = (s.zoom * f).clamp(0.5, 9.0));
+        self.touch(|s| s.zoom = (s.zoom * f).clamp(0.5, 9.0));
     }
 
     pub fn pan_by(&self, dx: f64, dy: f64) {
-        self.change(|s| {
+        self.touch(|s| {
             let k = s.cam.map_or(1.0, |c| c.k);
             s.pan = (s.pan.0 - dx / k, s.pan.1 - dy / k);
         });
@@ -1195,7 +1664,15 @@ impl FlatPc {
             let all = items(&s.cfg, &s.case, s.goal, s.hide);
             match s.focus {
                 Some(f) => (hull(all.iter().filter(|i| i.target == f).map(|i| i.r)), 0.55),
-                None => (hull(all.iter().map(|i| i.r)), 0.92),
+                None => {
+                    let r = hull(all.iter().map(|i| i.r));
+                    if s.airflow && s.guide.is_none() && s.solo.is_none() && s.hide != Hide::Rest {
+                        let lines = stream_lines(&s.cfg, &s.case, s.goal);
+                        (hull(lines.iter().flatten().map(|p| Rect::new(f64::from(p.p.x), f64::from(p.p.y), 0.0, 0.0)).chain([r])), 0.94)
+                    } else {
+                        (r, 0.92)
+                    }
+                }
             }
         };
         let min = if s.inner.is_some() { 4.0 } else { 40.0 };
@@ -1212,7 +1689,11 @@ impl FlatPc {
             return false;
         }
         let mut s = self.s.borrow_mut();
-        let goal = FlatPc::goal_cam(&s, w, h);
+        let goal = match s.goal_at {
+            Some((size, g)) if size == (w, h) => g,
+            _ => FlatPc::goal_cam(&s, w, h),
+        };
+        s.goal_at = Some(((w, h), goal));
         let full = s.motion == Level::Full;
         let mut busy = false;
         let mut glide = |cur: &mut f64, goal: f64| {
@@ -1229,7 +1710,11 @@ impl FlatPc {
         let (g, ig) = (s.goal, s.inner_goal);
         glide(&mut s.explode, g);
         glide(&mut s.inner_e, ig);
-        busy |= s.guide.as_mut().is_some_and(|g| g.tick(dt, full));
+        if s.guide.as_mut().is_some_and(|g| g.tick(dt, full)) {
+            s.rev += 1;
+            busy = true;
+        }
+        let mut moving = busy;
         if s.fade < 1.0 {
             s.fade = if full { (s.fade + dt / 0.3).min(1.0) } else { 1.0 };
             busy = true;
@@ -1240,45 +1725,42 @@ impl FlatPc {
             let t = 1.0 - (-dt / 0.13).exp();
             s.cam = Some(Cam { x: cam.x + (goal.x - cam.x) * t, y: cam.y + (goal.y - cam.y) * t, k: cam.k + (goal.k - cam.k) * t });
             busy = true;
+            moving = true;
         } else if s.cam != Some(goal) {
             s.cam = Some(goal);
             self.area.queue_draw();
         }
+        // I kabinettet ses viftene fra kanten; rundt går de bare i det som er åpnet.
+        let mut shown = [false; spin::SLOTS];
+        if let Some(k) = &s.inner {
+            inside::paint::rotors(k, s.inner_e).iter().filter(|r| s.has(r.0)).for_each(|r| shown[r.1] = true);
+        }
+        busy |= s.wheels.step(dt as f32, full, &shown);
+        // Pilene går jevnt bare ved full bevegelse; ellers står de.
+        if s.airflow && s.guide.is_none() && s.solo.is_none() && full && s.inner.is_none() && s.hide != Hide::Rest {
+            s.phase = (s.phase + f64::from(flow::SPEED) * dt).rem_euclid(f64::from(flow::SPACING));
+            busy = true;
+        }
+        if moving && full {
+            s.rough = true;
+            s.still_for = 0.0;
+        } else if s.rough {
+            s.still_for += dt;
+            if s.still_for >= SETTLE {
+                s.rough = false;
+                self.area.queue_draw();
+            }
+        }
         if busy {
             self.area.queue_draw();
         }
-        busy
+        busy || s.rough
     }
 
     fn draw(&self, cr: &Context, w: f64, h: f64) {
-        let mut s = self.s.borrow_mut();
-        if s.board.is_none() {
-            s.board = textures::board_surface(&s.case.board, s.cfg.green, &s.labels, 5.0);
-        }
-        let cam = match (s.cam, s.motion) {
-            (Some(c), Level::Full) => c,
-            _ => FlatPc::goal_cam(&s, w, h),
-        };
-        s.cam = Some(cam);
-        let s = &*s;
-        cr.set_source_rgb(s.look.bg[0], s.look.bg[1], s.look.bg[2]);
-        let _ = cr.paint();
-        cr.translate(w / 2.0, h / 2.0);
-        cr.scale(cam.k, cam.k);
-        cr.translate(-cam.x, -cam.y);
-        EXPLODE.with(|e| e.set(s.explode));
-        let p = Paint { cr, cfg: &s.cfg, c: &s.case, labels: &s.labels, look: s.look, lcd: s.lcd.as_deref(), board: s.board.as_ref() };
-        if s.fade < 1.0 {
-            cr.push_group();
-        }
-        match &s.inner {
-            Some(k) => FlatPc::draw_inner(&p, s, k),
-            None => FlatPc::draw_whole(&p, s),
-        }
-        if s.fade < 1.0 {
-            let _ = cr.pop_group_to_source();
-            let _ = cr.paint_with_alpha(s.fade);
-        }
+        // Med brutt skala ville det ferdige bildet blitt uskarpt.
+        let scale = self.area.native().and_then(|n| n.surface()).map(|s| s.scale()).filter(|s| s.fract() == 0.0);
+        paint(&mut self.s.borrow_mut(), cr, w, h, scale);
     }
 
     /// Det som er valgt eller pekt på, svakeste markering først.
@@ -1286,8 +1768,8 @@ impl FlatPc {
         [(s.hover.filter(|h| s.selected != Some(*h)), false), (s.selected, true)].into_iter().filter_map(|(t, on)| t.map(|t| (t, on))).collect()
     }
 
-    fn mark(p: &Paint, s: &State, strong: bool, fill: bool) {
-        let (cr, a) = (p.cr, s.look.accent);
+    fn mark(cr: &Context, s: &State, strong: bool, fill: bool) {
+        let a = s.look.accent;
         cr.set_line_width((if strong { 2.4 } else { 1.4 }) / s.cam.map_or(1.0, |c| c.k));
         if fill {
             cr.set_source_rgba(a[0], a[1], a[2], if strong { 0.2 } else { 0.1 });
@@ -1298,24 +1780,41 @@ impl FlatPc {
     }
 
     fn draw_inner(p: &Paint, s: &State, k: &Inside) {
-        for q in k.parts.iter().filter(|q| s.has(q.sub)) {
-            inside::paint::part(p, k, q, &inside::paint::place(k, q, s.inner_e));
+        let mut drives = 0;
+        for q in &k.parts {
+            let t = heat::sensor(k.target.with(q.sub), drives);
+            drives += usize::from(q.sub == super::Sub::BrdNvme);
+            if !s.has(q.sub) { continue; }
+            p.toned(t, || inside::paint::part(p, k, q, &inside::paint::place(k, q, s.inner_e)));
         }
-        // Alene vises delen i sine egne farger, uten markering.
-        for (t, strong) in FlatPc::marks(s).into_iter().filter(|_| s.solo.is_none()) {
+    }
+
+    /// Viftene som har gått siden det ferdige bildet ble tegnet.
+    fn draw_rotors(cr: &Context, s: &State, k: &Inside) {
+        for (sub, slot, dir, r) in inside::paint::rotors(k, s.inner_e) {
+            let turn = f64::from(s.wheels.angle[slot] - spin::REST[slot]) * dir;
+            if turn != 0.0 && s.has(sub) {
+                toned(s.thermal.then_some(&s.heat), k.target.with(sub), || inside::paint::rotor(cr, &r, turn));
+            }
+        }
+    }
+
+    fn mark_inner(cr: &Context, s: &State, k: &Inside) {
+        if s.solo.is_some() { return; }
+        for (t, strong) in FlatPc::marks(s) {
             for q in k.parts.iter().filter(|q| Some(q.sub) == t.sub) {
                 let r = inside::paint::place(k, q, s.inner_e);
                 if q.look == inside::Look::Arm {
-                    inside::paint::arm_path(p.cr, q, &r);
+                    inside::paint::arm_path(cr, q, &r);
                 } else if inside::paint::round(q.look) && (r.w - r.h).abs() < 0.5 {
-                    p.cr.new_sub_path();
-                    p.cr.arc(r.cx(), r.cy(), r.w / 2.0 + 0.3, 0.0, TAU);
+                    cr.new_sub_path();
+                    cr.arc(r.cx(), r.cy(), r.w / 2.0 + 0.3, 0.0, TAU);
                 } else {
                     let g = 0.3;
-                    rr(p.cr, &Rect::new(r.x - g, r.y - g, r.w + 2.0 * g, r.h + 2.0 * g), 1.2);
+                    rr(cr, &Rect::new(r.x - g, r.y - g, r.w + 2.0 * g, r.h + 2.0 * g), 1.2);
                 }
                 // Store flater får bare en ramme, så det som ligger på dem, synes.
-                FlatPc::mark(p, s, strong, r.w * r.h < k.w * k.h * 0.8);
+                FlatPc::mark(cr, s, strong, r.w * r.h < k.w * k.h * 0.8);
             }
         }
     }
@@ -1326,34 +1825,52 @@ impl FlatPc {
         for (it, alpha) in &shown {
             if *alpha < 1.0 {
                 cr.push_group();
-                p.item(it);
+                p.toned(it.target, || p.item(it));
                 let _ = cr.pop_group_to_source();
                 let _ = cr.paint_with_alpha(*alpha);
             } else {
-                p.item(it);
+                p.toned(it.target, || p.item(it));
             }
         }
-        if s.solo.is_some() {
+        let list: Vec<Item> = shown.into_iter().map(|i| i.0).collect();
+        if let Some(h) = p.heat {
+            for (i, it) in list.iter().enumerate() {
+                let Some(v) = h.of(it.target).filter(|_| hidden(&it.r, &list[i + 1..])) else { continue };
+                // Den målte delen ligger bak en annen: formen skinner gjennom.
+                let c = heat::color(v).map(f64::from);
+                rr(p.cr, &it.r, 2.0);
+                p.cr.set_source_rgba(c[0], c[1], c[2], 0.42);
+                let _ = p.cr.fill_preserve();
+                p.cr.set_source_rgba(c[0], c[1], c[2], 0.95);
+                p.cr.set_line_width(1.6);
+                let _ = p.cr.stroke();
+            }
+        }
+    }
+
+    fn mark_whole(cr: &Context, s: &State) {
+        if s.solo.is_some() || (s.guide.is_none() && s.selected.is_none() && s.hover.is_none()) {
             return;
         }
+        let shown = s.shown(s.explode);
         let list: Vec<Item> = shown.into_iter().map(|i| i.0).collect();
         if let Some(g) = &s.guide {
             // Delene i trinnet har samme ramme som det du peker på.
             for it in list.iter().filter(|i| guide2d::now(i, g, &s.cfg) && s.selected != Some(i.target)) {
-                FlatPc::outline(p, s, it, false);
+                FlatPc::outline(cr, s, it, false);
             }
             guide2d::cues(cr, &items(&s.cfg, &s.case, 0.0, Hide::None), g, &s.cfg, &s.case, s.look.accent, 1.0 / s.cam.map_or(1.0, |c| c.k));
         }
         for (t, strong) in FlatPc::marks(s) {
             for it in list.iter().filter(|i| i.target == t) {
-                FlatPc::outline(p, s, it, strong);
+                FlatPc::outline(cr, s, it, strong);
             }
         }
     }
 
     /// Rammen rundt en del som er valgt, pekt på eller med i trinnet.
-    fn outline(p: &Paint, s: &State, it: &Item, strong: bool) {
-        let (cr, a) = (p.cr, s.look.accent);
+    fn outline(cr: &Context, s: &State, it: &Item, strong: bool) {
+        let a = s.look.accent;
         match it.kind {
             Kind::Hoses => {
                 let path = hose_path(&s.cfg, &s.case, s.explode);
@@ -1373,7 +1890,7 @@ impl FlatPc {
                 rr(cr, &Rect::new(r.x - 0.8, r.y - 0.8, r.w + 1.6, r.h + 1.6), 3.0);
             }
         }
-        FlatPc::mark(p, s, strong, !matches!(it.kind, Kind::Case | Kind::Glass));
+        FlatPc::mark(cr, s, strong, !matches!(it.kind, Kind::Case | Kind::Glass));
     }
 
     /// Delen under et punkt i widgetens koordinater.

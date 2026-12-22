@@ -15,6 +15,7 @@ use super::{Comp, Config, Mount};
 use crate::lys3d::mesh::{MeshBuilder, MeshData, UvRect};
 use glam::{Mat4, Vec3};
 use std::f64::consts::{PI, TAU};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Materialene. Rekkefølgen er indeksen i skyggeleggerens tabell.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -214,14 +215,51 @@ pub struct Model {
     pub case: Case,
     /// Løftene i en åpnet komponent (`Layer::Lift`).
     pub lifts: Vec<super::inside::Lift>,
+    /// Nettene som alt er tatt av en annen tråd ([`Model::shared`]).
+    taken: Option<std::sync::Arc<Vec<AtomicBool>>>,
 }
+
+/// Trådene som bygger en modell, og hvor mange nett de kan dele på.
+const HANDS: usize = 4;
+const SHARE: usize = 256;
 
 impl Model {
     pub(super) fn new(form: Form) -> Model {
-        Model { meshes: Vec::new(), pieces: Vec::new(), case: layout::case(form), lifts: Vec::new() }
+        Model { meshes: Vec::new(), pieces: Vec::new(), case: layout::case(form), lifts: Vec::new(), taken: None }
+    }
+
+    /// Bygger modellen i flere tråder. Alle går gjennom den samme oppskriften
+    /// og får de samme bitene i samme rekkefølge, men hvert nett bygges bare av
+    /// den tråden som kommer først til det.
+    pub(super) fn shared(form: Form, recipe: impl Fn(&mut Model) + Sync) -> Model {
+        let taken = std::sync::Arc::new((0..SHARE).map(|_| AtomicBool::new(false)).collect::<Vec<_>>());
+        let run = || {
+            let mut m = Model { taken: Some(taken.clone()), ..Model::new(form) };
+            recipe(&mut m);
+            m
+        };
+        std::thread::scope(|s| {
+            let others: Vec<_> = (1..HANDS).map(|_| s.spawn(run)).collect();
+            let mut m = run();
+            for o in others {
+                let o = o.join().unwrap_or_else(|e| std::panic::resume_unwind(e));
+                for (mine, theirs) in m.meshes.iter_mut().zip(o.meshes) {
+                    if mine.idx.is_empty() {
+                        *mine = theirs;
+                    }
+                }
+            }
+            m.taken = None;
+            m
+        })
     }
 
     pub(super) fn mesh(&mut self, f: impl FnOnce(&mut MeshBuilder)) -> usize {
+        let i = self.meshes.len();
+        if self.taken.as_ref().and_then(|t| t.get(i)).is_some_and(|t| t.swap(true, Ordering::Relaxed)) {
+            self.meshes.push(MeshData::default());
+            return i;
+        }
         let mut b = MeshBuilder::new();
         f(&mut b);
         let mut d = b.build();
@@ -1676,6 +1714,13 @@ struct Rope {
     sides: usize,
 }
 
+impl Rope {
+    /// Leddene langs en tråd: buntene er tynne og klarer seg med færre.
+    fn steps(&self) -> usize {
+        if self.grid.0 > 1 { 22 } else { 40 }
+    }
+}
+
 fn rope_list(c: &Case, cfg: &Config) -> Vec<Rope> {
     let bd = &c.board;
     let tray = c.tray_z();
@@ -1775,8 +1820,17 @@ pub fn ropes(c: &Case, cfg: &Config, e: f64) -> Vec<(Comp, MeshData)> {
 
 /// Slangene og kablene når `at` sier hvor laget i hver ende står.
 pub fn ropes_at(c: &Case, cfg: &Config, at: impl Fn(Comp, Layer) -> Mat4) -> Vec<(Comp, MeshData)> {
-    let mut out: Vec<(Comp, MeshBuilder)> = vec![(Comp::Hoses, MeshBuilder::new()), (Comp::Cables, MeshBuilder::new())];
-    for r in rope_list(c, cfg) {
+    let mut out = [(Comp::Hoses, MeshData::default()), (Comp::Cables, MeshData::default())];
+    let list = rope_list(c, cfg);
+    for (comp, d) in &mut out {
+        let n: usize = list.iter().filter(|r| r.comp == *comp).map(|r| r.grid.0 * r.grid.1 * (r.steps() + 1) * (r.sides + 1)).sum();
+        d.pos.reserve(n * 3);
+        d.nrm.reserve(n * 3);
+        d.uv.reserve(n * 2);
+        d.led.reserve(n);
+        d.idx.reserve(n * 6);
+    }
+    for r in list {
         let place = |x: &End| {
             let m = at(r.comp, x.layer);
             (m.transform_point3(x.p), m.transform_vector3(x.d).normalize_or(Vec3::Z), m.transform_vector3(x.side).normalize_or(Vec3::Y))
@@ -1784,7 +1838,7 @@ pub fn ropes_at(c: &Case, cfg: &Config, at: impl Fn(Comp, Layer) -> Mat4) -> Vec
         let ((p0, d0, s0), (p3, d3, s3)) = (place(&r.a), place(&r.b));
         let k = (p0.distance(p3) * r.pull.0).max(r.pull.1);
         let Some((_, b)) = out.iter_mut().find(|x| x.0 == r.comp) else { continue };
-        mat(b, r.mat);
+        let ring: Vec<(f32, f32)> = (0..=r.sides).map(|j| (j as f32 / r.sides as f32 * std::f32::consts::TAU).sin_cos()).collect();
         let (nx, ny) = r.grid;
         let (up0, up3) = (d0.cross(s0), d3.cross(s3));
         for i in 0..nx {
@@ -1794,51 +1848,88 @@ pub fn ropes_at(c: &Case, cfg: &Config, at: impl Fn(Comp, Layer) -> Mat4) -> Vec
                 let jitter = if nx > 1 { ((i * 7 + j * 5) % 5) as f32 * 0.7 } else { 0.0 };
                 let a = p0 + s0 * u + up0 * w;
                 let z = p3 + s3 * u + up3 * w;
-                let pts = bezier([a, a + d0 * (k + jitter), z + d3 * (k + jitter), z], if nx > 1 { 22 } else { 40 });
-                tube(b, &pts, r.r, r.sides);
+                let pts = bezier([a, a + d0 * (k + jitter), z + d3 * (k + jitter), z], r.steps());
+                cord(b, r.mat, &pts, r.r, &ring);
             }
         }
     }
-    out.into_iter().map(|(c, b)| (c, b.build())).filter(|(_, d)| !d.idx.is_empty()).collect()
+    for (_, d) in &mut out {
+        let (lo, hi) = d.pos.as_chunks::<3>().0.iter().fold((Vec3::INFINITY, Vec3::NEG_INFINITY), |(lo, hi), p| (lo.min(Vec3::from(*p)), hi.max(Vec3::from(*p))));
+        (d.min, d.max) = (lo.to_array(), hi.to_array());
+    }
+    out.into_iter().filter(|(_, d)| !d.idx.is_empty()).collect()
+}
+
+/// Det samme røret som [`tube`], skrevet rett i nettet: slangene lages på nytt
+/// for hvert bilde mens delene glir. `ring` er sinus og cosinus rundt røret.
+fn cord(d: &mut MeshData, m: M, pts: &[Vec3], r: f32, ring: &[(f32, f32)]) {
+    let start = d.led.len() as u32;
+    let sides = ring.len() - 1;
+    let mut up = (pts[1] - pts[0]).normalize_or(Vec3::X).any_orthonormal_vector();
+    let mut along = 0.0f32;
+    for i in 0..pts.len() {
+        let t = (pts[(i + 1).min(pts.len() - 1)] - pts[i.saturating_sub(1)]).normalize_or(Vec3::X);
+        up = (up - t * up.dot(t)).normalize_or(t.any_orthonormal_vector());
+        let side = t.cross(up);
+        if i > 0 {
+            along += pts[i].distance(pts[i - 1]);
+        }
+        for (j, (sin, cos)) in ring.iter().enumerate() {
+            let n = up * *cos + side * *sin;
+            d.pos.extend_from_slice(&(pts[i] + n * r).to_array());
+            d.nrm.extend_from_slice(&n.to_array());
+            d.uv.extend_from_slice(&[j as f32 / sides as f32, along]);
+        }
+    }
+    d.led.resize(d.led.len() + pts.len() * ring.len(), f32::from(m as u8));
+    let w = ring.len() as u32;
+    for i in 0..pts.len() as u32 - 1 {
+        for j in 0..sides as u32 {
+            let a = start + i * w + j;
+            d.idx.extend_from_slice(&[a, a + 1, a + w + 1, a, a + w + 1, a + w]);
+        }
+    }
 }
 
 // ---------------------------------------------------------------- hele modellen
 
 pub fn build(cfg: &Config) -> Model {
-    let mut m = Model::new(cfg.form);
+    Model::shared(cfg.form, |m| recipe(m, cfg))
+}
+
+pub(super) fn recipe(m: &mut Model, cfg: &Config) {
     let rotor = m.mesh(fan_rotor);
     let f120 = m.mesh(|b| fan_frame(b, 120.0));
-    chassis(&mut m, cfg);
-    mainboard(&mut m, cfg);
-    processor(&mut m);
-    memory(&mut m, cfg);
-    m2_drives(&mut m, cfg);
-    storage(&mut m, cfg);
+    chassis(m, cfg);
+    mainboard(m, cfg);
+    processor(m);
+    memory(m, cfg);
+    m2_drives(m, cfg);
+    storage(m, cfg);
     if cfg.aio {
-        pump(&mut m);
+        pump(m);
         let f = if cfg.radiator == 280 { m.mesh(|b| fan_frame(b, 140.0)) } else { f120 };
-        radiator(&mut m, cfg, f, rotor);
+        radiator(m, cfg, f, rotor);
     } else {
-        air_cooler(&mut m, f120, rotor);
+        air_cooler(m, f120, rotor);
     }
     if cfg.gpu_fans > 0 {
-        graphics(&mut m, cfg, rotor);
+        graphics(m, cfg, rotor);
     }
-    supply(&mut m, rotor);
+    supply(m, rotor);
     // Radiatoren erstatter viftene på samme feste.
     let c = m.case.clone();
     let turn = Mat4::from_cols(glam::Vec4::Z, glam::Vec4::Y, glam::Vec4::NEG_X, glam::Vec4::W);
     if cfg.mount != Mount::Rear {
         let rf = c.rear_fan();
-        fan(&mut m, Comp::Fans, Layer::FanRear, f120, rotor, shift(rf[0], rf[1], rf[2]) * turn, 120.0);
+        fan(m, Comp::Fans, Layer::FanRear, f120, rotor, shift(rf[0], rf[1], rf[2]) * turn, 120.0);
     }
     if cfg.mount != Mount::Front {
         for (y, size) in front_fans(&c, cfg.form) {
             let f = if size == 140.0 { m.mesh(|b| fan_frame(b, 140.0)) } else { f120 };
-            fan(&mut m, Comp::Fans, Layer::FanFront, f, rotor, shift(c.l / 2.0 - WALL - FAN_T / 2.0, y, 10.0) * turn, size);
+            fan(m, Comp::Fans, Layer::FanFront, f, rotor, shift(c.l / 2.0 - WALL - FAN_T / 2.0, y, 10.0) * turn, size);
         }
     }
-    m
 }
 
 /// Frontviftene: midten i høyden og størrelsen.

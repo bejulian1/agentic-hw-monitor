@@ -90,7 +90,6 @@ impl View {
 
     /// Setter kameraet rett på plass uten bevegelse, og ber om et nytt bilde.
     fn touch_all(&mut self) {
-        self.shadow_dirty = true;
         self.touch();
     }
 

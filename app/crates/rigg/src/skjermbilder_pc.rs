@@ -1,6 +1,7 @@
 //! Skjermbildene av PC-visning (`RIGG_PLAN=pc-ui`): modellen i 3D og 2D,
 //! valgte deler, begge kretskortfargene, Tilpass, temaer og bredder, alle
 //! diskene, og innsiden av hver komponent. `pc-inne` tar bare det siste.
+//! `RIGG_PC_DEL=termisk` tar bare termisk visning og luftstrøm av dem.
 //! Kjøres i en privat økt med den simulerte kilden.
 
 use super::Step::{self, Eval, Go, Set, Shot, Size, Wait};
@@ -20,7 +21,7 @@ pub(super) fn pc(patch: Value) -> Step {
     let mut v = json!({
         "form": "atx", "ram": 4, "cooler": "aio-push-pull", "radiator": 360, "placement": "top", "gpu": "3",
         "psuName": "Corsair CS650M", "psuW": 650, "shroud": true, "disks": "manual", "nvme": 1, "ssd": 1, "hdd": 1,
-        "color": "graphite", "light": "white", "pcb": "black", "view": "auto"
+        "color": "graphite", "light": "white", "pcb": "black", "view": "auto", "thermal": false, "airflow": false
     });
     if let (Some(a), Some(b)) = (v.as_object_mut(), patch.as_object()) {
         a.extend(b.clone());
@@ -151,8 +152,100 @@ pub(super) fn plan() -> Vec<Step> {
     v
 }
 
+/// Prosessortiden til appen og bildene den har tegnet, siden forrige gang.
+fn cpu(what: &'static str) {
+    thread_local!(static LAST: std::cell::Cell<(f64, u64, Option<std::time::Instant>)> = const { std::cell::Cell::new((0.0, 0, None)) });
+    // Felt 14 og 15 (utime og stime) i /proc/self/stat, i hundredeler.
+    let ticks: f64 = std::fs::read_to_string("/proc/self/stat").ok().and_then(|s| Some(s.rsplit_once(')')?.1.split_whitespace().skip(11).take(2).filter_map(|v| v.parse::<f64>().ok()).sum())).unwrap_or(0.0);
+    let (now, frames) = (std::time::Instant::now(), crate::pc3d::debug_drawn());
+    let (t0, f0, at) = LAST.with(|l| l.replace((ticks, frames, Some(now))));
+    if let Some(at) = at.filter(|_| !what.is_empty()) {
+        let s = now.duration_since(at).as_secs_f64();
+        let (ms, n) = ((ticks - t0) * 10.0, frames - f0);
+        let per = if n > 0 { format!("{:.2} ms per bilde", ms / n as f64) } else { "ingen bilder".into() };
+        eprintln!("MAAL {what:<34} {:>6.2} % CPU  {:>5.1} bilder/s  {per}", ms / 10.0 / s, n as f64 / s);
+    }
+}
+
+/// `RIGG_PC_DEL=maal`: prosessorbruken på siden i ro og i bevegelse.
+fn measure() -> Vec<Step> {
+    let motion = |m: &str| Set(json!({"motion": m}));
+    let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), Set(json!({"theme": "dark", "motion": "off"})), Size(1360, 860), pc(json!({"disks": "auto"})), Go("pcvisning"), Wait(BUILD)];
+    type Do = fn(&std::rc::Rc<crate::state::App>);
+    let run = |v: &mut Vec<Step>, end: Do| v.extend([Wait(3500), Eval(|_| cpu("")), Wait(15_000), Eval(end)]);
+    v.push(Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)));
+    run(&mut v, |_| cpu("3D, animasjon av"));
+    v.push(motion("full"));
+    run(&mut v, |_| cpu("3D, animasjon på"));
+    v.push(Eval(|_| crate::pc3d::spin::debug_all()));
+    run(&mut v, |_| cpu("3D, alle viftene går"));
+    v.push(Set(json!({"pcView": {"thermal": true, "airflow": true}})));
+    run(&mut v, |_| cpu("3D, termisk og luftstrøm"));
+    v.push(Set(json!({"pcView": {"thermal": false, "airflow": false}})));
+    // Kameraet går fram og tilbake hele tiden.
+    v.push(Eval(|_| cpu("")));
+    for _ in 0..8 {
+        v.extend([Eval(|_| debug_scene("bakfra", 1.0, Hide::None, None, false)), Wait(900), Eval(|_| debug_scene("forfra", 0.0, Hide::None, None, false)), Wait(900)]);
+    }
+    v.extend([Eval(|_| cpu("3D, kamera og glider i bevegelse")), Eval(|_| debug_open("psu", 1.0)), Wait(OPEN)]);
+    run(&mut v, |_| cpu("3D, åpnet PSU, animasjon på"));
+    v.push(motion("off"));
+    run(&mut v, |_| cpu("3D, åpnet PSU, animasjon av"));
+    v.push(Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)));
+    v.push(Set(json!({"motion": "full", "pcView": {"view": "2d"}})));
+    run(&mut v, |_| cpu("2D, animasjon på"));
+    v.push(Set(json!({"pcView": {"thermal": true, "airflow": true}})));
+    run(&mut v, |_| cpu("2D, termisk og luftstrøm"));
+    v.push(Set(json!({"pcView": {"thermal": false, "airflow": false}})));
+    v.push(Eval(|_| cpu("")));
+    for _ in 0..8 {
+        v.extend([Eval(|_| debug_scene("skraatt", 1.0, Hide::None, None, false)), Wait(900), Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), Wait(900)]);
+    }
+    v.push(Eval(|_| cpu("2D, glideren i bevegelse")));
+    v.push(motion("off"));
+    run(&mut v, |_| cpu("2D, animasjon av"));
+    v.push(Go("system"));
+    run(&mut v, |_| cpu("En annen side (til sammenligning)"));
+    v
+}
+
+/// Termisk visning og luftstrøm, i 3D og 2D. Pilene står stille, så bildene
+/// kan sammenlignes.
+fn thermal() -> Vec<Step> {
+    let on = |p: Value| {
+        let mut v = json!({"disks": "auto", "thermal": true, "airflow": true});
+        if let (Some(a), Some(b)) = (v.as_object_mut(), p.as_object()) {
+            a.extend(b.clone());
+        }
+        pc(v)
+    };
+    let mut v = vec![Set(json!({"theme": "dark", "palette": "grafitt"})), Size(1360, 860), on(json!({})), Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), Wait(BUILD), Shot("pc-a0-termisk-3d")];
+    v.extend([Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("gpu"), false)), Wait(OPEN), Shot("pc-a1-termisk-3d-eksplodert")]);
+    v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), on(json!({"view": "2d"})), Wait(SETTLE), Shot("pc-a2-termisk-2d")]);
+    v.extend([on(json!({"view": "2d", "cooler": "air"})), Eval(|_| debug_scene("skraatt", 1.0, Hide::None, None, false)), Wait(SETTLE), Shot("pc-a3-termisk-2d-luft")]);
+    v.extend([on(json!({"placement": "front", "thermal": false})), Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)), Wait(BUILD), Shot("pc-a4-luftstrom-front")]);
+    v.extend([on(json!({})), Eval(|_| debug_open("board", 1.0)), Wait(BUILD), Shot("pc-a5-termisk-hovedkort")]);
+    v.extend([on(json!({"view": "2d"})), Eval(|_| debug_open("board", 1.0)), Wait(SETTLE), Shot("pc-a7-termisk-2d-hovedkort")]);
+    // Viftene går: skjermkortet etter målt turtall, resten står.
+    v.extend([Set(json!({"motion": "full"})), pc(json!({"disks": "auto"})), Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("gpu"), true)), Wait(BUILD), Shot("pc-a8-vifter-3d"), Wait(150), Shot("pc-a9-vifter-3d-litt-senere")]);
+    v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, Some("fans"), false)), Wait(OPEN), Shot("pc-b0-vifter-ukjent")]);
+    v.extend([pc(json!({"disks": "auto", "view": "2d"})), Eval(|_| debug_open("gpu", 1.0)), Wait(OPEN), Eval(|_| debug_sub("gpu-fans", false)), Wait(SETTLE), Shot("pc-b1-vifter-2d-gpu")]);
+    v.extend([Set(json!({"motion": "off"})), on(json!({}))]);
+    v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), Set(json!({"theme": "light"})), Size(640, 900), Wait(BUILD), Shot("pc-a6-termisk-lys-640")]);
+    v
+}
+
 /// Diskene og innsiden av komponentene, i 3D og 2D.
 pub(super) fn inside() -> Vec<Step> {
+    match std::env::var("RIGG_PC_DEL").as_deref() {
+        Ok("maal") => return measure(),
+        Ok("termisk") => {
+            let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), Go("pcvisning")];
+            v.extend(thermal());
+            return v;
+        }
+        _ => {}
+    }
     let theme = |t: &str| Set(json!({"theme": t, "palette": "grafitt"}));
     let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), theme("dark"), Size(1360, 860), pc(json!({"disks": "auto"})), Go("pcvisning"), Wait(BUILD)];
     type Do = fn(&std::rc::Rc<crate::state::App>);
@@ -207,5 +300,6 @@ pub(super) fn inside() -> Vec<Step> {
     v.extend([theme("light"), pc(json!({"disks": "auto"})), Size(640, 900), Wait(BUILD)]);
     shot(&mut v, "pc-95-lys-640-psu", |_| debug_open("psu", 1.0), |_| debug_sub("psu-dcdc", false));
     v.extend([Size(1000, 760), Wait(SETTLE), Shot("pc-96-lys-1000-psu")]);
+    v.extend(thermal());
     v
 }

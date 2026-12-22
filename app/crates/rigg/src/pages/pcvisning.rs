@@ -13,6 +13,9 @@
 //! - **Deler:** den samme utvelgelsen som liste, for tastatur og skjermleser.
 //! - **Bygg PC-en:** trinnene maskinen settes sammen i, og én del alene
 //!   (`pcvisning::guide`).
+//! - **Termisk og luftstrøm:** delene med målt temperatur får farge etter den,
+//!   resten er grått. Luftstrømmen følger kjølingen du har valgt og er
+//!   skjematisk. Forklaringen i hjørnet skiller det målte fra det skjematiske.
 //! - **Tilpass:** oppsettet i `ui.json › pcView` (`rigg_core::pcview`).
 //!
 //! 3D-visningen stopper når siden er skjult eller vinduet minimert, og
@@ -24,8 +27,8 @@ use super::{Key, Page};
 use crate::motion::Level;
 use crate::pc3d::flat::{FlatPc, Look};
 use crate::pc3d::parts::GROUPS;
-use crate::pc3d::{self, Comp, Config, Found, Hide, LAYERS, Labels, PcView, Saved, Sub, Target, VIEWS};
-use crate::state::App;
+use crate::pc3d::{self, Comp, Config, Fan, Fans, Found, Heat, Hide, LAYERS, Labels, PcView, Saved, Sub, Target, VIEWS};
+use crate::state::{App, Data};
 use crate::widgets::chart::Cols;
 use crate::widgets::setrow::SetRow;
 use crate::widgets::{Icon, Panel, Seg, button, class, clear, hbox, label, popover, set_text, tip, vbox};
@@ -33,6 +36,7 @@ use gtk::prelude::*;
 use gtk::{gdk, glib};
 use rigg_core::disk::{self, Disk};
 use rigg_core::fmt as F;
+use rigg_core::model::{GpuSample, SysSample};
 use rigg_core::pcview::{self, PcView as Setup};
 use rigg_core::power::{Part, Source};
 use rigg_core::{tr, trf, trn};
@@ -415,6 +419,18 @@ fn build_form() -> Form {
 
 // ---------------------------------------------------------------- siden
 
+/// Forklaringen til fargene, i hjørnet av scenen.
+struct Legend {
+    root: gtk::Box,
+    heat: gtk::Box,
+    /// Gradene under rutene i skalaen.
+    steps: Vec<gtk::Label>,
+    /// Prosessor, skjermkort og disker: raden og tallet.
+    rows: [(gtk::Box, gtk::Label); 3],
+    none: gtk::Label,
+    air: gtk::Box,
+}
+
 struct Ui {
     root: gtk::Box,
     outer: gtk::ScrolledWindow,
@@ -424,6 +440,9 @@ struct Ui {
     layer_seg: Seg,
     angle_seg: Seg,
     angle_slot: gtk::Widget,
+    heat_seg: Seg,
+    air_btn: gtk::ToggleButton,
+    legend: Legend,
     reset_btn: gtk::Button,
     explode: gtk::Scale,
     explode_out: gtk::Label,
@@ -495,6 +514,15 @@ struct Pc {
     flat: Rc<FlatPc>,
     view: RefCell<Option<Rc<PcView>>>,
     system: RefCell<Value>,
+    /// Diskene i `system`, lest ut én gang: NVMe, SSD og harddisk.
+    disks: RefCell<[Vec<Option<Rc<Disk>>>; 3]>,
+    disk_count: Cell<Option<[usize; 3]>>,
+    /// Temperaturene som står i scenen og forklaringen.
+    heat: RefCell<Option<Heat>>,
+    /// Viftene slik de er målt.
+    fans: Cell<Fans>,
+    /// Beskrivelsen skjermleseren har fått av 3D-visningen.
+    described: RefCell<String>,
     loading_system: Cell<bool>,
     cfg: RefCell<Config>,
     labels: RefCell<Labels>,
@@ -576,6 +604,46 @@ pub(crate) fn debug_custom(on: bool) {
     }
 }
 
+/// Den siste prøven, uten å kopiere den.
+fn sys_of(d: &Data) -> Option<&SysSample> {
+    d.telemetry.as_ref().map(|t| &t.sys)
+}
+
+fn gpu_of(d: &Data) -> Option<&GpuSample> {
+    d.telemetry.as_ref()?.gpus.get(d.gpu.as_ref()?)
+}
+
+/// Prøven til en disk.
+fn sample_of<'a>(d: &'a Data, disk: &Disk) -> Option<&'a disk::DiskSample> {
+    sys_of(d)?.disks.iter().find(|x| x.id == disk.id || x.name == disk.name)
+}
+
+/// Det laveste og det høyeste tallet: «38 °C» eller «31–44 °C».
+fn span(temps: impl Iterator<Item = f64>) -> Option<String> {
+    let (lo, hi) = temps.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), t| (a.min(t), b.max(t)));
+    (lo <= hi).then(|| if lo == hi { F::temp(Some(hi), 0) } else { format!("{}–{}", F::temp_num(Some(lo), 0), F::temp(Some(hi), 0)) })
+}
+
+/// Hvorfor viftene i en del går eller står i modellen.
+fn fan_hint(c: Comp, fans: &Fans, cfg: &Config) -> Option<&'static str> {
+    let slots = pc3d::spin::slots_of(c, cfg.mount);
+    let n = if c == Comp::Gpu { usize::from(cfg.gpu_fans) } else { slots.len() };
+    let mine: Vec<Fan> = slots.iter().take(n).map(|i| fans[*i]).collect();
+    if mine.is_empty() {
+        return None;
+    }
+    let any = |f: fn(&Fan) -> bool| mine.iter().any(f);
+    Some(if any(|f| matches!(f, Fan::Percent(p) if *p > 0.0)) {
+        tr!("Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasjon.")
+    } else if any(|f| matches!(f, Fan::Rpm(v) if *v > 0.0)) {
+        tr!("Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille.")
+    } else if any(|f| *f != Fan::Unknown) {
+        tr!("Viftene er målt til å stå stille.")
+    } else {
+        tr!("Appen vet ikke farten på disse viftene, så de står stille i modellen.")
+    })
+}
+
 struct Wrap(Rc<Pc>);
 
 impl Page for Wrap {
@@ -618,6 +686,69 @@ fn pair(name: Option<&str>, kids: &[&gtk::Widget]) -> gtk::Box {
         b.append(*k);
     }
     b
+}
+
+/// En rute i en av de fargene scenen tegner med.
+fn heat_cell(color: [f32; 3], w: i32) -> gtk::DrawingArea {
+    let a = gtk::DrawingArea::new();
+    a.set_content_width(w);
+    a.set_content_height(8);
+    a.set_valign(gtk::Align::Center);
+    a.set_draw_func(move |_, cr, w, h| {
+        let [r, g, b] = color.map(f64::from);
+        cr.set_source_rgb(r, g, b);
+        cr.rectangle(0.0, 0.0, f64::from(w), f64::from(h));
+        let _ = cr.fill();
+    });
+    a
+}
+
+fn build_legend() -> Legend {
+    let root = vbox(6, &["pc-legend"]);
+    root.set_halign(gtk::Align::Start);
+    root.set_can_target(false);
+    root.set_visible(false);
+    let heat = vbox(3, &[]);
+    heat.append(&label(tr!("Målt temperatur"), &["bold"]));
+    let scale = hbox(1, &["pc-scale"]);
+    scale.set_homogeneous(true);
+    let steps = pc3d::heat::STEPS
+        .iter()
+        .map(|t| {
+            let c = vbox(1, &[]);
+            c.append(&heat_cell(pc3d::heat::color(*t), 26));
+            let l = label("", &["num"]);
+            l.set_xalign(0.5);
+            c.append(&l);
+            scale.append(&c);
+            l
+        })
+        .collect();
+    heat.append(&scale);
+    let rows = [tr!("Prosessor"), tr!("Skjermkort"), tr!("Disker")].map(|n| {
+        let r = hbox(12, &[]);
+        let k = label(n, &["dim"]);
+        k.set_hexpand(true);
+        let v = label("", &["num"]);
+        r.append(&k);
+        r.append(&v);
+        heat.append(&r);
+        (r, v)
+    });
+    let none = label("", &["dim"]);
+    heat.append(&none);
+    let air = vbox(3, &[]);
+    air.append(&label(tr!("Luftstrøm"), &["bold"]));
+    let ends = hbox(6, &[]);
+    for (warm, name) in [(0.0, tr!("Kjølig inn")), (1.0, tr!("Varm ut"))] {
+        ends.append(&heat_cell(pc3d::heat::air(warm), 14));
+        ends.append(&label(name, &[]));
+    }
+    air.append(&ends);
+    air.append(&label(tr!("Skjematisk, ikke målt"), &["dim"]));
+    root.append(&heat);
+    root.append(&air);
+    Legend { root, heat, steps, rows, none, air }
 }
 
 fn build_ui(flat: &FlatPc) -> Ui {
@@ -677,6 +808,8 @@ fn build_ui(flat: &FlatPc) -> Ui {
     corner.set_halign(gtk::Align::Start);
     corner.set_valign(gtk::Align::Start);
     corner.append(&crumbs);
+    let legend = build_legend();
+    corner.append(&legend.root);
     corner.append(&note);
     let back = gtk::Button::new();
     back.set_css_classes(&["sm", "stage-back"]);
@@ -743,6 +876,14 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let angles: Vec<(&str, &str)> = VIEWS.iter().map(|v| (v.0, (v.1)())).collect();
     let angle_seg = Seg::new(&angles, "skraatt", tr!("Vinkel")).small();
     let angle_slot = slot(&pair(None, &[angle_seg.root.upcast_ref()]));
+    let heat_seg = Seg::new(&[("normal", tr!("Normal")), ("termisk", tr!("Termisk"))], "normal", tr!("Farger")).small();
+    if let Some(b) = heat_seg.button("termisk") {
+        b.set_tooltip_text(Some(tr!("Farger prosessoren, skjermkortet og diskene etter målt temperatur. Resten er grått.")));
+    }
+    let air_btn = gtk::ToggleButton::with_label(tr!("Luftstrøm"));
+    air_btn.add_css_class("sm");
+    air_btn.set_tooltip_text(Some(tr!("Viser hvordan luften går gjennom kabinettet med kjølingen du har valgt. Skjematisk, ikke målt.")));
+    slot(&pair(None, &[heat_seg.root.upcast_ref(), air_btn.upcast_ref()]));
     let pcb = pcb_seg();
     slot(&pair(Some("PCB"), &[pcb.root.upcast_ref()]));
     main.body.append(&bar);
@@ -883,6 +1024,9 @@ fn build_ui(flat: &FlatPc) -> Ui {
         layer_seg,
         angle_seg,
         angle_slot,
+        heat_seg,
+        air_btn,
+        legend,
         reset_btn,
         explode,
         explode_out,
@@ -939,6 +1083,11 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         flat,
         view: RefCell::new(None),
         system: RefCell::new(Value::Null),
+        disks: RefCell::default(),
+        disk_count: Cell::new(None),
+        heat: RefCell::new(None),
+        fans: Cell::new(Fans::default()),
+        described: RefCell::default(),
         loading_system: Cell::new(false),
         cfg: RefCell::new(Config::resolve(&Setup::default(), &Found::default())),
         labels: RefCell::new(Labels::default()),
@@ -1047,6 +1196,20 @@ impl Pc {
         ui.back.connect_clicked(move |_| {
             if let Some(p) = w.upgrade() {
                 p.focus_on(None);
+            }
+        });
+        // Termisk viser også luften; «Luftstrøm» slår bare den av og på.
+        let w = Rc::downgrade(self);
+        ui.heat_seg.connect(move |v| {
+            if let Some(p) = w.upgrade() {
+                let on = v == "termisk";
+                p.save(json!({ "thermal": on, "airflow": on }));
+            }
+        });
+        let w = Rc::downgrade(self);
+        ui.air_btn.connect_clicked(move |b| {
+            if let Some(p) = w.upgrade() {
+                p.save(json!({ "airflow": b.is_active() }));
             }
         });
         for seg in [&ui.pcb, &ui.form.pcb] {
@@ -1260,9 +1423,9 @@ impl Pc {
         let w = Rc::downgrade(self);
         f.reset.connect_clicked(move |_| {
             if let Some(p) = w.upgrade() {
-                // Valgt visning (2D/3D) hører ikke til oppsettet.
-                let view = p.setup().view;
-                p.save(Setup { view, ..Setup::default() }.to_value());
+                // Valgt visning (2D/3D, termisk, luftstrøm) hører ikke til oppsettet.
+                let Setup { view, thermal, airflow, .. } = p.setup();
+                p.save(Setup { view, thermal, airflow, ..Setup::default() }.to_value());
             }
         });
     }
@@ -1278,9 +1441,12 @@ impl Pc {
                 if let Ok(v) = res {
                     // Diskene leses i bakgrunnen; spør igjen til de er klare.
                     let done = v["disks"]["disks"].is_array();
+                    *p.disks.borrow_mut() = pc3d::internal_disks(&v).unwrap_or_default().map(|l| l.into_iter().map(|d| serde_json::from_value(d.clone()).ok().map(Rc::new)).collect());
+                    p.disk_count.set(pc3d::count_disks(&v));
                     *p.system.borrow_mut() = v;
                     p.sync_setup();
                     p.render_detail();
+                    p.sync_heat();
                     if !done {
                         let w = Rc::downgrade(&p);
                         glib::timeout_add_seconds_local_once(2, move || {
@@ -1323,7 +1489,7 @@ impl Pc {
         Found {
             gpu: self.app.gpu_info().map(|g| g.name),
             gpu_fans: self.app.statics().and_then(|s| s.fan_count),
-            disks: pc3d::count_disks(&self.system.borrow()),
+            disks: self.disk_count.get(),
         }
     }
 
@@ -1367,7 +1533,75 @@ impl Pc {
             self.guide_setup();
         }
         self.sync_form();
+        self.sync_layers();
         self.paint();
+    }
+
+    /// Termisk og luftstrøm slik de er valgt: knappene, forklaringen og scenen.
+    fn sync_layers(&self) {
+        let (thermal, airflow) = {
+            let s = self.app.settings();
+            (s.pc_view.thermal, s.pc_view.airflow)
+        };
+        let ui = &self.ui;
+        ui.heat_seg.set(if thermal { "termisk" } else { "normal" });
+        ui.air_btn.set_active(airflow);
+        // Luften går gjennom kabinettet; inni en åpnet del er det ingen å vise.
+        // Det samme gjelder «Bare hovedkort».
+        let room = self.opened().is_none() && self.hide.get() != Hide::Rest && !self.guide.on() && self.guide.solo().is_none();
+        let air = airflow && room;
+        ui.air_btn.set_sensitive(room);
+        ui.legend.root.set_visible(thermal || air);
+        ui.legend.heat.set_visible(thermal);
+        ui.legend.air.set_visible(air);
+        for (l, t) in ui.legend.steps.iter().zip(pc3d::heat::STEPS) {
+            let more = if t >= pc3d::heat::RANGE.1 { "+" } else { "" };
+            set_text(l, &(F::temp_num(Some(t), 0) + more));
+        }
+        self.render_legend();
+        self.flat.set_layers(thermal, airflow);
+        if let Some(v) = self.view.borrow().as_ref() {
+            v.set_layers(thermal, airflow);
+        }
+    }
+
+    /// Temperaturene som er målt nå, i hele grader.
+    fn measured(&self) -> Heat {
+        let d = self.app.data.borrow();
+        let temp = |x: &Option<Rc<Disk>>| x.as_ref().and_then(|x| sample_of(&d, x)?.temp);
+        Heat {
+            cpu: sys_of(&d).and_then(|s| s.cpu.temp),
+            gpu: gpu_of(&d).and_then(|s| s.temp),
+            disks: self.disks.borrow().each_ref().map(|l| l.iter().map(temp).collect()),
+        }
+        .rounded()
+    }
+
+    /// Gir scenen og forklaringen nye temperaturer, når noen er endret.
+    fn sync_heat(&self) {
+        let h = self.measured();
+        if self.heat.borrow().as_ref() == Some(&h) {
+            return;
+        }
+        self.flat.set_heat(&h);
+        if let Some(v) = self.view.borrow().as_ref() {
+            v.set_heat(&h);
+        }
+        *self.heat.borrow_mut() = Some(h);
+        self.render_legend();
+    }
+
+    fn render_legend(&self) {
+        let heat = self.heat.borrow();
+        let Some(h) = heat.as_ref() else { return };
+        let one = |t: Option<f64>| t.map(|t| F::temp(Some(t), 0));
+        let vals = [one(h.cpu), one(h.gpu), span(h.disks.iter().flatten().flatten().copied())];
+        let any = vals.iter().any(Option::is_some);
+        for ((row, l), v) in self.ui.legend.rows.iter().zip(vals) {
+            row.set_visible(v.is_some());
+            set_text(l, v.as_deref().unwrap_or_default());
+        }
+        set_text(&self.ui.legend.none, if any { tr!("Grått: ikke målt") } else { tr!("Ingen temperaturer er målt") });
     }
 
     fn sync_form(&self) {
@@ -1463,7 +1697,7 @@ impl Pc {
     // ---- Visningen ----
 
     fn wanted(&self) -> &'static str {
-        if self.setup().view != "2d" && self.gl_error.borrow().is_none() && !self.slow_warned.get() { "3d" } else { "2d" }
+        if self.app.settings().pc_view.view != "2d" && self.gl_error.borrow().is_none() && !self.slow_warned.get() { "3d" } else { "2d" }
     }
 
     fn mode(&self) -> &'static str {
@@ -1546,6 +1780,15 @@ impl Pc {
         }
         self.guide_into(&v);
         v.select(self.selected.get());
+        {
+            let s = self.app.settings();
+            v.set_layers(s.pc_view.thermal, s.pc_view.airflow);
+        }
+        if let Some(h) = self.heat.borrow().as_ref() {
+            v.set_heat(h);
+        }
+        v.show_fans(&self.fans.get());
+        self.described.borrow_mut().clear();
         let w = Rc::downgrade(self);
         *v.on_change.borrow_mut() = Some(Box::new(move || {
             if let Some(p) = w.upgrade() {
@@ -1676,7 +1919,11 @@ impl Pc {
             if let Some(c) = cur {
                 ui.angle_seg.set(c);
             }
-            v.area.update_property(&[gtk::accessible::Property::Description(&v.describe())]);
+            let d = v.describe();
+            if *self.described.borrow() != d {
+                v.area.update_property(&[gtk::accessible::Property::Description(&d)]);
+                *self.described.borrow_mut() = d;
+            }
         }
         self.quiet.set(was);
         let focus = self.focused();
@@ -1794,6 +2041,7 @@ impl Pc {
 
     fn after_open(self: &Rc<Self>) {
         self.ui.d_scroll.vadjustment().set_value(0.0);
+        self.sync_layers();
         self.rebuild_list();
         self.render_crumbs();
         self.render_guide();
@@ -1825,7 +2073,7 @@ impl Pc {
     fn units(&self, c: Comp) -> u8 {
         let n = self.cfg.borrow().units(c);
         match pc3d::disk_kind(c) {
-            Some(k) if self.setup().disks != "manual" => self.found.borrow().disks.map_or(n, |d| n.max(d[k].min(99) as u8)),
+            Some(k) if self.app.settings().pc_view.disks != "manual" => self.found.borrow().disks.map_or(n, |d| n.max(d[k].min(99) as u8)),
             _ => n,
         }
     }
@@ -1836,11 +2084,8 @@ impl Pc {
     }
 
     /// Den virkelige disken bak en disk i modellen.
-    fn disk_of(&self, t: Target) -> Option<Disk> {
-        let k = pc3d::disk_kind(t.comp)?;
-        let sys = self.system.borrow();
-        let d = pc3d::internal_disks(&sys)?;
-        serde_json::from_value((*d[k].get(usize::from(t.unit))?).clone()).ok()
+    fn disk_of(&self, t: Target) -> Option<Rc<Disk>> {
+        self.disks.borrow()[pc3d::disk_kind(t.comp)?].get(usize::from(t.unit))?.clone()
     }
 
     /// Navnet på delen i listen, stien og verktøytipset.
@@ -1881,7 +2126,9 @@ impl Pc {
 
     fn set_layer(&self, e: f64, hide: Hide, follow: bool) {
         self.explode.set(e);
-        self.hide.set(hide);
+        if self.hide.replace(hide) != hide {
+            self.sync_layers();
+        }
         self.flat.set_explode(e, follow);
         self.flat.set_hide(hide);
         if let Some(v) = self.view.borrow().clone() {
@@ -2170,12 +2417,21 @@ impl Pc {
             set_text(&r.value, &self.row_value(r.at));
         }
         self.render_facts();
-        let temp = self.app.sys().and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 0));
-        self.flat.set_lcd(temp.clone());
-        if let Some(v) = self.view.borrow().clone() {
-            v.set_lcd(temp);
-            v.set_gpu_fan(self.app.gpu_sample().and_then(|s| s.fan).unwrap_or(0.0));
+        self.sync_heat();
+        let (temp, fans) = {
+            let d = self.app.data.borrow();
+            let sys = sys_of(&d);
+            (sys.and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 0)), pc3d::spin::read(gpu_of(&d), sys.map_or(&[], |s| &s.hwmon)))
+        };
+        self.flat.show_fans(&fans);
+        if self.fans.replace(fans) != fans {
+            self.render_hint();
         }
+        if let Some(v) = self.view.borrow().clone() {
+            v.set_lcd(temp.clone());
+            v.show_fans(&fans);
+        }
+        self.flat.set_lcd(temp);
     }
 
     /// Modellnavnet på delen, når det finnes.
@@ -2213,19 +2469,15 @@ impl Pc {
         if t.sub.is_some() || (t.comp == Comp::Ram && self.units(Comp::Ram) > 1) { String::new() } else { self.short(t) }
     }
 
-    fn live_disk(&self, d: &Disk) -> Option<disk::DiskSample> {
-        self.app.sys()?.disks.into_iter().find(|x| x.id == d.id || x.name == d.name)
-    }
-
     /// Det korte tallet i listen og verktøytipset.
     fn short(&self, t: Target) -> String {
+        let data = self.app.data.borrow();
         if let Some(d) = self.disk_of(t) {
-            let temp = self.live_disk(&d).and_then(|x| x.temp).map(|v| F::temp(Some(v), 0));
+            let temp = sample_of(&data, &d).and_then(|x| x.temp).map(|v| F::temp(Some(v), 0));
             return temp.or_else(|| d.size.map(disk::disk_bytes)).unwrap_or_default();
         }
         let c = t.comp;
-        let sys = self.app.sys();
-        let gpu = self.app.gpu_sample();
+        let (sys, gpu) = (sys_of(&data), gpu_of(&data));
         let cfg = self.cfg.borrow();
         let t = match c {
             Comp::Cpu | Comp::Pump => F::temp(sys.and_then(|s| s.cpu.temp), 0),
@@ -2254,8 +2506,8 @@ impl Pc {
         let c = t.comp;
         use Src::{Computed, Measured, Setup as Own, System};
         let mut r = Rows::default();
-        let sys = self.app.sys();
-        let g = self.app.gpu_sample();
+        let data = self.app.data.borrow();
+        let (sys, g) = (sys_of(&data), gpu_of(&data));
         let system = self.system.borrow();
         let (cpu, board) = (&system["cpu"], &system["board"]);
         let s = self.setup();
@@ -2417,7 +2669,8 @@ impl Pc {
                 r.add(src, name, v);
             }
         };
-        if let Some(x) = self.live_disk(d) {
+        let data = self.app.data.borrow();
+        if let Some(x) = sample_of(&data, d) {
             add(Row::Temp, Measured, tr!("Temperatur"), x.temp.map(|t| F::temp(Some(t), 0)));
             add(Row::Speed, Measured, tr!("Leser nå"), x.read.map(|v| super::disker::mbps(Some(v))));
             add(Row::Speed, Measured, tr!("Skriver nå"), x.write.map(|v| super::disker::mbps(Some(v))));
@@ -2475,8 +2728,8 @@ impl Pc {
             self.disk_facts(&d, &mut r, |k| rows.contains(&k));
             return r.done();
         }
-        let sys = self.app.sys();
-        let g = self.app.gpu_sample();
+        let data = self.app.data.borrow();
+        let (sys, g) = (sys_of(&data), gpu_of(&data));
         let system = self.system.borrow();
         match sub {
             Sub::CpuCcd | Sub::CpuDie => {
@@ -2548,12 +2801,13 @@ impl Pc {
         let mut r = Rows::default();
         let l = self.labels.borrow();
         let s = self.setup();
-        r.add(Measured, tr!("Prosessor"), self.app.sys().and_then(|s| join([Some(F::temp(s.cpu.temp, 0)), Some(F::pct(s.cpu.load, 0))])));
-        r.add(Measured, tr!("Skjermkort"), self.app.gpu_sample().and_then(|g| join([Some(F::temp(g.temp, 0)), Some(F::watt(g.power, 0))])));
+        let data = self.app.data.borrow();
+        r.add(Measured, tr!("Prosessor"), sys_of(&data).and_then(|s| join([Some(F::temp(s.cpu.temp, 0)), Some(F::pct(s.cpu.load, 0))])));
+        r.add(Measured, tr!("Skjermkort"), gpu_of(&data).and_then(|g| join([Some(F::temp(g.temp, 0)), Some(F::watt(g.power, 0))])));
         r.add(System, tr!("Hovedkort"), Some(l.board.clone()));
         r.add(System, tr!("Prosessor"), Some(l.cpu.clone()));
         r.add(System, tr!("Skjermkort"), Some(l.gpu.clone()));
-        r.add(System, tr!("Minne"), self.app.sys().and_then(|s| s.mem.total_kb).map(|t| F::kb(Some(t), 1)));
+        r.add(System, tr!("Minne"), sys_of(&data).and_then(|s| s.mem.total_kb).map(|t| F::kb(Some(t), 1)));
         r.add(Computed, tr!("Fra vegguttaket"), self.app.watt.borrow().last.as_ref().map(|b| F::watt(Some(b.wall_w), 0)));
         r.add(Own, tr!("Strømforsyning"), join([Some(s.psu_name.clone()), Some(F::watt(Some(f64::from(s.psu_w)), 0))]));
         r.done()
@@ -2587,7 +2841,7 @@ impl Pc {
                 } else {
                     let nr = self.units(t.comp);
                     let which = (nr > 1).then(|| trf!("{nr} av {antall}", nr = usize::from(t.unit) + 1, antall = nr));
-                    join([Some(t.comp.group().title().to_string()), self.disk_of(t).map(|d| d.name), which])
+                    join([Some(t.comp.group().title().to_string()), self.disk_of(t).map(|d| d.name.clone()), which])
                 };
                 set_text(&ui.d_group, &group.unwrap_or_default());
                 set_text(&ui.d_desc, t.desc());
@@ -2610,11 +2864,15 @@ impl Pc {
     }
 
     fn render_hint(&self) {
-        let t = match self.selected.get() {
+        let sel = self.selected.get();
+        let fan = sel.filter(|t| t.sub.is_none() || matches!(t.sub, Some(Sub::GpuFans | Sub::PsuFan | Sub::AirFan | Sub::RadPush | Sub::RadPull)));
+        let fan = fan.filter(|_| self.motion() == Level::Full && (self.three().is_some() || self.opened().is_some())).and_then(|t| fan_hint(t.comp, &self.fans.get(), &self.cfg.borrow()));
+        let t = match sel {
+            Some(t) if t.sub.is_some() && fan.is_some() => fan,
             _ if self.opened().is_some() => Some(tr!("Innmaten er en skjematisk modell. Antall, plassering og utforming varierer fra modell til modell.")),
             Some(t) if !self.in_model(t) => Some(tr!("Modellen har ikke plass til flere disker av denne typen, så denne står bare i listen. Den kan likevel åpnes.")),
             Some(t) if self.covered(t.comp) => Some(tr!("Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram.")),
-            _ => None,
+            _ => fan,
         };
         self.ui.d_hint.set_visible(t.is_some());
         set_text(&self.ui.d_hint, t.unwrap_or_default());
@@ -2625,9 +2883,11 @@ impl Pc {
             Some(c) => self.facts_of(c),
             None => self.overview(),
         };
-        let shape: Vec<(Src, Vec<String>)> = facts.iter().map(|(s, r)| (*s, r.iter().map(|x| x.0.clone()).collect())).collect();
         let mut st = self.facts.borrow_mut();
-        if st.0 != shape {
+        // De samme radene som sist: bare tallene som er endret, skrives.
+        let same = st.0.len() == facts.len() && st.0.iter().zip(&facts).all(|(a, b)| a.0 == b.0 && a.1.iter().eq(b.1.iter().map(|x| &x.0)));
+        if !same {
+            let shape = facts.iter().map(|(s, r)| (*s, r.iter().map(|x| x.0.clone()).collect())).collect();
             let list = &self.ui.d_facts;
             clear(list);
             let mut vals = Vec::new();
@@ -2772,6 +3032,14 @@ mod tests {
         assert_eq!(f.iter().map(|x| x.0).collect::<Vec<_>>(), [Src::Computed, Src::Setup], "en strek er ikke et tall");
         assert_eq!(join([Some("a".into()), None, Some(F::DASH.into()), Some("b".into())]).as_deref(), Some("a · b"));
         assert_eq!(join([None, Some(String::new())]), None);
+    }
+
+    #[test]
+    fn disktemperaturene_staar_som_ett_tall_eller_et_spenn() {
+        assert_eq!(span([].into_iter()), None);
+        assert_eq!(span([38.0].into_iter()), Some(F::temp(Some(38.0), 0)));
+        assert_eq!(span([38.0, 38.0].into_iter()), Some(F::temp(Some(38.0), 0)));
+        assert_eq!(span([44.0, 31.0, 38.0].into_iter()), Some(format!("31–{}", F::temp(Some(44.0), 0))));
     }
 
     #[test]

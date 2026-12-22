@@ -166,27 +166,78 @@ pub(super) fn surface(w: i32, h: i32) -> Option<(ImageSurface, Context)> {
     Some((s, cr))
 }
 
-/// Fra cairos ARGB32 (forhåndsmultiplisert, BGRA i minnet) til RGBA, vendt.
-pub(super) fn finish(tex: Tex, mut s: ImageSurface, cr: Context) -> Option<Image> {
-    drop(cr);
-    s.flush();
-    let (w, h) = (s.width(), s.height());
-    let stride = s.stride() as usize;
+/// En rad fra cairos ARGB32 (forhåndsmultiplisert, BGRA i minnet) til RGBA.
+fn to_rgba(src: &[u8], dst: &mut [u8]) {
+    let (src, dst) = (src.as_chunks::<4>().0, dst.as_chunks_mut::<4>().0);
+    // Nesten alt er dekkende; da byttes bare rekkefølgen.
+    if src.iter().fold(255, |a, p| a & p[3]) == 255 {
+        for (d, p) in dst.iter_mut().zip(src) {
+            *d = [p[2], p[1], p[0], 255];
+        }
+        return;
+    }
+    for (d, p) in dst.iter_mut().zip(src) {
+        let a = u32::from(p[3]);
+        if a == 0 {
+            continue;
+        }
+        let un = |v: u8| if a == 255 { v } else { ((u32::from(v) * 255 + a / 2) / a).min(255) as u8 };
+        *d = [un(p[2]), un(p[1]), un(p[0]), p[3]];
+    }
+}
+
+/// Tegner et bilde i `n` vannrette bånd, hvert i sin tråd. Båndene er hele
+/// piksler høye og tegnes med de samme kallene, så skjøtene ikke finnes.
+/// `flip`: RGBA med nederste rad først (GL), ellers cairos eget format.
+pub(super) fn raster(w: i32, h: i32, n: i32, flip: bool, draw: &(dyn Fn(&Context) + Sync)) -> Option<Vec<u8>> {
     let row = w as usize * 4;
     let mut out = vec![0u8; row * h as usize];
-    let data = s.data().ok()?;
-    for (y, dst) in out.chunks_exact_mut(row).rev().enumerate() {
-        for (d, p) in dst.chunks_exact_mut(4).zip(data[y * stride..y * stride + row].chunks_exact(4)) {
-            let a = u32::from(p[3]);
-            if a == 0 {
-                continue;
-            }
-            let un = |v: u8| if a == 255 { v } else { ((u32::from(v) * 255 + a / 2) / a).min(255) as u8 };
-            d.copy_from_slice(&[un(p[2]), un(p[1]), un(p[0]), p[3]]);
+    let band = (h + n - 1) / n;
+    let one = |i: usize, dst: &mut [u8]| -> Option<()> {
+        let rows = (dst.len() / row) as i32;
+        let top = if flip { h - i as i32 * band - rows } else { i as i32 * band };
+        let (mut s, cr) = surface(w, rows)?;
+        cr.translate(0.0, -f64::from(top));
+        draw(&cr);
+        drop(cr);
+        s.flush();
+        let stride = s.stride() as usize;
+        let data = s.data().ok()?;
+        let lines = data.chunks(stride).map(|l| &l[..row]);
+        if flip {
+            dst.chunks_exact_mut(row).rev().zip(lines).for_each(|(d, l)| to_rgba(l, d));
+        } else {
+            dst.chunks_exact_mut(row).zip(lines).for_each(|(d, l)| d.copy_from_slice(l));
         }
-    }
+        Some(())
+    };
+    let ok = if n <= 1 {
+        one(0, &mut out).is_some()
+    } else {
+        std::thread::scope(|s| {
+            let one = &one;
+            let jobs: Vec<_> = out.chunks_mut(row * band as usize).enumerate().map(|(i, d)| s.spawn(move || one(i, d).is_some())).collect();
+            jobs.into_iter().fold(true, |a, j| a & j.join().unwrap_or(false))
+        })
+    };
+    ok.then_some(out)
+}
+
+/// En tekstur på `w` × `h` piksler, tegnet av `draw`.
+pub(super) fn image(tex: Tex, w: i32, h: i32, n: i32, draw: &(dyn Fn(&Context) + Sync)) -> Option<Image> {
+    Some(Image { tex, w, h, rgba: raster(w, h, n, true, draw)? })
+}
+
+#[cfg(test)]
+pub(super) fn finish_for_bench(mut s: ImageSurface) -> (i32, i32, Vec<u8>) {
+    s.flush();
+    let (w, h, stride) = (s.width(), s.height(), s.stride() as usize);
+    let row = w as usize * 4;
+    let mut out = vec![0u8; row * h as usize];
+    let data = s.data().unwrap();
+    out.chunks_exact_mut(row).zip(data.chunks(stride)).for_each(|(d, l)| to_rgba(&l[..row], d));
     drop(data);
-    Some(Image { tex, w, h, rgba: out })
+    (w, h, out)
 }
 
 /// Fast tallrekke (xorshift), så kretskortet ser likt ut hver gang.
@@ -614,27 +665,30 @@ fn silk(cr: &Context, b: &Board, m: &Mask, labels: &Labels) {
     }
 }
 
+fn board_size(b: &Board, px: f64) -> (i32, i32) {
+    ((b.w * px).round().max(1.0) as i32, (b.h * px).round().max(1.0) as i32)
+}
+
 /// Hovedkortet som cairo-flate (`px` piksler per millimeter), til 2D.
 pub fn board_surface(b: &Board, green: bool, labels: &Labels, px: f64) -> Option<ImageSurface> {
-    let (s, cr) = surface((b.w * px).round().max(1.0) as i32, (b.h * px).round().max(1.0) as i32)?;
-    cr.scale(px, px);
-    draw_board(&cr, b, green, labels);
-    drop(cr);
-    s.flush();
-    Some(s)
+    let (w, h) = board_size(b, px);
+    let data = raster(w, h, 6, false, &|cr| {
+        cr.scale(px, px);
+        draw_board(cr, b, green, labels);
+    })?;
+    ImageSurface::create_for_data(data, Format::ARgb32, w, h, w * 4).ok()
 }
 
 // ---------------------------------------------------------------- etikettene
 
-fn atlas(cfg: &Config, l: &Labels) -> Option<Image> {
-    let (s, cr) = surface(ATLAS as i32, ATLAS as i32)?;
+fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
     let at = |name: &str, f: &dyn Fn(&Context, f64, f64)| {
         let [x, y, w, h] = region(name);
         let _ = cr.save();
         cr.rectangle(x, y, w, h);
         cr.clip();
         cr.translate(x, y);
-        f(&cr, w, h);
+        f(cr, w, h);
         let _ = cr.restore();
     };
     let bg = |cr: &Context, w: f64, h: f64, c: u32| {
@@ -832,33 +886,39 @@ fn atlas(cfg: &Config, l: &Labels) -> Option<Image> {
         text(cr, "BIOS", w / 2.0, h / 2.0, 52.0, SANS, true, 0.5);
     });
     let _ = cfg;
-    finish(Tex::Atlas, s, cr)
 }
 
 /// Skjermen på pumpen: siste målte prosessortemperatur, eller en ring uten
 /// tall når ingen måling finnes.
 pub fn lcd(value: Option<&str>, accent: [f32; 3]) -> Option<Image> {
-    let (s, cr) = surface(256, 256)?;
-    hex(&cr, 0x08090a);
-    fill_rect(&cr, 0.0, 0.0, 256.0, 256.0);
-    cr.set_source_rgba(f64::from(accent[0]), f64::from(accent[1]), f64::from(accent[2]), 0.9);
-    ring(&cr, 128.0, 128.0, 108.0, 5.0);
-    if let Some(v) = value {
-        hex(&cr, 0xf4f5f6);
-        let size = fit_text(&cr, v, 168.0, 74.0, true);
-        text(&cr, v, 128.0, 122.0, size, SANS, true, 0.5);
-        hex(&cr, 0xa8adb3);
-        text(&cr, "CPU", 128.0, 178.0, 30.0, SANS, true, 0.5);
-    }
-    finish(Tex::Lcd, s, cr)
+    image(Tex::Lcd, 256, 256, 1, &|cr| {
+        hex(cr, 0x08090a);
+        fill_rect(cr, 0.0, 0.0, 256.0, 256.0);
+        cr.set_source_rgba(f64::from(accent[0]), f64::from(accent[1]), f64::from(accent[2]), 0.9);
+        ring(cr, 128.0, 128.0, 108.0, 5.0);
+        if let Some(v) = value {
+            hex(cr, 0xf4f5f6);
+            let size = fit_text(cr, v, 168.0, 74.0, true);
+            text(cr, v, 128.0, 122.0, size, SANS, true, 0.5);
+            hex(cr, 0xa8adb3);
+            text(cr, "CPU", 128.0, 178.0, 30.0, SANS, true, 0.5);
+        }
+    })
 }
 
+/// Alle teksturene til et oppsett, tegnet samtidig.
 pub fn all(cfg: &Config, b: &Board, l: &Labels) -> Vec<Image> {
-    let board = board_surface(b, cfg.green, l, BOARD_PX).and_then(|s| {
-        let cr = Context::new(&s).ok()?;
-        finish(Tex::Board, s, cr)
-    });
-    board.into_iter().chain(atlas(cfg, l)).chain(super::tags::atlas(l)).collect()
+    let a = ATLAS as i32;
+    std::thread::scope(|s| {
+        let marks = s.spawn(|| image(Tex::Atlas, a, a, 3, &|cr| atlas(cr, cfg, l)));
+        let tags = s.spawn(|| image(Tex::Tags, a, a, 3, &|cr| super::tags::atlas(cr, l)));
+        let (w, h) = board_size(b, BOARD_PX);
+        let board = image(Tex::Board, w, h, 6, &|cr| {
+            cr.scale(BOARD_PX, BOARD_PX);
+            draw_board(cr, b, cfg.green, l);
+        });
+        [board, marks.join().ok().flatten(), tags.join().ok().flatten()].into_iter().flatten().collect()
+    })
 }
 
 #[cfg(test)]
@@ -874,6 +934,32 @@ mod tests {
             for b in &names[i + 1..] {
                 let [p, q, r, s] = region(b);
                 assert!(x + w <= p || p + r <= x || y + h <= q || q + s <= y, "{a} og {b}");
+            }
+        }
+    }
+
+    #[test]
+    fn baandene_gir_det_samme_bildet_uten_skjoeter() {
+        let b = super::super::layout::board(super::super::layout::Form::Itx);
+        let draw = |cr: &Context| {
+            cr.scale(2.0, 2.0);
+            draw_board(cr, &b, false, &Labels { board: "Z690-I".into(), ..Labels::default() });
+        };
+        for flip in [false, true] {
+            let whole = raster(340, 341, 1, flip, &draw).unwrap();
+            assert!(whole.iter().any(|v| *v > 90));
+            for n in [2, 6] {
+                // Cairo runder av en kant eller to annerledes når utsnittet er
+                // flyttet; det gir noen få piksler i skriften, aldri en skjøt.
+                let got = raster(340, 341, n, flip, &draw).unwrap();
+                let off = got.as_chunks::<4>().0.iter().zip(whole.as_chunks::<4>().0).filter(|(a, b)| a != b).count();
+                assert!(off * 2000 < 340 * 341, "{n} bånd, snudd: {flip}: {off} piksler er ulike");
+                let row = |y: usize| y * 340 * 4..(y + 1) * 340 * 4;
+                let step = 341usize.div_ceil(n as usize);
+                for y in (step..341).step_by(step).flat_map(|y| [y - 1, y]) {
+                    let off = got[row(y)].iter().zip(&whole[row(y)]).filter(|(a, b)| a != b).count();
+                    assert!(off < 12, "skjøt ved {y}: {off}");
+                }
             }
         }
     }

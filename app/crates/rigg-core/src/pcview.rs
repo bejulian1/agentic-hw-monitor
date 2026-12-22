@@ -64,6 +64,10 @@ pub struct PcView {
     pub pcb: String,
     /// «auto» viser 3D når det kan tegnes.
     pub view: String,
+    /// Fargelegg delene etter målt temperatur.
+    pub thermal: bool,
+    /// Vis luftstrømmen gjennom kabinettet.
+    pub airflow: bool,
 }
 
 impl Default for PcView {
@@ -86,6 +90,8 @@ impl Default for PcView {
             light: "white".into(),
             pcb: "black".into(),
             view: "auto".into(),
+            thermal: false,
+            airflow: false,
         }
     }
 }
@@ -144,6 +150,8 @@ impl PcView {
             light: self.light.clone(),
             pcb: self.pcb.clone(),
             view: self.view.clone(),
+            thermal: self.thermal,
+            airflow: self.airflow,
             ..PcView::default()
         };
         match id {
@@ -221,6 +229,8 @@ impl PcView {
                 "light" => s.light = pick(&LIGHTS)?,
                 "pcb" => s.pcb = pick(&PCBS)?,
                 "view" => s.view = pick(&VIEWS)?,
+                "thermal" => s.thermal = v.as_bool().ok_or_else(bad)?,
+                "airflow" => s.airflow = v.as_bool().ok_or_else(bad)?,
                 _ => {}
             }
         }
@@ -256,6 +266,18 @@ mod tests {
             assert!(d.merge(&bad).is_err(), "{bad}");
         }
         assert_eq!(d.merge(&json!({"psuName": ""})).unwrap().psu_name, "", "tomt navn er lov");
+    }
+
+    #[test]
+    fn varme_og_luftstroem_er_et_visningsvalg() {
+        let d = PcView::default();
+        assert!(!d.thermal && !d.airflow, "vanlig visning er standard");
+        let s = d.merge(&json!({"thermal": true, "airflow": true})).unwrap();
+        assert!(s.thermal && s.airflow);
+        assert_eq!(s.matching_preset(), Some("atx-aio"), "visningen endrer ikke profilen");
+        assert!(s.preset("air", &Found::default()).thermal, "en ny profil beholder visningen");
+        assert!(d.merge(&json!({"thermal": "ja"})).is_err());
+        assert_eq!(d.merge(&s.to_value()).unwrap(), s, "rundtur");
     }
 
     #[test]

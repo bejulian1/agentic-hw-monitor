@@ -1,6 +1,7 @@
 //! Oppsett, autovalg, geometri, plukking og eksplodering, uten GL.
 
 use super::flat::{self, Kind};
+use super::renderer::Redraw;
 use super::*;
 use serde_json::json;
 
@@ -444,4 +445,252 @@ fn glideren_gjelder_det_som_er_aapnet() {
     v.leave();
     v.set_explode(0.2, true);
     assert_eq!(v.explode, 0.2);
+}
+
+// ---------------------------------------------------------------- ytelsen
+
+/// Oppsettet med flest biter: alle plassene til disker er i bruk.
+fn fullest() -> Config {
+    Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: Some([4, 6, 6]) })
+}
+
+fn ready(s: &Scene) -> View {
+    let mut v = View::new();
+    v.motion = Level::Off;
+    v.heat = Heat { cpu: Some(54.0), gpu: Some(61.0), disks: [vec![Some(41.0)], vec![None], vec![Some(33.0)]] };
+    v.fit(whole(s));
+    v.cam = v.goal;
+    v
+}
+
+#[test]
+fn alle_oppsett_faar_plass_i_tabellen() {
+    for cfg in setups() {
+        let m = model::build(&cfg);
+        assert!(m.pieces.len() <= batch::INNER, "{} biter i {cfg:?}", m.pieces.len());
+        let (comps, _) = ropes_of(&Scene::new(&cfg, &m), 0.5);
+        for step in guide::plan(&cfg) {
+            let cues = 2 * guide::groups(step.id, &cfg).len();
+            assert!(comps.len() + cues <= batch::SLOTS - batch::ROPES, "{:?}", step.id);
+        }
+        for t in cfg.targets().into_iter().filter(|t| t.inside() == Some(*t)) {
+            let n = inner_of(&cfg, t).pieces.len();
+            assert!(n <= batch::ROPES - batch::INNER, "{t:?} har {n} biter");
+        }
+    }
+}
+
+#[test]
+fn hele_pcen_tegnes_med_faa_kall() {
+    let m = model::build(&fullest());
+    let b = batch_of(&m, 0);
+    let solid = |i: usize| m.pieces[i].pass == Pass::Solid;
+    let calls = batch::runs(&b.spans, solid).len() + b.shared.len();
+    assert!(calls <= 12, "{calls} kall for {} biter", m.pieces.len());
+    // Ingen bit er borte, og ingen tegnes to ganger.
+    let mut all: Vec<usize> = b.spans.iter().map(|s| s.slot).chain(b.shared.iter().flat_map(|s| s.slots.iter().map(|i| *i as usize))).collect();
+    all.sort_unstable();
+    assert_eq!(all, (0..m.pieces.len()).collect::<Vec<_>>());
+}
+
+#[test]
+fn modellen_blir_den_samme_i_flere_traader() {
+    let cfg = fullest();
+    let shared = model::build(&cfg);
+    let mut one = model::Model::new(cfg.form);
+    model::recipe(&mut one, &cfg);
+    assert_eq!(shared.pieces.len(), one.pieces.len());
+    assert_eq!(shared.meshes.len(), one.meshes.len());
+    for (i, (a, b)) in shared.meshes.iter().zip(&one.meshes).enumerate() {
+        assert!(!a.idx.is_empty() && a.idx == b.idx && a.pos == b.pos && a.nrm == b.nrm && a.uv == b.uv, "nett {i}");
+    }
+}
+
+#[test]
+fn bare_det_som_er_endret_tegnes_paa_nytt() {
+    let cfg = Config::default();
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    let mut v = ready(&s);
+    let frame = |v: &View| v.frame(whole(&s), &[], 900, 640, 1.0).0;
+    let a = frame(&v);
+    assert_eq!(a.since(&frame(&v), 900, 640), Redraw::Nothing);
+    v.wheels.angle.iter_mut().for_each(|a| *a += 0.3);
+    let Redraw::Part([x, y, w, h]) = frame(&v).since(&a, 900, 640) else { panic!("viftene skal bare tegne rundt seg selv") };
+    assert!(x >= 0 && y >= 0 && x + w <= 900 && y + h <= 640 && w * h < 900 * 640, "{x} {y} {w} {h}");
+    let b = frame(&v);
+    v.hover = Some(Comp::Gpu.into());
+    assert_eq!(frame(&v).since(&b, 900, 640), Redraw::All);
+    v.hover = None;
+    v.cam.yaw += 1.0;
+    assert_eq!(frame(&v).since(&b, 900, 640), Redraw::All);
+}
+
+#[test]
+fn skyggen_tegnes_bare_naar_den_er_endret() {
+    let cfg = Config::default();
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    let mut v = ready(&s);
+    let cast = |v: &View| renderer::Cast::of(&v.frame(whole(&s), &[], 900, 640, 1.0).0, 1);
+    let first = cast(&v);
+    v.wheels.angle.iter_mut().for_each(|a| *a += 1.0);
+    v.cam.zoom *= 1.7;
+    v.cam.pitch += 12.0;
+    v.hover = Some(Comp::Gpu.into());
+    v.selected = Some(Comp::Psu.into());
+    v.heat_in = 1.0;
+    assert!(cast(&v) == first, "zoom, vipp, vifter, utheving og varme endrer ikke skyggen");
+    v.explode = 0.5;
+    assert!(cast(&v) != first, "delene har flyttet seg");
+}
+
+/// Hvor mange av `n` steg som tegner, og om løkka fortsatt går til slutt.
+fn drawn(v: &mut View, s: &Scene, now: &mut f64, n: usize) -> (usize, bool) {
+    let mut out = (0, false);
+    for _ in 0..n {
+        *now += 0.04;
+        let (busy, draw) = v.advance(*now, whole(s));
+        if draw {
+            v.dirty = false;
+            out.0 += 1;
+        }
+        out.1 = busy;
+    }
+    out
+}
+
+#[test]
+fn i_ro_tegnes_ingenting_og_pilene_staar_stille_uten_animasjon() {
+    let cfg = Config::default();
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    let mut v = ready(&s);
+    let mut now = 10.0;
+    v.set_layers(true, true);
+    drawn(&mut v, &s, &mut now, 20);
+    assert_eq!((v.heat_in, v.flow_in), (1.0, 1.0), "uten animasjon er visningen framme med en gang");
+    let phase = v.phase;
+    assert_eq!(drawn(&mut v, &s, &mut now, 100), (0, false), "ingenting er endret");
+    assert_eq!(v.phase, phase, "pilene står");
+    // Med animasjon går pilene, og viftene med dem.
+    v.motion = Level::Full;
+    let (n, busy) = drawn(&mut v, &s, &mut now, 25);
+    assert!(n > 10 && busy && v.phase != phase, "{n} {}", v.phase);
+}
+
+#[test]
+fn bare_maalte_deler_faar_farge_i_scenen() {
+    let cfg = Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: Some([1, 1, 2]) });
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    let mut v = ready(&s);
+    v.heat_in = 1.0;
+    let (f, targets) = v.frame(whole(&s), &[], 900, 640, 1.0);
+    let mut hot: Vec<Target> = f.draws.iter().filter(|d| d.heat[3] > 0.0 && d.pick > 0).map(|d| targets[d.pick as usize - 1]).collect();
+    hot.sort_by_key(|t| (t.comp.index(), t.unit));
+    hot.dedup();
+    let mut want = vec![Target::from(Comp::Cpu), Comp::Gpu.into(), Target::new(Comp::Nvme, 0), Target::new(Comp::Hdd, 0)];
+    want.sort_by_key(|t| (t.comp.index(), t.unit));
+    assert_eq!(hot, want, "SSD-en og den andre harddisken har ingen måling");
+}
+
+#[test]
+fn viftene_i_modellen_folger_hver_sin_maaling() {
+    let cfg = Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: Some([1, 1, 1]) });
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    // Hver vifte på skjermkortet er sin egen, og alle andre har en plass.
+    let gpu: Vec<_> = s.pieces.iter().filter(|p| p.target.comp == Comp::Gpu).filter_map(|p| p.wheel).collect();
+    assert_eq!(gpu, [0, 1, 2]);
+    for p in s.pieces.iter().filter(|p| p.wheel.is_some() && p.target.comp != Comp::Gpu) {
+        assert!(spin::slots_of(p.target.comp, cfg.mount).contains(&p.wheel.unwrap()), "{:?}", p.target);
+    }
+    let mut v = ready(&s);
+    v.motion = Level::Full;
+    let mut now = 10.0;
+    drawn(&mut v, &s, &mut now, 60);
+    assert_eq!(drawn(&mut v, &s, &mut now, 50), (0, false), "uten måling står alt, også med animasjon på");
+    // Én vifte går: bare den biten er flyttet, og løkka holdes i gang.
+    let frame = |v: &View| v.frame(whole(&s), &[], 900, 640, 1.0).0;
+    // Viftene på skjermkortet er på undersiden.
+    (v.goal.pitch, v.cam.pitch) = (-30.0, -30.0);
+    drawn(&mut v, &s, &mut now, 60);
+    let a = frame(&v);
+    let mut fans = Fans::default();
+    (fans[0], fans[1]) = (Fan::Rpm(1500.0), Fan::Rpm(0.0));
+    assert!(v.wheels.set(&fans));
+    let (n, busy) = drawn(&mut v, &s, &mut now, 10);
+    assert!(n > 5 && busy);
+    let b = frame(&v);
+    let moved: Vec<_> = a.draws.iter().zip(&b.draws).enumerate().filter(|(_, (a, b))| a.model != b.model).map(|(i, _)| i).collect();
+    assert_eq!(moved.len(), 1);
+    assert!(matches!(b.since(&a, 900, 640), Redraw::Part(_)));
+    // Skjult av «Bare hovedkort»: ingenting å tegne.
+    v.set_hide(Hide::Rest);
+    drawn(&mut v, &s, &mut now, 100);
+    assert_eq!(drawn(&mut v, &s, &mut now, 20), (0, false));
+}
+
+#[test]
+fn vifter_som_er_gjemt_bak_kassen_sin_tegnes_ikke_paa_nytt() {
+    let cfg = Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: None });
+    let m = model::build(&cfg);
+    let s = Scene::new(&cfg, &m);
+    for e in [0.0, 1.0] {
+        let mut v = ready(&s);
+        v.set_explode(e, true);
+        v.fit(whole(&s));
+        v.cam = v.goal;
+        v.motion = Level::Full;
+        let shown = |v: &mut View, pitch: f32| {
+            (v.goal.pitch, v.cam.pitch) = (pitch, pitch);
+            v.wheels_shown(whole(&s))
+        };
+        let over = shown(&mut v, 60.0);
+        let under = shown(&mut v, -45.0);
+        assert_eq!((over[0], over[1], over[2], over[spin::PSU]), (false, false, false, true));
+        assert_eq!((under[0], under[1], under[2], under[spin::PSU]), (true, true, true, false));
+        // Resten henger fritt og er med fra alle kanter.
+        assert!(over[spin::RADIATOR] && under[spin::RADIATOR] && over[spin::REAR] && under[spin::REAR]);
+        // Sett ovenfra går viftene på skjermkortet uten at noe tegnes.
+        shown(&mut v, 60.0);
+        let mut fans = Fans::default();
+        fans[0] = Fan::Rpm(1500.0);
+        v.wheels.set(&fans);
+        let mut now = 10.0;
+        drawn(&mut v, &s, &mut now, 100);
+        assert_eq!(drawn(&mut v, &s, &mut now, 20), (0, false));
+    }
+}
+
+#[test]
+fn grovt_utsnitt_i_bevegelse_gir_samme_bilde_naar_det_staar() {
+    let cfg = Config::default();
+    let paint = |s: &mut flat::State| {
+        let surf = gtk::cairo::ImageSurface::create(gtk::cairo::Format::ARgb32, 700, 500).unwrap();
+        let cr = gtk::cairo::Context::new(&surf).unwrap();
+        flat::paint(s, &cr, 700.0, 500.0, Some(1.0));
+        drop(cr);
+        textures::finish_for_bench(surf).2
+    };
+    let mut s = flat::bench_state(&cfg, &Labels::default(), 0.0, None, None);
+    let still = paint(&mut s);
+    flat::set_rough(&mut s, true);
+    let moving = paint(&mut s);
+    flat::set_rough(&mut s, false);
+    assert!(paint(&mut s) == still, "det ferdige bildet er det samme som før");
+    // Det grove er samme tegning, bare litt mykere i kretskortet.
+    let far: u64 = still.iter().zip(&moving).map(|(a, b)| u64::from(a.abs_diff(*b))).sum();
+    assert!(moving != still && far / (still.len() as u64) < 3, "{far}");
+}
+
+#[test]
+fn viftene_i_det_som_er_aapnet_i_2d_ses_fra_oven() {
+    let cfg = Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: Some([1, 1, 1]) });
+    let l = Labels::default();
+    let slots = |t: Comp, e: f64| inside::paint::rotors(&inside::plan(t.into(), &cfg, &l), e).iter().map(|r| r.1).collect::<Vec<_>>();
+    assert_eq!(slots(Comp::Gpu, 1.0), [0, 1, 2]);
+    assert_eq!(slots(Comp::Psu, 1.0), [spin::PSU]);
+    assert!(slots(Comp::Hdd, 1.0).is_empty());
 }

@@ -241,7 +241,7 @@ impl Comp {
             Comp::Push => tr!("Står på innsugsiden og presser luften gjennom lamellene i radiatoren."),
             Comp::Pull => tr!("Står på utblåssiden og trekker luften ut. Med vifter på begge sider holdes luftstrømmen oppe ved lavere turtall."),
             Comp::AirCooler => tr!("Varmerørene flytter varmen fra foten og opp i lamellene, og viften blåser den mot bakviften."),
-            Comp::Fans => tr!("Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."),
+            Comp::Fans => tr!("Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."),
             Comp::Socket => tr!("Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."),
             Comp::Vrm => tr!("Aluminium over transistorene som lager prosessorspenningen. De blir varmest når prosessoren er fullt belastet."),
             Comp::Power => tr!("Hver strømfase har en spole og transistorer. Kondensatorene jevner ut spenningen til prosessoren, som er på rundt én volt."),

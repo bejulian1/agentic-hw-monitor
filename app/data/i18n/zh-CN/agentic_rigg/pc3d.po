@@ -8,70 +8,70 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pc3d/mod.rs:57
+#: crates/rigg/src/pc3d/mod.rs:67
 msgid "Skrått"
 msgstr "斜角"
 
-#: crates/rigg/src/pc3d/mod.rs:58
+#: crates/rigg/src/pc3d/mod.rs:68
 msgid "Side"
 msgstr "侧面"
 
-#: crates/rigg/src/pc3d/mod.rs:59
+#: crates/rigg/src/pc3d/mod.rs:69
 msgid "Forfra"
 msgstr "正面"
 
-#: crates/rigg/src/pc3d/mod.rs:60
+#: crates/rigg/src/pc3d/mod.rs:70
 msgid "Ovenfra"
 msgstr "顶部"
 
-#: crates/rigg/src/pc3d/mod.rs:61
+#: crates/rigg/src/pc3d/mod.rs:71
 msgid "Bakfra"
 msgstr "背面"
 
-#: crates/rigg/src/pc3d/mod.rs:68
+#: crates/rigg/src/pc3d/mod.rs:78
 msgid "Samlet"
 msgstr "组装"
 
-#: crates/rigg/src/pc3d/mod.rs:69
+#: crates/rigg/src/pc3d/mod.rs:79
 msgid "Åpent"
 msgstr "打开"
 
-#: crates/rigg/src/pc3d/mod.rs:70
+#: crates/rigg/src/pc3d/mod.rs:80
 msgid "Eksplodert"
 msgstr "分解"
 
-#: crates/rigg/src/pc3d/mod.rs:71
+#: crates/rigg/src/pc3d/mod.rs:81
 msgid "Bare hovedkort"
 msgstr "仅主板"
 
-#: crates/rigg/src/pc3d/mod.rs:1210
+#: crates/rigg/src/pc3d/mod.rs:1343
 msgid "PC-en i 3D"
 msgstr "电脑的 3D 视图"
 
-#: crates/rigg/src/pc3d/mod.rs:1211
+#: crates/rigg/src/pc3d/mod.rs:1344
 msgid "3D-visning"
 msgstr "3D 视图"
 
-#: crates/rigg/src/pc3d/mod.rs:1282
+#: crates/rigg/src/pc3d/mod.rs:1420
 msgid "Modellen kunne ikke bygges"
 msgstr "无法构建模型"
 
-#: crates/rigg/src/pc3d/mod.rs:1377
+#: crates/rigg/src/pc3d/mod.rs:1511
 msgid "GL kunne ikke startes: {feil}"
 msgstr "无法启动 GL：{feil}"
 
-#: crates/rigg/src/pc3d/mod.rs:1472
+#: crates/rigg/src/pc3d/mod.rs:1619
 msgid "GL-feil i GLArea"
 msgstr "GLArea 中发生 GL 错误"
 
-#: crates/rigg/src/pc3d/mod.rs:1486
+#: crates/rigg/src/pc3d/mod.rs:1633 crates/rigg/src/pc3d/mod.rs:1698
 msgid "3D-modellen kunne ikke startes: {feil}"
 msgstr "无法启动 3D 模型：{feil}"
 
-#: crates/rigg/src/pc3d/mod.rs:1726
+#: crates/rigg/src/pc3d/mod.rs:1950
 msgid "Fri vinkel"
 msgstr "自由视角"
 
-#: crates/rigg/src/pc3d/mod.rs:1729
+#: crates/rigg/src/pc3d/mod.rs:1953
 msgid "PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}."
 msgstr "电脑的 3D 视图。视角：{vinkel}。部件分离程度：{prosent}。"

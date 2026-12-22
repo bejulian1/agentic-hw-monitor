@@ -543,6 +543,7 @@ impl Pc {
         let was = self.quiet.replace(true);
         self.ui.guide.start.set_active(on);
         self.quiet.set(was);
+        self.sync_layers();
         ui.nav.set_visible(on);
         ui.panel.root.set_visible(on && !open);
         ui.list_panel.root.set_visible(on && !open);
