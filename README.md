@@ -1,89 +1,109 @@
+<div align="center">
+
+<img src="app/data/icons/hicolor/scalable/apps/io.github.AgenticRigg.svg" alt="" width="96" height="96">
+
 # Agentic HW Monitor
 
-Agentic HW Monitor is a native hardware monitor for Linux desktops, written in Rust and GTK 4. It shows sensors, load and temperature graphs, running tasks, network connections, CPU and GPU specifications and disk health in one window. On NVIDIA cards it can also adjust the power limit, clock offsets and fan curve, and on one supported Palit card it controls the RGB lighting. Monitoring needs no privileges; GPU and lighting control are opt-in and run through a small card-bound helper.
+**A native hardware monitor for the Linux desktop, written in Rust and GTK 4.**
 
-It is meant for people who use Linux on a desktop PC and want what tools like MSI Afterburner, HWiNFO, GPU-Z and the Windows Task Manager offer on Windows: gamers checking temperatures and clocks under load, people building or tuning a PC, and anyone who wants to know what their machine is doing without opening several terminal tools.
+[Download](https://github.com/bejulian1/agentic-hw-monitor/releases/latest) · [Features](#features) · [Install](#install) · [Requirements](#requirements) · [Safety](#gpu-control-and-safety) · [Changelog](CHANGELOG.md)
 
-[Latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Contributors](CONTRIBUTORS.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview.png" alt="Overview page with the sidebar, tiles for processor, graphics card, memory, video memory, drives and network, and one-minute graphs (simulated data)" width="880">
+</picture>
 
-<a href="docs/images/overview.png"><img src="docs/images/overview.png" alt="Overview page: sidebar with Power meter under Monitoring, tiles for processor, GPU, memory, VRAM, drives and network, a drive warning, and one-minute graphs for usage, temperatures, GPU power, memory, disk I/O and network (simulated data)" width="880"></a>
+</div>
 
-> **Renamed:** Up to and including 1.6.0 the app was called *Agentic Rigg*. The display name is now **Agentic HW Monitor**, and the GitHub repository is [`bejulian1/agentic-hw-monitor`](https://github.com/bejulian1/agentic-hw-monitor) (old `agentic-rigg` links redirect). The `agentic-rigg*` binaries, the app ID `io.github.AgenticRigg`, the release archive names and all local and system paths are unchanged, so existing users keep their settings, history, logs and authorized helpers.
+Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and network in one window. It is made for people who game on, build or tune a desktop PC and want what MSI Afterburner, HWiNFO, GPU-Z and the Windows Task Manager offer on Windows.
 
-## Contents
+- **Native and light.** A plain GTK 4 window and a small background service. No Electron or web view, and nothing starts at login unless you ask for it.
+- **Honest numbers.** Missing readings are shown as missing. Estimates are labeled and kept apart from measured values.
+- **Safe by default.** Monitoring needs no root. GPU tuning is optional, tied to one card, and rolls back unless you confirm it.
+- **Private.** No telemetry, no account. Your data stays on your machine.
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Requirements](#requirements)
-- [Install](#install)
-- [Upgrade](#upgrade)
-- [GPU control and RGB lighting](#gpu-control-and-rgb-lighting)
-- [Safety model for GPU control](#safety-model-for-gpu-control)
-- [Architecture](#architecture)
-- [Privacy](#privacy)
-- [Status and roadmap](#status-and-roadmap)
-- [Contributing, security and license](#contributing-security-and-license)
+> [!NOTE]
+> All screenshots show the real app in isolated test sessions with **simulated hardware, processes and history**. They are not measurements from a real PC.
 
 ## Features
 
-| Page | What it shows |
+### See the whole PC
+
+**PC view** draws a complete desktop PC in 3D or 2D. Pull the parts apart with a slider, click one to see its readings, and set up the case, cooling and power supply to resemble your own. Your internal drives appear with their own name, temperature and health.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png">
+  <img src="docs/images/pc-view.png" alt="PC view with the case, radiator, fans, power supply and drives pulled apart in 3D, the graphics card selected, and its measured values in the details panel (simulated data)" width="880">
+</picture>
+
+### Look inside the parts
+
+Open the graphics card, motherboard, processor, power supply, cooler or a drive to see what is in there and what each piece does. The details panel labels where each value comes from: measured, system info, calculated or your own setup.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpu-inside-dark.png">
+  <img src="docs/images/gpu-inside.png" alt="The graphics card opened in PC view: fans, shroud, heatsink, circuit board and backplate separated, with the GPU die selected (simulated data)" width="880">
+</picture>
+
+<sub>The models are illustrations, not replicas of your exact hardware. Layout and part counts differ from model to model, and the case fans spin for show.</sub>
+
+### Follow power, data and heat, then rewind
+
+**Schematic** shows how the parts connect, with separate layers for the power path, data buses and temperatures. Switch to **History** to replay up to 48 hours of recorded data, or jump straight to the hottest or busiest moment.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/schematic-dark.png">
+  <img src="docs/images/schematic.png" alt="Schematic page in History mode: power supply, processor, memory, graphics card, chipset, drives and network as connected blocks, with a 24-hour timeline and shortcuts to the peaks (simulated history)" width="880">
+</picture>
+
+<sub>Values marked ≈ are estimates. Power supplies are not read by the app, so wall draw and losses are calculated. Connector types and some links are typical values, and gaps in the history stay gaps.</sub>
+
+### Everything else
+
+| Page | What you get |
 |---|---|
-| Overview | CPU, GPU, RAM, VRAM, drive and network tiles, a status bar for warnings, and graphs from 1 minute to 48 hours |
-| Sensors | Live sensor table with min, max and average, sparklines and CSV logging |
-| Charts | Synchronized cursor, pause, CSV export, and temperature axes that always reach at least 100 °C |
-| Power meter | Measured GPU, CPU RAPL and `hwmon` power with a live session energy counter, 1 h / 24 h / 48 h history totals, a measured + estimated wall-draw chart, and editable component, PSU efficiency and electricity-cost estimates |
-| Tasks | Processes grouped by app or as a list or tree, with CPU, private memory, swap and GPU memory; a detail panel with command line, start time, CPU time, PSS/USS, disk I/O and systemd unit; a RAM breakdown; confirmed termination (`Ctrl+Shift+Esc`) |
-| Graphics card | NVML data: clocks, power, PCIe link, VBIOS, fans, limits and GPU processes, with reference data kept separate |
-| Processor | Per-thread clock and load, cache topology, instruction sets, vulnerabilities and launch dates for known models; follows CPU hotplug |
-| Drives | SMART/NVMe health via UDisks2, temperature, power-on time, wear, I/O and partitions |
-| Network | Active connection, current and total traffic, routing and DNS, Wi-Fi signal, frequency and security, one expandable row per interface with addresses, hardware, counters and a graph, and listening ports |
-| System | Motherboard, BIOS, memory, operating system and controllers |
-| Clocks & Power, Fans | Opt-in NVML control of power limit, core and memory clock offsets, temperature target and fans: Basic and Advanced views, fan curves with hysteresis, drafts and profiles |
-| RGB lighting | Card-bound lighting control for the Palit GeForce RTX 2080 Super JetStream: a card lighting switch, static colour with a built-in spectrum colour picker (hex, RGB and keyboard support), breathing, rainbow and colour cycle, and brightness. Off holds while the app runs, and a static colour or off can be kept after the app closes. A 2D or 3D card previews the choice live |
+| **Overview** | Clickable tiles, warnings, and graphs from 1 minute to 48 hours |
+| **Sensors** | Live table with min, max, average, sparklines and CSV logging |
+| **Charts** | Synchronized cursor, pause and CSV export |
+| **Tasks** | Processes by app, list or tree, with CPU, private memory, swap and GPU memory, details for each process, and confirmed termination |
+| **Power meter** | Measured GPU, CPU and `hwmon` power, energy totals, and labeled estimates of wall draw and electricity cost |
+| **Graphics card** | Clocks, power, PCIe link, VBIOS, fans, limits and GPU processes |
+| **Processor** | Clock and load per thread, cache layout, instruction sets and known vulnerabilities |
+| **Drives** | SMART and NVMe health, temperature, wear, I/O and partitions |
+| **Network** | Traffic, routing, DNS, Wi-Fi details and listening ports |
+| **System** | Motherboard, BIOS, memory, operating system and controllers |
+| **Clocks and power**, **Fans** | Optional NVIDIA tuning: power limit, clock offsets, temperature target and fan curves, with drafts and profiles |
+| **RGB lighting** | Color, effects and brightness for one supported Palit card, previewed on a 2D or 3D model |
 
-Readings come from `/proc`, sysfs/DMI, `powercap`/RAPL, hwmon, UDisks2, NetworkManager and NVIDIA NVML. What is available depends on your hardware and drivers. Hardware sensor pages never fabricate missing readings; on the Power meter page, component and wall-draw estimates are explicitly labeled and kept separate from measured values.
+Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and actions from anywhere. The interface comes in 11 languages (English, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Norwegian Bokmål, Swedish, Simplified Chinese and Japanese) and follows your system language and light or dark theme.
 
-**Languages:** the interface is available in 11 languages: Norwegian Bokmål, English, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Swedish, Simplified Chinese and Japanese. It follows the system language by default; change it under `Settings › General › Language`.
-
-## Screenshots
-
-All screenshots are real GTK 4 windows (English UI, 1.7.2) from private test sessions with **simulated data**: a simulated RTX 2080 alternating between game load and a menu, simulated drives and network interfaces (documentation addresses), an invented process list and a simulated RGB controller. Click an image for full size.
-
-<a href="docs/images/power-meter.png"><img src="docs/images/power-meter.png" alt="Power meter page: tiles for measured power, session energy, estimated wall draw and estimated energy since boot; a five-minute chart with measured GPU power as a filled solid line and the wall estimate as a dashed line; energy totals for the last hour, 24 hours and 48 hours; and the component table with measured and estimated rows (simulated GPU)" width="880"></a>
+<details>
+<summary><b>More screenshots</b>: quick search, tuning, tasks, power meter, fans and RGB</summary>
+<br>
 
 <table>
-  <tr><th>Fans</th><th>Clocks &amp; Power</th></tr>
+  <tr><th>Quick search</th><th>Clocks and power</th></tr>
   <tr>
-    <td><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page in the Advanced view (Basic/Advanced switch in the panel header) with a draft balanced fan curve, hysteresis band, control points and the current reading (simulated GPU)" width="430"></a></td>
-    <td><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and Power page with live readings, a draft that raises the power limit and both clock offsets, and five-minute charts for core clock, temperature and power (simulated GPU)" width="430"></a></td>
+    <td width="50%"><a href="docs/images/quick-search.png"><img src="docs/images/quick-search.png" alt="Quick search over the Overview page, listing temperature sensors with live values (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and power page with a draft that raises the power limit and both clock offsets (simulated GPU)"></a></td>
   </tr>
-  <tr><th>RGB lighting</th><th>Overview, dark theme</th></tr>
+  <tr><th>Tasks</th><th>Power meter</th></tr>
   <tr>
-    <td><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the 2D card preview, the card lighting switch, mode, colour picker button, hex field and presets, brightness, the Keep after the app closes option, and a pending static colour test with Roll back and Keep (simulated RGB data)" width="430"></a></td>
-    <td><a href="docs/images/overview-dark.png"><img src="docs/images/overview-dark.png" alt="Overview page in the dark theme with tiles and one-minute graphs (simulated data)" width="430"></a></td>
+    <td width="50%"><a href="docs/images/tasks.png"><img src="docs/images/tasks.png" alt="Tasks page with processes grouped by app, an expanded rustc group and details for one process (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/power-meter.png"><img src="docs/images/power-meter.png" alt="Power meter page with measured power, session energy, estimated wall draw and a five-minute chart (simulated data)"></a></td>
   </tr>
-  <tr><th>Tasks</th><th>Network</th></tr>
+  <tr><th>Fans</th><th>RGB lighting</th></tr>
   <tr>
-    <td><a href="docs/images/tasks.png"><img src="docs/images/tasks.png" alt="Tasks page with processes grouped by app, an expanded rustc group and the detail panel for one process (simulated data)" width="430"></a></td>
-    <td><a href="docs/images/network.png"><img src="docs/images/network.png" alt="Network page with the active Ethernet connection, routing and DNS, Wi-Fi details and an expanded interface row (simulated data)" width="430"></a></td>
+    <td width="50%"><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page with a draft fan curve, hysteresis band and control points (simulated GPU)"></a></td>
+    <td width="50%"><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the card preview, color controls and a pending test with Roll back and Keep (simulated RGB controller)"></a></td>
   </tr>
 </table>
 
-## Requirements
-
-- **Prebuilt release:** Ubuntu 26.04 (`amd64`) with GTK ≥ 4.22 and glibc ≥ 2.39. Other distributions and older Ubuntu releases are not verified.
-- **GPU:** NVIDIA GPUs through NVML (`libnvidia-ml.so.1`, part of the NVIDIA driver). **AMD and Intel GPU backends are not implemented.** Without an NVIDIA driver, the CPU, memory, drive, network and system pages still work.
-- **RGB lighting:** only the Palit GeForce RTX 2080 Super JetStream (Palit 100 controller). Other cards show an empty state; the app never scans or writes to unknown I2C devices.
-- **Desktop:** developed on Ubuntu with GNOME on Wayland. The optional tray icon needs GNOME's AppIndicator extension, which Ubuntu enables by default.
-- **Building from source:** Rust ≥ 1.92 (edition 2024), `cargo`, `pkgconf`, `libglib2.0-dev-bin`, `libgtk-4-dev` (`gtk4 >= 4.22`) and Python ≥ 3.11 (used at build time to embed the translation catalogs). The NVIDIA driver is not needed to build.
+</details>
 
 ## Install
 
-The normal install is per user and needs no `sudo`. It gives you all the monitoring pages. GPU control and RGB lighting are added later, from inside the app, if you want them (see [GPU control and RGB lighting](#gpu-control-and-rgb-lighting)).
-
-### From a GitHub release
-
-Download the `.tar.gz` archive and `SHA256SUMS` from the [latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest), then run:
+Download the `.tar.gz` archive and `SHA256SUMS` from the [latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest) into the same folder, then run:
 
 ```bash
 sha256sum --check SHA256SUMS
@@ -92,9 +112,15 @@ cd agentic-rigg-*/
 ./install.sh --bin-dir "$PWD/bin"
 ```
 
-Start the app from the application menu (*Agentic HW Monitor*) or with `~/.local/bin/agentic-rigg`.
+Open **Agentic HW Monitor** from the application menu, or run `~/.local/bin/agentic-rigg`.
 
-### From source
+The install is per user, needs no `sudo` and puts all program files under `~/.local`. The window starts its background service when needed. Background recording and autostart are off until you turn them on under **Settings › General**.
+
+<details>
+<summary><b>Build from source</b></summary>
+<br>
+
+You need Rust ≥ 1.92, `cargo`, `pkgconf`, `libglib2.0-dev-bin`, `libgtk-4-dev` (GTK ≥ 4.22) and Python ≥ 3.11. The NVIDIA driver is not needed to build.
 
 ```bash
 git clone https://github.com/bejulian1/agentic-hw-monitor.git
@@ -104,56 +130,86 @@ cd agentic-hw-monitor
 
 `install.sh` checks the build packages, compiles into `${CARGO_TARGET_DIR:-$HOME/.cache/rigg-build}` and installs for the current user.
 
-### What the user install does
+</details>
 
-- Everything goes under `~/.local`: the binaries, icons, the menu entry and the user service `agentic-riggd.service`.
-- **Nothing starts at login by default.** The window starts the background service when it needs it. Background recording and autostart can be turned on under `Settings › General`.
-- **No GPU or RGB access.** Monitoring needs no privileges.
+<details>
+<summary><b>Upgrade</b></summary>
+<br>
 
-### Uninstall
-
-Turn off the card permission in **Settings › GPU control** first, then run `./uninstall.sh` from the release folder or the source checkout. It keeps your settings (`~/.config/agentic-rigg/`) and history (`~/.local/state/agentic-rigg/`), and refuses to continue while a root helper is still active. To remove the system components as well, run `sudo /usr/local/libexec/agentic-rigg-system/system-install --uninstall` after turning off the card permission.
-
-## Upgrade
-
-1. Close the app (and quit it from the tray icon if background recording is on).
+1. Close the app, and quit it from the tray icon if background recording is on.
 2. Download and verify the new release as above, then run `./install.sh --bin-dir "$PWD/bin"` from the new folder. From source: `git pull` and `./install.sh`.
 3. Start the app again. Settings, history, logs and profiles are kept.
 
-**Upgrading from 1.7.1 or later (build 34+).** No administrator re-authorization is needed; your existing GPU and lighting helpers keep working.
+If the app says that the system components are out of date, open **Settings › GPU control** and choose **Update system components**. Helpers from 1.7.1 (build 34) and later keep working without a new administrator approval. When you upgrade from build 32 or 33, that same button authorizes the wider scope for the selected card and preserves saved lighting and the factory reference.
 
-**Upgrading from build 32 or 33.** For 1.7.1+ (build 34 or later), open **Settings › GPU control** and choose **Update system components** to authorize the expanded scope for the selected card. If only lighting was enabled, use **Allow GPU tuning** in the same place. Migration preserves the saved lighting, factory reference and any unresolved lighting journal. You can resolve it after the workers start.
+**Used it as *Agentic Rigg*?** That was the name up to and including 1.6.0. Binaries (`agentic-rigg*`), the app ID, archive names and all paths are unchanged, so your settings and history carry over.
 
-## GPU control and RGB lighting
+</details>
 
-**Allow GPU tuning** authorizes power, fans, clocks and temperature targets supported by the selected GPU. On a supported Palit RTX 2080 Super JetStream with a PALIT 100 controller, the same switch also authorizes card lighting. The permission binds your user account to the card's PCI address and GPU UUID. Disabling it stops both workers, including active effects and Hold.
+<details>
+<summary><b>Uninstall</b></summary>
+<br>
 
-Activation or update uses one administrator approval. The installer fetches the matching GitHub release into a root-owned directory and checks its identity and SHA-256 before running its installer. Release installations also pin the hashes of individual system files. Settings provides an offline option that takes the archive and its independently obtained SHA-256. [Installation and trust model](docs/produksjon/rgb-hjelper.md)
+Turn off the card permission in **Settings › GPU control** first, then run `./uninstall.sh` from the release folder or the source checkout. It keeps your settings (`~/.config/agentic-rigg/`) and history (`~/.local/state/agentic-rigg/`), and refuses to continue while a root helper is still active.
 
-At boot, a coordinator discovers the current device numbers. The NVML worker receives the NVIDIA control node and the bound GPU. The lighting worker receives only the validated NVIDIA I2C adapter. A delayed adapter can become available after GPU control starts.
+To remove the system components as well, run `sudo /usr/local/libexec/agentic-rigg-system/system-install --uninstall` after turning off the card permission.
 
-Open **RGB lighting** to confirm the first steady reading. After a crash or a change to the lighting during reboot, compare the observed light, saved setting and factory reference. Restore the saved setting, or visually confirm the steady light on the card and keep it. These actions use the worker socket. The old journal is archived when you keep the observed light, and your saved preference remains available.
+</details>
 
-## Safety model for GPU control
+## Requirements
 
-Changing clocks, power and fans can make a card unstable, so every write goes through the same rules:
+| | |
+|---|---|
+| **System** | The prebuilt release is for Ubuntu 26.04 (`amd64`) with GTK ≥ 4.22 and glibc ≥ 2.39. Other distributions and older Ubuntu releases are not verified. |
+| **Desktop** | Developed on GNOME with Wayland. The optional tray icon needs GNOME's AppIndicator extension, which Ubuntu enables by default. |
+| **Graphics card** | NVIDIA through NVML, which is part of the driver. **AMD and Intel GPUs are not supported yet.** CPU, memory, drive, network and system pages work without an NVIDIA card. |
+| **RGB lighting** | Only the Palit GeForce RTX 2080 Super JetStream (Palit 100 controller). The app never scans or writes to unknown I2C devices. |
+| **3D models** | OpenGL ES 3.0. The app uses the 2D view when 3D is unavailable or too slow. |
 
-- **Card-bound helper.** The helper is bound to one GPU by PCI address and NVML UUID and checks that identity before every write. It accepts a fixed set of operations, only from your own user (checked with `SO_PEERCRED`) over a private socket, and rejects requests with duplicate or unknown fields. Values outside the limits the card reports are rejected.
-- **Draft, Apply, Keep.** Changes are drafts until you press **Apply**. Unless you press **Keep** within 15 seconds, the helper rolls back on its own. Lost heartbeats, a closed app, a sleep gap or a stopped service also roll back. Deadlines follow a monotonic clock, so changing the system time does not affect them.
-- **Saved starting point.** Before the first change the helper records the card's own settings. **Restore original settings** returns to them. A restore that fails or cannot be verified locks further changes and is reported as it is.
-- **Thermal protection.** Above 85 °C the fans go to 100 %, and the curve cannot turn this off. If a restore has failed, the helper keeps reading the temperature and retries the card's defaults with automatic fans.
-- **RGB.** The RGB helper is a separate service with a device-specific sandbox. It finds the Palit controller by PCI device, NVIDIA I2C port, sysfs path and controller signature, never by bus number, and its systemd sandbox can open only that one I2C device. Because the effect mode cannot be read back, the final restore asks you to confirm what you see on the card.
-- **Out of scope:** the app does not change the CPU, motherboard fans, kernel modules or system packages.
+What the app can show depends on your hardware, drivers and permissions. For example, CPU package power needs a readable RAPL counter; without one, the Power meter shows a labeled estimate.
 
-### Verified on hardware
+## GPU control and safety
+
+Changing clocks, power and fans can make a card unstable, so tuning is off until you choose **Allow GPU tuning** and approve it once as administrator. The permission binds your user account to one card. On the supported Palit card, the same switch also covers the lighting.
+
+- **Try, then keep.** Changes are drafts until you press **Apply**. Unless you press **Keep** within 15 seconds, the helper rolls back on its own. It also rolls back if the app closes, stops responding or the PC sleeps.
+- **A way back.** The card's own settings are saved before the first change, and **Restore original settings** returns to them. A restore that fails or cannot be verified locks further changes and is reported as it is.
+- **Thermal protection.** Above 85 °C the fans go to 100 %, and a fan curve cannot turn this off.
+- **A narrow helper.** The root helper checks the card's PCI address and UUID before every write, accepts a fixed set of operations from your user only, and rejects values outside the limits the card reports.
+- **Separate lighting service.** It identifies the Palit controller by device, port, path and signature, and its sandbox can open only that one I2C device. The effect mode cannot be read back, so the app asks you to confirm what you see on the card.
+- **Out of scope.** The app does not change the CPU, motherboard fans, kernel modules or system packages.
+
+<details>
+<summary><b>What has been tested on real hardware</b></summary>
+<br>
 
 - **GPU control (RTX 2080, NVML):** power limit 245 → 240 W, both fans to 50 %, core offset −15 MHz and memory offset −10 MHz, a flat 50 % fan curve, temperature target 83 → 82 °C, and Keep, reset and the timeout rollback through the daemon. Each write was verified by reading it back and restoring.
-- **RGB (Palit RTX 2080 Super JetStream):** a static blue at 100 % brightness was applied and automatically restored to the original green, confirmed visually by the user.
+- **RGB (Palit RTX 2080 Super JetStream):** a static blue at 100 % brightness was applied and automatically restored to the original green, confirmed visually.
 - **Not verified:** extreme limits, positive overclocking, stress tests, driver crashes, power loss, automatic Zero RPM, other NVIDIA models and other RGB controllers. The safety, boot-coordinator and lighting recovery changes in 1.6.0–1.7.1 have been tested against simulated cards and services only.
 
-## Architecture
+</details>
 
-The Rust workspace is in [`app/`](app/):
+<details>
+<summary><b>How activation and recovery work</b></summary>
+<br>
+
+The administrator installer fetches the matching GitHub release into a root-owned directory and checks its identity and SHA-256 before running it. Release installations also pin the hashes of individual system files. Settings has an offline option that takes the archive and its independently obtained SHA-256.
+
+At boot, a coordinator finds the current device numbers. The NVML worker gets the NVIDIA control node and the bound GPU; the lighting worker gets only the validated NVIDIA I2C adapter. Turning the permission off stops both workers.
+
+After a crash, or if the lighting changed during a reboot, **RGB lighting** lets you compare the observed light, the saved setting and the factory reference, then restore or keep what you see.
+
+More detail: [installation and trust model](docs/produksjon/rgb-hjelper.md) and [helper security](docs/produksjon/hjelper-sikkerhet.md) (in Norwegian).
+
+</details>
+
+## Privacy
+
+Everything runs locally. The app sends no telemetry or crash reports and does not connect to the network on its own. It downloads something only when you enable **Allow GPU tuning** or update the system components and they need to be fetched from GitHub. Logs and reports are written only where you choose, and serial numbers and UUIDs are hidden in exported reports unless you opt in.
+
+## Under the hood
+
+The window never talks to the graphics driver or the root helpers directly. An unprivileged service does the reading, and a small optional helper does the writing.
 
 | Crate | Binary | Responsibility |
 |---|---|---|
@@ -163,31 +219,25 @@ The Rust workspace is in [`app/`](app/):
 | [`rigg-core`](app/crates/rigg-core) | — | Data model, IPC protocol, history, settings, formatting, translations (`i18n`) and helper compatibility checks. |
 | [`rigg-hw`](app/crates/rigg-hw) | — | Hardware readers and writers, plus a simulated backend used only by isolated tests. |
 
-Translations are gettext `.po` catalogs under [`app/data/i18n/`](app/data/i18n/), embedded into the binaries at build time. See [CONTRIBUTING.md](CONTRIBUTING.md#translations) to improve a translation or add a language.
+The Rust workspace is in [`app/`](app/). Translations are gettext catalogs under [`app/data/i18n/`](app/data/i18n/), embedded at build time.
 
-## Privacy
-
-Everything runs locally. The app sends no telemetry or crash reports and does not connect to the network on its own. The only network access is when you enable **Allow GPU tuning** (or update system components) and the helpers need to be installed or updated: the administrator installer then downloads that release from GitHub. CSV logs and reports are written only where you choose. Hardware serial numbers and UUIDs are hidden in exported reports unless you opt in.
-
-## Status and roadmap
-
-See [CHANGELOG.md](CHANGELOG.md) for the release history (in Norwegian) and the [Releases](https://github.com/bejulian1/agentic-hw-monitor/releases) page for downloads and release notes. Known limits and ideas:
+## Known limits and roadmap
 
 - AMD and Intel GPU backends.
-- More RGB controllers. Each needs its own controller identification and an explicit hardware test.
-- Per-process GPU utilisation in Tasks (GPU memory is shown today).
-- Power meter: battery (`power_supply`) and non-NVIDIA GPU power are not yet counted in the measured total.
-- RAM module (SPD) and display details. Motherboard sensor kernel modules (`nct6775` and others) are not loaded by the app.
-- Signed `SHA256SUMS` for releases (issue #19).
+- More RGB controllers. Each needs its own identification and an explicit hardware test.
+- GPU utilization per process in Tasks (GPU memory is shown today).
+- Battery power and non-NVIDIA GPU power in the Power meter's measured total.
+- Memory module (SPD) and display details. The app does not load motherboard sensor modules such as `nct6775`.
+- Signed `SHA256SUMS` for releases ([#19](https://github.com/bejulian1/agentic-hw-monitor/issues/19)).
 
-## Contributing, security and license
+Release history is in the [changelog](CHANGELOG.md) (in Norwegian) and on the [releases page](https://github.com/bejulian1/agentic-hw-monitor/releases).
 
-Contributions are welcome, in English or Norwegian. [CONTRIBUTING.md](CONTRIBUTING.md) covers build setup, test isolation, hardware-safety rules, translations and the pull request checklist. Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+## Contributing
 
-Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/bejulian1/agentic-hw-monitor/security/advisories/new). See [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome in English or Norwegian. [CONTRIBUTING.md](CONTRIBUTING.md) covers the build, test isolation, hardware-safety rules and translations, and everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md). Please report vulnerabilities [privately](https://github.com/bejulian1/agentic-hw-monitor/security/advisories/new), as described in [SECURITY.md](SECURITY.md).
 
-[MIT](LICENSE). UI icons are from [Lucide](https://lucide.dev) (ISC) with some [Feather](https://feathericons.com) icons (MIT). Third-party notices are in [app/data/LISENSER.md](app/data/LISENSER.md) and ship with the release packages.
+## Credits and license
 
-## Credits
+Created by [Julian / bejulian1](https://github.com/bejulian1), with AI assistance from Anthropic Claude (Claude Code), OpenAI GPT (Codex) and Google Gemini (Antigravity). [CONTRIBUTORS.md](CONTRIBUTORS.md) lists who did what.
 
-Created by [Julian / bejulian1](https://github.com/bejulian1), with AI assistance from Anthropic Claude (Claude Code), OpenAI GPT (Codex) and Google Gemini (Antigravity). See [CONTRIBUTORS.md](CONTRIBUTORS.md) for who did what.
+Released under the [MIT license](LICENSE). Icons are from [Lucide](https://lucide.dev) (ISC) and [Feather](https://feathericons.com) (MIT). Third-party notices are in [app/data/LISENSER.md](app/data/LISENSER.md) and ship with the release packages.

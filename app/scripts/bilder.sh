@@ -87,6 +87,10 @@
 #                     (docs/images/rgb-lighting.png er planens rgb-lighting.png
 #                     med merket fixture; rgb-flow-pending-sim.png fra
 #                     --plan rgb-flow viser samme tilstand med ekte IPC mot fake)
+#   readme-pc         PC-visning og Skjema til README i begge temaer, sim med
+#                     syntetisk 48 t: pc-view, gpu-inside, schematic m.fl.
+#                     Alle tre README-planene leser den simulerte maskinen
+#                     (scripts/readme-prosesser.py), aldri vertens /proc og /sys.
 #   readme-oppgaver   Oppgaver til README mot en falsk --root med simulerte
 #                     prosesser og brukere (scripts/readme-prosesser.py)
 #
@@ -265,15 +269,22 @@ for plan in "${plans[@]}"; do
     # RIGG_OPPGAVER_BACKEND=sim viser GPU-kortet med simulerte data (merk bildene).
     oppgaver) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=oppgaver") backend=${RIGG_OPPGAVER_BACKEND:-ingen} warm=${RIGG_OPPVARMING:-1} ;;
     nettverk) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk") backend=sim warm=${RIGG_OPPVARMING:-20} ;;
-    readme) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim:spill warm=${RIGG_OPPVARMING:-300} ;;
-    readme-oppgaver)
-        # Aldri maskinens egen prosessliste: tjenesten leser en falsk rot.
-        prosrot=$(mktemp -d "$target/readme-rot.XXXXXX")
+    readme | readme-pc | readme-oppgaver)
+        # Aldri maskinens egne data: tjenesten leser en falsk rot med simulert
+        # prosessor, hovedkort og prosessliste i stedet for /proc og /sys.
+        # Den ligger i minnet (tmpfs): på en travel disk stopper tellerne opp, og
+        # prosessorlasten faller til 0 i grafen.
+        prosrot=$(mktemp -d /tmp/rigg-readme-rot.XXXXXX)
         /usr/bin/python3 -I "$here/scripts/readme-prosesser.py" --root "$prosrot/rot" &
         prospid=$!
         for _ in $(seq 1 50); do [ -f "$prosrot/rot/.klar" ] && break; sleep 0.1; done
         [ -f "$prosrot/rot/.klar" ] || { kill "$prospid" 2>/dev/null; echo "Den simulerte prosesslista startet ikke." >&2; exit 2; }
-        vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_README_DEL=oppgaver" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim dargs="--root $prosrot/rot" warm=${RIGG_OPPVARMING:-4}
+        vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}" LANG=C.UTF-8) backend=sim dargs="--root $prosrot/rot" warm=${RIGG_OPPVARMING:-4}
+        case "$plan" in
+        readme) backend=sim:spill dargs+=" --syntetisk-historikk" warm=${RIGG_OPPVARMING:-300} ;;
+        readme-pc) backend=sim:spill vars+=("RIGG_README_DEL=pc") dargs+=" --syntetisk-historikk" warm=${RIGG_OPPVARMING:-20} ;;
+        readme-oppgaver) vars+=("RIGG_README_DEL=oppgaver") ;;
+        esac
         ;;
     skjema-kortbytte) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim:to-kort dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
     skjema-ui) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=skjema-ui") backend=sim dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
@@ -310,7 +321,7 @@ for plan in "${plans[@]}"; do
         rm -rf -- "$fake" "$hdata"
         ;;
     esac
-    if [ "$plan" = readme-oppgaver ]; then
+    if [[ "$plan" = readme* ]]; then
         kill "$prospid" 2>/dev/null || true
         wait "$prospid" 2>/dev/null || true
         rm -rf -- "$prosrot"

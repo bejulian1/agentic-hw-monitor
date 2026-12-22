@@ -10,7 +10,7 @@ use serde_json::json;
 use std::rc::Rc;
 
 /// Trykker på knappen med teksten (lagene, Historikk og vinduene).
-fn press(app: &Rc<App>, text: &str) {
+pub(super) fn press(app: &Rc<App>, text: &str) {
     fn find(w: &gtk::Widget, text: &str) -> Option<gtk::Button> {
         if let Some(b) = w.downcast_ref::<gtk::Button>()
             && b.is_mapped()
@@ -41,11 +41,11 @@ fn page(app: &Rc<App>) -> Option<gtk::Widget> {
     find_class(app.window()?.upcast_ref(), "sk-page")
 }
 
-fn canvas(app: &Rc<App>) -> Option<crate::schematic::canvas::Canvas> {
+pub(super) fn canvas(app: &Rc<App>) -> Option<crate::schematic::canvas::Canvas> {
     find_class(&page(app)?, "sk-stage")?.first_child().and_downcast()
 }
 
-fn select(app: &Rc<App>, h: crate::schematic::topology::Hit) {
+pub(super) fn select(app: &Rc<App>, h: crate::schematic::topology::Hit) {
     match canvas(app) {
         Some(c) => c.select(Some(h)),
         None => eprintln!("RIGG_SKJERMBILDER fant ikke skjemaet"),
@@ -53,7 +53,7 @@ fn select(app: &Rc<App>, h: crate::schematic::topology::Hit) {
 }
 
 /// Hopper til toppen med et nummer (knappene under tidslinja).
-fn peak(app: &Rc<App>, index: usize) {
+pub(super) fn peak(app: &Rc<App>, index: usize) {
     fn all(w: &gtk::Widget, out: &mut Vec<gtk::Button>) {
         if w.has_css_class("sk-peak")
             && let Some(b) = w.downcast_ref::<gtk::Button>()
