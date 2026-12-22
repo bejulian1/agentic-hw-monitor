@@ -1,0 +1,385 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/board/text.rs:9
+msgid "GPU-brikke"
+msgstr "GPU 芯片"
+
+#: crates/rigg/src/board/text.rs:10
+msgid "Minnebrikke"
+msgstr "显存芯片"
+
+#: crates/rigg/src/board/text.rs:11
+msgid "Spole"
+msgstr "电感"
+
+#: crates/rigg/src/board/text.rs:12
+msgid "MOSFET-trinn"
+msgstr "MOSFET 级"
+
+#: crates/rigg/src/board/text.rs:13
+msgid "Polymerkondensator"
+msgstr "聚合物电容"
+
+#: crates/rigg/src/board/text.rs:14
+msgid "Keramisk kondensator"
+msgstr "陶瓷电容"
+
+#: crates/rigg/src/board/text.rs:15
+msgid "Motstand"
+msgstr "电阻"
+
+#: crates/rigg/src/board/text.rs:16
+msgid "Målemotstand"
+msgstr "检流电阻"
+
+#: crates/rigg/src/board/text.rs:17
+msgid "Sikring"
+msgstr "保险丝"
+
+#: crates/rigg/src/board/text.rs:18
+msgid "Fasestyring"
+msgstr "供电相控制器"
+
+#: crates/rigg/src/board/text.rs:19
+msgid "BIOS-brikke"
+msgstr "BIOS 芯片"
+
+#: crates/rigg/src/board/text.rs:20
+msgid "Krystall"
+msgstr "晶振"
+
+#: crates/rigg/src/board/text.rs:21
+msgid "Spenningsomformer"
+msgstr "电压转换器"
+
+#: crates/rigg/src/board/text.rs:22
+msgid "Effektmåler"
+msgstr "功率监测芯片"
+
+#: crates/rigg/src/board/text.rs:23
+msgid "Lysdriver"
+msgstr "LED 驱动芯片"
+
+#: crates/rigg/src/board/text.rs:24
+msgid "USB-C-styring"
+msgstr "USB-C 控制器"
+
+#: crates/rigg/src/board/text.rs:25
+msgid "Strømkontakt"
+msgstr "辅助供电接口"
+
+#: crates/rigg/src/board/text.rs:26
+msgid "PCIe-kontakt"
+msgstr "PCIe 接口"
+
+#: crates/rigg/src/board/text.rs:27
+msgid "Skjermutgang"
+msgstr "显示输出"
+
+#: crates/rigg/src/board/text.rs:28
+msgid "Pinnekontakt"
+msgstr "针脚接口"
+
+#: crates/rigg/src/board/text.rs:29
+msgid "Målepunkt"
+msgstr "测试点"
+
+#: crates/rigg/src/board/text.rs:30
+msgid "Motordriver"
+msgstr "电机驱动芯片"
+
+#: crates/rigg/src/board/text.rs:31
+msgid "Hall-sensor"
+msgstr "霍尔传感器"
+
+#: crates/rigg/src/board/text.rs:32
+msgid "Motorvikling"
+msgstr "电机绕组"
+
+#: crates/rigg/src/board/text.rs:33
+msgid "Magnetring"
+msgstr "磁环"
+
+#: crates/rigg/src/board/text.rs:34
+msgid "Lager og aksel"
+msgstr "轴承与转轴"
+
+#: crates/rigg/src/board/text.rs:35
+msgid "Rotor med blader"
+msgstr "带叶片的转子"
+
+#: crates/rigg/src/board/text.rs:50
+msgid "Regner ut bildet. Brikken bruker over hundre ampere ved rundt én volt, og derfor sitter strømfasene tett inntil den."
+msgstr "计算画面。芯片在约一伏下消耗上百安培，因此供电相紧靠着它。"
+
+#: crates/rigg/src/board/text.rs:51
+msgid "Holder teksturer og bilder. Lederne inn til GPU-en er like lange, så signalene kommer fram samtidig."
+msgstr "存放纹理和图像。通往 GPU 的走线等长，使信号同时到达。"
+
+#: crates/rigg/src/board/text.rs:52
+msgid "Lagrer energi i den lille omformeren som lager hjelpespenningene."
+msgstr "在产生辅助电压的小型转换器中储能。"
+
+#: crates/rigg/src/board/text.rs:53
+msgid "Gjør pulsene fra MOSFET-trinnet om til jevn strøm. Strømmen kan ikke endre seg brått gjennom spolen."
+msgstr "把 MOSFET 级的脉冲变成平稳的电流。流过电感的电流不会突变。"
+
+#: crates/rigg/src/board/text.rs:54
+msgid "Jevner ut strømmen til minnet, på samme måte som spolene for GPU-kjernen."
+msgstr "平滑供给显存的电流，作用与 GPU 核心的电感相同。"
+
+#: crates/rigg/src/board/text.rs:55
+msgid "To transistorer som slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor lenge de er på, bestemmer spenningen ut."
+msgstr "两个晶体管每秒将 12 V 开关数十万次，导通时间决定输出电压。"
+
+#: crates/rigg/src/board/text.rs:56
+msgid "Lager et forråd av 12 V tett ved fasene, så strømtoppene ikke når kabelen."
+msgstr "在各相附近储存 12 V，使电流尖峰不会传到线缆。"
+
+#: crates/rigg/src/board/text.rs:57
+msgid "Holder kjernespenningen jevn når GPU-en plutselig trenger mer strøm."
+msgstr "当 GPU 突然需要更多电流时，保持核心电压稳定。"
+
+#: crates/rigg/src/board/text.rs:58
+msgid "Holder minnespenningen jevn."
+msgstr "保持显存电压稳定。"
+
+#: crates/rigg/src/board/text.rs:59
+msgid "Slipper all strømmen gjennom en svært liten, kjent motstand. Spenningen over den viser hvor mye strøm kortet trekker."
+msgstr "让全部电流流过一个很小的已知电阻，其两端电压反映显卡的电流大小。"
+
+#: crates/rigg/src/board/text.rs:60
+msgid "Bryter kretsen hvis noe kortslutter, før kabelen eller kortet tar skade."
+msgstr "发生短路时切断电路，避免线缆或显卡受损。"
+
+#: crates/rigg/src/board/text.rs:61
+msgid "Bestemmer når hvert MOSFET-trinn skal slå på. Fasene går i tur og orden, så strømmen blir jevnere."
+msgstr "决定每个 MOSFET 级何时导通。各相轮流工作，电流因此更平稳。"
+
+#: crates/rigg/src/board/text.rs:62
+msgid "Lagrer oppstartskoden og grensene for effekt, klokke og vifte."
+msgstr "存储启动代码以及功率、频率和风扇的限制。"
+
+#: crates/rigg/src/board/text.rs:63
+msgid "Svinger 27 millioner ganger i sekundet. Alle klokkene på kortet utledes fra den."
+msgstr "每秒振荡 2700 万次，显卡上的所有时钟都由它派生。"
+
+#: crates/rigg/src/board/text.rs:64
+msgid "Lager de små spenningene som BIOS, lys og styring trenger."
+msgstr "产生 BIOS、灯光和控制电路所需的低电压。"
+
+#: crates/rigg/src/board/text.rs:65
+msgid "Leser målemotstandene og regner ut effekten som driveren viser."
+msgstr "读取检流电阻，计算驱动程序显示的功率。"
+
+#: crates/rigg/src/board/text.rs:66
+msgid "Styrer strømmen til de røde, grønne og blå lysdiodene."
+msgstr "控制红、绿、蓝 LED 的电流。"
+
+#: crates/rigg/src/board/text.rs:67
+msgid "Avtaler retning og strøm med det som kobles til USB-C."
+msgstr "与接入 USB-C 的设备协商方向和电流。"
+
+#: crates/rigg/src/board/text.rs:68
+msgid "Tar imot 12 V fra strømforsyningen. Her starter strømveien til GPU-en."
+msgstr "接收电源的 12 V，通往 GPU 的供电路径由此开始。"
+
+#: crates/rigg/src/board/text.rs:69
+msgid "Kobler kortet til hovedkortet: 16 datalinjer, og 12 V som her mater minnet."
+msgstr "连接显卡与主板：16 条数据通道，以及在此为显存供电的 12 V。"
+
+#: crates/rigg/src/board/text.rs:70
+msgid "Sender bildet til skjermen."
+msgstr "将画面发送到显示器。"
+
+#: crates/rigg/src/board/text.rs:71
+msgid "Fire ledninger: jord, 12 V, turtall tilbake og fartssignalet inn."
+msgstr "四根线：地、12 V、转速回传和调速信号。"
+
+#: crates/rigg/src/board/text.rs:72
+msgid "Gir viftene 12 V og fartssignal, og leser turtallet tilbake."
+msgstr "为风扇提供 12 V 和调速信号，并读回转速。"
+
+#: crates/rigg/src/board/text.rs:73
+msgid "Fører strøm og farge til lysene i dekselet."
+msgstr "为外壳灯光提供电力和颜色信号。"
+
+#: crates/rigg/src/board/text.rs:74
+msgid "Bart metall der {nett} kan måles med et instrument."
+msgstr "裸露的金属点，可用仪表测量 {nett}。"
+
+#: crates/rigg/src/board/text.rs:75
+msgid "Sender strøm gjennom to faser om gangen og flytter magnetfeltet rundt."
+msgstr "每次向两相通电，使磁场旋转。"
+
+#: crates/rigg/src/board/text.rs:76
+msgid "Merker når en magnetpol passerer. Slik vet driveren hvor rotoren er, og hvor fort den går."
+msgstr "感应磁极经过，驱动芯片由此得知转子的位置和转速。"
+
+#: crates/rigg/src/board/text.rs:77
+msgid "Kobbertråd rundt en stålpol. Med strøm i blir den en magnet som drar rotoren videre."
+msgstr "绕在钢极上的铜线。通电后成为磁铁，拉动转子前进。"
+
+#: crates/rigg/src/board/text.rs:78
+msgid "Permanentmagneter med vekslende poler. De følger feltet fra viklingene."
+msgstr "极性交替的永磁体，跟随绕组的磁场转动。"
+
+#: crates/rigg/src/board/text.rs:79
+msgid "Holder akselen på plass med lite friksjon."
+msgstr "以很小的摩擦固定转轴。"
+
+#: crates/rigg/src/board/text.rs:80
+msgid "Delen som går rundt. Stålkoppen leder magnetfeltet, og bladene flytter luften."
+msgstr "转动的部分。钢杯引导磁场，叶片推动空气。"
+
+#: crates/rigg/src/board/text.rs:81
+msgid "Filtrerer raske forstyrrelser tett ved driveren."
+msgstr "在驱动芯片旁滤除快速干扰。"
+
+#: crates/rigg/src/board/text.rs:88
+msgid "Setter et fast nivå på et styresignal ved GPU-en."
+msgstr "为 GPU 的某个控制信号设定固定电平。"
+
+#: crates/rigg/src/board/text.rs:89
+msgid "Et lite forråd av strøm rett ved GPU-en. Den svarer på nanosekunder, lenge før fasene rekker det."
+msgstr "紧邻 GPU 的小型电流储备，响应只需几纳秒，远早于供电相。"
+
+#: crates/rigg/src/board/text.rs:90
+msgid "Holder spenningen ren for minnebrikke M{nr}."
+msgstr "为显存芯片 M{nr} 保持干净的电压。"
+
+#: crates/rigg/src/board/text.rs:91
+msgid "Tar strømpulsene på inngangen til fase {nr}."
+msgstr "吸收第 {nr} 相输入端的电流脉冲。"
+
+#: crates/rigg/src/board/text.rs:92
+msgid "Fjerner den siste rippelen etter spolen i fase {nr}."
+msgstr "滤除第 {nr} 相电感之后残余的纹波。"
+
+#: crates/rigg/src/board/text.rs:93
+msgid "Hjelper transistorene i fase {nr} å slå raskt og rent på og av."
+msgstr "帮助第 {nr} 相的晶体管快速、干净地开关。"
+
+#: crates/rigg/src/board/text.rs:94
+msgid "Sitter i serie med PCIe-linje {nr}. Den slipper data gjennom, men stopper likespenning."
+msgstr "与 PCIe 通道 {nr} 串联，让数据通过，但阻隔直流。"
+
+#: crates/rigg/src/board/text.rs:95
+msgid "Sitter i serie med signalet til skjermutgang J{nr}. Den stopper likespenning."
+msgstr "与显示输出 J{nr} 的信号串联，阻隔直流。"
+
+#: crates/rigg/src/board/text.rs:96
+msgid "Støtter {krets} med filtrering og faste nivåer."
+msgstr "为 {krets} 提供滤波和固定电平。"
+
+#: crates/rigg/src/board/text.rs:97
+msgid "Finjusterer frekvensen til krystallen."
+msgstr "微调晶振的频率。"
+
+#: crates/rigg/src/board/text.rs:98
+msgid "Demper støy på 12 V før den når fasene."
+msgstr "在到达各相之前抑制 12 V 上的噪声。"
+
+#: crates/rigg/src/board/text.rs:105
+msgid "Den største brikken, midt på kortet, med en blank silisiumflate."
+msgstr "显卡中央最大的芯片，硅面光亮。"
+
+#: crates/rigg/src/board/text.rs:106
+msgid "Like, matte brikker i en ring rundt GPU-en."
+msgstr "围绕 GPU 排成一圈的相同哑光芯片。"
+
+#: crates/rigg/src/board/text.rs:107
+msgid "Grå, firkantet blokk merket med verdien, for eksempel R22 for 0,22 µH."
+msgstr "灰色方块，印有数值，例如 R22 表示 0.22 µH。"
+
+#: crates/rigg/src/board/text.rs:108
+msgid "Liten, flat, sort brikke med loddede bein langs kantene og en prikk ved pinne 1."
+msgstr "扁平的黑色小芯片，边缘有焊接引脚，1 号引脚处有圆点。"
+
+#: crates/rigg/src/board/text.rs:109
+msgid "Sort brikke med fire bøyde bein på hver side."
+msgstr "黑色芯片，每侧四个弯脚。"
+
+#: crates/rigg/src/board/text.rs:110
+msgid "Rund metallboks. Det mørke feltet på toppen viser minussiden."
+msgstr "圆形金属罐，顶部深色区域表示负极。"
+
+#: crates/rigg/src/board/text.rs:111
+msgid "Lite, brunt korn med metall i begge ender, nesten alltid uten merking."
+msgstr "棕色小颗粒，两端为金属，几乎都没有标记。"
+
+#: crates/rigg/src/board/text.rs:112
+msgid "Lite, sort korn med metall i begge ender."
+msgstr "黑色小颗粒，两端为金属。"
+
+#: crates/rigg/src/board/text.rs:113
+msgid "Bred, sort motstand merket R005, som betyr 5 mΩ."
+msgstr "宽而黑的电阻，标有 R005，即 5 mΩ。"
+
+#: crates/rigg/src/board/text.rs:114
+msgid "Lys brikke i serie med strømkontakten, ofte merket med ampere."
+msgstr "与供电接口串联的浅色元件，常标有安培数。"
+
+#: crates/rigg/src/board/text.rs:115
+msgid "Liten metallboks nær GPU-en, merket med frekvensen."
+msgstr "GPU 附近的小金属壳，标有频率。"
+
+#: crates/rigg/src/board/text.rs:116
+msgid "Sitter ved kanten eller åpent på kortet, med blottlagt metall."
+msgstr "位于显卡边缘或开阔处，金属外露。"
+
+#: crates/rigg/src/board/text.rs:117
+msgid "Liten brikke med tre bein, rett under magnetringen."
+msgstr "三脚小芯片，位于磁环正下方。"
+
+#: crates/rigg/src/board/text.rs:118
+msgid "Tettviklet, blank kobbertråd rundt hver pol."
+msgstr "紧密绕在每个极上的光亮铜线。"
+
+#: crates/rigg/src/board/text.rs:119
+msgid "Mørk ring på innsiden av rotoren."
+msgstr "转子内侧的深色圆环。"
+
+#: crates/rigg/src/board/text.rs:120
+msgid "Rør og kuleringer i midten av motoren."
+msgstr "电机中央的套筒和滚珠轴承。"
+
+#: crates/rigg/src/board/text.rs:121
+msgid "Nav og blader i ett stykke."
+msgstr "轮毂与叶片为一体。"
+
+#: crates/rigg/src/board/text.rs:127
+msgid "12 V inn"
+msgstr "12 V 输入"
+
+#: crates/rigg/src/board/text.rs:128
+msgid "Kjernespenning"
+msgstr "核心电压"
+
+#: crates/rigg/src/board/text.rs:129
+msgid "Minnespenning"
+msgstr "显存电压"
+
+#: crates/rigg/src/board/text.rs:130
+msgid "Hjelpespenning"
+msgstr "辅助电压"
+
+#: crates/rigg/src/board/text.rs:131
+msgid "Data"
+msgstr "数据"
+
+#: crates/rigg/src/board/text.rs:132
+msgid "Styring"
+msgstr "控制"
+
+#: crates/rigg/src/board/text.rs:133
+msgid "Jord"
+msgstr "地"

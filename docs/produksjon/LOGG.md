@@ -1066,3 +1066,13 @@ Etter brukerens beslutning 5. desember 2026 heter GitHub-repoet `bejulian1/agent
 ## 2026-12-12 · RGB-lys og kortmodellene (Codex)
 
 Tilpasset scenen og fargekontrollene til smale vinduer, lagt til festbar komponentinfo og forbedret overgangen til 2D uten GL. Detaljert viftene, kjøleren og lysene i begge modeller. 3D-kortet har nå tydeligere signalpar, strømplan, komponenter og silketrykk på et illustrativt kretskort, ikke en verifisert kopi. Clippy, arbeidsområdetestene og i18n-kontrollene er grønne. Kontrollert simulert prøveflyt, lagvisning, programvare-GL og Cairo i isolerte økter samt layout i begge temaer ved 640–1920 px og 100/116 % skrift. Ingen skriving til maskinvare.
+
+## 2026-12-22 · Kretskortet: komponenter, prinsippskjema og ekte viftefart (Claude Code, Opus 5.6)
+
+Ny side **Kretskort** under Maskinvare (`--side kretskort`, ikon `microchip`). Kortet og viftemotoren vises i 2D og 3D ved siden av et prinsippskjema med IEC-symboler, referanser, nett og elleve blokker. Alle delene (`rigg/src/board/parts.rs`) er én liste som både modellen og skjemaet leser, så et valg følger med begge veier. Hver del har forklaring, kjennetegn, typisk verdi og nett. Fire turer følger strømmen til kjernen og minnet, bildet til skjermen og viften. Alt er merket som illustrert modell, ikke målt på brukerens kort. 3D-kortet har nytt kobber, viaer, loddinger og silketrykk i egne kart (`lys3d/pcbtex.rs`), sort eller grønn loddemaske og en egen motormodell med stator og viklinger.
+
+Viftehjulene følger lest turtall per vifte (`lys3d/fans.rs`), 48 ganger saktere enn de ekte. Målt 0 står stille uansett prosent. Uten turtall følger de prosenten, merket «illustrert fart», og uten data står de. Når bare viftene går, tegnes høyst rundt 30 bilder/s, og færre på en travel maskin, uten at hjulene kan se ut til å gå baklengs. Viftene alene sender ikke lenger 3D til 2D på grunn av kortvarig last fra andre programmer.
+
+Rettet underveis: appen krasjet én gang (SIGSEGV i cairo/FreeType) når en arbeidertråd tegnet tekst i teksturene samtidig med vinduet. Tekst i teksturene bruker nå omriss laget i hovedtråden (`textures::prepare_text`). Samme svakhet lå i 3D-kortet på RGB-lys.
+
+Målt i isolert økt med simulerte data: 1800 og 900 o/min dreide 4,16 og 2,08 radianer på like lang tid (forhold 2,0), og 0 o/min, ingen data og redusert bevegelse ga ingen dreining og ingen nye bilder. Kretskort i ro (2D, 3D og tur) tegnet 0 bilder på 3 s. GPU-, RGB- og hjelperstyringen er ikke rørt, og ingenting er skrevet til maskinvare.

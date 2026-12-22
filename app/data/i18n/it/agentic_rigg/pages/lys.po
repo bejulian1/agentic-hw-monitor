@@ -7,146 +7,170 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/rigg/src/pages/lys.rs:154
+#: crates/rigg/src/pages/lys.rs:201
 msgid "Skjermkort"
 msgstr "Scheda grafica"
 
-#: crates/rigg/src/pages/lys.rs:156 crates/rigg/src/pages/lys.rs:535
+#: crates/rigg/src/pages/lys.rs:203 crates/rigg/src/pages/lys.rs:652
 msgid "Ikke aktivert"
 msgstr "Non attivato"
 
-#: crates/rigg/src/pages/lys.rs:160
-msgid "3D"
-msgstr "3D"
-
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
 msgid "2D"
 msgstr "2D"
 
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/lys.rs:207
 msgid "Visning"
 msgstr "Vista"
 
-#: crates/rigg/src/pages/lys.rs:1068
-msgid "Dra: vri · Rull: zoom · Klikk: fest info · 0: tilbakestill"
-msgstr "Trascina: ruota · Scorri: zoom · Clic: fissa i dettagli · 0: reimposta"
-
-#: crates/rigg/src/pages/lys.rs:190
+#: crates/rigg/src/pages/lys.rs:243
 msgid "Bygger 3D-kortet …"
 msgstr "Costruzione della scheda 3D …"
 
-#: crates/rigg/src/pages/lys.rs:228 crates/rigg/src/pages/lys.rs:234
+#: crates/rigg/src/pages/lys.rs:280 crates/rigg/src/pages/lys.rs:286
 msgid "Vinkel"
 msgstr "Angolo"
 
-#: crates/rigg/src/pages/lys.rs:230 crates/rigg/src/pages/lys.rs:231
+#: crates/rigg/src/pages/lys.rs:282 crates/rigg/src/pages/lys.rs:283
 msgid "Tilbakestill visningen"
 msgstr "Reimposta vista"
 
-#: crates/rigg/src/pages/lys.rs:241 crates/rigg/src/pages/lys.rs:244
+#: crates/rigg/src/pages/lys.rs:293 crates/rigg/src/pages/lys.rs:301
 msgid "Lag"
 msgstr "Strati"
 
-#: crates/rigg/src/pages/lys.rs:252 crates/rigg/src/pages/lys.rs:257
+#: crates/rigg/src/pages/lys.rs:309 crates/rigg/src/pages/lys.rs:314
 msgid "Skill lagene"
 msgstr "Separa gli strati"
 
-#: crates/rigg/src/pages/lys.rs:265 crates/rigg/src/pages/lys.rs:268
+#: crates/rigg/src/pages/lys.rs:322 crates/rigg/src/pages/lys.rs:325
 msgid "Bakgrunnslys"
 msgstr "Luce ambientale"
 
-#: crates/rigg/src/pages/lys.rs:298
+#: crates/rigg/src/pages/lys.rs:351
+msgid "Viftehjulene følger turtallet som leses fra kortet, men går 48 ganger saktere så bladene kan ses. Uten turtall følger de prosenten."
+msgstr "Le ventole seguono i giri letti dalla scheda, ma girano 48 volte più piano perché si vedano le pale. Senza giri seguono la percentuale."
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Sort"
+msgstr "Nero"
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Grønt"
+msgstr "Verde"
+
+#: crates/rigg/src/pages/lys.rs:354 crates/rigg/src/pages/lys.rs:357
+msgid "Kretskort"
+msgstr "Circuito stampato"
+
+#: crates/rigg/src/pages/lys.rs:360
+msgid "Utforsk kretskortet"
+msgstr "Esplora il circuito"
+
+#: crates/rigg/src/pages/lys.rs:361
+msgid "Kretskortet og skjemaet side om side, med forklaring av hver komponent."
+msgstr "Il circuito e lo schema affiancati, con la spiegazione di ogni componente."
+
+#: crates/rigg/src/pages/lys.rs:369
 msgid "Deler i 3D-modellen"
 msgstr "Parti nel modello 3D"
 
-#: crates/rigg/src/pages/lys.rs:537
+#: crates/rigg/src/pages/lys.rs:654
 msgid "Prøve på kortet"
 msgstr "Prova sulla scheda"
 
-#: crates/rigg/src/pages/lys.rs:539
+#: crates/rigg/src/pages/lys.rs:656
 msgid "Aktiv effekt"
 msgstr "Effetto attivo"
 
-#: crates/rigg/src/pages/lys.rs:551
+#: crates/rigg/src/pages/lys.rs:668
 msgid "Speiler kortlyset"
 msgstr "Rispecchia la scheda"
 
-#: crates/rigg/src/pages/lys.rs:553
+#: crates/rigg/src/pages/lys.rs:670
 msgid "Forhåndsvisning av valg"
 msgstr "Anteprima della scelta"
 
-#: crates/rigg/src/pages/lys.rs:568
+#: crates/rigg/src/pages/lys.rs:685
 msgid "Utgangspunkt: Av"
 msgstr "Stato iniziale: spento"
 
-#: crates/rigg/src/pages/lys.rs:570
+#: crates/rigg/src/pages/lys.rs:687
 msgid "Sist lest: Av"
 msgstr "Ultima lettura: spento"
 
-#: crates/rigg/src/pages/lys.rs:572
+#: crates/rigg/src/pages/lys.rs:689
 msgid "Utgangspunkt: {farge} · {styrke}"
 msgstr "Stato iniziale: {farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:574
+#: crates/rigg/src/pages/lys.rs:691
 msgid "Sist lest: {farge} · {styrke}"
 msgstr "Ultima lettura: {farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:748 crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:873 crates/rigg/src/pages/lys.rs:1103
 msgid "Lys vises i 2D"
 msgstr "Visualizzazione in 2D"
 
-#: crates/rigg/src/pages/lys.rs:748
+#: crates/rigg/src/pages/lys.rs:873
 msgid "3D-kortet kunne ikke tegnes med grafikken her. Det flate kortet viser de samme lysvalgene."
 msgstr "Impossibile disegnare la scheda 3D con la grafica attuale. La vista 2D mostra le stesse scelte di illuminazione."
 
-#: crates/rigg/src/pages/lys.rs:847
+#: crates/rigg/src/pages/lys.rs:980
 msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
 msgstr "Impossibile disegnare in 3D qui ({feil}). Fai clic per riprovare."
 
-#: crates/rigg/src/pages/lys.rs:849
+#: crates/rigg/src/pages/lys.rs:982
 msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
 msgstr "La grafica ha disegnato il 3D troppo lentamente. Fai clic per riprovare."
 
-#: crates/rigg/src/pages/lys.rs:851
+#: crates/rigg/src/pages/lys.rs:984
 msgid "Kortet i 3D. Dra for å vri."
 msgstr "Scheda in 3D. Trascina per ruotare."
 
-#: crates/rigg/src/pages/lys.rs:856
+#: crates/rigg/src/pages/lys.rs:989
 msgid "Flatt kort sett forfra. Bruker minst ressurser."
 msgstr "Scheda piatta vista frontalmente. Consuma meno risorse."
 
-#: crates/rigg/src/pages/lys.rs:871
+#: crates/rigg/src/pages/lys.rs:1005
 msgid "Stillbilde: grafikken tegner for tregt"
 msgstr "Immagine fissa: il rendering grafico è troppo lento"
 
-#: crates/rigg/src/pages/lys.rs:873
+#: crates/rigg/src/pages/lys.rs:1007
 msgid "Animasjon av"
 msgstr "Animazione disattivata"
 
-#: crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:1103
 msgid "Grafikken tegnet 3D-kortet for tregt. Velg 3D over visningen for å prøve igjen."
 msgstr "Il rendering della scheda 3D era troppo lento. Seleziona 3D sopra la vista per riprovare."
 
-#: crates/rigg/src/pages/lys.rs:1076
+#: crates/rigg/src/pages/lys.rs:1154
+msgid "Dra: vri · Høyre knapp: flytt · Rull: zoom · Klikk: fest info · 0: tilbakestill"
+msgstr "Trascina: ruota · Tasto destro: sposta · Scorri: zoom · Clic: fissa info · 0: ripristina"
+
+#: crates/rigg/src/pages/lys.rs:1226
 msgid "Kortlys er ikke aktivert."
 msgstr "L’illuminazione della scheda non è attivata."
 
-#: crates/rigg/src/pages/lys.rs:1078
+#: crates/rigg/src/pages/lys.rs:1228
 msgid "Lysene er av."
 msgstr "Le luci sono spente."
 
-#: crates/rigg/src/pages/lys.rs:1080
+#: crates/rigg/src/pages/lys.rs:1230
 msgid "Lysstyrke {styrke}."
 msgstr "Luminosità {styrke}."
 
-#: crates/rigg/src/pages/lys.rs:1094
+#: crates/rigg/src/pages/lys.rs:1244
 msgid "{lag} · lagene skilt"
 msgstr "{lag} · strati separati"
 
-#: crates/rigg/src/pages/lys.rs:1117
+#: crates/rigg/src/pages/lys.rs:1270
 msgid "Flatt skjermkort sett forfra."
 msgstr "Scheda grafica piatta vista frontalmente."
 
-#: crates/rigg/src/pages/lys.rs:1133
+#: crates/rigg/src/pages/lys.rs:1288
 msgid "Kortet har én fysisk lyssone."
 msgstr "La scheda dispone di una sola zona fisica di illuminazione."

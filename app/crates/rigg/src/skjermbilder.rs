@@ -30,6 +30,8 @@ mod oppgaver;
 #[path = "skjermbilder_revisjon.rs"]
 mod revisjon;
 
+#[path = "skjermbilder_kretskort.rs"]
+mod kretskort;
 #[path = "skjermbilder_nettverk.rs"]
 mod nettverk;
 
@@ -94,6 +96,8 @@ fn plan() -> Vec<Step> {
         Ok("rgb-flow") => plan_rgb_flow(),
         Ok("oppgaver") => oppgaver::plan(),
         Ok("nettverk") => nettverk::plan(),
+        Ok("kretskort") => kretskort::plan(),
+        Ok("vifter") => kretskort::fans_plan(),
         Ok("readme") => readme::plan(),
         Ok("revisjon") => revisjon::plan(),
         _ => plan_grunnmur(),
@@ -696,7 +700,7 @@ fn plan_3a_borte() -> Vec<Step> {
 }
 
 /// Alle ti sidene i rekkefølgen i sidefeltet (tastene 1–9 og 0).
-const PAGES: [&str; 13] = ["oversikt", "sensorer", "grafer", "grafikkort", "prosessor", "disker", "system", "kontroller", "viftekurve", "lys", "oppgaver", "nettverk", "wattmaler"];
+const PAGES: [&str; 14] = ["oversikt", "sensorer", "grafer", "grafikkort", "prosessor", "disker", "system", "kontroller", "viftekurve", "lys", "oppgaver", "nettverk", "wattmaler", "kretskort"];
 
 /// Navn til et bilde som lages i løkka (planen kjører én gang per prosess).
 fn name(s: String) -> &'static str {

@@ -144,8 +144,8 @@ msgid "Små komponenter"
 msgstr "Small components"
 
 #: crates/rigg/src/lys3d/model.rs:60
-msgid "Kondensatorer og motstander (0402 og 0603)"
-msgstr "Capacitors and resistors (0402 and 0603)"
+msgid "Kondensatorer og motstander (0402 til 0805)"
+msgstr "Capacitors and resistors (0402 to 0805)"
 
 #: crates/rigg/src/lys3d/model.rs:61
 msgid "Kontrollere"
@@ -218,3 +218,59 @@ msgstr "Backplate"
 #: crates/rigg/src/lys3d/model.rs:69
 msgid "Aluminium, med vindu bak GPU-en"
 msgstr "Aluminum, with cutout behind the GPU"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "Sikringer og målemotstander"
+msgstr "Fuses and shunt resistors"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "I hver 12 V-inngang"
+msgstr "At each 12 V input"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Rotor"
+msgstr "Rotor"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Viftehjulet, med ankerkoppen i stål"
+msgstr "The fan wheel, with its steel cup"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Magnetring"
+msgstr "Magnet ring"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Permanentmagnet med vekslende poler"
+msgstr "Permanent magnet with alternating poles"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Viklinger"
+msgstr "Windings"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Seks spoler i kobbertråd, to per fase"
+msgstr "Six copper wire coils, two per phase"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Stator"
+msgstr "Stator"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Kjerne av laminert stål med seks poler"
+msgstr "Laminated steel core with six poles"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Driverkort"
+msgstr "Driver board"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Styrer strømmen i de tre fasene"
+msgstr "Controls the current in the three phases"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Motorfeste og lager"
+msgstr "Motor mount and bearing"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Holder akselen og statoren"
+msgstr "Holds the shaft and the stator"

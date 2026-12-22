@@ -144,8 +144,8 @@ msgid "Små komponenter"
 msgstr "Drobne elementy"
 
 #: crates/rigg/src/lys3d/model.rs:60
-msgid "Kondensatorer og motstander (0402 og 0603)"
-msgstr "Kondensatory i rezystory (0402 i 0603)"
+msgid "Kondensatorer og motstander (0402 til 0805)"
+msgstr "Kondensatory i rezystory (od 0402 do 0805)"
 
 #: crates/rigg/src/lys3d/model.rs:61
 msgid "Kontrollere"
@@ -218,3 +218,59 @@ msgstr "Backplate"
 #: crates/rigg/src/lys3d/model.rs:69
 msgid "Aluminium, med vindu bak GPU-en"
 msgstr "Aluminium, z wycięciem za GPU"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "Sikringer og målemotstander"
+msgstr "Bezpieczniki i rezystory pomiarowe"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "I hver 12 V-inngang"
+msgstr "Przy każdym wejściu 12 V"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Rotor"
+msgstr "Wirnik"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Viftehjulet, med ankerkoppen i stål"
+msgstr "Koło wentylatora ze stalowym kubkiem"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Magnetring"
+msgstr "Pierścień magnetyczny"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Permanentmagnet med vekslende poler"
+msgstr "Magnes trwały o naprzemiennych biegunach"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Viklinger"
+msgstr "Uzwojenia"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Seks spoler i kobbertråd, to per fase"
+msgstr "Sześć cewek z drutu miedzianego, po dwie na fazę"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Stator"
+msgstr "Stojan"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Kjerne av laminert stål med seks poler"
+msgstr "Rdzeń z blach stalowych o sześciu biegunach"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Driverkort"
+msgstr "Płytka sterownika"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Styrer strømmen i de tre fasene"
+msgstr "Steruje prądem w trzech fazach"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Motorfeste og lager"
+msgstr "Mocowanie silnika i łożysko"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Holder akselen og statoren"
+msgstr "Trzyma wałek i stojan"

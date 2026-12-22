@@ -48,8 +48,15 @@ mod wrap_imp {
     impl Wrap {
         /// (barn, x, y, bredde, høyde) og total høyde for en bredde.
         pub fn layout(&self, width: i32) -> crate::widgets::Placed {
-            let mut out = Vec::new();
+            let mut out: Vec<(gtk::Widget, i32, i32, i32, i32)> = Vec::new();
             let (mut x, mut y, mut line_h) = (0, 0, 0);
+            let mut line = 0;
+            // Ulike høyder på samme linje (tekst, brytere, knapper) midtstilles.
+            let center = |items: &mut [(gtk::Widget, i32, i32, i32, i32)], line_h: i32| {
+                for it in items {
+                    it.2 += (line_h - it.4) / 2;
+                }
+            };
             let mut c = self.obj().first_child();
             while let Some(w) = c {
                 c = w.next_sibling();
@@ -59,6 +66,8 @@ mod wrap_imp {
                 let cw = w.measure(gtk::Orientation::Horizontal, -1).1.min(width.max(1));
                 let ch = w.measure(gtk::Orientation::Vertical, cw).1;
                 if x > 0 && x + cw > width {
+                    center(&mut out[line..], line_h);
+                    line = out.len();
                     x = 0;
                     y += line_h + GAP;
                     line_h = 0;
@@ -67,6 +76,7 @@ mod wrap_imp {
                 x += cw + self.gap.get();
                 line_h = line_h.max(ch);
             }
+            center(&mut out[line..], line_h);
             (out, if line_h > 0 { y + line_h } else { 0 })
         }
     }

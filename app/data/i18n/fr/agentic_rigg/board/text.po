@@ -1,0 +1,385 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/board/text.rs:9
+msgid "GPU-brikke"
+msgstr "Puce GPU"
+
+#: crates/rigg/src/board/text.rs:10
+msgid "Minnebrikke"
+msgstr "Puce mémoire"
+
+#: crates/rigg/src/board/text.rs:11
+msgid "Spole"
+msgstr "Bobine"
+
+#: crates/rigg/src/board/text.rs:12
+msgid "MOSFET-trinn"
+msgstr "Étage MOSFET"
+
+#: crates/rigg/src/board/text.rs:13
+msgid "Polymerkondensator"
+msgstr "Condensateur polymère"
+
+#: crates/rigg/src/board/text.rs:14
+msgid "Keramisk kondensator"
+msgstr "Condensateur céramique"
+
+#: crates/rigg/src/board/text.rs:15
+msgid "Motstand"
+msgstr "Résistance"
+
+#: crates/rigg/src/board/text.rs:16
+msgid "Målemotstand"
+msgstr "Résistance de mesure"
+
+#: crates/rigg/src/board/text.rs:17
+msgid "Sikring"
+msgstr "Fusible"
+
+#: crates/rigg/src/board/text.rs:18
+msgid "Fasestyring"
+msgstr "Contrôleur de phases"
+
+#: crates/rigg/src/board/text.rs:19
+msgid "BIOS-brikke"
+msgstr "Puce BIOS"
+
+#: crates/rigg/src/board/text.rs:20
+msgid "Krystall"
+msgstr "Quartz"
+
+#: crates/rigg/src/board/text.rs:21
+msgid "Spenningsomformer"
+msgstr "Convertisseur de tension"
+
+#: crates/rigg/src/board/text.rs:22
+msgid "Effektmåler"
+msgstr "Mesure de puissance"
+
+#: crates/rigg/src/board/text.rs:23
+msgid "Lysdriver"
+msgstr "Pilote LED"
+
+#: crates/rigg/src/board/text.rs:24
+msgid "USB-C-styring"
+msgstr "Contrôleur USB-C"
+
+#: crates/rigg/src/board/text.rs:25
+msgid "Strømkontakt"
+msgstr "Connecteur d’alimentation"
+
+#: crates/rigg/src/board/text.rs:26
+msgid "PCIe-kontakt"
+msgstr "Connecteur PCIe"
+
+#: crates/rigg/src/board/text.rs:27
+msgid "Skjermutgang"
+msgstr "Sortie vidéo"
+
+#: crates/rigg/src/board/text.rs:28
+msgid "Pinnekontakt"
+msgstr "Connecteur à broches"
+
+#: crates/rigg/src/board/text.rs:29
+msgid "Målepunkt"
+msgstr "Point de test"
+
+#: crates/rigg/src/board/text.rs:30
+msgid "Motordriver"
+msgstr "Pilote du moteur"
+
+#: crates/rigg/src/board/text.rs:31
+msgid "Hall-sensor"
+msgstr "Capteur à effet Hall"
+
+#: crates/rigg/src/board/text.rs:32
+msgid "Motorvikling"
+msgstr "Bobinage du moteur"
+
+#: crates/rigg/src/board/text.rs:33
+msgid "Magnetring"
+msgstr "Anneau magnétique"
+
+#: crates/rigg/src/board/text.rs:34
+msgid "Lager og aksel"
+msgstr "Roulement et axe"
+
+#: crates/rigg/src/board/text.rs:35
+msgid "Rotor med blader"
+msgstr "Rotor à pales"
+
+#: crates/rigg/src/board/text.rs:50
+msgid "Regner ut bildet. Brikken bruker over hundre ampere ved rundt én volt, og derfor sitter strømfasene tett inntil den."
+msgstr "Calcule l’image. La puce tire plus de cent ampères sous environ un volt, d’où les phases d’alimentation toutes proches."
+
+#: crates/rigg/src/board/text.rs:51
+msgid "Holder teksturer og bilder. Lederne inn til GPU-en er like lange, så signalene kommer fram samtidig."
+msgstr "Contient les textures et les images. Les pistes vers le GPU ont la même longueur, pour que les signaux arrivent ensemble."
+
+#: crates/rigg/src/board/text.rs:52
+msgid "Lagrer energi i den lille omformeren som lager hjelpespenningene."
+msgstr "Stocke l’énergie dans le petit convertisseur des tensions auxiliaires."
+
+#: crates/rigg/src/board/text.rs:53
+msgid "Gjør pulsene fra MOSFET-trinnet om til jevn strøm. Strømmen kan ikke endre seg brått gjennom spolen."
+msgstr "Transforme les impulsions de l’étage MOSFET en courant régulier. Le courant ne peut pas varier brusquement dans la bobine."
+
+#: crates/rigg/src/board/text.rs:54
+msgid "Jevner ut strømmen til minnet, på samme måte som spolene for GPU-kjernen."
+msgstr "Lisse le courant de la mémoire, comme les bobines du cœur du GPU."
+
+#: crates/rigg/src/board/text.rs:55
+msgid "To transistorer som slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor lenge de er på, bestemmer spenningen ut."
+msgstr "Deux transistors qui commutent le 12 V plusieurs centaines de milliers de fois par seconde. Leur durée d’activation fixe la tension de sortie."
+
+#: crates/rigg/src/board/text.rs:56
+msgid "Lager et forråd av 12 V tett ved fasene, så strømtoppene ikke når kabelen."
+msgstr "Constitue une réserve de 12 V près des phases, pour que les pics de courant n’atteignent pas le câble."
+
+#: crates/rigg/src/board/text.rs:57
+msgid "Holder kjernespenningen jevn når GPU-en plutselig trenger mer strøm."
+msgstr "Maintient la tension du cœur quand le GPU demande soudain plus de courant."
+
+#: crates/rigg/src/board/text.rs:58
+msgid "Holder minnespenningen jevn."
+msgstr "Maintient la tension de la mémoire."
+
+#: crates/rigg/src/board/text.rs:59
+msgid "Slipper all strømmen gjennom en svært liten, kjent motstand. Spenningen over den viser hvor mye strøm kortet trekker."
+msgstr "Fait passer tout le courant dans une très petite résistance connue. La tension à ses bornes indique le courant tiré par la carte."
+
+#: crates/rigg/src/board/text.rs:60
+msgid "Bryter kretsen hvis noe kortslutter, før kabelen eller kortet tar skade."
+msgstr "Coupe le circuit en cas de court-circuit, avant que le câble ou la carte soit endommagé."
+
+#: crates/rigg/src/board/text.rs:61
+msgid "Bestemmer når hvert MOSFET-trinn skal slå på. Fasene går i tur og orden, så strømmen blir jevnere."
+msgstr "Décide quand chaque étage MOSFET s’active. Les phases se relaient, ce qui rend le courant plus régulier."
+
+#: crates/rigg/src/board/text.rs:62
+msgid "Lagrer oppstartskoden og grensene for effekt, klokke og vifte."
+msgstr "Stocke le code de démarrage et les limites de puissance, de fréquence et de ventilation."
+
+#: crates/rigg/src/board/text.rs:63
+msgid "Svinger 27 millioner ganger i sekundet. Alle klokkene på kortet utledes fra den."
+msgstr "Oscille 27 millions de fois par seconde. Toutes les horloges de la carte en dérivent."
+
+#: crates/rigg/src/board/text.rs:64
+msgid "Lager de små spenningene som BIOS, lys og styring trenger."
+msgstr "Produit les petites tensions nécessaires au BIOS, à l’éclairage et à la commande."
+
+#: crates/rigg/src/board/text.rs:65
+msgid "Leser målemotstandene og regner ut effekten som driveren viser."
+msgstr "Lit les résistances de mesure et calcule la puissance affichée par le pilote."
+
+#: crates/rigg/src/board/text.rs:66
+msgid "Styrer strømmen til de røde, grønne og blå lysdiodene."
+msgstr "Règle le courant des LED rouges, vertes et bleues."
+
+#: crates/rigg/src/board/text.rs:67
+msgid "Avtaler retning og strøm med det som kobles til USB-C."
+msgstr "Négocie le sens et le courant avec l’appareil branché en USB-C."
+
+#: crates/rigg/src/board/text.rs:68
+msgid "Tar imot 12 V fra strømforsyningen. Her starter strømveien til GPU-en."
+msgstr "Reçoit le 12 V de l’alimentation. Le trajet du courant vers le GPU commence ici."
+
+#: crates/rigg/src/board/text.rs:69
+msgid "Kobler kortet til hovedkortet: 16 datalinjer, og 12 V som her mater minnet."
+msgstr "Relie la carte à la carte mère : 16 lignes de données et le 12 V qui alimente ici la mémoire."
+
+#: crates/rigg/src/board/text.rs:70
+msgid "Sender bildet til skjermen."
+msgstr "Envoie l’image à l’écran."
+
+#: crates/rigg/src/board/text.rs:71
+msgid "Fire ledninger: jord, 12 V, turtall tilbake og fartssignalet inn."
+msgstr "Quatre fils : masse, 12 V, retour de vitesse et signal de commande."
+
+#: crates/rigg/src/board/text.rs:72
+msgid "Gir viftene 12 V og fartssignal, og leser turtallet tilbake."
+msgstr "Fournit aux ventilateurs le 12 V et le signal de vitesse, et relit leur régime."
+
+#: crates/rigg/src/board/text.rs:73
+msgid "Fører strøm og farge til lysene i dekselet."
+msgstr "Amène le courant et la couleur aux lumières du carénage."
+
+#: crates/rigg/src/board/text.rs:74
+msgid "Bart metall der {nett} kan måles med et instrument."
+msgstr "Métal à nu où {nett} peut être mesuré avec un instrument."
+
+#: crates/rigg/src/board/text.rs:75
+msgid "Sender strøm gjennom to faser om gangen og flytter magnetfeltet rundt."
+msgstr "Fait passer le courant dans deux phases à la fois et fait tourner le champ magnétique."
+
+#: crates/rigg/src/board/text.rs:76
+msgid "Merker når en magnetpol passerer. Slik vet driveren hvor rotoren er, og hvor fort den går."
+msgstr "Détecte le passage d’un pôle magnétique. Le pilote sait ainsi où est le rotor et à quelle vitesse il tourne."
+
+#: crates/rigg/src/board/text.rs:77
+msgid "Kobbertråd rundt en stålpol. Med strøm i blir den en magnet som drar rotoren videre."
+msgstr "Fil de cuivre autour d’un pôle en acier. Sous courant, il devient un aimant qui entraîne le rotor."
+
+#: crates/rigg/src/board/text.rs:78
+msgid "Permanentmagneter med vekslende poler. De følger feltet fra viklingene."
+msgstr "Aimants permanents à pôles alternés. Ils suivent le champ des bobinages."
+
+#: crates/rigg/src/board/text.rs:79
+msgid "Holder akselen på plass med lite friksjon."
+msgstr "Maintient l’axe en place avec peu de frottement."
+
+#: crates/rigg/src/board/text.rs:80
+msgid "Delen som går rundt. Stålkoppen leder magnetfeltet, og bladene flytter luften."
+msgstr "La partie qui tourne. La coupelle en acier guide le champ magnétique et les pales déplacent l’air."
+
+#: crates/rigg/src/board/text.rs:81
+msgid "Filtrerer raske forstyrrelser tett ved driveren."
+msgstr "Filtre les perturbations rapides au plus près du pilote."
+
+#: crates/rigg/src/board/text.rs:88
+msgid "Setter et fast nivå på et styresignal ved GPU-en."
+msgstr "Fixe le niveau d’un signal de commande près du GPU."
+
+#: crates/rigg/src/board/text.rs:89
+msgid "Et lite forråd av strøm rett ved GPU-en. Den svarer på nanosekunder, lenge før fasene rekker det."
+msgstr "Une petite réserve de courant juste à côté du GPU. Elle réagit en quelques nanosecondes, bien avant les phases."
+
+#: crates/rigg/src/board/text.rs:90
+msgid "Holder spenningen ren for minnebrikke M{nr}."
+msgstr "Garde une tension propre pour la puce mémoire M{nr}."
+
+#: crates/rigg/src/board/text.rs:91
+msgid "Tar strømpulsene på inngangen til fase {nr}."
+msgstr "Absorbe les impulsions de courant à l’entrée de la phase {nr}."
+
+#: crates/rigg/src/board/text.rs:92
+msgid "Fjerner den siste rippelen etter spolen i fase {nr}."
+msgstr "Élimine la dernière ondulation après la bobine de la phase {nr}."
+
+#: crates/rigg/src/board/text.rs:93
+msgid "Hjelper transistorene i fase {nr} å slå raskt og rent på og av."
+msgstr "Aide les transistors de la phase {nr} à commuter vite et proprement."
+
+#: crates/rigg/src/board/text.rs:94
+msgid "Sitter i serie med PCIe-linje {nr}. Den slipper data gjennom, men stopper likespenning."
+msgstr "En série avec la ligne PCIe {nr}. Laisse passer les données mais bloque la tension continue."
+
+#: crates/rigg/src/board/text.rs:95
+msgid "Sitter i serie med signalet til skjermutgang J{nr}. Den stopper likespenning."
+msgstr "En série avec le signal de la sortie vidéo J{nr}. Bloque la tension continue."
+
+#: crates/rigg/src/board/text.rs:96
+msgid "Støtter {krets} med filtrering og faste nivåer."
+msgstr "Accompagne {krets} avec filtrage et niveaux fixes."
+
+#: crates/rigg/src/board/text.rs:97
+msgid "Finjusterer frekvensen til krystallen."
+msgstr "Ajuste finement la fréquence du quartz."
+
+#: crates/rigg/src/board/text.rs:98
+msgid "Demper støy på 12 V før den når fasene."
+msgstr "Atténue le bruit du 12 V avant qu’il n’atteigne les phases."
+
+#: crates/rigg/src/board/text.rs:105
+msgid "Den største brikken, midt på kortet, med en blank silisiumflate."
+msgstr "La plus grande puce, au milieu de la carte, avec une surface de silicium brillante."
+
+#: crates/rigg/src/board/text.rs:106
+msgid "Like, matte brikker i en ring rundt GPU-en."
+msgstr "Puces identiques et mates, en couronne autour du GPU."
+
+#: crates/rigg/src/board/text.rs:107
+msgid "Grå, firkantet blokk merket med verdien, for eksempel R22 for 0,22 µH."
+msgstr "Bloc gris carré portant sa valeur, par exemple R22 pour 0,22 µH."
+
+#: crates/rigg/src/board/text.rs:108
+msgid "Liten, flat, sort brikke med loddede bein langs kantene og en prikk ved pinne 1."
+msgstr "Petite puce noire et plate, pattes soudées sur les bords et point près de la broche 1."
+
+#: crates/rigg/src/board/text.rs:109
+msgid "Sort brikke med fire bøyde bein på hver side."
+msgstr "Puce noire avec quatre pattes coudées de chaque côté."
+
+#: crates/rigg/src/board/text.rs:110
+msgid "Rund metallboks. Det mørke feltet på toppen viser minussiden."
+msgstr "Boîtier métallique rond. La zone sombre du dessus indique le côté négatif."
+
+#: crates/rigg/src/board/text.rs:111
+msgid "Lite, brunt korn med metall i begge ender, nesten alltid uten merking."
+msgstr "Petit grain brun avec du métal aux deux bouts, presque toujours sans marquage."
+
+#: crates/rigg/src/board/text.rs:112
+msgid "Lite, sort korn med metall i begge ender."
+msgstr "Petit grain noir avec du métal aux deux bouts."
+
+#: crates/rigg/src/board/text.rs:113
+msgid "Bred, sort motstand merket R005, som betyr 5 mΩ."
+msgstr "Résistance large et noire marquée R005, soit 5 mΩ."
+
+#: crates/rigg/src/board/text.rs:114
+msgid "Lys brikke i serie med strømkontakten, ofte merket med ampere."
+msgstr "Pièce claire en série avec le connecteur d’alimentation, souvent marquée en ampères."
+
+#: crates/rigg/src/board/text.rs:115
+msgid "Liten metallboks nær GPU-en, merket med frekvensen."
+msgstr "Petit boîtier métallique près du GPU, marqué de sa fréquence."
+
+#: crates/rigg/src/board/text.rs:116
+msgid "Sitter ved kanten eller åpent på kortet, med blottlagt metall."
+msgstr "Situé au bord ou à découvert sur la carte, avec du métal apparent."
+
+#: crates/rigg/src/board/text.rs:117
+msgid "Liten brikke med tre bein, rett under magnetringen."
+msgstr "Petite puce à trois pattes, juste sous l’anneau magnétique."
+
+#: crates/rigg/src/board/text.rs:118
+msgid "Tettviklet, blank kobbertråd rundt hver pol."
+msgstr "Fil de cuivre brillant, bobiné serré autour de chaque pôle."
+
+#: crates/rigg/src/board/text.rs:119
+msgid "Mørk ring på innsiden av rotoren."
+msgstr "Anneau sombre à l’intérieur du rotor."
+
+#: crates/rigg/src/board/text.rs:120
+msgid "Rør og kuleringer i midten av motoren."
+msgstr "Tube et roulements à billes au centre du moteur."
+
+#: crates/rigg/src/board/text.rs:121
+msgid "Nav og blader i ett stykke."
+msgstr "Moyeu et pales d’une seule pièce."
+
+#: crates/rigg/src/board/text.rs:127
+msgid "12 V inn"
+msgstr "Entrée 12 V"
+
+#: crates/rigg/src/board/text.rs:128
+msgid "Kjernespenning"
+msgstr "Tension du cœur"
+
+#: crates/rigg/src/board/text.rs:129
+msgid "Minnespenning"
+msgstr "Tension mémoire"
+
+#: crates/rigg/src/board/text.rs:130
+msgid "Hjelpespenning"
+msgstr "Tension auxiliaire"
+
+#: crates/rigg/src/board/text.rs:131
+msgid "Data"
+msgstr "Données"
+
+#: crates/rigg/src/board/text.rs:132
+msgid "Styring"
+msgstr "Commande"
+
+#: crates/rigg/src/board/text.rs:133
+msgid "Jord"
+msgstr "Masse"

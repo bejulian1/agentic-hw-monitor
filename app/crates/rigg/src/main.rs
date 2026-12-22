@@ -9,6 +9,7 @@
 
 
 mod app;
+mod board;
 mod client;
 mod easter;
 mod infobar;
@@ -40,8 +41,8 @@ fn help() -> &'static str {
 
   --side SIDE           åpne en side: oversikt, sensorer, grafer, grafikkort,
                         oppgaver, prosessor, disker, system, nettverk, wattmaler,
-                        kontroller (Klokker og effekt), viftekurve (Vifter)
-                        eller lys (RGB-lys)
+                        kretskort, kontroller (Klokker og effekt),
+                        viftekurve (Vifter) eller lys (RGB-lys)
   --innstillinger DEL   åpne Innstillinger (generelt, utseende, format,
                         sidefelt, grafer, logging, styring, data eller om)
   --hint                et hint om en liten overraskelse du ikke har funnet

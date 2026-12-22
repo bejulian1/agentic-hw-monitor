@@ -1,0 +1,47 @@
+/* kretskort.css · Kretskort: modellen, prinsippskjemaet og forklaringen.
+ * Modellen står på samme mørke scene som RGB-lys (--stage); skjemaet følger
+ * temaet. Fargene kommer fra tokens.css, bortsett fra nettfargene, som er
+ * felles for skjemaet og kretskortet (board/overlay.rs). */
+
+.kretskort .kk-bar { padding: 0 2px; }
+.kretskort .kk-bar .pair { min-height: var(--h-md); }
+
+.kretskort .kk-stage { border-radius: var(--r); background-color: var(--stage); }
+.kretskort .kk-sheet { border-radius: var(--r); border: 1px solid var(--border); background-color: var(--card); }
+.kretskort boardcanvas { border-radius: var(--r); }
+.kretskort boardcanvas:focus:focus-visible { outline: var(--focus-w) solid var(--focus); outline-offset: -3px; }
+.kretskort .kk-stage boardcanvas:focus:focus-visible,
+.kretskort .kk-stage glarea.rgb-view:focus:focus-visible { outline: var(--focus-w) solid var(--stage-focus); outline-offset: -3px; }
+
+.kretskort .stage-chip {
+  margin: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-cap);
+}
+.kretskort .kk-stage .stage-chip { background-color: var(--stage-chip); color: var(--stage-text); }
+.kretskort .kk-stage .stage-chip.stage-hint { color: var(--stage-dim); }
+.kretskort .kk-sheet .stage-chip { background-color: var(--panel-head); color: var(--text); }
+.kretskort .kk-sheet .stage-chip.stage-hint { color: var(--muted); }
+
+.kretskort .kk-zoom { margin: var(--sp-1); padding: 2px; border-radius: var(--r); background-color: var(--panel-head); }
+.kretskort .kk-stage .kk-zoom { background-color: var(--stage-chip); }
+window.rigg .kretskort .kk-stage .kk-zoom button { color: var(--stage-text); }
+window.rigg .kretskort .kk-stage .kk-zoom button:hover { background-color: rgba(255, 255, 255, 0.14); }
+window.rigg .kretskort .kk-stage .kk-zoom button:focus:focus-visible { outline-color: var(--stage-focus); }
+
+/* Forklaringen til høyre. */
+.kretskort .kk-side { padding: var(--sp-2) var(--pad); }
+.kretskort .kk-h { margin-top: var(--sp-1); font-weight: 600; }
+.kretskort .kk-id { font-size: var(--fs-num); font-weight: 600; }
+.kretskort .kk-note { padding-top: var(--sp-2); border-top: 1px solid var(--border-soft); }
+window.rigg .kretskort button.kk-row {
+  min-height: calc(var(--h-row) - 4px);
+  padding: 1px var(--sp-2);
+  border-radius: var(--r-sm);
+  font-weight: 400;
+}
+window.rigg .kretskort button.kk-row.later { color: var(--muted); }
+window.rigg .kretskort button.kk-row.on { background-color: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+window.rigg .kretskort button.kk-kind,
+window.rigg .kretskort button.kk-net { font-weight: 400; }

@@ -153,26 +153,57 @@ pub fn memory() -> Vec<Mem> {
         .collect()
 }
 
-/// Strømfaser: 8 for kjernen i en kolonne til høyre, 2 for minnet oppe til venstre.
+/// Strømfaser: 8 for kjernen i en kolonne til høyre, 2 for minnet oppe til
+/// venstre. Rekkefølgen utenfra og inn mot GPU-en følger strømmen: effekttrinn,
+/// spole, utgangskondensator.
 pub fn chokes() -> Vec<(f64, f64, String)> {
-    let mut v: Vec<(f64, f64, String)> = (0..8).map(|i| (181.0, 14.0 + i as f64 * 11.4, format!("L{}", i + 1))).collect();
-    v.push((40.0, 92.0, "L9".into()));
-    v.push((40.0, 80.5, "L10".into()));
+    let mut v: Vec<(f64, f64, String)> = (0..8).map(|i| (180.0, 14.0 + i as f64 * 11.4, format!("L{}", i + 1))).collect();
+    v.push((44.0, 92.0, "L9".into()));
+    v.push((44.0, 80.5, "L10".into()));
     v
 }
 
 pub fn powerstages() -> Vec<(f64, f64)> {
-    chokes().iter().enumerate().map(|(i, c)| (if i < 8 { 168.5 } else { 28.5 }, c.1)).collect()
+    chokes().iter().enumerate().map(|(i, c)| (if i < 8 { 192.5 } else { 32.5 }, c.1)).collect()
 }
 
-/// Polymerkondensatorer (Ø 6,3 mm): (x, y, r, h).
+/// Retningen strømmen går gjennom fase `i` (mot venstre for kjernen).
+pub fn phase_dir(i: usize) -> f64 {
+    if i < 8 { -1.0 } else { 1.0 }
+}
+
+/// Polymerkondensatorer (Ø 6,3 mm): (x, y, r, h). C1–C8 på kjernespenningen,
+/// C9 og C10 på minnespenningen, C11–C15 på 12 V inn.
 pub fn caps() -> Vec<(f64, f64, f64, f64)> {
-    let mut v: Vec<(f64, f64, f64, f64)> = (0..8).map(|i| (195.0, 14.0 + i as f64 * 11.4, 3.15, 5.8)).collect();
-    for (x, y) in [(212.0, 80.0), (212.0, 92.0), (222.0, 86.0), (52.0, 92.0), (52.0, 80.5)] {
+    let mut v: Vec<(f64, f64, f64, f64)> = (0..8).map(|i| (166.5, 14.0 + i as f64 * 11.4, 3.15, 5.8)).collect();
+    for (x, y) in [(56.0, 92.0), (56.0, 80.5), (212.0, 80.0), (212.0, 92.0), (222.0, 86.0), (209.5, 58.0), (209.5, 47.0)] {
         v.push((x, y, 3.15, 5.8));
     }
     v
 }
+
+/// Sikringer og målemotstander i 12 V-inngangene (stående, strøm nedover fra
+/// kontaktene og oppover fra PCIe-sporet).
+pub struct Inline {
+    pub reference: &'static str,
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
+    pub fuse: bool,
+}
+pub const INLINE: [Inline; 6] = [
+    Inline { reference: "F1", x: 234.7, y: 91.5, w: 2.7, h: 6.1, fuse: true },
+    Inline { reference: "RS1", x: 234.7, y: 82.0, w: 3.2, h: 6.4, fuse: false },
+    Inline { reference: "F2", x: 256.8, y: 91.5, w: 2.7, h: 6.1, fuse: true },
+    Inline { reference: "RS2", x: 256.8, y: 82.0, w: 3.2, h: 6.4, fuse: false },
+    Inline { reference: "F3", x: 50.0, y: 7.5, w: 2.7, h: 6.1, fuse: true },
+    Inline { reference: "RS3", x: 50.0, y: 17.0, w: 3.2, h: 6.4, fuse: false },
+];
+/// Spolen i den lille DC/DC-omformeren (hjelpespenninger): x, y og side.
+pub const AUX_COIL: (f64, f64, f64) = (236.5, 16.0, 4.6);
+/// Krystallen, 27 MHz: x, y, bredde, høyde.
+pub const CRYSTAL: (f64, f64, f64, f64) = (138.0, 22.5, 3.2, 2.5);
 
 pub struct Power {
     pub x0: f64,
@@ -236,11 +267,14 @@ pub struct Ic {
     pub reference: &'static str,
     pub label: &'static str,
 }
-pub const ICS: [Ic; 4] = [
-    Ic { x: 214.0, y: 34.0, w: 6.0, h: 6.0, reference: "U3", label: "PWM" },
+pub const ICS: [Ic; 7] = [
+    Ic { x: 214.0, y: 32.0, w: 6.0, h: 6.0, reference: "U3", label: "PWM 8" },
     Ic { x: 214.0, y: 14.0, w: 5.0, h: 4.0, reference: "U12", label: "BIOS" },
-    Ic { x: 36.0, y: 64.0, w: 4.0, h: 4.0, reference: "U5", label: "PWM" },
+    Ic { x: 36.0, y: 66.0, w: 4.0, h: 4.0, reference: "U5", label: "PWM 2" },
     Ic { x: 240.0, y: 30.0, w: 3.5, h: 3.5, reference: "U7", label: "LED" },
+    Ic { x: 228.0, y: 16.0, w: 4.0, h: 4.0, reference: "U9", label: "DC/DC" },
+    Ic { x: 245.8, y: 84.0, w: 4.0, h: 4.0, reference: "U10", label: "MON" },
+    Ic { x: 26.0, y: 7.0, w: 4.0, h: 4.0, reference: "U11", label: "USB-PD" },
 ];
 pub const HEADERS: [Ic; 2] = [Ic { x: 254.0, y: 12.0, w: 8.4, h: 3.2, reference: "J5", label: "FAN" }, Ic { x: 254.0, y: 21.0, w: 8.4, h: 3.2, reference: "J6", label: "LED" }];
 
@@ -266,7 +300,7 @@ pub struct Fins {
 pub const FINS: Fins = Fins { x0: 8.0, x1: 288.0, y0: 6.0, y1: 106.0, z0: 10.0, z1: 33.0, pitch: 2.5, t: 0.42 };
 /// Varmerørene: y og om bøyen er til venstre.
 pub const PIPES: [(f64, bool); 5] = [(30.0, true), (45.0, false), (60.0, true), (75.0, false), (90.0, true)];
-pub const VRM: Box3 = Box3 { x0: 174.5, x1: 201.5, y0: 8.0, y1: 104.0, z0: 6.9, z1: 9.6 };
+pub const VRM: Box3 = Box3 { x0: 174.0, x1: 197.0, y0: 8.0, y1: 104.0, z0: 6.9, z1: 9.6 };
 
 pub struct Backplate {
     pub x0: f64,
@@ -292,6 +326,31 @@ impl Rng {
     }
 }
 
+/// Hva en liten komponent gjør, og hvor den hører til (tallene er 1-basert).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Role {
+    /// Avkobling tett ved GPU-pakken.
+    Gpu,
+    /// Avkobling ved minnebrikke n.
+    Memory(u8),
+    /// Keramisk inngangskondensator for fase n.
+    PhaseIn(u8),
+    /// Keramisk utgangskondensator for fase n.
+    PhaseOut(u8),
+    /// Bootstrap- og dempeledd ved effekttrinn n.
+    PhaseGate(u8),
+    /// AC-kobling i PCIe-linje n.
+    Lane(u8),
+    /// AC-kobling i skjermutgang n.
+    Video(u8),
+    /// Støttekomponent for en krets (indeks i [`ICS`]).
+    Support(u8),
+    /// Lastkondensatorene til krystallen.
+    Crystal,
+    /// Bakgrunnsfilter på 12 V inn.
+    Bulk,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Smd {
     pub x: f64,
@@ -300,118 +359,137 @@ pub struct Smd {
     pub h: f64,
     pub t: f64,
     pub res: bool,
+    pub role: Role,
 }
 
-/// Små komponenter (0402/0603) med en fast tilfeldighet.
+type Area = [f64; 4];
+
+fn area(x: f64, y: f64, w: f64, h: f64, margin: f64) -> Area {
+    [x - w / 2.0 - margin, y - h / 2.0 - margin, x + w / 2.0 + margin, y + h / 2.0 + margin]
+}
+
+/// Flatene små komponenter ikke kan stå på: større deler, hull og tekst.
+fn keepouts() -> Vec<Area> {
+    let mut v = vec![area(GPU.cx, GPU.cy, GPU.sub, GPU.sub, 1.0)];
+    v.extend(memory().iter().map(|m| area(m.x, m.y, m.w, m.h, 0.9)));
+    v.extend(chokes().iter().map(|c| area(c.0, c.1, 11.6, 10.0, 0.4)));
+    v.extend(powerstages().iter().map(|p| area(p.0, p.1, 5.8, 6.0, 0.4)));
+    v.extend(caps().iter().map(|c| area(c.0, c.1, 6.6, 6.6, 0.3)));
+    v.extend(POWER.iter().map(|p| [p.x0 - 1.0, p.y0 - 1.0, p.x1 + 1.0, p.y1]));
+    v.extend(HOLES.iter().map(|h| area(h.0, h.1, 6.4, 6.4, 0.6)));
+    v.extend(ICS.iter().chain(HEADERS.iter()).map(|i| area(i.x, i.y, i.w, i.h, 0.9)));
+    v.extend(INLINE.iter().map(|i| area(i.x, i.y, i.w, i.h, 0.6)));
+    v.push(area(AUX_COIL.0, AUX_COIL.1, AUX_COIL.2, AUX_COIL.2, 0.5));
+    v.push(area(CRYSTAL.0, CRYSTAL.1, CRYSTAL.2, CRYSTAL.3, 0.4));
+    // Prøvepunktene, kortnavnet, utgangene og kantene.
+    v.extend([[224.0, 66.0, 262.0, 75.0], [228.0, 48.0, 264.0, 57.0], [-3.0, 3.0, 16.0, 104.0], [0.0, 0.0, 267.0, 1.8], [0.0, 109.2, 267.0, 111.0], [265.0, 0.0, 267.0, 111.0]]);
+    v
+}
+
+/// Små komponenter (0402, 0603 og 0805) i ordnede rekker ved det de hører til.
+/// Rekkefølgen er fast og gir referansene i `board::parts`.
 pub fn small_parts() -> Vec<Smd> {
-    let mut rnd = Rng::new(20801);
-    let mut out: Vec<Smd> = Vec::new();
-    let mem = memory();
-    let ch = chokes();
-    let ps = powerstages();
-    let cp = caps();
-    let blocked = |out: &[Smd], x: f64, y: f64, w: f64, h: f64| -> bool {
-        let r = [x - w / 2.0 - 0.6, y - h / 2.0 - 0.6, x + w / 2.0 + 0.6, y + h / 2.0 + 0.6];
-        let hit = |a: [f64; 4]| r[0] < a[2] && r[2] > a[0] && r[1] < a[3] && r[3] > a[1];
-        if hit([GPU.cx - GPU.sub / 2.0 - 0.5, GPU.cy - GPU.sub / 2.0 - 0.5, GPU.cx + GPU.sub / 2.0 + 0.5, GPU.cy + GPU.sub / 2.0 + 0.5]) {
-            return true;
-        }
-        for m in &mem {
-            if hit([m.x - m.w / 2.0 - 1.0, m.y - m.h / 2.0 - 1.0, m.x + m.w / 2.0 + 1.0, m.y + m.h / 2.0 + 1.0]) {
-                return true;
-            }
-        }
-        for c in &ch {
-            if hit([c.0 - 6.0, c.1 - 6.0, c.0 + 6.0, c.1 + 6.0]) {
-                return true;
-            }
-        }
-        for c in &ps {
-            if hit([c.0 - 3.5, c.1 - 3.5, c.0 + 3.5, c.1 + 3.5]) {
-                return true;
-            }
-        }
-        for c in &cp {
-            if hit([c.0 - 4.0, c.1 - 4.0, c.0 + 4.0, c.1 + 4.0]) {
-                return true;
-            }
-        }
-        for p in &POWER {
-            if hit([p.x0 - 1.0, p.y0 - 1.0, p.x1 + 1.0, p.y1]) {
-                return true;
-            }
-        }
-        for h in &HOLES {
-            if hit([h.0 - 4.0, h.1 - 4.0, h.0 + 4.0, h.1 + 4.0]) {
-                return true;
-            }
-        }
-        for i in ICS.iter().chain(HEADERS.iter()) {
-            if hit([i.x - i.w / 2.0 - 1.2, i.y - i.h / 2.0 - 1.2, i.x + i.w / 2.0 + 1.2, i.y + i.h / 2.0 + 1.2]) {
-                return true;
-            }
-        }
-        if hit([224.0, 66.0, 262.0, 75.0]) || hit([228.0, 48.0, 264.0, 57.0]) {
-            return true;
-        }
-        if hit([-3.0, 3.0, 16.0, 104.0]) || hit([0.0, 0.0, 267.0, 1.8]) || hit([0.0, 109.2, 267.0, 111.0]) || hit([265.0, 0.0, 267.0, 111.0]) {
-            return true;
-        }
-        for o in out {
-            if hit([o.x - o.w / 2.0, o.y - o.h / 2.0, o.x + o.w / 2.0, o.y + o.h / 2.0]) {
-                return true;
-            }
-        }
-        false
-    };
-    let place = |out: &mut Vec<Smd>, x: f64, y: f64, big: bool, rot: bool, res: bool| {
-        let (w, h) = if big { (1.6, 0.8) } else { (1.0, 0.5) };
+    let blocked = keepouts();
+    let mut out: Vec<Smd> = Vec::with_capacity(420);
+    // size: 0 = 0402, 1 = 0603, 2 = 0805. rot: langsiden står langs y.
+    let mut place = |x: f64, y: f64, size: usize, rot: bool, res: bool, role: Role| {
+        let (w, h, t) = [(1.0, 0.5, 0.35), (1.6, 0.8, 0.5), (2.0, 1.25, 0.8)][size];
         let (w, h) = if rot { (h, w) } else { (w, h) };
-        if blocked(out, x, y, w, h) {
+        let r = area(x, y, w, h, 0.18);
+        let hit = |a: &Area| r[0] < a[2] && r[2] > a[0] && r[1] < a[3] && r[3] > a[1];
+        if blocked.iter().any(hit) || out.iter().any(|o| hit(&area(o.x, o.y, o.w, o.h, 0.18))) {
             return;
         }
-        out.push(Smd { x, y, w, h, t: if big { 0.5 } else { 0.35 }, res });
+        out.push(Smd { x, y, w, h, t, res, role });
     };
-    for i in 0..64 {
-        let a = i as f64 / 64.0 * std::f64::consts::TAU;
-        let r = 24.0 + (i % 2) as f64 * 2.2;
-        place(&mut out, GPU.cx + a.cos() * r * 1.02, GPU.cy + a.sin() * r, i % 3 == 0, a.cos().abs() > 0.7, i % 5 == 0);
+    for (lane, [left, right]) in lane_pairs(false).into_iter().enumerate() {
+        for x in [left - 0.2, right + 0.2] {
+            place(x, 13.0, 0, true, false, Role::Lane(lane as u8 + 1));
+        }
     }
-    for m in &mem {
-        for k in 0..6 {
-            let side = if k % 2 == 1 { 1.0 } else { -1.0 };
+    // Rundt GPU-pakken: to rekker mot PCIe, og hjørnene mellom minnebussene.
+    for i in 0..20 {
+        let x = GPU.cx - 19.0 + f64::from(i) * 2.0;
+        place(x, GPU.cy - 22.4, 1, true, false, Role::Gpu);
+        place(x, GPU.cy - 24.9, 0, true, i % 5 == 2, Role::Gpu);
+        if !(-12.0..=12.0).contains(&(x - GPU.cx)) {
+            place(x, GPU.cy + 22.4, 1, true, false, Role::Gpu);
+        }
+    }
+    for side in [-1.0, 1.0] {
+        for dy in [-19.0, -17.4, -6.7, -5.4, 5.4, 6.7, 17.4, 19.0] {
+            place(GPU.cx + side * 22.6, GPU.cy + dy, if dy.abs() > 10.0 { 1 } else { 0 }, false, false, Role::Gpu);
+        }
+    }
+    for m in memory() {
+        let role = Role::Memory(m.n as u8);
+        for k in 0..4 {
+            let along = (f64::from(k) - 1.5) * 2.6;
+            for side in [-1.0, 1.0] {
+                if m.r {
+                    place(m.x + along, m.y + side * (m.h / 2.0 + 1.9), 0, true, false, role);
+                } else {
+                    place(m.x + side * (m.w / 2.0 + 1.9), m.y + along, 0, false, false, role);
+                }
+            }
+            // Raden på utsiden, vekk fra bussen.
             if m.r {
-                place(&mut out, m.x + side * (m.w / 2.0 + 2.2), m.y - 4.5 + (k >> 1) as f64 * 4.5, false, true, false);
+                let outward = (m.x - GPU.cx).signum();
+                place(m.x + outward * (m.w / 2.0 + 1.9), m.y + along, 1, true, false, role);
             } else {
-                place(&mut out, m.x - 4.5 + (k >> 1) as f64 * 4.5, m.y + side * (m.h / 2.0 + 2.2), false, false, false);
+                place(m.x + along, m.y + m.h / 2.0 + 1.9, 1, true, false, role);
             }
         }
     }
-    for [left, right] in lane_pairs(false) {
-        place(&mut out, left - 0.2, 13.0, false, true, false);
-        place(&mut out, right + 0.2, 13.0, false, true, false);
-    }
-    for (cx, cy) in powerstages() {
-        for offset in [-2.4, 0.0, 2.4] {
-            place(&mut out, cx + offset, cy - 4.8, true, false, false);
+    for (i, (x, y)) in powerstages().into_iter().enumerate() {
+        let n = i as u8 + 1;
+        let dir = phase_dir(i);
+        for dy in [-2.4, 0.0, 2.4] {
+            place(x - dir * 5.6, y + dy, 2, false, false, Role::PhaseIn(n));
+        }
+        for (k, dx) in [-1.7, 0.0, 1.7].into_iter().enumerate() {
+            place(x + dx, y + 5.0, 0, true, k == 1, Role::PhaseGate(n));
+        }
+        let output = chokes()[i].0 + dir * 7.7;
+        for dy in [-1.6, 1.6] {
+            place(output, y + dy, 1, true, false, Role::PhaseOut(n));
         }
     }
-    let mut i = 0;
-    while i < 1400 && out.len() < 430 {
-        i += 1;
-        let x = 4.0 + (rnd.next() * 108.0).floor() * 2.4;
-        let y = 3.0 + (rnd.next() * 43.0).floor() * 2.4;
-        if (60.0..159.0).contains(&x) && (y < 36.0 || (78.0..146.0).contains(&x)) {
-            continue;
+    for (index, port) in PORTS.iter().enumerate() {
+        for pair in [-2.25, -0.75, 0.75, 2.25] {
+            // Forskjøvet, som på ekte kort: paret ligger tettere enn kondensatorene er brede.
+            for (x, side) in [(22.6, -0.23), (24.4, 0.23)] {
+                place(x, (port.y0 + port.y1) / 2.0 + pair + side, 0, false, false, Role::Video(index as u8 + 1));
+            }
         }
-        let near_vrm = x > 160.0 && x < 236.0;
-        if !near_vrm && rnd.next() < 0.45 {
-            continue;
+    }
+    for (index, ic) in ICS.iter().enumerate() {
+        let role = Role::Support(index as u8);
+        let count = (ic.w / 1.5).floor() as i32 + 1;
+        for ring in 0..2 {
+            let gap = 2.1 + f64::from(ring) * 1.9;
+            for k in 0..count {
+                let along = (f64::from(k) - f64::from(count - 1) / 2.0) * 1.5;
+                let res = (k + ring) % 3 == 1;
+                place(ic.x + along, ic.y + ic.h / 2.0 + gap, 0, true, res, role);
+                place(ic.x + along, ic.y - ic.h / 2.0 - gap, 0, true, !res, role);
+                if ring == 0 {
+                    place(ic.x - ic.w / 2.0 - gap, ic.y + along, 0, false, res, role);
+                    place(ic.x + ic.w / 2.0 + gap, ic.y + along, 0, false, false, role);
+                }
+            }
         }
-        let big = rnd.next() < 0.35;
-        let rot = rnd.next() < 0.5;
-        let res = rnd.next() < 0.28;
-        place(&mut out, x, y, big, rot, res);
+    }
+    for side in [-1.0, 1.0] {
+        place(CRYSTAL.0 + side * 1.1, CRYSTAL.1 + 2.7, 0, true, false, Role::Crystal);
+    }
+    // Keramiske rekker mellom de store kondensatorene på 12 V inn.
+    for y in [60.6, 58.0, 55.4, 49.6, 47.0, 44.4] {
+        place(215.2, y, 2, false, false, Role::Bulk);
+    }
+    for x in [207.0, 209.5, 212.0, 214.5, 217.0] {
+        place(x, 86.0, 1, true, false, Role::Bulk);
+        place(x, 98.0, 1, true, false, Role::Bulk);
     }
     out
 }
@@ -424,14 +502,14 @@ pub fn back_caps() -> Vec<Smd> {
             if (i == 3 && j == 3) || ((i == 0 || i == 6) && (j == 0 || j == 6)) {
                 continue;
             }
-            out.push(Smd { x: GPU.cx - 10.5 + i as f64 * 3.5, y: GPU.cy - 10.5 + j as f64 * 3.5, w: 1.6, h: 0.8, t: 0.5, res: false });
+            out.push(Smd { x: GPU.cx - 10.5 + i as f64 * 3.5, y: GPU.cy - 10.5 + j as f64 * 3.5, w: 1.6, h: 0.8, t: 0.5, res: false, role: Role::Gpu });
         }
     }
     for side in [-1.0, 1.0] {
         for index in 0..12 {
             let offset = (f64::from(index) - 5.5) * 2.5;
             for (cx, cy) in [(GPU.cx + offset, GPU.cy + side * 15.5), (GPU.cx + side * 15.5, GPU.cy + offset)] {
-                out.push(Smd { x: cx, y: cy, w: 1.0, h: 0.5, t: 0.35, res: false });
+                out.push(Smd { x: cx, y: cy, w: 1.0, h: 0.5, t: 0.35, res: false, role: Role::Gpu });
             }
         }
     }

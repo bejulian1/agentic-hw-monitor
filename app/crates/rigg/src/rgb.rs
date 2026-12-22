@@ -91,6 +91,11 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Det motoren viser nå.
+    pub fn target(&self) -> &PreviewTarget {
+        &self.target
+    }
+
     pub fn new() -> Self {
         let mut cur = [0.0f32; N * 3];
         for i in 0..N {

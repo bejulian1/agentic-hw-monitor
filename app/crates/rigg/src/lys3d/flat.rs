@@ -3,10 +3,10 @@
 //! velger 2D. Virker med alle tegnerne, også `GSK_RENDERER=cairo`.
 //!
 //! Kortet (660 × 280) skaleres inn i scenen med luft rundt. Viftene snurrer
-//! etter viftefarten bare ved full bevegelse; lysdiodene får fargene fra
+//! etter lest turtall (se `fans.rs`) bare ved full bevegelse; lysdiodene får fargene fra
 //! RGB-motoren, med pust, sonedemping og bakgrunnslys.
 
-use super::layout;
+use super::{layout, pcbtex::Mask};
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk};
@@ -32,7 +32,10 @@ mod imp {
     pub struct Flat {
         /// Fargen som vises per lysdiode (0–255), med pust og sonedemping.
         pub leds: RefCell<[f32; 168]>,
-        pub fan_angle: Cell<[f32; 2]>,
+        /// Farten og vinkelen til de to viftehjulene.
+        pub spin: Cell<super::super::fans::Spin>,
+        /// Tiden siden hjulene sist ble tegnet, sekunder.
+        pub since_draw: Cell<f32>,
         pub ambient: Cell<([f32; 3], f32, bool)>,
         pub label: RefCell<String>,
         /// Viftehjulet tegnet én gang (cairo), bare dreid per bilde.
@@ -41,11 +44,13 @@ mod imp {
         pub card: RefCell<Option<(i32, gdk::Texture)>>,
         /// Buene i lysringene (samme stier hvert bilde, bare fargen endres).
         pub arcs: RefCell<Vec<gsk::Path>>,
+        /// Fargen på kretskortkanten.
+        pub mask: Cell<Mask>,
     }
 
     impl Default for Flat {
         fn default() -> Self {
-            Flat { leds: RefCell::new([0.0; 168]), fan_angle: Cell::new([0.3, 1.9]), ambient: Cell::new(([0.0; 3], 0.0, false)), label: RefCell::new("AGENTIC".into()), rotor: RefCell::new(None), card: RefCell::new(None), arcs: RefCell::new(Vec::new()) }
+            Flat { leds: RefCell::new([0.0; 168]), spin: Cell::default(), since_draw: Cell::new(0.0), ambient: Cell::new(([0.0; 3], 0.0, false)), label: RefCell::new("AGENTIC".into()), rotor: RefCell::new(None), card: RefCell::new(None), arcs: RefCell::new(Vec::new()), mask: Cell::new(Mask::Black) }
         }
     }
 
@@ -210,8 +215,12 @@ mod imp {
                     fill(0x1a1f25);
                 }
                 // Kretskortkant og kontaktfingre
+                let [board, trace, via, hole, tab] = match self.mask.get() {
+                    Mask::Black => [0x23272d, 0x4a4038, 0x857558, 0x0a0b0d, 0x101215],
+                    Mask::Green => [0x1c332e, 0x385a50, 0x66867b, 0x0a1512, 0x0d1a14],
+                };
                 rr(34.0, 214.0, 580.0, 16.0, 2.0);
-                fill(0x1c332e);
+                fill(board);
                 let sx = 580.0 / layout::PCB.1;
                 for pair in layout::lane_pairs(false) {
                     for contact in pair {
@@ -222,22 +231,22 @@ mod imp {
                         cr.line_to(start + 5.0, 217.0);
                     }
                 }
-                col(0x385a50);
+                col(trace);
                 cr.set_line_width(0.7);
                 let _ = cr.stroke();
                 for index in 0..65 {
                     let cx = 40.0 + 8.8 * f64::from(index);
                     if !(135.0..337.0).contains(&cx) {
                         cr.arc(cx, 226.0, 0.95, 0.0, TAU as f64);
-                        fill(0x66867b);
+                        fill(via);
                         cr.arc(cx, 226.0, 0.47, 0.0, TAU as f64);
-                        fill(0x0a1512);
+                        fill(hole);
                     }
                 }
                 let edge = layout::FINGERS;
                 for (x0, x1) in [edge.tab_a, edge.tab_b] {
                     rr(34.0 + x0 * sx, 228.0, (x1 - x0) * sx, 2.0 - edge.y0 * sx, 0.8);
-                    fill(0x0d1a14);
+                    fill(tab);
                 }
                 finish(&cr, (0.0, 231.0), (0.0, 247.0), &[(0.0, 0x96682e), (0.37, 0xffdf90), (1.0, 0xb47a34)]);
                 for x in layout::finger_xs() {
@@ -371,7 +380,7 @@ mod imp {
                 s.append_texture(&t, &graphene::Rect::new(0.0, 0.0, VW, VH));
             }
             // Viftehjulene: ferdige teksturer, bare dreid.
-            let angles = self.fan_angle.get();
+            let angles = self.spin.get().angle;
             for (fi, cx) in CENTERS.iter().enumerate() {
                 if let Some(tex) = self.rotor(px) {
                     s.save();
@@ -456,6 +465,13 @@ impl FlatCard {
         f
     }
 
+    pub fn set_mask(&self, mask: Mask) {
+        if self.imp().mask.replace(mask) != mask {
+            self.imp().card.borrow_mut().take();
+            self.queue_draw();
+        }
+    }
+
     /// Fargene fra motoren, med pust og sonedemping.
     pub fn set_lights(&self, e: &crate::rgb::Engine, ambient_on: bool) {
         let mut l = [0.0f32; 168];
@@ -472,15 +488,29 @@ impl FlatCard {
         }
     }
 
-    /// Viftene dreies `dt` sekunder ved farten `pct` (omdreininger som demoen).
-    pub fn spin(&self, dt: f32, pct: f64) {
-        let rate = (60.0 + (pct.clamp(0.0, 100.0) as f32 / 100.0) * 520.0) / 360.0;
-        let mut a = self.imp().fan_angle.get();
-        a[0] += rate * TAU * dt;
-        a[1] += rate * TAU * dt * 0.985;
-        a[0] %= TAU;
-        a[1] %= TAU;
-        self.imp().fan_angle.set(a);
-        self.queue_draw();
+    pub fn spin_angle(&self) -> [f32; 2] {
+        self.imp().spin.get().angle
+    }
+
+    pub fn spin_like(&self, fans: [super::fans::Fan; 2]) {
+        let mut spin = self.imp().spin.get();
+        spin.set(fans);
+        self.imp().spin.set(spin);
+    }
+
+    /// Hjulene `dt` sekunder videre. Vinkelen følger hele tiden, også når
+    /// bildet bare tegnes hvert `interval` sekund. Gir `true` så lenge noe dreier.
+    pub fn advance_fans(&self, dt: f32, moving: bool, interval: f32) -> bool {
+        let mut spin = self.imp().spin.get();
+        let turning = spin.advance(dt, moving);
+        self.imp().spin.set(spin);
+        let since = self.imp().since_draw.get() + dt;
+        if turning && since >= interval {
+            self.imp().since_draw.set(0.0);
+            self.queue_draw();
+        } else {
+            self.imp().since_draw.set(since);
+        }
+        turning
     }
 }

@@ -7,146 +7,170 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/rigg/src/pages/lys.rs:154
+#: crates/rigg/src/pages/lys.rs:201
 msgid "Skjermkort"
 msgstr "グラフィックカード"
 
-#: crates/rigg/src/pages/lys.rs:156 crates/rigg/src/pages/lys.rs:535
+#: crates/rigg/src/pages/lys.rs:203 crates/rigg/src/pages/lys.rs:652
 msgid "Ikke aktivert"
 msgstr "未有効"
 
-#: crates/rigg/src/pages/lys.rs:160
-msgid "3D"
-msgstr "3D"
-
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
 msgid "2D"
 msgstr "2D"
 
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/lys.rs:207
 msgid "Visning"
 msgstr "表示"
 
-#: crates/rigg/src/pages/lys.rs:1068
-msgid "Dra: vri · Rull: zoom · Klikk: fest info · 0: tilbakestill"
-msgstr "ドラッグ：回転 · スクロール：ズーム · クリック：詳細を固定 · 0：リセット"
-
-#: crates/rigg/src/pages/lys.rs:190
+#: crates/rigg/src/pages/lys.rs:243
 msgid "Bygger 3D-kortet …"
 msgstr "3D カードを構築中 …"
 
-#: crates/rigg/src/pages/lys.rs:228 crates/rigg/src/pages/lys.rs:234
+#: crates/rigg/src/pages/lys.rs:280 crates/rigg/src/pages/lys.rs:286
 msgid "Vinkel"
 msgstr "角度"
 
-#: crates/rigg/src/pages/lys.rs:230 crates/rigg/src/pages/lys.rs:231
+#: crates/rigg/src/pages/lys.rs:282 crates/rigg/src/pages/lys.rs:283
 msgid "Tilbakestill visningen"
 msgstr "表示をリセット"
 
-#: crates/rigg/src/pages/lys.rs:241 crates/rigg/src/pages/lys.rs:244
+#: crates/rigg/src/pages/lys.rs:293 crates/rigg/src/pages/lys.rs:301
 msgid "Lag"
 msgstr "レイヤー"
 
-#: crates/rigg/src/pages/lys.rs:252 crates/rigg/src/pages/lys.rs:257
+#: crates/rigg/src/pages/lys.rs:309 crates/rigg/src/pages/lys.rs:314
 msgid "Skill lagene"
 msgstr "レイヤーを展開"
 
-#: crates/rigg/src/pages/lys.rs:265 crates/rigg/src/pages/lys.rs:268
+#: crates/rigg/src/pages/lys.rs:322 crates/rigg/src/pages/lys.rs:325
 msgid "Bakgrunnslys"
 msgstr "背景グロー"
 
-#: crates/rigg/src/pages/lys.rs:298
+#: crates/rigg/src/pages/lys.rs:351
+msgid "Viftehjulene følger turtallet som leses fra kortet, men går 48 ganger saktere så bladene kan ses. Uten turtall følger de prosenten."
+msgstr "ファンはカードから読んだ回転数に従いますが、羽根が見えるように 48 分の 1 の速さで回ります。回転数がないときは割合に従います。"
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Sort"
+msgstr "黒"
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Grønt"
+msgstr "緑"
+
+#: crates/rigg/src/pages/lys.rs:354 crates/rigg/src/pages/lys.rs:357
+msgid "Kretskort"
+msgstr "基板"
+
+#: crates/rigg/src/pages/lys.rs:360
+msgid "Utforsk kretskortet"
+msgstr "基板を探る"
+
+#: crates/rigg/src/pages/lys.rs:361
+msgid "Kretskortet og skjemaet side om side, med forklaring av hver komponent."
+msgstr "基板と回路図を並べて表示し、各部品を説明します。"
+
+#: crates/rigg/src/pages/lys.rs:369
 msgid "Deler i 3D-modellen"
 msgstr "3D モデルの部品"
 
-#: crates/rigg/src/pages/lys.rs:537
+#: crates/rigg/src/pages/lys.rs:654
 msgid "Prøve på kortet"
 msgstr "カードでテスト中"
 
-#: crates/rigg/src/pages/lys.rs:539
+#: crates/rigg/src/pages/lys.rs:656
 msgid "Aktiv effekt"
 msgstr "エフェクト動作中"
 
-#: crates/rigg/src/pages/lys.rs:551
+#: crates/rigg/src/pages/lys.rs:668
 msgid "Speiler kortlyset"
 msgstr "カードのライトと一致"
 
-#: crates/rigg/src/pages/lys.rs:553
+#: crates/rigg/src/pages/lys.rs:670
 msgid "Forhåndsvisning av valg"
 msgstr "選択内容をプレビュー中"
 
-#: crates/rigg/src/pages/lys.rs:568
+#: crates/rigg/src/pages/lys.rs:685
 msgid "Utgangspunkt: Av"
 msgstr "基準状態: オフ"
 
-#: crates/rigg/src/pages/lys.rs:570
+#: crates/rigg/src/pages/lys.rs:687
 msgid "Sist lest: Av"
 msgstr "最終読み取り: オフ"
 
-#: crates/rigg/src/pages/lys.rs:572
+#: crates/rigg/src/pages/lys.rs:689
 msgid "Utgangspunkt: {farge} · {styrke}"
 msgstr "初期状態: {farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:574
+#: crates/rigg/src/pages/lys.rs:691
 msgid "Sist lest: {farge} · {styrke}"
 msgstr "最終読み取り: {farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:748 crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:873 crates/rigg/src/pages/lys.rs:1103
 msgid "Lys vises i 2D"
 msgstr "2D 表示に切り替えました"
 
-#: crates/rigg/src/pages/lys.rs:748
+#: crates/rigg/src/pages/lys.rs:873
 msgid "3D-kortet kunne ikke tegnes med grafikken her. Det flate kortet viser de samme lysvalgene."
 msgstr "このグラフィックス環境では 3D カードを描画できませんでした。2D カードに同じライト設定を表示します。"
 
-#: crates/rigg/src/pages/lys.rs:847
+#: crates/rigg/src/pages/lys.rs:980
 msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
 msgstr "ここでは 3D を描画できません ({feil})。クリックして再試行します。"
 
-#: crates/rigg/src/pages/lys.rs:849
+#: crates/rigg/src/pages/lys.rs:982
 msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
 msgstr "3D の描画が遅すぎます。クリックして再試行します。"
 
-#: crates/rigg/src/pages/lys.rs:851
+#: crates/rigg/src/pages/lys.rs:984
 msgid "Kortet i 3D. Dra for å vri."
 msgstr "カードの 3D 表示。ドラッグで回転できます。"
 
-#: crates/rigg/src/pages/lys.rs:856
+#: crates/rigg/src/pages/lys.rs:989
 msgid "Flatt kort sett forfra. Bruker minst ressurser."
 msgstr "正面からのフラット表示。最も負荷が低くなります。"
 
-#: crates/rigg/src/pages/lys.rs:871
+#: crates/rigg/src/pages/lys.rs:1005
 msgid "Stillbilde: grafikken tegner for tregt"
 msgstr "静止画：グラフィックスの描画が遅すぎます"
 
-#: crates/rigg/src/pages/lys.rs:873
+#: crates/rigg/src/pages/lys.rs:1007
 msgid "Animasjon av"
 msgstr "アニメーションオフ"
 
-#: crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:1103
 msgid "Grafikken tegnet 3D-kortet for tregt. Velg 3D over visningen for å prøve igjen."
 msgstr "3D カードの描画が遅すぎました。表示上部の 3D を選ぶと再試行できます。"
 
-#: crates/rigg/src/pages/lys.rs:1076
+#: crates/rigg/src/pages/lys.rs:1154
+msgid "Dra: vri · Høyre knapp: flytt · Rull: zoom · Klikk: fest info · 0: tilbakestill"
+msgstr "ドラッグ: 回転 · 右ボタン: 移動 · スクロール: ズーム · クリック: 情報を固定 · 0: リセット"
+
+#: crates/rigg/src/pages/lys.rs:1226
 msgid "Kortlys er ikke aktivert."
 msgstr "カードのライトは有効になっていません。"
 
-#: crates/rigg/src/pages/lys.rs:1078
+#: crates/rigg/src/pages/lys.rs:1228
 msgid "Lysene er av."
 msgstr "ライトは消灯しています。"
 
-#: crates/rigg/src/pages/lys.rs:1080
+#: crates/rigg/src/pages/lys.rs:1230
 msgid "Lysstyrke {styrke}."
 msgstr "明るさ {styrke}。"
 
-#: crates/rigg/src/pages/lys.rs:1094
+#: crates/rigg/src/pages/lys.rs:1244
 msgid "{lag} · lagene skilt"
 msgstr "{lag} · レイヤー展開中"
 
-#: crates/rigg/src/pages/lys.rs:1117
+#: crates/rigg/src/pages/lys.rs:1270
 msgid "Flatt skjermkort sett forfra."
 msgstr "正面から見たフラットなグラフィックカード。"
 
-#: crates/rigg/src/pages/lys.rs:1133
+#: crates/rigg/src/pages/lys.rs:1288
 msgid "Kortet har én fysisk lyssone."
 msgstr "このカードには物理的なライトゾーンが 1 つだけあります。"

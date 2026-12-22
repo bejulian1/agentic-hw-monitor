@@ -12,6 +12,7 @@ pub mod disker;
 pub mod grafer;
 pub mod grafikkort;
 pub mod kontroller;
+pub mod kretskort;
 pub mod lys;
 pub mod nettverk;
 pub(crate) mod lys_kort;
@@ -83,7 +84,7 @@ impl PageDef {
     }
 }
 
-pub const PAGES: [PageDef; 13] = [
+pub const PAGES: [PageDef; 14] = [
     PageDef { id: "oversikt", title: || tr!("Oversikt"), icon: "layout-dashboard", section: Section::Monitor, build: oversikt::build },
     PageDef { id: "sensorer", title: || tr!("Sensorer"), icon: "thermometer", section: Section::Monitor, build: sensorer::build },
     PageDef { id: "grafer", title: || tr!("Grafer"), icon: "chart-line", section: Section::Monitor, build: grafer::build },
@@ -100,6 +101,8 @@ pub const PAGES: [PageDef; 13] = [
     PageDef { id: "nettverk", title: || tr!("Nettverk"), icon: "network", section: Section::Hardware, build: nettverk::build },
     // Sist, så tastene står; sidefeltet viser den under Overvåking.
     PageDef { id: "wattmaler", title: || tr!("Wattmåler"), icon: "zap", section: Section::Monitor, build: wattmaler::build },
+    // Sist av samme grunn; sidefeltet viser den under Maskinvare.
+    PageDef { id: "kretskort", title: || tr!("Kretskort"), icon: "microchip", section: Section::Hardware, build: kretskort::build },
 ];
 
 pub fn def(id: &str) -> Option<&'static PageDef> {

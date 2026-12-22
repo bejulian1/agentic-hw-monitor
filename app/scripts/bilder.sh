@@ -70,6 +70,11 @@
 #                     med uavklart økt (merket fixture), 1024 og 1280 px
 #   oppgaver          ekte /proc uten GPU: søk/sortering/tre, pause, sideskifte,
 #                     lyst/mørkt og 640 px. Ingen signalprøve som standard.
+#   kretskort         sim: Kretskort i 2D og 3D, sort og grønt, nærbilder,
+#                     turene, viftemotoren og skjemaet; viftefart og lys er
+#                     merkede testdata
+#   vifter            sim: viftehjulene på RGB-lys med ulik fart, stillstand,
+#                     bare prosent og ingen data, og tegninger i ro
 #   nettverk          sim: Nettverk med simulerte grensesnitt (dokumentasjons-
 #                     adresser) i 1920, 1280 og 1024 px, lyst/mørkt, virtuelle
 #   nettverk-ekte     samme plan mot maskinens egne nettdata uten NetworkManager
@@ -170,7 +175,7 @@ if [ -n "$rgb_fake_pid" ]; then
     kill -TERM "$rgb_fake_pid" 2>/dev/null || true
     wait "$rgb_fake_pid" 2>/dev/null || true
 fi
-grep -E "CSS|CRITICAL|WARNING|panicked|RIGG_KORTMENY|kortmenyen er bredere|RIGG_SKJERMBILDE|RIGG_BILDER_2C|RIGG_BREDDE|RIGG_2C_MAAL|RIGG_2C_KLAR|fant ikke|mangler kroken" "$OKT_BASE/rigg.log" | head -80 >&2
+grep -E "CSS|CRITICAL|WARNING|panicked|RIGG_KORTMENY|kortmenyen er bredere|RIGG_SKJERMBILDE|RIGG_BILDER_2C|RIGG_BREDDE|RIGG_2C_MAAL|RIGG_2C_KLAR|fant ikke|mangler kroken|KRETSKORT_MAAL" "$OKT_BASE/rigg.log" | head -80 >&2
 exit $rc
 RUN
 
@@ -256,6 +261,7 @@ for plan in "${plans[@]}"; do
     revisjon) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=revisjon") backend=${RIGG_REVISJON_BACKEND:-sim} dargs=${RIGG_REVISJON_RIGGD_ARGS:-} warm=${RIGG_OPPVARMING:-12} ;;
     # RIGG_OPPGAVER_BACKEND=sim viser GPU-kortet med simulerte data (merk bildene).
     oppgaver) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=oppgaver") backend=${RIGG_OPPGAVER_BACKEND:-ingen} warm=${RIGG_OPPVARMING:-1} ;;
+    kretskort | vifter) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim warm=${RIGG_OPPVARMING:-6} ;;
     nettverk) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk") backend=sim warm=${RIGG_OPPVARMING:-20} ;;
     readme) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim:spill warm=${RIGG_OPPVARMING:-300} ;;
     readme-oppgaver)

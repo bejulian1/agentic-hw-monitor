@@ -34,6 +34,14 @@ uniform vec3 u_ground;
 uniform float u_exposure;
 uniform float u_ledDiffuse;
 uniform float u_env;
+// Kretskortet: loddemaske, flate, leder, metall og silketrykk (lineaere farger).
+uniform vec3 u_pcb[5];
+uniform vec2 u_mapSize;
+// Merkede komponenter som bokser i kortets millimeter, og dempingen av resten.
+uniform vec3 u_selA[32];
+uniform vec3 u_selB[32];
+uniform int u_selCount;
+uniform float u_dim;
 #include lys.glsl
 out vec4 o;
 
@@ -52,6 +60,14 @@ vec3 envLight(vec3 R, float r) {
 }
 vec3 aces(vec3 x) {
   return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+// Skarpere kanter naar teksturen forstorres: dekningen gjores brattere rundt 0.5.
+vec4 crisp(vec4 v, float mag) {
+  return clamp((v - 0.5) * mag + 0.5, 0.0, 1.0);
+}
+float relief(vec2 uv) {
+  vec4 t = texture(u_map, uv);
+  return t.r * 0.55 + t.g * 0.45 + smoothstep(0.55, 0.95, t.a) * 0.3 - smoothstep(0.45, 0.1, t.a) * 1.1 + t.b * 0.12;
 }
 vec3 dirLight(vec3 L, vec3 C, vec3 N, vec3 V, vec3 diff, vec3 F0, float shin) {
   float ndl = max(dot(N, L), 0.0);
@@ -73,23 +89,46 @@ void main() {
     filtered = mix(filtered, vec3(0.28, 0.30, 0.32), smoothstep(0.26, 0.48, footprint));
     tex.rgb = mix(tex.rgb, filtered, smoothstep(0.09, 0.21, footprint));
   }
-  vec3 albedo = u_color * pow(tex.rgb, vec3(2.2));
+  vec3 albedo = u_finish == 1 ? vec3(0.0) : u_color * pow(tex.rgb, vec3(2.2));
   vec3 N = normalize(v_n);
   if (u_double > 0.5 && !gl_FrontFacing) N = -N;
   vec3 V = normalize(u_cam - v_w);
   float rough = clamp(u_rough, 0.05, 1.0);
+  float metal = u_metal;
   if (u_finish == 1) {
-    float trace = smoothstep(0.10, 0.32, tex.g);
-    float ink = smoothstep(0.38, 0.78, tex.r);
-    rough = mix(0.43 - 0.16 * trace, 0.69, ink);
+    vec2 px = max(fwidth(v_uv) * u_mapSize, vec2(1e-3));
+    float scale = max(px.x, px.y);
+    float mag = clamp(1.0 / scale, 1.0, 7.0);
+    vec4 c = crisp(tex, mag);
+    c.a = mag > 1.0 ? tex.a : c.a;
+    float plane = smoothstep(0.62, 0.88, tex.a);
+    float hole = 1.0 - smoothstep(0.08, 0.42, tex.a);
+    albedo = mix(u_pcb[0], u_pcb[1], plane);
+    albedo = mix(albedo, u_pcb[2], c.r);
+    // Glassfiberveven skinner saa vidt gjennom masken paa naert hold.
+    float near = smoothstep(0.55, 0.12, scale);
+    vec2 weave = sin(v_l.xy * 11.0);
+    albedo *= 1.0 + near * 0.05 * weave.x * weave.y;
+    float bare = c.g * (1.0 - hole);
+    albedo = mix(albedo, u_pcb[3], bare);
+    albedo = mix(albedo, u_pcb[4], c.b * 0.92);
+    albedo *= 1.0 - hole * 0.94;
+    metal = bare * 0.9 * (1.0 - c.b);
+    rough = mix(0.36 - 0.06 * c.r, 0.3, bare);
+    rough = mix(rough, 0.72, max(c.b, hole));
+    vec2 e = 0.75 / u_mapSize;
+    float side = v_n.z >= 0.0 ? 1.0 : -1.0;
+    vec2 grad = vec2(relief(v_uv + vec2(e.x, 0.0)) - relief(v_uv - vec2(e.x, 0.0)), relief(v_uv + vec2(0.0, e.y)) - relief(v_uv - vec2(0.0, e.y)));
+    float strength = 0.85 * smoothstep(1.6, 0.35, scale);
+    N = normalize(N - vec3(grad.x * side, grad.y, 0.0) * strength);
   } else if (u_finish == 2) {
     rough += (1.0 - tex.r) * 0.52;
     N = normalize(N + vec3(0.0, (tex.g - 0.97) * 0.32, 0.0));
   }
   float r4 = rough * rough * rough * rough;
   float shin = clamp(2.0 / (r4 + 1e-4) - 2.0, 1.0, 2048.0);
-  vec3 F0 = mix(vec3(0.04), albedo, u_metal);
-  vec3 diff = albedo * (1.0 - u_metal);
+  vec3 F0 = mix(vec3(0.04), albedo, metal);
+  vec3 diff = albedo * (1.0 - metal);
   float sh = mix(0.12, 1.0, shadowAt(v_ls, 1.55));
   vec3 col = diff * mix(u_ground, u_sky, N.y * 0.5 + 0.5) * 1.6;
   col += dirLight(u_keyDir, u_keyCol * sh, N, V, diff, F0, shin);
@@ -104,6 +143,17 @@ void main() {
     vec3 e = u_led[v_led] * g;
     // Diffusoren: fargen slaar igjennom, med en lysere kjerne naar den er sterk.
     col = col * (1.0 - u_ledDiffuse * 0.66) + e * (1.55 + 0.7 * ndv) + vec3(dot(e, vec3(0.045))) * ndv;
+  }
+  if (u_dim > 0.0 || u_selCount > 0) {
+    float inside = 0.0;
+    for (int i = 0; i < u_selCount; i++) {
+      vec3 d = max(u_selA[i] - v_l, v_l - u_selB[i]);
+      float m = max(d.x, max(d.y, d.z));
+      if (m < 0.06) inside = 1.0;
+    }
+    float quiet = u_dim * (1.0 - inside);
+    col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * 0.8, quiet * 0.45) * (1.0 - quiet * 0.5);
+    col += inside * u_accent * (u_finish == 1 ? 0.0 : 0.10 + 0.5 * pow(1.0 - ndv, 2.0));
   }
   col += u_highlight * u_accent * (0.14 + 0.65 * pow(1.0 - ndv, 2.0));
   col = aces(col * u_exposure);
