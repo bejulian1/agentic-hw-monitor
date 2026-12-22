@@ -11,10 +11,14 @@
 //!   eller «Brukeroppsett», så det alltid er klart hvor tallet kommer fra.
 //!   «Forklaring» er allmenn kunnskap om delen, ikke lest fra maskinen.
 //! - **Deler:** den samme utvelgelsen som liste, for tastatur og skjermleser.
+//! - **Bygg PC-en:** trinnene maskinen settes sammen i, og én del alene
+//!   (`pcvisning::guide`).
 //! - **Tilpass:** oppsettet i `ui.json › pcView` (`rigg_core::pcview`).
 //!
 //! 3D-visningen stopper når siden er skjult eller vinduet minimert, og
 //! ressursene frigjøres etter 30 s.
+
+pub(crate) mod guide;
 
 use super::{Key, Page};
 use crate::motion::Level;
@@ -40,6 +44,8 @@ use std::rc::Rc;
 const RELEASE_S: u32 = 30;
 /// Under denne bredden står detaljene under scenen.
 const STACK_BELOW: i32 = 900;
+/// Minste høyde på fakta om delen når vinduet er lavt.
+const D_MIN: i32 = 120;
 
 // ---------------------------------------------------------------- tallene
 
@@ -423,11 +429,13 @@ struct Ui {
     title: gtk::Label,
     crumbs: gtk::Box,
     layer_slot: gtk::Widget,
+    explode_slot: gtk::Widget,
     back: gtk::Button,
     back_text: gtk::Label,
     tip_box: gtk::Box,
     tip_name: gtk::Label,
     tip_value: gtk::Label,
+    guide: guide::Ui,
     custom_btn: gtk::ToggleButton,
     side: gtk::Stack,
     // Detaljer
@@ -441,14 +449,20 @@ struct Ui {
     d_hint: gtk::Label,
     d_inside: gtk::Button,
     d_inside_text: gtk::Label,
+    d_solo: gtk::Button,
+    d_solo_text: gtk::Label,
+    d_solo_icon: Icon,
     d_zoom: gtk::Button,
     d_zoom_text: gtk::Label,
     d_open: gtk::Button,
     d_open_text: gtk::Label,
     d_close: gtk::Button,
     // Deler
+    parts_panel: gtk::Box,
     list: gtk::Box,
     list_scroll: gtk::ScrolledWindow,
+    d_scroll: gtk::ScrolledWindow,
+    info: gtk::Box,
     form_scroll: gtk::ScrolledWindow,
     form: Form,
 }
@@ -487,6 +501,7 @@ struct Pc {
     hover: Cell<Option<Target>>,
     /// Det som er åpnet, ytterst først (hovedkortet, så prosessoren).
     open: RefCell<Vec<Depth>>,
+    guide: guide::State,
     explode: Cell<f64>,
     hide: Cell<Hide>,
     saved: Cell<Option<Saved>>,
@@ -617,7 +632,9 @@ fn build_ui(flat: &FlatPc) -> Ui {
     custom_btn.set_child(Some(&cb));
     custom_btn.add_css_class("sm");
     tip(&custom_btn, tr!("Velg kabinett, kjøling, minne, strømforsyning og disker"), None);
+    let guide = guide::Ui::new();
     main.aside.append(&mode_seg.root);
+    main.aside.append(&guide.start);
     main.aside.append(&custom_btn);
 
     let stack = gtk::Stack::new();
@@ -654,6 +671,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let corner = vbox(0, &[]);
     corner.set_halign(gtk::Align::Start);
     corner.set_valign(gtk::Align::Start);
+    corner.append(&guide.card);
     corner.append(&crumbs);
     corner.append(&note);
     let back = gtk::Button::new();
@@ -678,8 +696,11 @@ fn build_ui(flat: &FlatPc) -> Ui {
     stage.add_overlay(&foot);
     stage.add_overlay(&loading);
     stage.add_overlay(&corner);
-    stage.add_overlay(&back);
+    guide.tools.append(&back);
+    stage.add_overlay(&guide.tools);
     stage.add_overlay(&tip_box);
+    // Fremdriften står over scenen, så den alltid er framme.
+    main.body.append(&guide.nav);
     main.body.append(&stage);
 
     // ---- Linja under scenen ----
@@ -711,7 +732,10 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let reset_btn = button(Some("rotate-ccw"), None, &["flat", "sm"]);
     tip(&reset_btn, tr!("Tilbakestill visningen"), Some("0"));
     reset_btn.update_property(&[gtk::accessible::Property::Label(tr!("Tilbakestill visningen"))]);
-    slot(&pair(Some(tr!("Eksploder")), &[explode.upcast_ref(), explode_out.upcast_ref(), reset_btn.upcast_ref()]));
+    slot(&guide.way_box());
+    slot(&guide.play);
+    slot(&guide.sides);
+    let explode_slot = slot(&pair(Some(tr!("Eksploder")), &[explode.upcast_ref(), explode_out.upcast_ref(), reset_btn.upcast_ref()]));
     let angles: Vec<(&str, &str)> = VIEWS.iter().map(|v| (v.0, (v.1)())).collect();
     let angle_seg = Seg::new(&angles, "skraatt", tr!("Vinkel")).small();
     let angle_slot = slot(&pair(None, &[angle_seg.root.upcast_ref()]));
@@ -760,7 +784,8 @@ fn build_ui(flat: &FlatPc) -> Ui {
         b.set_css_classes(classes);
         let r = hbox(6, &[]);
         r.set_halign(gtk::Align::Center);
-        r.append(&Icon::new(icon, 15));
+        let i = Icon::new(icon, 15);
+        r.append(&i);
         let l = label("", &[]);
         r.append(&l);
         b.set_child(Some(&r));
@@ -768,16 +793,27 @@ fn build_ui(flat: &FlatPc) -> Ui {
         c.set_focusable(false);
         c.set_child(Some(&b));
         acts.insert(&c, -1);
-        (b, l)
+        (b, l, i)
     };
-    let (d_inside, d_inside_text) = act("chevrons-up-down", &["sm", "suggested"]);
-    let (d_zoom, d_zoom_text) = act("crosshair", &["sm"]);
-    let (d_open, d_open_text) = act("arrow-right", &["sm"]);
+    let (d_inside, d_inside_text, _) = act("chevrons-up-down", &["sm", "suggested"]);
+    let (d_solo, d_solo_text, d_solo_icon) = act("rotate-cw", &["sm"]);
+    let (d_zoom, d_zoom_text, _) = act("crosshair", &["sm"]);
+    let (d_open, d_open_text, _) = act("arrow-right", &["sm"]);
     let why = hbox(0, &["pc-src"]);
     let why_tag = label(tr!("Forklaring"), &["tag", "quiet"]);
     why_tag.set_tooltip_text(Some(tr!("Allmenn forklaring av delen. Den er ikke lest fra maskinen.")));
     why.append(&why_tag);
-    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), why.upcast_ref(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref(), acts.upcast_ref()] {
+    // I et lavt vindu ruller fakta for seg, så knappene og scenen er framme.
+    let d_more = vbox(0, &[]);
+    for w in [why.upcast_ref::<gtk::Widget>(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref()] {
+        d_more.append(w);
+    }
+    let d_scroll = gtk::ScrolledWindow::new();
+    d_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
+    d_scroll.set_propagate_natural_height(true);
+    d_scroll.set_min_content_height(D_MIN);
+    d_scroll.set_child(Some(&d_more));
+    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), d_scroll.upcast_ref(), acts.upcast_ref()] {
         detail.body.append(w);
     }
 
@@ -794,8 +830,10 @@ fn build_ui(flat: &FlatPc) -> Ui {
     list_scroll.set_child(Some(&list));
     parts.body.append(&list_scroll);
     let info = vbox(8, &[]);
+    info.append(&guide.panel.root);
     info.append(&detail.root);
     info.append(&parts.root);
+    info.append(&guide.list_panel.root);
 
     // ---- Tilpass ----
     let custom = Panel::new(tr!("Tilpass PC-en"));
@@ -852,11 +890,13 @@ fn build_ui(flat: &FlatPc) -> Ui {
         title: main.title,
         crumbs,
         layer_slot,
+        explode_slot,
         back,
         back_text,
         tip_box,
         tip_name,
         tip_value,
+        guide,
         custom_btn,
         side,
         d_icon,
@@ -869,13 +909,19 @@ fn build_ui(flat: &FlatPc) -> Ui {
         d_hint,
         d_inside,
         d_inside_text,
+        d_solo,
+        d_solo_text,
+        d_solo_icon,
         d_zoom,
         d_zoom_text,
         d_open,
         d_open_text,
         d_close,
+        parts_panel: parts.root,
         list,
         list_scroll,
+        d_scroll,
+        info,
         form_scroll,
         form,
     }
@@ -899,6 +945,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         selected: Cell::new(None),
         hover: Cell::new(None),
         open: RefCell::new(vec![]),
+        guide: guide::State::default(),
         explode: Cell::new(0.0),
         hide: Cell::new(Hide::None),
         saved: Cell::new(None),
@@ -916,6 +963,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     CURRENT.with(|c| *c.borrow_mut() = Rc::downgrade(&page));
     page.wire();
     page.wire_form();
+    page.wire_guide();
     page.sync_setup();
     page.rebuild_list();
     page.render_mode();
@@ -1074,6 +1122,15 @@ impl Pc {
                 }
             });
         });
+        let w = Rc::downgrade(self);
+        ui.outer.vadjustment().connect_page_size_notify(move |_| {
+            let w = w.clone();
+            glib::idle_add_local_once(move || {
+                if let Some(p) = w.upgrade() {
+                    p.fit_details();
+                }
+            });
+        });
         // Prøver, innstillinger, tema og tilkobling.
         let w = Rc::downgrade(self);
         self.app.on_telemetry.connect(move |_| {
@@ -1118,6 +1175,25 @@ impl Pc {
         self.ui.stage.set_size_request(-1, if narrow { 340 } else { 400 });
         self.ui.form_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
         self.ui.list_scroll.set_min_content_height(if narrow { 300 } else { 230 });
+        self.ui.d_scroll.set_max_content_height(-1);
+        self.ui.d_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
+        self.fit_details();
+    }
+
+    /// Fakta får plassen som er igjen når resten av spalten er vist. Er vinduet
+    /// lavt, ruller de for seg, så scenen og knappene er framme.
+    fn fit_details(&self) {
+        let (ui, v) = (&self.ui, gtk::Orientation::Vertical);
+        let (w, page) = (ui.info.width(), ui.outer.vadjustment().page_size() as i32);
+        if w <= 0 || page <= 0 || ui.d_scroll.vscrollbar_policy() == gtk::PolicyType::Never {
+            return;
+        }
+        let rest = ui.info.measure(v, w).1 - ui.d_scroll.measure(v, w).1;
+        let own = ui.d_scroll.child().map_or(0, |c| c.measure(v, w).1);
+        // Minste høyde kan aldri være over den største.
+        ui.d_scroll.set_max_content_height(-1);
+        ui.d_scroll.set_min_content_height(own.min(D_MIN));
+        ui.d_scroll.set_max_content_height((page - rest).max(D_MIN));
     }
 
     fn wire_form(self: &Rc<Self>) {
@@ -1311,6 +1387,7 @@ impl Pc {
                 self.focus_on(None);
                 self.select(None);
             }
+            self.guide_setup();
         }
         self.sync_form();
         self.paint();
@@ -1487,6 +1564,7 @@ impl Pc {
         if let Some(l) = self.level() {
             v.open(Some(l.at), l.e);
         }
+        self.guide_into(&v);
         v.select(self.selected.get());
         let w = Rc::downgrade(self);
         *v.on_change.borrow_mut() = Some(Box::new(move || {
@@ -1543,7 +1621,10 @@ impl Pc {
         self.live();
     }
 
-    fn drop_3d(&self) {
+    fn drop_3d(self: &Rc<Self>) {
+        if self.view.borrow().is_some() {
+            self.set_solo(None);
+        }
         let Some(v) = self.view.borrow_mut().take() else { return };
         self.saved.set(Some(v.saved()));
         self.hide_tip();
@@ -1584,7 +1665,12 @@ impl Pc {
         let was = self.quiet.replace(true);
         let level = self.level();
         let e = level.map_or(self.explode.get(), |l| l.e);
-        ui.layer_slot.set_visible(level.is_none());
+        // Trinnene og delen alene har sine egne knapper.
+        let (step, solo) = (self.guide.on(), self.guide.solo());
+        ui.layer_slot.set_visible(level.is_none() && !step && solo.is_none());
+        ui.explode_slot.set_visible((!step || level.is_some()) && solo.is_none());
+        ui.angle_slot.set_visible(self.three().is_some() && solo.is_none());
+        self.sync_solo();
         let layer = pc3d::current_layer(self.explode.get(), self.hide.get());
         for (id, ..) in LAYERS {
             if let Some(b) = ui.layer_seg.button(id) {
@@ -1615,17 +1701,16 @@ impl Pc {
         self.quiet.set(was);
         let focus = self.focused();
         let out = if level.is_some() { tr!("Vis hele delen") } else { tr!("Vis hele PC-en") };
-        ui.back.set_visible(focus.is_some());
+        ui.back.set_visible(focus.is_some() && solo.is_none());
         set_text(&ui.back_text, out);
         set_text(&ui.d_zoom_text, if focus.is_some() { out } else { tr!("Zoom inn") });
         let open = level.is_some();
         set_text(
             &ui.keys,
             match (three.is_some(), open) {
-                (true, false) => tr!("Dra for å vri · rull for zoom · dobbeltklikk for å åpne"),
-                (false, false) => tr!("Dra for å flytte · rull for zoom · dobbeltklikk for å åpne"),
-                (true, true) => tr!("Dra for å vri · dobbeltklikk for nærbilde · Esc går tilbake"),
-                (false, true) => tr!("Dra for å flytte · dobbeltklikk for nærbilde · Esc går tilbake"),
+                _ if step || open || solo.is_some() => guide::keys(three.is_some(), solo.is_some(), step && !open),
+                (true, _) => tr!("Dra for å vri · rull for zoom · dobbeltklikk for å åpne"),
+                (false, _) => tr!("Dra for å flytte · rull for zoom · dobbeltklikk for å åpne"),
             },
         );
         self.caption();
@@ -1679,6 +1764,7 @@ impl Pc {
     /// Åpner komponenten og velger smådelen `t` peker på.
     fn open(self: &Rc<Self>, t: Target) {
         let at = t.outer();
+        self.set_solo(None);
         if self.opened() != Some(at) {
             let e = 1.0;
             self.open.borrow_mut().push(Depth { at, from: self.selected.get(), e });
@@ -1710,6 +1796,7 @@ impl Pc {
             o.drain(n..).collect()
         };
         let Some(first) = gone.first() else { return };
+        self.set_solo(None);
         match self.level() {
             Some(l) => self.show_inside(l.at, l.e),
             None => {
@@ -1728,6 +1815,7 @@ impl Pc {
     fn after_open(self: &Rc<Self>) {
         self.rebuild_list();
         self.render_crumbs();
+        self.render_guide();
         self.sync_view_state();
         self.ui.list_scroll.vadjustment().set_value(0.0);
     }
@@ -1824,7 +1912,21 @@ impl Pc {
     }
 
     fn reset(&self) {
+        if self.guide.solo().is_some() {
+            self.flat.reset_zoom();
+            if let Some(v) = self.three() {
+                v.reset_solo();
+            }
+            return;
+        }
         self.focus_on(None);
+        if self.guide.on() && self.opened().is_none() {
+            self.flat.reset_zoom();
+            if let Some(v) = self.three() {
+                v.reset_guide();
+            }
+            return;
+        }
         if self.opened().is_some() {
             self.set_inner(1.0, false);
         } else {
@@ -1856,10 +1958,10 @@ impl Pc {
 
     /// Delen ligger under en annen så lenge maskinen er samlet.
     fn covered(&self, c: Comp) -> bool {
-        self.explode.get() < 0.6 && matches!(c, Comp::Cpu | Comp::Socket | Comp::Nvme)
+        self.explode.get() < 0.6 && !self.guide.on() && matches!(c, Comp::Cpu | Comp::Socket | Comp::Nvme)
     }
 
-    fn select(&self, c: Option<Target>) {
+    fn select(self: &Rc<Self>, c: Option<Target>) {
         let c = c.filter(|c| self.has(*c));
         if let Some(x) = c
             && self.opened().is_none()
@@ -1867,7 +1969,9 @@ impl Pc {
         {
             self.set_layer(self.explode.get(), Hide::None, false);
         }
-        self.selected.set(c);
+        if self.selected.replace(c) != c {
+            self.ui.d_scroll.vadjustment().set_value(0.0);
+        }
         self.flat.select(c);
         if let Some(v) = self.view.borrow().clone() {
             v.select(c);
@@ -1881,6 +1985,11 @@ impl Pc {
                 self.reveal(&r.btn);
             }
         }
+        if self.guide.solo().is_some() {
+            // En annen del i listen tar plassen til den som var alene.
+            self.set_solo(c.filter(|t| t.sub.is_some() || self.in_model(*t)));
+        }
+        self.sync_solo();
         self.render_detail();
         self.caption();
     }
@@ -1896,13 +2005,20 @@ impl Pc {
     }
 
     fn clicked(self: &Rc<Self>, c: Option<Target>, double: bool) {
+        if self.guide.solo().is_some() {
+            // Delen er alt som er der. Dobbeltklikk retter den opp igjen.
+            if double {
+                self.reset();
+            }
+            return;
+        }
         if double {
             match c {
                 Some(t) => {
                     self.select(c);
                     match t.inside().filter(|i| Some(i.outer()) != self.opened()) {
                         Some(i) => self.open(i),
-                        None => self.focus_on(c),
+                        None => self.toggle_solo(),
                     }
                 }
                 None => self.reset(),
@@ -1956,6 +2072,9 @@ impl Pc {
         if k.typing || k.ctrl || k.alt {
             return false;
         }
+        if self.guide_key(k) {
+            return true;
+        }
         if k.key == gdk::Key::Escape {
             if self.focused().is_some() {
                 self.focus_on(None);
@@ -1967,6 +2086,10 @@ impl Pc {
             }
             if self.opened().is_some() {
                 self.back();
+                return true;
+            }
+            if self.guide.on() {
+                self.stop_guide();
                 return true;
             }
             return false;
@@ -2035,8 +2158,13 @@ impl Pc {
         }
         self.last_us.set(now_us);
         let dt = if last > 0 { ((now_us - last) as f64 / 1e6).min(0.1) } else { 1.0 / 60.0 };
-        let Some(v) = self.three() else { return self.flat.advance(dt) };
+        let Some(v) = self.three() else {
+            let busy = self.flat.advance(dt);
+            self.sync_play();
+            return busy;
+        };
         let busy = v.advance();
+        self.sync_play();
         if v.slow() && self.motion() == Level::Full && !self.slow_warned.replace(true) {
             let w = Rc::downgrade(self);
             glib::idle_add_local_once(move || {
@@ -2460,7 +2588,7 @@ impl Pc {
         set_text(&ui.d_inside_text, if way.is_some() { tr!("Åpne innsiden") } else { tr!("Lukk innsiden") });
         for (b, on) in [
             (&ui.d_inside, way.is_some() || (open.is_some() && sel.is_none())),
-            (&ui.d_zoom, sel.is_some_and(|t| t.sub.is_some() || self.in_model(t))),
+            (&ui.d_zoom, self.guide.solo().is_none() && sel.is_some_and(|t| t.sub.is_some() || self.in_model(t))),
             (&ui.d_open, at.is_some()),
         ] {
             b.set_visible(on);
@@ -2498,6 +2626,7 @@ impl Pc {
         set_text(&ui.d_model, &model.unwrap_or_default());
         self.render_hint();
         self.render_facts();
+        self.fit_details();
     }
 
     fn render_hint(&self) {

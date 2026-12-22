@@ -1,0 +1,155 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:113
+msgid "Dra for å se delen hele veien rundt · rull for zoom · Esc går tilbake"
+msgstr "拖动可环视整个部件 · 滚动缩放 · Esc 返回"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:114
+msgid "2D viser delen fra én side · velg 3D for å vri den · Esc går tilbake"
+msgstr "2D 只显示部件的一侧 · 选择 3D 可旋转 · Esc 返回"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:115
+msgid "Dra for å vri · klikk på en del · PgUp og PgDn blar"
+msgstr "拖动旋转 · 点击部件 · PgUp 和 PgDn 切换步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:116
+msgid "Dra for å flytte · klikk på en del · PgUp og PgDn blar"
+msgstr "拖动移动 · 点击部件 · PgUp 和 PgDn 切换步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:117
+msgid "Dra for å vri · dobbeltklikk for å se delen alene · Esc går tilbake"
+msgstr "拖动旋转 · 双击单独查看部件 · Esc 返回"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:118
+msgid "Dra for å flytte · dobbeltklikk for å se delen alene · Esc går tilbake"
+msgstr "拖动移动 · 双击单独查看部件 · Esc 返回"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:132
+msgid "{antall} plugg"
+msgid_plural "{antall} plugger"
+msgstr[0] "{antall} 个插头"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:134
+msgid "{antall} del"
+msgid_plural "{antall} deler"
+msgstr[0] "{antall} 个部件"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:175 crates/rigg/src/pages/pcvisning/guide.rs:264
+msgid "Bygg PC-en"
+msgstr "组装电脑"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:178
+msgid "Sett sammen PC-en trinn for trinn, eller ta den fra hverandre"
+msgstr "一步一步组装电脑，或将其拆开"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:212
+msgid "Forrige"
+msgstr "上一步"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:213
+msgid "Forrige trinn"
+msgstr "上一个步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:217
+msgid "Neste"
+msgstr "下一步"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:220 crates/rigg/src/pages/pcvisning/guide.rs:221
+msgid "Neste trinn"
+msgstr "下一个步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231
+msgid "Bygg opp"
+msgstr "组装"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231
+msgid "Ta fra hverandre"
+msgstr "拆解"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231 crates/rigg/src/pages/pcvisning/guide.rs:272
+msgid "Retning"
+msgstr "方向"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:234
+msgid "På plass"
+msgstr "就位"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:239
+msgid "Hvor langt delen er på plass"
+msgstr "部件就位的程度"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:243 crates/rigg/src/pages/pcvisning/guide.rs:244
+msgid "Vis bevegelsen igjen"
+msgstr "重新播放动作"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:246 crates/rigg/src/pages/pcvisning/guide.rs:247
+msgid "Tilbake til vinkelen for trinnet"
+msgstr "返回此步骤的视角"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:254
+msgid "Side av delen"
+msgstr "部件的侧面"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:256 crates/rigg/src/pages/pcvisning/guide.rs:257
+msgid "Tilbake til vinkelen du startet med"
+msgstr "返回起始视角"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:260
+msgid "Se fra"
+msgstr "视角"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:266 crates/rigg/src/pages/pcvisning/guide.rs:267
+msgid "Lukk veiledningen"
+msgstr "关闭指南"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:271
+msgid "Plass"
+msgstr "位置"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:279
+msgid "Illustrert modell. Håndbøkene til dine egne deler gjelder for skruer, kabler og rekkefølge."
+msgstr "示意模型。螺丝、线缆和安装顺序请以你的部件说明书为准。"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:284
+msgid "Alle trinnene"
+msgstr "所有步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:469
+msgid "Trinn {nr} av {antall}"
+msgstr "第 {nr} 步，共 {antall} 步"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:561
+msgid "av {antall}"
+msgstr "共 {antall} 步"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:685
+msgid "Tilbake til trinnet"
+msgstr "返回步骤"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:685
+msgid "Tilbake"
+msgstr "返回"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:686
+msgid "Se delen alene · 360°"
+msgstr "单独查看部件 · 360°"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:686
+msgid "Se delen alene"
+msgstr "单独查看部件"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:700
+msgid "Tilbake til alle delene, i samme vinkel som før"
+msgstr "返回所有部件，视角与之前相同"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:700
+msgid "Vis bare denne delen, og se den fra alle sider"
+msgstr "只显示这个部件，并从各个方向查看"

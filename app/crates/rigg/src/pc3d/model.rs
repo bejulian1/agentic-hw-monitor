@@ -1768,11 +1768,17 @@ fn rope_list(c: &Case, cfg: &Config) -> Vec<Rope> {
 
 /// Slangene og kablene slik de går når glideren står på `e`: ett nett per
 /// komponent.
+#[cfg(test)]
 pub fn ropes(c: &Case, cfg: &Config, e: f64) -> Vec<(Comp, MeshData)> {
+    ropes_at(c, cfg, |_, l| layout::layer_matrix(l, cfg, c, e))
+}
+
+/// Slangene og kablene når `at` sier hvor laget i hver ende står.
+pub fn ropes_at(c: &Case, cfg: &Config, at: impl Fn(Comp, Layer) -> Mat4) -> Vec<(Comp, MeshData)> {
     let mut out: Vec<(Comp, MeshBuilder)> = vec![(Comp::Hoses, MeshBuilder::new()), (Comp::Cables, MeshBuilder::new())];
     for r in rope_list(c, cfg) {
         let place = |x: &End| {
-            let m = layout::layer_matrix(x.layer, cfg, c, e);
+            let m = at(r.comp, x.layer);
             (m.transform_point3(x.p), m.transform_vector3(x.d).normalize_or(Vec3::Z), m.transform_vector3(x.side).normalize_or(Vec3::Y))
         };
         let ((p0, d0, s0), (p3, d3, s3)) = (place(&r.a), place(&r.b));

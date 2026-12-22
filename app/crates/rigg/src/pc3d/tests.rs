@@ -4,6 +4,8 @@ use super::flat::{self, Kind};
 use super::*;
 use serde_json::json;
 
+mod steps;
+
 fn setups() -> Vec<Config> {
     let mut out = Vec::new();
     let found = |disks| Found { gpu: Some("NVIDIA GeForce RTX 3080".into()), gpu_fans: Some(3), disks: Some(disks) };

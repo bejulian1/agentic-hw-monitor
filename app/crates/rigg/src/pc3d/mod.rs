@@ -5,6 +5,8 @@
 //! - [`parts`] er navnene og forklaringene.
 //! - [`model`], [`textures`], [`renderer`] er geometri, kretskort og tegning.
 //! - [`flat`] er 2D-visningen.
+//! - [`guide`] er byggeveiledningen ([`guide3d`] og [`guide2d`] tegner den),
+//!   og [`solo`] viser én del alene.
 //! - [`sub`] og [`inside`] er smådelene inni en komponent som er åpnet.
 //! - [`tags`] er etikettene på diskene og smådelene.
 //!
@@ -14,11 +16,15 @@
 //! kameraet flytter seg.
 
 pub mod flat;
+pub mod guide;
+pub mod guide2d;
+mod guide3d;
 pub mod inside;
 pub mod layout;
 pub mod model;
 pub mod parts;
 pub mod renderer;
+pub mod solo;
 pub mod sub;
 pub mod tags;
 pub mod textures;
@@ -348,6 +354,7 @@ impl Scene {
     }
 
     /// Hjørnene til alle bitene som er med, når glideren står på `e`.
+    #[cfg(test)]
     fn corners(&self, e: f64, want: impl Fn(Target) -> bool) -> Vec<Vec3> {
         self.pieces.iter().filter(|p| want(p.target)).flat_map(|p| box_corners(p, layout::layer_matrix(p.layer, &self.cfg, &self.case, e))).collect()
     }
@@ -445,6 +452,14 @@ struct View {
     lids: Vec<f32>,
     /// Kameraet og nærbildet i maskinen mens en komponent er åpen.
     stash: Option<(Cam, Option<Target>)>,
+    /// Trinnet i byggeveiledningen, og om vinkelen er valgt av brukeren.
+    guide: Option<guide::Play>,
+    guide_own: bool,
+    solo: solo::Solo,
+    /// Rammene rundt slangene og kablene slik de går nå.
+    rope_box: Vec<(Comp, Vec3, Vec3)>,
+    /// Laget hver pil i trinnet følger.
+    cues: Vec<Layer>,
     fan_angle: f32,
     gpu_angle: f32,
     /// Målt viftefart på skjermkortet (prosent).
@@ -494,6 +509,11 @@ impl View {
             inner_view: (VIEWS[0].2, VIEWS[0].3),
             lids: Vec::new(),
             stash: None,
+            guide: None,
+            guide_own: false,
+            solo: solo::Solo::default(),
+            rope_box: Vec::new(),
+            cues: Vec::new(),
             fan_angle: 0.4,
             gpu_angle: 1.1,
             gpu_pct: 0.0,
@@ -651,6 +671,7 @@ impl View {
 
     fn set_view(&mut self, name: &str) {
         let Some((yaw, pitch)) = self.angles(name) else { return };
+        self.guide_own = self.guide.is_some();
         self.goal.yaw = self.cam.yaw + wrap(yaw - self.cam.yaw);
         self.goal.pitch = pitch;
         self.goal.zoom = 1.0;
@@ -670,14 +691,16 @@ impl View {
     }
 
     fn rotate_by(&mut self, dy: f32, dp: f32) {
-        self.goal.yaw += dy;
-        self.goal.pitch = (self.goal.pitch + dp).clamp(PITCH.0, PITCH.1);
+        self.goal.yaw += dy * self.turn_dir();
+        self.goal.pitch = self.tilt(self.goal.pitch + dp);
+        self.guide_own |= self.guide.is_some() && self.solo.on.is_none();
         self.vel = 0.0;
         self.touch();
     }
 
     fn zoom_by(&mut self, f: f32) {
-        self.goal.zoom = (self.goal.zoom * f).clamp(ZOOM.0, ZOOM.1);
+        let (lo, hi) = self.zoom_limits();
+        self.goal.zoom = (self.goal.zoom * f).clamp(lo, hi);
         self.touch();
     }
 
@@ -729,8 +752,10 @@ impl View {
     fn fit(&mut self, w: World) {
         let e = self.explode_goal;
         let inner = w.inner.filter(|_| self.open.is_some());
-        let (dist, target) = if let Some(k) = inner {
-            let pose = k.pose(w.s, e, 1.0);
+        let (dist, target) = if let Some(near) = self.solo_fit(w) {
+            near
+        } else if let Some(k) = inner {
+            let pose = self.pose(w.s, k, e, 1.0);
             let (whole, mid) = self.frame_points(&k.corners(pose, self.inner_goal, |_| true), 0.88);
             match self.focus.and_then(|f| f.sub) {
                 Some(f) => {
@@ -742,11 +767,14 @@ impl View {
         } else {
             match self.focus {
                 Some(f) => {
-                    let (d, t) = self.frame_points(&w.s.corners(e, |t| t == f), 0.62);
+                    let (d, t) = self.frame_points(&self.points_of(w, f), 0.62);
                     // Små deler skal ikke fylle hele bildet.
                     (d.max(150.0), t)
                 }
-                None => self.frame_points(&w.s.corners(e, |t| !self.hide.hides(t.comp)), 0.9),
+                None => match self.guide_points(w.s) {
+                    Some(pts) => self.frame_points(&pts, 0.86),
+                    None => self.frame_points(&self.corners(w.s, e, None, |t, _| !self.hide.hides(t.comp)), 0.9),
+                },
             }
         };
         self.goal.dist = dist;
@@ -781,7 +809,7 @@ impl View {
         let m = self.eff_motion();
         let full = m == Level::Full;
         let mut busy = false;
-        let mut moving = false;
+        let mut moving = self.guide_tick(f64::from(dt_real), full);
         if (self.explode - self.explode_goal).abs() > 5e-4 {
             self.explode = if full {
                 // Jevn fart med myk landing: hele veien tar omtrent ett sekund.
@@ -819,6 +847,7 @@ impl View {
                 moving |= fade(&mut self.clear[c.index()][u], g, 0.35);
             }
         }
+        moving |= fade(&mut self.solo.k, if self.solo.on.is_some() { 1.0 } else { 0.0 }, 0.35);
         if let Some(k) = w.inner {
             for i in 0..self.lids.len().min(k.plan.lifts.len()) {
                 let g = self.lid_goal(k, i);
@@ -875,7 +904,7 @@ impl View {
             self.shadow_dirty = true;
         }
         // Viftene: kabinettet rolig, skjermkortet etter målt fart.
-        let shown = if self.into >= 1.0 { w.inner.is_some_and(Inner::spins) } else { self.vis[1] > 0.02 };
+        let shown = if self.into >= 1.0 { w.inner.is_some_and(Inner::spins) } else { self.vis[1] > 0.02 } && self.fans_shown(w);
         let glide = |cur: f32, target: f32| if full { smooth_to(cur, target, dt, 0.7) } else { 0.0 };
         self.rate = glide(self.rate, 0.9);
         self.gpu_rate = glide(self.gpu_rate, if self.gpu_pct > 0.0 { 0.25 + self.gpu_pct / 100.0 * 1.5 } else { 0.0 });
@@ -923,9 +952,9 @@ impl View {
         let aspect = w as f32 / h.max(1) as f32;
         let c = self.cam;
         let dist = c.dist / c.zoom;
-        let (fwd, ..) = View::axes(c.yaw, c.pitch);
+        let (fwd, right, _) = View::axes(c.yaw, c.pitch);
         let eye = c.target + fwd * dist;
-        let up = if c.pitch.abs() > 89.0 { Vec3::Z } else { Vec3::Y };
+        let up = fwd.cross(right);
         let view = Mat4::look_at_rh(eye, c.target, up);
         let e = self.explode;
         // Kulen rundt alt som synes, til skyggekartet og nær- og fjernplanet.
@@ -933,25 +962,34 @@ impl View {
         // Den åpnede komponenten tar over plassen til delen den er.
         let into = smoothstep(0.0, 1.0, self.into);
         let gone = |t: Target| wo.inner.is_some_and(|k| k.plan.target.replaces(t.comp, t.unit));
-        let vis_of = |t: Target| if gone(t) { 0.0 } else { self.vis_of(t) * (1.0 - into) };
-        let pose = wo.inner.map(|k| k.pose(s, e, into));
-        let mut pts = s.corners(e, |t| t.comp != Comp::Glass && vis_of(t) > 0.02);
+        let vis_of = |t: Target, l: Layer| self.solo_vis(t, if gone(t) { 0.0 } else { self.vis_of(t) * self.there(s, t.comp, l) * (1.0 - into) });
+        let pose = wo.inner.map(|k| self.pose(s, k, e, into));
+        let alone = smoothstep(0.0, 1.0, self.solo.k);
+        let mut pts = self.corners(s, e, None, |t, l| (t.comp != Comp::Glass || self.solo.on.is_some()) && vis_of(t, l) > 0.02);
         if let (Some(k), Some(m)) = (wo.inner, pose) {
-            pts.extend(k.corners(m, self.inner_e, |_| true));
+            pts.extend(k.corners(m, self.inner_e, |p| self.solo_vis(p.target, 1.0) > 0.02));
+        }
+        for (c, lo, hi) in &self.rope_box {
+            if alone > 0.0 && vis_of((*c).into(), Layer::Frame) > 0.02 {
+                pts.extend([*lo, *hi]);
+            }
         }
         for p in pts {
             lo = lo.min(p);
             hi = hi.max(p);
         }
         let center = (lo + hi) / 2.0;
-        let radius = ((hi - lo).length() / 2.0).max(if wo.inner.is_some() { 24.0 } else { 80.0 }) * 1.01;
+        let radius = ((hi - lo).length() / 2.0).max(if wo.inner.is_some() { 24.0 } else { 80.0 } * (1.0 - alone) + 3.0 * alone) * 1.01;
         let reach = eye.distance(center);
-        let (near, far) = ((reach - radius * 1.5).max(dist * 0.04).max(4.0), reach + radius * 2.5);
+        let (near, far) = ((reach - radius * 1.5).max(dist * 0.04).max(4.0 - 3.7 * alone), reach + radius * 2.5);
         let view_proj = Mat4::perspective_rh_gl(FOV, aspect, near, far) * view;
         let rot = |v: Vec3| -> [f32; 3] {
             let v = v.normalize();
             let (sn, cs) = (c.yaw * DEG).sin_cos();
-            [v.x * cs + v.z * sn, v.y, -v.x * sn + v.z * cs]
+            let level = Vec3::new(v.x * cs + v.z * sn, v.y, -v.x * sn + v.z * cs);
+            // Er en del alene, følger lyset kameraet, så undersiden også er lys.
+            let (fwd, right, up) = View::axes(c.yaw, c.pitch);
+            level.lerp(right * v.x + up * v.y + fwd * v.z, alone).normalize_or(fwd).to_array()
         };
         let lights = Lights {
             key: rot(Vec3::new(-0.42, 0.62, 0.86)),
@@ -964,15 +1002,25 @@ impl View {
             ground: [0.05, 0.052, 0.058],
         };
         let mut draws = Vec::with_capacity(s.pieces.len() + 2);
+        // Er noe av det valgte med i trinnet, er det bare den biten som
+        // markeres: bakplaten, ikke hele kabinettet.
+        let of_step = |t: Target, l: Layer| self.guide.is_some_and(|g| t.sub.is_none() && g.takes(t.comp, l, &s.cfg));
+        let narrow = self.selected.is_some_and(|t| s.pieces.iter().any(|p| p.target == t && of_step(t, p.layer)));
         let mut picks: Vec<Target> = Vec::new();
-        let mut push = |mesh: MeshRef, model: Mat4, t: Target, vis: f32, (pass, cast): (Pass, bool), center: Vec3| {
+        let mut push = |mesh: MeshRef, model: Mat4, t: Target, layer: Layer, vis: f32, (pass, cast): (Pass, bool), center: Vec3| {
             if vis < 0.02 {
                 return;
             }
             // Ruten blekner når den er tatt av, så den ikke ligger som et slør
             // over resten.
             let fade = if pass == Pass::Glass { vis * (1.0 - 0.6 * e as f32) } else { vis };
-            let (sel, hov) = (self.selected == Some(t), self.hover == Some(t));
+            let (mut sel, mut hov) = (self.selected == Some(t), self.hover == Some(t));
+            let now = of_step(t, layer);
+            sel &= now || !narrow;
+            if alone > 0.5 {
+                // Delen vises i sine egne farger.
+                (sel, hov) = (false, false);
+            }
             // Glassruten slipper pekeren gjennom; rammen rundt kan velges. Det
             // som er på vei bort, kan ikke velges.
             let pick = if pass == Pass::Glass || vis < 0.5 || t.sub.is_none() != self.open.is_none() {
@@ -996,12 +1044,12 @@ impl View {
                     Pass::Glass => 2,
                 },
                 fade,
-                highlight: if sel && self.focus == Some(t) { 0.12 } else if sel { 0.36 } else if hov { 0.3 } else { 0.0 },
+                highlight: if sel && (self.focus == Some(t) || self.guide.is_some()) { 0.12 } else if sel { 0.36 } else if hov { 0.3 } else { 0.0 },
                 depth: center.distance(eye),
                 pick,
                 cast: cast && vis > 0.5,
                 selected: sel && pass != Pass::Filter,
-                hovered: hov && !sel && pass != Pass::Filter,
+                hovered: (hov || (now && alone <= 0.5)) && !sel && pass != Pass::Filter,
             });
         };
         let turn = |p: &PieceMeta, m: Mat4| {
@@ -1010,11 +1058,11 @@ impl View {
         };
         if into < 1.0 {
             for (i, p) in s.pieces.iter().enumerate() {
-                let lm = layout::layer_matrix(p.layer, &s.cfg, &s.case, e);
-                push(MeshRef::Piece(i), turn(p, lm), p.target, vis_of(p.target), (p.pass, p.cast), lm.transform_point3((p.lo + p.hi) / 2.0));
+                let lm = self.place(s, p.target.comp, p.layer, e);
+                push(MeshRef::Piece(i), turn(p, lm), p.target, p.layer, vis_of(p.target, p.layer), (p.pass, p.cast), lm.transform_point3((p.lo + p.hi) / 2.0));
             }
             for (i, comp) in ropes.iter().enumerate() {
-                push(MeshRef::Rope(i), Mat4::IDENTITY, (*comp).into(), vis_of((*comp).into()), (Pass::Solid, true), Vec3::ZERO);
+                push(MeshRef::Rope(i), Mat4::IDENTITY, (*comp).into(), Layer::Frame, vis_of((*comp).into(), Layer::Frame), (Pass::Solid, true), Vec3::ZERO);
             }
         }
         if let (Some(k), Some(pose)) = (wo.inner, pose) {
@@ -1024,12 +1072,13 @@ impl View {
                     Layer::Lift(l) => self.lids.get(l as usize).copied().unwrap_or(1.0),
                     _ => 1.0,
                 };
-                push(MeshRef::Inner(i), turn(p, m), p.target, vis, (p.pass, p.cast), m.transform_point3((p.lo + p.hi) / 2.0));
+                push(MeshRef::Inner(i), turn(p, m), p.target, p.layer, self.solo_vis(p.target, vis), (p.pass, p.cast), m.transform_point3((p.lo + p.hi) / 2.0));
             }
         }
+        self.push_cues(s, ropes.len(), (1.0 - into) * (1.0 - alone), &mut draws);
         let leds = if into < 0.5 && self.led.iter().any(|v| *v > 0.004) { self.led_points(s) } else { Vec::new() };
         let floor_y = lo.y - 0.5;
-        let floor_alpha = smoothstep(2.0, 60.0, eye.y - floor_y) * if self.vis[1] > 0.5 { 1.0 } else { 0.7 } * (1.0 - 2.0 * into).abs();
+        let floor_alpha = smoothstep(2.0, 60.0, eye.y - floor_y) * if self.vis[1] > 0.5 { 1.0 } else { 0.7 } * (1.0 - 2.0 * into).abs() * (1.0 - alone);
         let f = Frame {
             draws,
             view_proj,
@@ -1039,7 +1088,8 @@ impl View {
             led: self.led,
             leds,
             floor: ([center.x, floor_y, center.z], floor_alpha, radius * 2.3),
-            bg: self.bg,
+            // En svart del alene trenger en bakgrunn å stå mot.
+            bg: self.bg.map(|c| c + 0.05 * alone),
             center: center.to_array(),
             radius,
             shadow_dirty: self.shadow_dirty,
@@ -1053,7 +1103,11 @@ impl View {
         let (c, cfg) = (&s.case, &s.cfg);
         let mut out = Vec::new();
         let mut add = |layer: Layer, p: [f64; 3], r: f32| {
-            let m = layout::layer_matrix(layer, cfg, c, self.explode);
+            let comp = if layer == Layer::Cooler { Comp::Pump } else { Comp::Case };
+            if self.there(s, comp, layer) < 0.5 {
+                return;
+            }
+            let m = self.place(s, comp, layer, self.explode);
             let w = m.transform_point3(Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32));
             out.push([w.x, w.y, w.z, r]);
         };
@@ -1232,6 +1286,7 @@ impl PcView {
             *v.built.borrow_mut() = Some(built);
             {
                 let mut s = v.view.borrow_mut();
+                s.solo_fitted(true);
                 s.fit_soon = true;
                 s.ropes_dirty = true;
                 s.shadow_dirty = true;
@@ -1400,8 +1455,9 @@ impl PcView {
         if std::mem::take(&mut v.ropes_dirty)
             && let Some(s) = self.scene.borrow().as_ref()
         {
-            let list = model::ropes(&s.case, &s.cfg, v.explode);
-            let (comps, data): (Vec<_>, Vec<_>) = list.into_iter().unzip();
+            let list = model::ropes_at(&s.case, &s.cfg, |c, l| v.rope_place(s, c, l));
+            let (comps, mut data): (Vec<_>, Vec<_>) = list.into_iter().unzip();
+            v.set_ropes(s, &comps, &mut data);
             r.set_ropes(&data)?;
             *self.ropes.borrow_mut() = comps;
         }
@@ -1444,6 +1500,7 @@ impl PcView {
             if (v.aspect - aspect).abs() > 1e-3 || fresh {
                 v.aspect = aspect;
                 v.jump = true;
+                v.solo_fitted(true);
                 v.fit(world);
             }
             let f = v.frame(world, &self.ropes.borrow(), w, h, scale as f32);
@@ -1637,7 +1694,7 @@ impl PcView {
 
     pub fn saved(&self) -> Saved {
         let v = self.view.borrow();
-        let g = v.stash.map_or(v.goal, |s| s.0);
+        let g = v.stash.or(v.solo.stash).map_or(v.goal, |s| s.0);
         Saved { yaw: wrap(g.yaw), pitch: g.pitch, zoom: g.zoom, explode: v.explode_goal, hide: v.hide }
     }
 
@@ -1712,9 +1769,10 @@ impl PcView {
             let ms = ((now - pt) * 1000.0).max(1.0) as f32;
             v.drag_vel.set((pv + ((-ddx * k * 1000.0 / ms) - pv) * 0.5, now));
             v.with(|s| {
-                s.cam.yaw -= ddx * k;
+                s.cam.yaw -= ddx * k * s.turn_dir();
                 s.goal.yaw = s.cam.yaw;
-                s.cam.pitch = (s.cam.pitch + ddy * k * 0.8).clamp(PITCH.0, PITCH.1);
+                s.cam.pitch = s.tilt(s.cam.pitch + ddy * k * 0.8);
+                s.guide_own |= s.guide.is_some() && s.solo.on.is_none();
                 s.goal.pitch = s.cam.pitch;
                 s.shadow_dirty = true;
                 s.dirty = true;
@@ -1731,7 +1789,7 @@ impl PcView {
             v.with(|s| {
                 s.drag = false;
                 if moved && recent && s.motion == Level::Full {
-                    s.vel = vel.clamp(-400.0, 400.0);
+                    s.vel = vel.clamp(-400.0, 400.0) * s.turn_dir();
                 }
             });
             if !moved && let Some((x, y)) = g.start_point() {

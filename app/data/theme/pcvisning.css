@@ -85,3 +85,54 @@ window.rigg .pcvisning spinbutton.pc-spin:focus-within { border-color: var(--acc
 window.rigg .pcvisning spinbutton.pc-spin > text { min-width: 40px; padding: 0 6px; font-feature-settings: "tnum"; }
 window.rigg .pcvisning spinbutton.pc-spin > button { min-height: 0; min-width: 22px; padding: 0; border: none; border-left: 1px solid var(--border-soft); border-radius: 0; background-color: transparent; }
 window.rigg .pcvisning spinbutton.pc-spin > button:hover { background-color: var(--hover); }
+
+/* Byggeveiledningen. Kortet i scenen: nummeret stort, så navnet og hva som
+ * skal inn. Ferdige trinn er dempet, det du er på er i aksentfargen. */
+.pcvisning .pc-step {
+  margin: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
+  border-radius: var(--r);
+  background-color: var(--stage-chip);
+  color: var(--stage-text);
+}
+.pcvisning .pc-step .nr {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: var(--r-sm);
+  background-color: var(--accent-bg);
+  color: var(--accent-fg);
+  font-size: calc(var(--fs-title) + 4px);
+  font-weight: 700;
+}
+.pcvisning .pc-step .n { font-weight: 600; font-size: calc(var(--fs-body) + 1px); }
+.pcvisning .pc-step .of { color: var(--stage-dim); font-size: var(--fs-sm); }
+/* Stripen over scenen: ett felt per trinn. Feltet er høyere enn streken, så det er lett å treffe. */
+.pcvisning .pc-nav { padding: var(--sp-2) var(--pad); border-bottom: 1px solid var(--border-soft); }
+window.rigg .pcvisning .pc-track > button {
+  min-width: 4px;
+  min-height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.pcvisning .pc-track .bar { min-height: 4px; border-radius: 2px; background-color: var(--field-border); }
+.pcvisning .pc-track > button.done .bar { background-color: color-mix(in srgb, var(--accent-fill) 45%, var(--field-border)); }
+.pcvisning .pc-track > button:hover .bar { min-height: 8px; }
+.pcvisning .pc-track > button.now .bar { min-height: 8px; background-color: var(--accent-fill); }
+.pcvisning scale.ctl-scale { min-height: 24px; padding: 0; }
+.pcvisning .pc-step-parts { padding-bottom: var(--sp-1); }
+.pcvisning .pc-step-parts .step-n { min-width: 26px; color: var(--accent); font-weight: 700; }
+.pcvisning .pc-step-text { padding: var(--sp-2) 0; }
+.pcvisning .pc-steps .step-nr {
+  min-width: 20px;
+  min-height: 18px;
+  border-radius: var(--r-sm);
+  background-color: var(--hover);
+  color: var(--muted);
+  font-size: var(--fs-cap);
+  font-weight: 600;
+}
+.pcvisning .pc-steps .step-nr.done { background-color: var(--accent-soft); color: var(--accent); }
+.pcvisning .pc-steps .step-nr.now { background-color: var(--accent-bg); color: var(--accent-fg); }
+window.rigg .pcvisning .pc-steps button.part.later .n { color: var(--muted); }

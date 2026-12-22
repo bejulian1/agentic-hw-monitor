@@ -1,0 +1,393 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/guide.rs:395
+msgid "M.2-deksler"
+msgstr "M.2 カバー"
+
+#: crates/rigg/src/pc3d/guide.rs:398
+msgid "Hovedkortet i kabinettet"
+msgstr "マザーボードをケースへ"
+
+#: crates/rigg/src/pc3d/guide.rs:403
+msgid "Radiator og vifter"
+msgstr "ラジエーターとファン"
+
+#: crates/rigg/src/pc3d/guide.rs:404
+msgid "Pumpe og slanger"
+msgstr "ポンプとチューブ"
+
+#: crates/rigg/src/pc3d/guide.rs:409
+msgid "Bakplate"
+msgstr "背面パネル"
+
+#: crates/rigg/src/pc3d/guide.rs:410
+msgid "Topp og front"
+msgstr "上部と前面"
+
+#: crates/rigg/src/pc3d/guide.rs:419
+msgid "Hovedkortet med delene på"
+msgstr "部品を載せたマザーボード"
+
+#: crates/rigg/src/pc3d/guide.rs:427
+msgid "Flatt på et rent og fast underlag"
+msgstr "清潔で安定した場所に平らに置く"
+
+#: crates/rigg/src/pc3d/guide.rs:428
+msgid "Sokkelen på hovedkortet"
+msgstr "マザーボードのソケット"
+
+#: crates/rigg/src/pc3d/guide.rs:429
+msgid "M.2-sporet på hovedkortet"
+msgstr "マザーボードの M.2 スロット"
+
+#: crates/rigg/src/pc3d/guide.rs:430
+msgid "Over M.2-sporene"
+msgstr "M.2 スロットの上"
+
+#: crates/rigg/src/pc3d/guide.rs:431
+msgid "Minnesporene ved siden av sokkelen"
+msgstr "ソケット横のメモリスロット"
+
+#: crates/rigg/src/pc3d/guide.rs:432
+msgid "Åpent, uten sideglass, front og topp"
+msgstr "サイドガラス、前面、上部を外した状態"
+
+#: crates/rigg/src/pc3d/guide.rs:433
+msgid "På avstandsskruene i kabinettet"
+msgstr "ケース内のスペーサーの上"
+
+#: crates/rigg/src/pc3d/guide.rs:434
+msgid "Nederst bak"
+msgstr "後方の下部"
+
+#: crates/rigg/src/pc3d/guide.rs:435
+msgid "Diskburet nederst foran"
+msgstr "前方下部のドライブケージ"
+
+#: crates/rigg/src/pc3d/guide.rs:436
+msgid "På platen ved siden av hovedkortet"
+msgstr "マザーボード横のプレート"
+
+#: crates/rigg/src/pc3d/guide.rs:437
+msgid "Bak og foran"
+msgstr "後部と前部"
+
+#: crates/rigg/src/pc3d/guide.rs:438
+msgid "Bak"
+msgstr "後部"
+
+#: crates/rigg/src/pc3d/guide.rs:439
+msgid "I toppen av kabinettet"
+msgstr "ケースの上部"
+
+#: crates/rigg/src/pc3d/guide.rs:440
+msgid "Foran i kabinettet"
+msgstr "ケースの前部"
+
+#: crates/rigg/src/pc3d/guide.rs:441
+msgid "Oppå prosessoren"
+msgstr "プロセッサーの上"
+
+#: crates/rigg/src/pc3d/guide.rs:442
+msgid "Det øverste PCIe-sporet"
+msgstr "一番上の PCIe スロット"
+
+#: crates/rigg/src/pc3d/guide.rs:443
+msgid "Hovedkortet og skjermkortet"
+msgstr "マザーボードとグラフィックスカード"
+
+#: crates/rigg/src/pc3d/guide.rs:444
+msgid "Hovedkortet"
+msgstr "マザーボード"
+
+#: crates/rigg/src/pc3d/guide.rs:445
+msgid "Over strømforsyningen og diskburet"
+msgstr "電源ユニットとドライブケージの上"
+
+#: crates/rigg/src/pc3d/guide.rs:446
+msgid "Bak hovedkortplaten"
+msgstr "マザーボードトレイの裏"
+
+#: crates/rigg/src/pc3d/guide.rs:447
+msgid "Oppå og foran"
+msgstr "上と前"
+
+#: crates/rigg/src/pc3d/guide.rs:448
+msgid "Siden mot hovedkortet"
+msgstr "マザーボードに面した側"
+
+#: crates/rigg/src/pc3d/guide.rs:455
+msgid "Står klart"
+msgstr "準備完了"
+
+#: crates/rigg/src/pc3d/guide.rs:456
+msgid "Rett ned mot hovedkortet"
+msgstr "マザーボードへまっすぐ"
+
+#: crates/rigg/src/pc3d/guide.rs:457
+msgid "Inn i sporet, så ned mot kortet"
+msgstr "スロットに差し込み、基板へ倒す"
+
+#: crates/rigg/src/pc3d/guide.rs:458 crates/rigg/src/pc3d/guide.rs:461
+msgid "Inn fra glassiden"
+msgstr "ガラス側から"
+
+#: crates/rigg/src/pc3d/guide.rs:459
+msgid "Inn bakfra"
+msgstr "後ろから"
+
+#: crates/rigg/src/pc3d/guide.rs:460
+msgid "Fra glassiden bak, forfra foran"
+msgstr "後部はガラス側から、前部は前から"
+
+#: crates/rigg/src/pc3d/guide.rs:462
+msgid "Ned ovenfra"
+msgstr "上から下へ"
+
+#: crates/rigg/src/pc3d/guide.rs:463
+msgid "Inn forfra"
+msgstr "前から"
+
+#: crates/rigg/src/pc3d/guide.rs:464
+msgid "Gjennom platen og inn i kontaktene"
+msgstr "プレートを通してコネクターへ"
+
+#: crates/rigg/src/pc3d/guide.rs:465
+msgid "Fra baksiden"
+msgstr "裏側から"
+
+#: crates/rigg/src/pc3d/guide.rs:466
+msgid "Ovenfra og forfra"
+msgstr "上からと前から"
+
+#: crates/rigg/src/pc3d/guide.rs:473
+msgid "Står igjen"
+msgstr "そのまま残す"
+
+#: crates/rigg/src/pc3d/guide.rs:474
+msgid "Settes til side"
+msgstr "横に置く"
+
+#: crates/rigg/src/pc3d/guide.rs:475
+msgid "Rett ut fra hovedkortet"
+msgstr "マザーボードからまっすぐ外す"
+
+#: crates/rigg/src/pc3d/guide.rs:476
+msgid "Opp fra kortet, så ut av sporet"
+msgstr "基板から起こし、スロットから抜く"
+
+#: crates/rigg/src/pc3d/guide.rs:477 crates/rigg/src/pc3d/guide.rs:480
+msgid "Ut mot glassiden"
+msgstr "ガラス側へ"
+
+#: crates/rigg/src/pc3d/guide.rs:478
+msgid "Ut bakover"
+msgstr "後ろへ"
+
+#: crates/rigg/src/pc3d/guide.rs:479
+msgid "Mot glassiden bak, forover foran"
+msgstr "後部はガラス側へ、前部は前へ"
+
+#: crates/rigg/src/pc3d/guide.rs:481
+msgid "Rett opp"
+msgstr "まっすぐ上へ"
+
+#: crates/rigg/src/pc3d/guide.rs:482
+msgid "Ut forover"
+msgstr "前へ"
+
+#: crates/rigg/src/pc3d/guide.rs:483
+msgid "Ut av kontaktene og gjennom platen"
+msgstr "コネクターから抜き、プレートを通す"
+
+#: crates/rigg/src/pc3d/guide.rs:484
+msgid "Ut mot baksiden"
+msgstr "裏側へ"
+
+#: crates/rigg/src/pc3d/guide.rs:485
+msgid "Opp og forover"
+msgstr "上と前へ"
+
+#: crates/rigg/src/pc3d/guide.rs:492
+msgid "Prosessoren, minnet og M.2-diskene er enklest å sette i før hovedkortet står i kabinettet."
+msgstr "プロセッサー、メモリ、M.2 ドライブは、マザーボードをケースに入れる前が最も取り付けやすくなります。"
+
+#: crates/rigg/src/pc3d/guide.rs:493
+msgid "Merket i hjørnet på prosessoren skal stå mot merket på sokkelen. Den legges rett ned, uten trykk."
+msgstr "プロセッサーの角の印をソケットの印に合わせます。力を入れず、まっすぐ置きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:494
+msgid "Kontaktkanten går inn i sporet først. Så legges disken ned og festes i enden."
+msgstr "端子側を先にスロットへ差し込みます。次にドライブを倒し、端を固定します。"
+
+#: crates/rigg/src/pc3d/guide.rs:495
+msgid "Dekslene leder varmen bort fra diskene. Beskyttelsesfilmen på varmeputen må av først."
+msgstr "カバーはドライブの熱を逃がします。先にサーマルパッドの保護フィルムをはがします。"
+
+#: crates/rigg/src/pc3d/guide.rs:496
+msgid "Dekslene dekker M.2-sporene, som står tomme her."
+msgstr "カバーは M.2 スロットを覆います。ここではスロットは空です。"
+
+#: crates/rigg/src/pc3d/guide.rs:497
+msgid "Hakket i kanten passer bare én vei. Brikken trykkes rett ned til låsen klikker."
+msgstr "切り欠きは一方向にしか合いません。ロックがカチッと鳴るまでまっすぐ押し込みます。"
+
+#: crates/rigg/src/pc3d/guide.rs:498
+msgid "Kabinettet står åpent, så delene kan settes inn fra siden, toppen og fronten."
+msgstr "ケースは開いているので、部品を側面、上部、前面から入れられます。"
+
+#: crates/rigg/src/pc3d/guide.rs:499
+msgid "Portene skal stå i åpningen bak, og skruehullene rett over avstandsskruene."
+msgstr "ポートは後部の開口部に、ネジ穴はスペーサーの真上に合わせます。"
+
+#: crates/rigg/src/pc3d/guide.rs:500
+msgid "Strømforsyningen settes inn som en hel enhet og skrus fast bak. Den skal aldri åpnes."
+msgstr "電源ユニットは丸ごと取り付け、後部でネジ止めします。絶対に開けないでください。"
+
+#: crates/rigg/src/pc3d/guide.rs:501
+msgid "Hver disk skyves inn i sin egen hylle i buret."
+msgstr "各ドライブをケージのそれぞれの段に差し込みます。"
+
+#: crates/rigg/src/pc3d/guide.rs:502
+msgid "Diskene festes på platen. Er det flere, står de lag på lag."
+msgstr "ドライブはプレートに固定します。複数ある場合は層になります。"
+
+#: crates/rigg/src/pc3d/guide.rs:503
+msgid "Pilen på vifterammen viser luftretningen: inn foran og ut bak."
+msgstr "ファン枠の矢印は風向きを示します。前から入り、後ろへ出ます。"
+
+#: crates/rigg/src/pc3d/guide.rs:504
+msgid "Pilen på vifterammen viser luftretningen. Viften bak blåser luften ut."
+msgstr "ファン枠の矢印は風向きを示します。後部のファンは空気を外へ出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:505
+msgid "Radiatoren ligger mellom to vifterader. Den ene skyver luften inn i ribbene, den andre trekker den ut."
+msgstr "ラジエーターは 2 列のファンの間にあります。一方がフィンへ空気を押し込み、もう一方が引き出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:506
+msgid "Viftene skrus fast på radiatoren og skyver luften gjennom ribbene."
+msgstr "ファンはラジエーターにネジ止めされ、フィンに空気を通します。"
+
+#: crates/rigg/src/pc3d/guide.rs:507
+msgid "Kjøleplaten ligger mot prosessoren med kjølepasta mellom. Slangene henger fast i radiatoren hele tiden, men tegnes først her."
+msgstr "コールドプレートは熱伝導グリスを挟んでプロセッサーに載ります。チューブは常にラジエーターにつながっていますが、ここで初めて描かれます。"
+
+#: crates/rigg/src/pc3d/guide.rs:508
+msgid "Kjøleren ligger mot prosessoren med kjølepasta mellom. Viften skyver luften mot bakviften."
+msgstr "クーラーは熱伝導グリスを挟んでプロセッサーに載ります。ファンは後部のファンへ空気を送ります。"
+
+#: crates/rigg/src/pc3d/guide.rs:509
+msgid "Kantkontakten trykkes inn i sporet til låsen klikker. Braketten skrus fast bak."
+msgstr "ロックがカチッと鳴るまでカードエッジをスロットに押し込みます。ブラケットは後部でネジ止めします。"
+
+#: crates/rigg/src/pc3d/guide.rs:510
+msgid "24-pins og EPS går til hovedkortet, og PCIe-kabelen til skjermkortet. Pluggene passer bare én vei."
+msgstr "24 ピンと EPS はマザーボードへ、PCIe ケーブルはグラフィックスカードへつなぎます。プラグは一方向にしか入りません。"
+
+#: crates/rigg/src/pc3d/guide.rs:511
+msgid "24-pins og EPS går til hovedkortet. Pluggene passer bare én vei."
+msgstr "24 ピンと EPS はマザーボードへつなぎます。プラグは一方向にしか入りません。"
+
+#: crates/rigg/src/pc3d/guide.rs:512
+msgid "Dekselet skjuler strømforsyningen og kablene. I mange kabinetter er det en fast del av rammen."
+msgstr "カバーは電源ユニットとケーブルを隠します。多くのケースではフレームの一部です。"
+
+#: crates/rigg/src/pc3d/guide.rs:513
+msgid "Platen lukker rommet der kablene går."
+msgstr "パネルはケーブルが通る空間をふさぎます。"
+
+#: crates/rigg/src/pc3d/guide.rs:514
+msgid "Toppfilteret legges oppå, og frontpanelet klikkes på foran. Luften går gjennom begge."
+msgstr "上部フィルターを載せ、フロントパネルを前にはめ込みます。空気は両方を通ります。"
+
+#: crates/rigg/src/pc3d/guide.rs:515
+msgid "Glasset festes i hjørnene. Da er PC-en ferdig satt sammen."
+msgstr "ガラスは四隅で固定します。これで PC の組み立ては完了です。"
+
+#: crates/rigg/src/pc3d/guide.rs:522
+msgid "Hovedkortet ligger igjen alene. Alle delene er tatt av."
+msgstr "残っているのはマザーボードだけです。部品はすべて外されました。"
+
+#: crates/rigg/src/pc3d/guide.rs:523
+msgid "Låsen på sokkelen åpnes, og prosessoren løftes rett opp."
+msgstr "ソケットのロックを開き、プロセッサーをまっすぐ持ち上げます。"
+
+#: crates/rigg/src/pc3d/guide.rs:524
+msgid "Festet i enden løsnes. Disken løftes litt og trekkes ut av sporet."
+msgstr "端の固定を外します。ドライブを少し持ち上げてスロットから引き抜きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:525
+msgid "Dekslene løftes rett av, så M.2-sporene blir synlige."
+msgstr "カバーをまっすぐ外すと、M.2 スロットが見えます。"
+
+#: crates/rigg/src/pc3d/guide.rs:526
+msgid "Låsen i enden av sporet åpnes, og brikken trekkes rett ut."
+msgstr "スロット端のロックを開き、メモリをまっすぐ引き抜きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:527
+msgid "Det tomme kabinettet settes til side."
+msgstr "空のケースを横に置きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:528
+msgid "Skruene tas ut, og hovedkortet løftes ut med delene på."
+msgstr "ネジを外し、部品が付いたままマザーボードを取り出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:529
+msgid "Skruene bak løsnes, og hele enheten skyves ut. Den skal aldri åpnes."
+msgstr "後部のネジを外し、ユニットごと引き出します。絶対に開けないでください。"
+
+#: crates/rigg/src/pc3d/guide.rs:530
+msgid "Diskene trekkes ut av buret, én om gangen."
+msgstr "ドライブをケージから 1 台ずつ引き出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:531
+msgid "Diskene løsnes fra platen, den ytterste først."
+msgstr "ドライブをプレートから外します。一番外側が先です。"
+
+#: crates/rigg/src/pc3d/guide.rs:532
+msgid "Viftene skrus løs og tas ut."
+msgstr "ファンのネジを外して取り出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:533
+msgid "Radiatoren tas ut sammen med viftene."
+msgstr "ラジエーターをファンと一緒に取り出します。"
+
+#: crates/rigg/src/pc3d/guide.rs:534
+msgid "Pumpen løsnes og løftes rett av. Slangene henger fast i radiatoren."
+msgstr "ポンプを緩めてまっすぐ外します。チューブはラジエーターにつながったままです。"
+
+#: crates/rigg/src/pc3d/guide.rs:535
+msgid "Kjøleren løsnes og løftes rett av."
+msgstr "クーラーを緩めてまっすぐ外します。"
+
+#: crates/rigg/src/pc3d/guide.rs:536
+msgid "Skruen i braketten og låsen på sporet løsnes før kortet trekkes rett ut."
+msgstr "ブラケットのネジとスロットのロックを外してから、カードをまっすぐ引き抜きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:537
+msgid "Klemmen på hver plugg trykkes inn før pluggen trekkes rett ut."
+msgstr "各プラグのツメを押してから、プラグをまっすぐ引き抜きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:538
+msgid "Dekselet tas av, så strømforsyningen og diskene synes."
+msgstr "カバーを外すと、電源ユニットとドライブが見えます。"
+
+#: crates/rigg/src/pc3d/guide.rs:539
+msgid "Platen tas av, så kablene bak hovedkortet synes."
+msgstr "パネルを外すと、マザーボード裏のケーブルが見えます。"
+
+#: crates/rigg/src/pc3d/guide.rs:540
+msgid "Toppfilteret løftes av, og frontpanelet trekkes rett ut."
+msgstr "上部フィルターを持ち上げ、フロントパネルをまっすぐ引き抜きます。"
+
+#: crates/rigg/src/pc3d/guide.rs:541
+msgid "Glasset tas av først. Da er alt inni synlig."
+msgstr "最初にガラスを外します。これで内部がすべて見えます。"

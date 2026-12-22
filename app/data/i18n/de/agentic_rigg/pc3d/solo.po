@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/solo.rs:18
+msgid "Foran"
+msgstr "Vorn"
+
+#: crates/rigg/src/pc3d/solo.rs:19
+msgid "Høyre"
+msgstr "Rechts"
+
+#: crates/rigg/src/pc3d/solo.rs:20
+msgid "Bak"
+msgstr "Hinten"
+
+#: crates/rigg/src/pc3d/solo.rs:21
+msgid "Venstre"
+msgstr "Links"
+
+#: crates/rigg/src/pc3d/solo.rs:22
+msgid "Over"
+msgstr "Oben"
+
+#: crates/rigg/src/pc3d/solo.rs:23
+msgid "Under"
+msgstr "Unten"

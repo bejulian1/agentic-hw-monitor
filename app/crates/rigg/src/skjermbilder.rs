@@ -33,6 +33,8 @@ mod revisjon;
 #[path = "skjermbilder_nettverk.rs"]
 mod nettverk;
 
+#[path = "skjermbilder_bygg.rs"]
+mod bygg;
 #[path = "skjermbilder_pc.rs"]
 mod pc;
 
@@ -90,6 +92,7 @@ fn plan() -> Vec<Step> {
         Ok("innstillinger-sok") => plan_innstillinger_sok(),
         Ok("adaptive-akser") => plan_adaptive_akser(),
         Ok("sprak") => plan_sprak(),
+        Ok("pc-bygg") => bygg::plan(),
         Ok("pc-ui") => pc::plan(),
         Ok("pc-inne") => pc::inside(),
         Ok("1.4.0-ui") => ui140::plan(),
