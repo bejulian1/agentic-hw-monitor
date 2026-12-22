@@ -1255,3 +1255,9 @@ Flettet #62 med 1.8.0. Alle 16 sidene har felles registrering, og de ti første 
 Clippy med advarsler som feil og 964 Rust-tester besto. Fire maskinvareprøver og fire ytelsesmålinger ble hoppet over. 76 Python-tester besto. Uttrekk og revisjon av 11 språk ga ingen manglende strenger eller katalogfeil. Testen med forsinket tjenestesvar besto. I en privat økt med simulert kort og hjelper besto RGB-flyten, inkludert av etter omstart og avvisning av utdatert bekreftelse. Prøven med to kort besto også. Ingen fysisk skriving.
 
 Kontrollerte Kretskort, PC-visning, RGB-lys og Skjema ved 640, 1280 og 1440 piksler med skrift 100 og 116 %. Ingen funn i layoutkontrollen. I RGB-modellen dreide 1800 og 900 o/min i forholdet 2,0. Ved null, manglende målinger og redusert bevegelse sto viftene. Kretskort i ro tegnet ingen nye bilder i tre intervaller på tre sekunder (2D, 3D og tur). Fornyet alle de engelske README-bildene med simulert maskin og nytt sidefelt. Kontrollerte 22 PNG-er og 43 lokale lenker og ankere.
+
+### 22. desember 2026 – Produksjonsbygg 37
+
+Alle tre produksjonsbinærene oppga 1.8.0 · bygg 37. En isolert oppgradering 1.7.3 → 1.8.0 → 1.7.3 beholdt temperaturhistorikken og ga like rader og summer i fem visninger av 69 simulerte prosesser.
+
+I en egen GNOME-økt med Cairo var median tid til første bilde 213,2 ms over fem starter (190,9–220,9 ms). Etter 10 sekunder på Oversikt var vinduets RSS 68 MiB og PSS 33 MiB. Over 15 sekunder brukte vinduet 1,40 % og tjenesten 2,27 % av én kjerne. Tjenesten brukte 1,00 % etter lukking. En tidligere runde med 1.7.3 ga 323,7 ms, 66 og 31 MiB, 2,47 % og 2,93 %, og 1,00 % etter lukking. Annen last varierte mellom rundene, så forskjellen kan ikke tilskrives utgaven alene.
