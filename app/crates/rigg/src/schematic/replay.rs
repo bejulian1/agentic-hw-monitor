@@ -92,13 +92,19 @@ impl Track {
     /// Fletter svarene på tid. `None` uten et brukbart svar.
     pub fn merge(parts: &[Value]) -> Option<Track> {
         let step_ms = parts.iter().filter_map(|p| p["step"].as_f64()).fold(0.0, f64::max);
-        if step_ms <= 0.0 {
+        let step_ms = (step_ms * 1000.0).round() as i64;
+        if step_ms <= 0 {
             return None;
         }
-        let step_ms = (step_ms * 1000.0).round() as i64;
-        let bucket = |t: i64| t.div_euclid(step_ms) * step_ms;
-        let times = |p: &Value| -> Vec<i64> { p["t"].as_array().map(|a| a.iter().filter_map(Value::as_i64).map(bucket).collect()).unwrap_or_default() };
-        let t: Vec<i64> = parts.iter().flat_map(&times).collect::<BTreeSet<_>>().into_iter().collect();
+        // Behold plassen til ugyldige tidspunkt så verdiene ikke forskyves.
+        let times: Vec<Vec<_>> = parts.iter().map(|p| {
+            p["t"].as_array().into_iter().flatten()
+                .map(|x| x.as_i64().and_then(|t| t.div_euclid(step_ms).checked_mul(step_ms)))
+                .collect()
+        }).collect();
+        let mut t: Vec<i64> = times.iter().flatten().flatten().copied().collect();
+        t.sort_unstable();
+        t.dedup();
         let mut out = Track {
             from: parts.iter().filter_map(|p| p["from"].as_i64()).min()?,
             to: parts.iter().filter_map(|p| p["to"].as_i64()).max()?,
@@ -106,8 +112,12 @@ impl Track {
             t,
             cols: HashMap::new(),
         };
-        for p in parts {
-            let at: Vec<Option<usize>> = times(p).iter().map(|x| out.t.binary_search(x).ok()).collect();
+        for (p, times) in parts.iter().zip(times) {
+            let at: Vec<Option<usize>> = times.into_iter().enumerate().map(|(i, x)| {
+                let x = x?;
+                // Svarene har som regel samme tidsakse.
+                if out.t.get(i) == Some(&x) { Some(i) } else { out.t.binary_search(&x).ok() }
+            }).collect();
             let Some(series) = p["series"].as_object() else { continue };
             for (k, s) in series {
                 let read = |field: &str| {
@@ -351,6 +361,17 @@ mod tests {
         assert_eq!(t.gaps(), vec![(360_000, 600_000)]);
         assert!(Track::merge(&[]).is_none());
         assert!(Track::merge(&[json!({})]).is_none());
+    }
+
+    #[test]
+    fn ugyldige_tidspunkt_forskyver_ikke_maalingene() {
+        let mut a = part(&[0, 60_000, 120_000], CPU_LOAD, &[Some(5.0), Some(20.0), Some(80.0)], &[]);
+        a["t"][1] = Value::Null;
+        let t = Track::merge(std::slice::from_ref(&a)).unwrap();
+        assert_eq!(t.t, vec![0, 120_000]);
+        assert_eq!(t.avg(CPU_LOAD, 1), Some(80.0));
+        a["step"] = json!(0.0001);
+        assert!(Track::merge(&[a]).is_none());
     }
 
     #[test]

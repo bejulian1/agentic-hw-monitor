@@ -1,5 +1,13 @@
 # Patchlog
 
+## 1.8.0 · bygg 37 – 22. desember 2026
+
+- Integrert PC-visning og Skjema i sideregisteret, språkfilene, hjelpeteksten og GTK-ressursene. Tastene 1–9 og 0 beholder plassene. Den nye innstillingen `pcView` har standardverdier for eldre oppsett.
+- PC-visning har en klikkbar 2D-reserve og en 3D-modell med lag og komponentdetaljer. Automatisk oppsett tegner opptil fire NVMe-disker, seks SATA-SSD-er og seks harddisker. Ytterligere disker finnes i listen.
+- Skjema fletter historikksvar fra tjenesten på tid. Avspilling gjenbruker maskinbeskrivelsen og oppdaterer måleverdiene når markøren bytter tidsintervall. Ugyldige tidsstempler forskyver ikke senere prøver. PCIe-bredde og CPU-klokke finnes ikke i historikken.
+- Hurtigsøk finner sider, innstillinger og sensorer på bokmål og valgt språk. Oversikt har klikkbare minne- og nettverksfliser. Sidefeltet skalerer med skriften.
+- RGB-lys har oppdaterte modeller, markering av hurtigfarge og komponentinformasjon. Minste kompatible hjelperbygg er fortsatt 34 for begge arbeidere.
+
 ## 1.7.3 · bygg 36 – 5. desember 2026: reponavn `agentic-hw-monitor` og oppdaterte README-bilder
 
 - **`system-hent.py` og tester (`system_install.rs`, `test-system-hent.py`):** `REPO` er oppdatert til `bejulian1/agentic-hw-monitor` fordi `published_digest` avviser HTTPS-videresendinger på GitHub-API-et. Eldre bygg (≤ 35) må oppgraderes til 1.7.3 før nedlasting av systemkomponenter fra appen (offline-valg med arkiv + SHA-256 er upåvirket).

@@ -148,21 +148,31 @@ impl State {
             let (w, parts, gpu) = (Rc::downgrade(self), parts.clone(), keys.gpu.clone());
             self.app.client.request("get_history", q, move |res| {
                 let Some(s) = w.upgrade() else { return };
-                if s.seq.get() != seq {
+                if s.seq.get() != seq || !s.live() || !s.timeline.replaying() {
                     return;
                 }
                 parts.borrow_mut().push(res.map_err(|e| e.message));
                 if parts.borrow().len() == n {
-                    s.adopt_history(&parts.borrow(), gpu.as_deref());
+                    s.adopt_history(parts.take(), gpu.as_deref());
                 }
             });
         }
     }
 
-    fn adopt_history(&self, parts: &[Result<Value, String>], gpu: Option<&str>) {
-        let ok: Vec<Value> = parts.iter().filter_map(|p| p.as_ref().ok().cloned()).collect();
+    fn adopt_history(&self, parts: Vec<Result<Value, String>>, gpu: Option<&str>) {
+        // Flytt de store JSON-svarene direkte inn i flettingen.
+        let mut error = None;
+        let mut ok = Vec::with_capacity(parts.len());
+        for part in parts {
+            match part {
+                Ok(data) => ok.push(data),
+                Err(e) if error.is_none() => error = Some(e),
+                Err(_) => {}
+            }
+        }
         let track = Track::merge(&ok).filter(|t| !t.is_empty());
-        let note = match (&track, parts.iter().find_map(|p| p.as_ref().err())) {
+        drop(ok);
+        let note = match (&track, &error) {
             (None, Some(e)) => trf!("Kunne ikke hente historikken: {grunn}", grunn = e),
             (None, None) => tr!("Ingen lagret historikk i dette vinduet ennå.").to_string(),
             (Some(_), Some(_)) => tr!("Noen sensorer mangler i historikken nå. De vises som «–».").to_string(),
@@ -170,7 +180,7 @@ impl State {
         };
         self.timeline.set_note(&note);
         // En mislykket oppfriskning tar ikke bort det som alt er hentet.
-        if track.is_some() || ok.len() == parts.len() {
+        if track.is_some() || error.is_none() {
             self.timeline.set_track(track, gpu);
         }
         self.refresh();
@@ -208,6 +218,11 @@ impl State {
             return;
         }
         self.rebuild_machine();
+        self.refresh_scene();
+    }
+
+    /// Under avspilling endres målingene, mens maskinbeskrivelsen ligger fast.
+    fn refresh_scene(&self) {
         let now = self.moment();
         let replaying = self.timeline.replaying();
         let settings = self.app.settings().power.clone();
@@ -562,9 +577,17 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         }
     }));
     let w = Rc::downgrade(&st);
-    *st.timeline.events.cursor.borrow_mut() = Some(Box::new(move |_| {
-        if let Some(s) = w.upgrade() {
-            s.refresh();
+    *st.timeline.events.cursor.borrow_mut() = Some(Box::new(move |previous| {
+        if let Some(s) = w.upgrade()
+            && s.live()
+            && let Some(track) = s.timeline.track()
+        {
+            let i = track.index_at(s.timeline.cursor());
+            if i == track.index_at(previous) {
+                s.sync_badge(i.is_some());
+            } else {
+                s.refresh_scene();
+            }
         }
     }));
 

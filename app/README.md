@@ -14,11 +14,20 @@ Agentic HW Monitor er et overvåkingsverktøy for skjermkort og maskin på Ubunt
 
 En allerede åpen app følger nå `--innstillinger DEL`. Hjelperstatus sjekkes også mens styring er låst, slik at ny administratoraktivering oppdages uten å starte vinduet på nytt.
 
-Sidefeltet har et maskinhode med skjermkortet og prosessoren, og tastene 1–9 og 0 går til de ti sidene. Klikk på skjermkortet øverst åpner Grafikkort direkte. Kortet under Skjermkortstyring åpner en smal detaljmeny i sidefeltets bredde, med kortvalg når det finnes flere kort. Ikonene står sentrert også når sidefeltet er lagt sammen. Versjon og byggnummer står i Innstillinger › Om, sammen med signaturen Code Pro. Grafene kutter aldri en verdi: aksen utvides når temperaturen går over 100 °C eller under 20 °C, og krymper først når kurven har roet seg. Denne fila gjelder 1.7.3 · bygg 36. Sensorfilteret slipper fokus ved klikk utenfor og ved sideskifte; Esc tømmer/avslutter søket. Nedtrekksmenyene har tydelige tilstander for valgt rad og tastaturfokus.
+Sidefeltet har et maskinhode med skjermkortet og prosessoren, og tastene 1–9 og 0 går til de ti opprinnelige sidene. Klikk på skjermkortet øverst åpner Grafikkort direkte. Kortet under Skjermkortstyring åpner en smal detaljmeny i sidefeltets bredde, med kortvalg når det finnes flere kort. Ikonene står sentrert også når sidefeltet er lagt sammen. Versjon og byggnummer står i Innstillinger › Om, sammen med signaturen Code Pro. Grafene kutter aldri en verdi: aksen utvides når temperaturen går over 100 °C eller under 20 °C, og krymper først når kurven har roet seg. Denne fila gjelder 1.8.0 · bygg 37. Sensorfilteret slipper fokus ved klikk utenfor og ved sideskifte; Esc tømmer/avslutter søket. Nedtrekksmenyene har tydelige tilstander for valgt rad og tastaturfokus.
 
 Prosessor viser også lanseringsdato når den konkrete modellen er i det lokale oppslaget. Ryzen 7 2700X viser 19. april 2018, med AMD som kilde. Ukjente modeller får ingen antatt dato. Gjennomgangen av øvrige spesifikasjoner og mangler står i `docs/produksjon/spesifikasjoner-revisjon-2026-11-14.md`.
 
 Måleaksene utvides også for 110 °C og klokker over kortets oppgitte maksimum. Ferske topper i langtidsvinduer og viftekurvens målte punkter tas med; lovlige redigeringsgrenser og 0–100 % for last og brukt minne beholdes.
+
+## Nytt i 1.8.0
+
+- **PC-visning** (`--side pcvisning`) lar deg ta maskinen fra hverandre på skjermen. Velg en del for å se målinger og forklaringer. Dobbeltklikk for å åpne en komponent som har innvendige detaljer. Esc går tilbake. Tilpass modellen til maskinen din. 2D-visningen fungerer også uten OpenGL.
+- **Skjema** (`--side skjema`) viser strømvei, databusser og målte temperaturer. Velg Historikk for å spille av 1, 6, 24 eller 48 timer med tilgjengelige data. Toppknappene viser maksimum, mens skjemaet viser snittet i valgt tidsrom.
+- **Hurtigsøk** (Ctrl+K) finner sider, sensorer, innstillinger og handlinger. Bruk piltastene og Enter for å velge, eller Esc for å lukke søket.
+- **RGB-lys** viser flere detaljer på begge sider av kretskortet. Klikk på en komponent i 3D for å feste informasjonen.
+
+Modellene illustrerer maskinvaren. Noen mål, koblinger og deler følger vanlige PC-oppsett eller brukerens egne valg. Appen markerer anslag og lar manglende temperaturmålinger stå uten farge.
 
 ## Nytt i 1.7.3
 

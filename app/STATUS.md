@@ -1,5 +1,9 @@
 # Status · Agentic HW Monitor
 
+**1.8.0 · bygg 37.** PC-visning og Skjema ligger under Maskinvare. Ctrl+K søker i hele appen. Se [versjonsloggen](../CHANGELOG.md) for funksjoner og avgrensninger.
+
+## Historikk · 1.5.0
+
 **1.5.0 · bygg 25.** RGB-lys viser fysisk kortstyring for Palit GeForce RTX 2080 Super JetStream når den separate RGB-hjelperen er aktivert. Oppgaver gir behovsstyrt Linux-prosessoversikt og bekreftet SIGTERM; se [måledefinisjoner og begrensninger](../docs/produksjon/oppgavebehandling.md).
 
 ## Historikk · 1.4.1 og eldre

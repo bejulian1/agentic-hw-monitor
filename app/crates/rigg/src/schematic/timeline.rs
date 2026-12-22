@@ -367,7 +367,7 @@ pub struct Events {
     pub mode: Slot<bool>,
     /// Vinduet (sekunder) er byttet.
     pub window: Slot<i64>,
-    /// Stillingen er flyttet (ms).
+    /// Markøren er flyttet i samme opptak. Sender forrige tidspunkt (ms).
     pub cursor: Slot<i64>,
 }
 
@@ -568,7 +568,8 @@ impl Timeline {
         let cur = self.cursor();
         let last = t.t.last().copied().unwrap_or(t.to);
         *self.track.borrow_mut() = track.clone();
-        self.seek(if cur >= t.from && cur <= t.to { cur } else { last });
+        // Siden oppdaterer hele skjemaet når den tar i bruk et nytt opptak.
+        self.set_position(if cur >= t.from && cur <= t.to { cur } else { last } as f64);
     }
 
     fn build_chips(self: &Rc<Self>, peaks: &[Peak], now: i64) {
@@ -612,13 +613,18 @@ impl Timeline {
     }
 
     fn place(&self, ms: f64) {
+        let previous = self.cursor();
+        self.set_position(ms);
+        emit(&self.events.cursor, previous);
+    }
+
+    fn set_position(&self, ms: f64) {
         self.cursor.set(ms);
         let t = ms as i64;
         let now = self.track.borrow().as_ref().map(|t| t.to).unwrap_or(t);
         let spoken = math::when(t, now, utc_offset(t), false);
         set_text(&self.clock, &spoken);
         self.bar.set_cursor_time(t, &spoken);
-        emit(&self.events.cursor, t);
     }
 
     pub fn playing(&self) -> bool {
