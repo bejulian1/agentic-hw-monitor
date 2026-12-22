@@ -443,6 +443,7 @@ struct Ui {
     heat_seg: Seg,
     air_btn: gtk::ToggleButton,
     legend: Legend,
+    corner: gtk::Box,
     reset_btn: gtk::Button,
     explode: gtk::Scale,
     explode_out: gtk::Label,
@@ -602,6 +603,21 @@ pub(crate) fn debug_custom(on: bool) {
     if let Some(p) = current() {
         p.ui.custom_btn.set_active(on);
     }
+}
+
+/// Sjekk at tegneflaten fremdeles får musehendelsene under forklaringen.
+pub(crate) fn debug_legend() {
+    let p = current().unwrap();
+    let ui = &p.ui;
+    let legend = &ui.legend.root;
+    let r = legend.compute_bounds(&ui.stage).unwrap();
+    let (x, y) = (r.x() + r.width() / 2.0, r.y() + r.height() / 2.0);
+    let hit = ui.stage.pick(f64::from(x), f64::from(y), gtk::PickFlags::DEFAULT).unwrap();
+    assert!(hit.is_ancestor(&ui.stack), "Forklaringen sperrer for modellen: {hit:?}");
+    p.hovered(Some(Comp::Radiator.into()), x, y);
+    assert!(legend.opacity() < 0.2);
+    p.hovered(None, 0.0, 0.0);
+    assert_eq!(legend.opacity(), 1.0);
 }
 
 /// Den siste prøven, uten å kopiere den.
@@ -805,6 +821,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let crumbs = hbox(4, &["pc-crumbs"]);
     crumbs.set_visible(false);
     let corner = vbox(0, &[]);
+    corner.set_can_target(false);
     corner.set_halign(gtk::Align::Start);
     corner.set_valign(gtk::Align::Start);
     corner.append(&crumbs);
@@ -1027,6 +1044,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
         heat_seg,
         air_btn,
         legend,
+        corner,
         reset_btn,
         explode,
         explode_out,
@@ -1949,6 +1967,7 @@ impl Pc {
         clear(&ui.crumbs);
         let open: Vec<Target> = self.open.borrow().iter().map(|l| l.at).collect();
         ui.crumbs.set_visible(!open.is_empty());
+        ui.corner.set_can_target(!open.is_empty());
         set_text(&ui.title, &open.last().map_or_else(|| tr!("Hele PC-en").to_string(), |t| self.name_of(*t)));
         let Some((last, before)) = open.split_last() else { return };
         for (i, name) in std::iter::once(tr!("Hele PC-en").to_string()).chain(before.iter().map(|t| self.name_of(*t))).enumerate() {
@@ -2261,6 +2280,14 @@ impl Pc {
     }
 
     fn hovered(&self, c: Option<Target>, x: f32, y: f32) {
+        // Ton ned forklaringen når pekeren treffer en del bak den,
+        // for eksempel radiatoren som er trukket ut av bakveggen.
+        let legend = &self.ui.legend.root;
+        if legend.is_visible() || legend.opacity() < 1.0 {
+            let behind = c.is_some() && legend.compute_bounds(&self.ui.stage)
+                .is_some_and(|r| r.contains_point(&gtk::graphene::Point::new(x, y)));
+            legend.set_opacity(if behind { 0.1 } else { 1.0 });
+        }
         if self.hover.replace(c) != c {
             for r in self.rows.borrow().iter() {
                 class(&r.btn, "hover", Some(r.at) == c);

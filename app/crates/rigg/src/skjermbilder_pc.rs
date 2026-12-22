@@ -233,6 +233,7 @@ fn thermal() -> Vec<Step> {
         Wait(SETTLE), Shot("pc-b3-utblaas-bak-2d"),
         Eval(|_| debug_scene("side", 1.0, Hide::None, Some("radiator"), false)),
         Wait(SETTLE), Shot("pc-b4-utblaas-bak-2d-eksplodert"),
+        Eval(|_| crate::pages::pcvisning::debug_legend()),
         Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)),
     ]);
     v.extend([on(json!({})), Eval(|_| debug_open("board", 1.0)), Wait(BUILD), Shot("pc-a5-termisk-hovedkort")]);

@@ -1233,3 +1233,7 @@ Kontroller: clippy og `cargo test --workspace` grønne (852 tester, 8 hoppet ove
 Flettet termisk visning og tegneoptimaliseringene i #61 med byggeveiledningen i #60. Bakfestet erstatter den vanlige bakviften med en 120 mm radiator og én eller to vifter. Begge viftene i push-pull blåser ut bak. Kontrollerte plasseringen i 2D og 3D og rettet svingen i luftbanen for 120 mm i taket. Under og Over følger nå kontaktfelt og lokk på prosessoren når den vises alene.
 
 Clippy med advarsler som feil var grønn. 929 Rust-tester besto, fire maskinvareprøver og fire målinger ble hoppet over. De 76 Python-testene og språkrevisjonen var grønne. Kontrollerte knappene med skjermkortet valgt ved 1440 × 900, trinn og enkeltdeler på tysk ved 640–1920 piksler og endringen i viftebladene mellom to bilder med simulert turtall. Oppdaterte fire hovedbilder og la fire nye bilder av den simulerte PC-en i galleriet. Kontrollerte 18 bilder og 39 lokale lenker og ankere. Luftbaner og kontaktmønster er illustrasjoner. Ingen fysisk styring ble prøvd.
+
+### 22. desember 2026 – Peking bak temperaturforklaringen
+
+I den eksploderte sidevisningen kan bakradiatoren havne delvis bak temperaturforklaringen. På hele PC-en går pekerhendelsene nå gjennom forklaringen til modellen. Forklaringen tones ned når pekeren treffer en del bak den. GTK-prøven sjekket trefflaten, nedtoningen og at forklaringen kom tilbake. Clippy og begge kjøringer av de 15 termiske skjermbildene var grønne.
