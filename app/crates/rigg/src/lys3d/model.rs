@@ -162,45 +162,44 @@ pub fn build() -> Card {
     let nocast = || Opts { cast: false, ..Opts::default() };
 
     // ---- Materialer ----
-    let pcb_front = mt(Tex::PcbFront, 0.4, 0.0);
-    let pcb_back = mt(Tex::PcbBack, 0.4, 0.0);
+    let pcb_front = mt(Tex::PcbFront, 0.34, 0.08);
+    let pcb_back = mt(Tex::PcbBack, 0.34, 0.08);
     let pcb_edge = m("#3d4934", 0.8, 0.0);
-    let gold = m("#e0b25c", 0.24, 1.0);
+    let gold = m("#e4ae52", 0.3, 0.76);
     let tin = m("#c9cbcd", 0.35, 1.0);
     let mem_m = mt(Tex::Atlas, 0.55, 0.0);
-    let die = mt(Tex::Atlas, 0.1, 0.5);
+    let die = mt(Tex::Atlas, 0.065, 0.78);
     let sub = mt(Tex::Atlas, 0.45, 0.0);
     let choke = mt(Tex::Atlas, 0.5, 0.3);
     let ps_m = mt(Tex::Atlas, 0.5, 0.0);
-    let cap_m = mt(Tex::Atlas, 0.3, 1.0);
+    let cap_m = mt(Tex::Atlas, 0.32, 0.76);
     let ic_m = mt(Tex::Atlas, 0.5, 0.0);
-    let hdr_m = mt(Tex::Atlas, 0.6, 0.0);
+    let hdr_m = m("#d0cdc3", 0.64, 0.0);
     let hub_m = mt(Tex::Atlas, 0.5, 0.0);
     let bga = m("#08090a", 0.9, 0.0);
     let smd_cap = m("#9d8460", 0.6, 0.0);
     let smd_res = m("#141415", 0.5, 0.0);
     let plastic = m("#141518", 0.55, 0.0);
     let hole = m("#040404", 1.0, 0.0);
-    let port_metal = m("#c6cad0", 0.3, 1.0);
+    let port_metal = m("#b3bac2", 0.33, 0.84);
     let bracket_m = Mat { alpha_test: 0.5, double: true, ..Mat { color: hex_lin("#b3b8be"), ..mt(Tex::Bracket, 0.36, 1.0) } };
     let bracket_edge = m("#9ea3a9", 0.4, 1.0);
-    let backplate_m = Mat { alpha_test: 0.5, double: true, ..Mat { color: hex_lin("#2b2e33"), ..mt(Tex::Backplate, 0.42, 0.6) } };
+    let backplate_m = Mat { alpha_test: 0.5, double: true, color: hex_lin("#525965"), ..mt(Tex::Backplate, 0.32, 0.77) };
     let backplate_edge = m("#3a3e44", 0.35, 0.7);
     let screw = m("#8e949b", 0.32, 1.0);
     let pad = m("#7d8996", 0.9, 0.0);
     let nickel = m("#d0cdc7", 0.16, 1.0);
     let midplate = m("#1d1f23", 0.5, 0.4);
     let alu = m("#c6cbd1", 0.34, 1.0);
-    let fin_alu = m("#c9ced4", 0.4, 0.72);
-    let fin_block = mt(Tex::FinStripe, 0.5, 0.65);
-    let copper = m("#c47e52", 0.26, 1.0);
+    let fin_alu = m("#a1acb7", 0.39, 0.82);
+    let fin_block = mt(Tex::FinStripe, 0.41, 0.74);
     let xbr = m("#17181b", 0.42, 0.5);
     let holes = [FANS[0].cx as f32, FANS[0].cy as f32, FAN.r_hole as f32, 1.0, FANS[1].cx as f32, FANS[1].cy as f32, FAN.r_hole as f32, 1.0];
-    let shroud_m = Mat { double: true, holes: Some(holes), ..m("#272a30", 0.6, 0.0) };
-    let skirt = Mat { double: true, ..m("#272a30", 0.6, 0.0) };
+    let shroud_m = Mat { double: true, holes: Some(holes), ..m("#20242a", 0.54, 0.14) };
+    let skirt = Mat { double: true, ..m("#363d47", 0.42, 0.32) };
     let trim = m("#101114", 0.2, 0.0);
     let duct = Mat { double: true, ..m("#16171a", 0.7, 0.0) };
-    let blade = Mat { double: true, ..m("#1d1f24", 0.42, 0.0) };
+    let blade = Mat { double: true, ..m("#22272e", 0.48, 0.12) };
     let hub_side = m("#202328", 0.45, 0.0);
     let motor = m("#141518", 0.6, 0.0);
     let led_m = Mat { led: true, ..m("#30353c", 0.32, 0.0) };
@@ -254,6 +253,33 @@ pub fn build() -> Card {
     part("gpu", "kretskort", bga, o(), &mut |b| {
         b.boxs([GPU.cx, GPU.cy, 0.22], [GPU.sub - 2.0, GPU.sub - 2.0, 0.44]);
     });
+    part("gpu", "kretskort", nickel, o(), &mut |b| {
+        for side in [-1.0, 1.0] {
+            b.boxs([GPU.cx + side * 17.3, GPU.cy, 1.87], [1.4, 34.0, 0.55]);
+            b.boxs([GPU.cx, GPU.cy + side * 16.3, 1.87], [33.2, 1.4, 0.55]);
+        }
+    });
+    for (terminal, mat) in [(false, smd_cap), (true, tin)] {
+        part("gpu", "kretskort", mat, nocast(), &mut |b| {
+            for (cx, cy, vertical) in package_caps() {
+                let angle = if vertical { FRAC_PI_2 } else { 0.0 };
+                b.with(t(cx, cy, 1.78) * rz(angle), |mesh| {
+                    if terminal {
+                        for side in [-0.41, 0.41] {
+                            mesh.boxs([side, 0.0, 0.0], [0.2, 0.52, 0.38]);
+                        }
+                    } else {
+                        mesh.boxs([0.0; 3], [0.63, 0.5, 0.36]);
+                    }
+                });
+            }
+        });
+    }
+    part("memory", "kretskort", bga, nocast(), &mut |b| {
+        for chip in memory() {
+            b.boxs([chip.x, chip.y, 0.15], [chip.w - 0.6, chip.h - 0.6, 0.3]);
+        }
+    });
     part("gpu", "kretskort", sub, ou(atlas_point("sub")), &mut |b| {
         b.rounded_box([GPU.cx, GPU.cy, 1.02], [GPU.sub, GPU.sub, 1.15], 0.3, 1, Some(atlas_uv("sub", 0.0)));
     });
@@ -284,6 +310,20 @@ pub fn build() -> Card {
             b.bx([p.0, p.1, 0.5], [5.0, 6.0, 0.95], BoxUv { pz: Some(atlas_uv("ps", 4.0)), skip: &[] });
         }
     });
+    part("stages", "kretskort", tin, nocast(), &mut |b| {
+        for (cx, cy) in powerstages() {
+            for side in [-2.62, 2.62] {
+                for index in 0..8 {
+                    b.boxs([cx + side, cy + (f64::from(index) - 3.5) * 0.67, 0.15], [0.46, 0.34, 0.3]);
+                }
+            }
+        }
+    });
+    part("caps", "kretskort", tin, nocast(), &mut |b| {
+        for (cx, cy, radius, height) in caps() {
+            b.tube(cx, cy, radius + 0.05, radius - 0.34, height - 0.38, height + 0.1, 28);
+        }
+    });
     let cu = atlas_uv("cap", 0.0);
     part("caps", "kretskort", cap_m, ou([cu[0] + 0.004, cu[1] + 0.06]), &mut |b| {
         for c in caps() {
@@ -300,9 +340,25 @@ pub fn build() -> Card {
             b.bx([i.x, i.y, 0.45], [i.w, i.h, 0.9], BoxUv { pz: Some(atlas_uv("ic", 6.0)), skip: &[] });
         }
     });
-    part("headers", "kretskort", hdr_m, ou(atlas_point("hdr")), &mut |b| {
-        for h in &HEADERS {
-            b.bx([h.x, h.y, 1.6], [h.w, h.h, 3.2], BoxUv { pz: Some(atlas_uv("hdr", 2.0)), skip: &[] });
+    part("headers", "kretskort", hdr_m, o(), &mut |b| {
+        for header in &HEADERS {
+            b.boxs([header.x, header.y, 0.4], [header.w, header.h, 0.8]);
+            for side in [-1.0, 1.0] {
+                b.boxs([header.x, header.y + side * 1.35, 2.0], [header.w, 0.5, 2.4]);
+                b.boxs([header.x + side * 3.95, header.y, 2.0], [0.5, 2.2, 2.4]);
+            }
+        }
+    });
+    part("headers", "kretskort", gold, nocast(), &mut |b| {
+        for header in &HEADERS {
+            for offset in [-2.7, -0.9, 0.9, 2.7] {
+                b.boxs([header.x + offset, header.y, 2.15], [0.55, 0.55, 2.7]);
+            }
+        }
+    });
+    part("pcb", "kretskort", gold, nocast(), &mut |b| {
+        for (cx, cy, _) in TEST_PADS {
+            b.cylinder(cx, cy, 1.1, 0.0, 0.05, 16, (false, true), None, None);
         }
     });
     // Små komponenter: kropp og tinnender.
@@ -344,18 +400,30 @@ pub fn build() -> Card {
     // Strømkontakter.
     part("power", "kretskort", plastic, o(), &mut |b| {
         for p in &POWER {
-            b.rounded_box([(p.x0 + p.x1) / 2.0, (p.y0 + p.y1) / 2.0, p.z1 / 2.0], [p.x1 - p.x0, p.y1 - p.y0, p.z1], 0.6, 1, None);
+            let cx = (p.x0 + p.x1) / 2.0;
+            let depth = 4.0;
+            b.rounded_box([cx, (p.y0 + p.y1 - depth) / 2.0, p.z1 / 2.0], [p.x1 - p.x0, p.y1 - p.y0 - depth, p.z1], 0.6, 1, None);
+            let socket = p.y1 - depth / 2.0;
+            for level in [0.34, p.z1 / 2.0, p.z1 - 0.34] {
+                b.boxs([cx, socket, level], [p.x1 - p.x0, depth, 0.68]);
+            }
+            let count = p.pins / 2;
+            for index in 0..=count {
+                let pos = p.x0 + 0.45 + index as f64 * (p.x1 - p.x0 - 0.9) / count as f64;
+                b.boxs([pos, socket, p.z1 / 2.0], [0.9, depth, p.z1 - 1.36]);
+            }
             b.boxs([(p.x0 + p.x1) / 2.0, p.y1 - 4.2, p.z1 + 0.7], [4.2, 6.4, 1.4]);
             b.boxs([(p.x0 + p.x1) / 2.0, p.y1 - 1.0, p.z1 + 1.3], [4.2, 1.6, 1.0]);
         }
     });
-    part("power", "kretskort", hole, nocast(), &mut |b| {
+    part("power", "kretskort", tin, nocast(), &mut |b| {
         for p in &POWER {
             let cols = p.pins / 2;
-            let pitch = (p.x1 - p.x0 - 1.8) / cols as f64;
+            let pitch = (p.x1 - p.x0 - 0.9) / cols as f64;
             for i in 0..cols {
+                let cx = p.x0 + 0.45 + pitch * (i as f64 + 0.5);
                 for j in 0..2 {
-                    b.boxs([p.x0 + 0.9 + pitch * (i as f64 + 0.5), p.y1 + 0.01, 2.45 + j as f64 * 4.9], [pitch - 1.0, 0.04, 3.6]);
+                    b.boxs([cx, p.y1 - 2.7, 2.45 + j as f64 * 4.9], [1.0, 2.8, 1.0]);
                 }
             }
         }
@@ -371,6 +439,20 @@ pub fn build() -> Card {
             let ins = 0.55;
             let x = -3.03;
             b.quad([x, p.y0 + ins, p.z1 - ins], [x, p.y1 - ins, p.z1 - ins], [x, p.y1 - ins, p.z0 + ins], [x, p.y0 + ins, p.z0 + ins], [-1.0, 0.0, 0.0], None);
+            for offset in [-0.22, 0.22] {
+                let cy = (p.y0 + p.y1) / 2.0 + offset * (p.y1 - p.y0);
+                b.rounded_box([5.5, cy, p.z1 + 0.04], [4.0, 1.35, 0.08], 0.4, 2, None);
+            }
+        }
+    });
+    part("ports", "kretskort", gold, nocast(), &mut |b| {
+        for port in &PORTS {
+            let count = if port.label == "USB-C" { 12 } else { 19 };
+            let pitch = (port.y1 - port.y0 - 3.0) / f64::from(count);
+            for index in 0..count {
+                let cy = port.y0 + 1.5 + (f64::from(index) + 0.5) * pitch;
+                b.boxs([-3.09, cy, (port.z0 + port.z1) / 2.0], [0.11, pitch * 0.55, 0.45]);
+            }
         }
     });
 
@@ -459,30 +541,36 @@ pub fn build() -> Card {
         b.rounded_box([29.25, 86.5, 6.0], [10.5, 24.0, 7.2], 0.8, 1, None);
     });
     let f = &FINS;
+    let banks = [(f.x0, 94.0), (102.0, 191.0), (199.0, f.x1)];
     part("fins", "kjoler", fin_block, Opts { lod: Some("far"), ..Opts::default() }, &mut |b| {
         let uvx = |x: f64| ((x - f.x0) / f.pitch) as f32;
-        let (x0, x1, y0, y1, z0, z1) = (f.x0, f.x1, f.y0, f.y1, f.z0, f.z1);
+        let (y0, y1, z0, z1) = (f.y0, f.y1, f.z0, f.z1);
         let end = [0.06f32, 0.5];
         let side = |a: f64, c: f64| Some([[uvx(a), 0.0], [uvx(c), 0.0], [uvx(c), 1.0], [uvx(a), 1.0]]);
-        b.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0.0, 0.0, 1.0], side(x0, x1));
-        b.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0.0, 0.0, -1.0], side(x1, x0));
-        b.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0.0, 1.0, 0.0], side(x0, x1));
-        b.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0.0, -1.0, 0.0], side(x0, x1));
-        b.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1.0, 0.0, 0.0], Some([end; 4]));
-        b.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1.0, 0.0, 0.0], Some([end; 4]));
+        for (x0, x1) in banks {
+            b.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0.0, 0.0, 1.0], side(x0, x1));
+            b.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0.0, 0.0, -1.0], side(x1, x0));
+            b.quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0.0, 1.0, 0.0], side(x0, x1));
+            b.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0.0, -1.0, 0.0], side(x0, x1));
+            b.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1.0, 0.0, 0.0], Some([end; 4]));
+            b.quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1.0, 0.0, 0.0], Some([end; 4]));
+        }
     });
     part("fins", "kjoler", fin_alu, Opts { lod: Some("near"), ..Opts::default() }, &mut |b| {
-        let n = ((f.x1 - f.x0) / f.pitch).floor() as usize;
-        for i in 0..=n {
-            let x = f.x0 + i as f64 * f.pitch;
-            let end = i == 0 || i == n;
-            b.boxs([x, (f.y0 + f.y1) / 2.0, (f.z0 + f.z1) / 2.0], [if end { 0.8 } else { f.t }, f.y1 - f.y0, f.z1 - f.z0]);
+        for (start, stop) in banks {
+            let count = ((stop - start) / f.pitch).round();
+            for index in 0..=count as usize {
+                let cx = start + (stop - start) * index as f64 / count;
+                let end = index == 0 || index == count as usize;
+                b.boxs([cx, (f.y0 + f.y1) / 2.0, (f.z0 + f.z1) / 2.0], [if end { 0.8 } else { f.t }, f.y1 - f.y0, f.z1 - f.z0]);
+            }
         }
+    });
+    part("fins", "kjoler", alu, o(), &mut |b| {
         b.boxs([(f.x0 + f.x1) / 2.0, f.y1 - 0.3, f.z1 - 0.2], [f.x1 - f.x0, 0.6, 0.4]);
         b.boxs([(f.x0 + f.x1) / 2.0, f.y0 + 0.3, f.z1 - 0.2], [f.x1 - f.x0, 0.6, 0.4]);
-        b.boxs([(f.x0 + f.x1) / 2.0, (f.y0 + f.y1) / 2.0, f.z0 + 0.3], [f.x1 - f.x0, f.y1 - f.y0, 0.6]);
     });
-    part("pipes", "kjoler", copper, o(), &mut |b| {
+    part("pipes", "kjoler", nickel, o(), &mut |b| {
         let ry = Mat4::from_rotation_y(FRAC_PI_2 as f32);
         let run = |b: &mut MeshBuilder, y: f64, z: f64, xa: f64, xb: f64| {
             b.with(ry, |b| {
@@ -498,17 +586,17 @@ pub fn build() -> Card {
             if left {
                 let xl = 12.0;
                 run(b, y, 11.0, xl, 282.0);
-                run(b, y, 27.0, xl, xl + 50.0);
+                run(b, y, 27.0, xl, xl + 112.0);
                 b.torus_arc([xl, y, 19.0], 8.0, 3.0, FRAC_PI_2, 3.0 * FRAC_PI_2, 14, 18);
                 cap(b, y, 11.0, 282.0, 1.0);
-                cap(b, y, 27.0, xl + 50.0, 1.0);
+                cap(b, y, 27.0, xl + 112.0, 1.0);
             } else {
                 let xr = 282.0;
                 run(b, y, 11.0, 12.0, xr);
-                run(b, y, 27.0, xr - 50.0, xr);
+                run(b, y, 27.0, xr - 112.0, xr);
                 b.torus_arc([xr, y, 19.0], 8.0, 3.0, -FRAC_PI_2, FRAC_PI_2, 14, 18);
                 cap(b, y, 11.0, 12.0, -1.0);
-                cap(b, y, 27.0, xr - 50.0, -1.0);
+                cap(b, y, 27.0, xr - 112.0, -1.0);
             }
         }
     });
@@ -571,6 +659,33 @@ pub fn build() -> Card {
         b.extrude_convex(&[[134.4, 14.2], [150.9, 14.2], [156.7, 97.1], [140.2, 97.1]], z0, z1, true, true, true);
         b.extrude_convex(&[[279.4, 15.4], [288.2, 25.2], [288.2, 81.3], [279.4, 91.0]], z0, z1, true, true, true);
         b.extrude_convex(&[[6.9, 20.3], [13.7, 14.2], [13.7, 98.4], [6.9, 91.0]], z0, z1, true, true, true);
+        for fan in FANS {
+            b.tube(fan.cx, fan.cy, RING_R1 + 0.65, RING_R0 - 0.65, z0 - 0.2, z0 + 0.12, 96);
+        }
+    });
+    let fasteners = [(22.0, 20.0), (22.0, 94.0), (142.0, 21.0), (149.5, 90.0), (272.0, 20.0), (272.0, 94.0)];
+    part("shroud", "deksel", screw, nocast(), &mut |b| {
+        for (cx, cy) in fasteners {
+            b.cylinder(cx, cy, 1.85, s.z_front, s.z_front + 1.05, 16, (false, true), None, Some(1.55));
+        }
+    });
+    part("shroud", "deksel", hole, nocast(), &mut |b| {
+        for (cx, cy) in fasteners {
+            b.cylinder(cx, cy, 0.85, s.z_front + 1.05, s.z_front + 1.1, 6, (false, true), None, None);
+        }
+    });
+    part("shroud", "deksel", backplate_edge, o(), &mut |b| {
+        for side in [-1.0, 1.0] {
+            for index in 0..12 {
+                let cy = 28.0 + f64::from(index) * 5.0;
+                let cx = 145.5 + (cy - 56.0) * 0.07;
+                for (mid, width) in [(cx + side * 4.0, 6.0), (147.0 + side * 136.5, 5.5)] {
+                    b.with(t(mid, cy, s.z_front + 1.0) * rz(side * 0.31), |mesh| {
+                        mesh.boxs([0.0; 3], [width, 1.05, 0.6]);
+                    });
+                }
+            }
+        }
     });
 
     // ---- Lysdiodene ----
@@ -642,8 +757,8 @@ pub fn build() -> Card {
     Card {
         parts,
         led_pos,
-        bar_a: f32v([BAR_X0 + 6.0, s.y1 + 3.0, s.z_front - 1.0]),
-        bar_b: f32v([BAR_X1 - 6.0, s.y1 + 3.0, s.z_front - 1.0]),
+        bar_a: f32v([BAR_X0 + 6.0, s.y1 + 1.5, s.z_front + 4.0]),
+        bar_b: f32v([BAR_X1 - 6.0, s.y1 + 1.5, s.z_front + 4.0]),
         fan_light: [f32v([FANS[0].cx, FANS[0].cy, s.z_front + 7.0]), f32v([FANS[1].cx, FANS[1].cy, s.z_front + 7.0])],
         fan_centers: [[FANS[0].cx as f32, FANS[0].cy as f32], [FANS[1].cx as f32, FANS[1].cy as f32]],
         center: [((s.x0 + s.x1) / 2.0 - 2.0) as f32, 56.0, 20.0],

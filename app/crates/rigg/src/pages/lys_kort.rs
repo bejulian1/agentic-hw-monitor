@@ -63,6 +63,7 @@ pub(super) struct CardLight {
     swatch: gtk::DrawingArea,
     swatch_color: Rc<Cell<Option<[u8; 3]>>>,
     swatches_box: gtk::Box,
+    swatches: Vec<(gtk::Button, [u8; 3])>,
     controls: gtk::Grid,
     brightness_box: gtk::Box,
     details: gtk::Expander,
@@ -636,6 +637,7 @@ impl CardLight {
         let swatches_box = hbox(4, &["swatches"]);
         swatches_box.set_valign(gtk::Align::Center);
         swatches_box.update_property(&[gtk::accessible::Property::Label(tr!("Hurtigfarger"))]);
+        let mut swatches = Vec::new();
         for (hex, name_fn) in crate::rgb::SWATCHES {
             let b = gtk::Button::new();
             b.add_css_class("swatch");
@@ -656,13 +658,14 @@ impl CardLight {
             });
             b.set_child(Some(&area));
             let title = name_fn();
-            b.set_tooltip_text(Some(title));
+            b.set_tooltip_text(Some(&format!("{title} · {hex}")));
             b.update_property(&[gtk::accessible::Property::Label(title)]);
             // Bare fargen endres. Hurtigfargen slår ikke på lyset eller bytter
             // modus i det skjulte (det ga en uventet prøve med lysstyrke 0 i 1.6).
             let entry = color.clone();
             b.connect_clicked(move |_| entry.set_text(hex));
             swatches_box.append(&b);
+            swatches.push((b, rgb));
         }
         let color_row = flow();
         color_row.insert(&color_box, -1);
@@ -681,6 +684,7 @@ impl CardLight {
         )]);
         let slider = gtk::Scale::new(gtk::Orientation::Horizontal, Some(&brightness.adjustment()));
         slider.set_draw_value(false);
+        slider.set_round_digits(0);
         // Samme tette glider som resten av styringen (ellers GTKs oransje standard).
         slider.add_css_class("ctl-scale");
         // Ønsker 260 px, men kan krympe: en fast bredde holdt vinduet bredere
@@ -821,6 +825,7 @@ impl CardLight {
             swatch,
             swatch_color,
             swatches_box,
+            swatches,
             controls,
             brightness_box,
             details,
@@ -1610,6 +1615,15 @@ impl CardLight {
         let color = rgb.filter(|_| !off);
         if self.swatch_color.replace(color) != color {
             self.swatch.queue_draw();
+            for (button, rgb) in &self.swatches {
+                let selected = color == Some(*rgb);
+                class(button, "selected", selected);
+                button.update_state(&[gtk::accessible::State::Pressed(if selected {
+                    gtk::AccessibleTristate::True
+                } else {
+                    gtk::AccessibleTristate::False
+                })]);
+            }
         }
         self.support.set_visible(!bound && !unsupported);
         self.controls.set_visible(present && bound && !reviewing);

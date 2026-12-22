@@ -114,6 +114,17 @@ enum Plane {
 }
 
 impl Plane {
+    fn inset(self) -> f64 {
+        match self {
+            Self::Sv => 8.0,
+            Self::Hue => 5.0,
+        }
+    }
+
+    fn fraction(self, pos: f64, size: i32) -> f64 {
+        ((pos - self.inset()) / (f64::from(size) - 2.0 * self.inset()).max(1.0)).clamp(0.0, 1.0)
+    }
+
     fn area(self) -> gtk::DrawingArea {
         let (height, name, cursor) = match self {
             Self::Sv => (156, tr!("Metning og lyshet"), "crosshair"),
@@ -141,7 +152,8 @@ impl Plane {
     fn draw(self, ctx: &Context, w: f64, h: f64, hsv: Hsv) {
         rounded(ctx, 0.0, 0.0, w, h, 4.0);
         ctx.clip();
-        let gradient = LinearGradient::new(0.0, 0.0, w, 0.0);
+        let inset = self.inset();
+        let gradient = LinearGradient::new(inset, 0.0, w - inset, 0.0);
         match self {
             Self::Sv => {
                 let (r, g, b) = hue_to_rgb_f64(hsv.h);
@@ -149,12 +161,14 @@ impl Plane {
                 gradient.add_color_stop_rgb(1.0, r, g, b);
                 let _ = ctx.set_source(&gradient);
                 let _ = ctx.paint();
-                let shade = LinearGradient::new(0.0, 0.0, 0.0, h);
+                let shade = LinearGradient::new(0.0, inset, 0.0, h - inset);
                 shade.add_color_stop_rgba(0.0, 0.0, 0.0, 0.0, 0.0);
                 shade.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 1.0);
                 let _ = ctx.set_source(&shade);
                 let _ = ctx.paint();
-                ctx.arc(hsv.s * w, (1.0 - hsv.v) * h, 5.5, 0.0, TAU);
+                let cx = inset + hsv.s * (w - 2.0 * inset);
+                let cy = inset + (1.0 - hsv.v) * (h - 2.0 * inset);
+                ctx.arc(cx, cy, 5.5, 0.0, TAU);
             }
             Self::Hue => {
                 for stop in 0..=6 {
@@ -163,8 +177,8 @@ impl Plane {
                 }
                 let _ = ctx.set_source(&gradient);
                 let _ = ctx.paint();
-                let x = (w - 7.0).max(0.0) * hsv.h / 360.0;
-                rounded(ctx, x + 1.5, 1.5, 4.0, h - 3.0, 2.0);
+                let center = inset + (w - 2.0 * inset) * hsv.h / 360.0;
+                rounded(ctx, center - 2.0, 2.0, 4.0, h - 4.0, 2.0);
             }
         }
         ctx.set_source_rgb(0.12, 0.12, 0.12);
@@ -385,8 +399,7 @@ impl ColorPicker {
             let point = move |x: f64, y: f64| {
                 if let (Some(p), Some(area)) = (weak.upgrade(), target.upgrade()) {
                     let mut hsv = p.hsv.get();
-                    let unit = |pos: f64, size: i32| (pos / f64::from(size.max(1))).clamp(0.0, 1.0);
-                    plane.point(&mut hsv, unit(x, area.width()), unit(y, area.height()));
+                    plane.point(&mut hsv, plane.fraction(x, area.width()), plane.fraction(y, area.height()));
                     p.sync(hsv, true);
                 }
             };
@@ -452,6 +465,17 @@ impl ColorPicker {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hele_fargespekteret_er_tilgjengelig_innenfor_markoren() {
+        for plane in [Plane::Sv, Plane::Hue] {
+            assert_eq!(plane.fraction(-10.0, 232), 0.0);
+            assert_eq!(plane.fraction(plane.inset(), 232), 0.0);
+            assert_eq!(plane.fraction(116.0, 232), 0.5);
+            assert_eq!(plane.fraction(232.0 - plane.inset(), 232), 1.0);
+            assert_eq!(plane.fraction(260.0, 232), 1.0);
+        }
+    }
 
     #[test]
     fn round_trip() {

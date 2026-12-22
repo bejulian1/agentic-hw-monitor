@@ -34,9 +34,8 @@
 
 /* Linja under scenen. */
 .lys .rgb-bar { padding: var(--sp-2) var(--pad); }
-.lys .rgb-bar > flowboxchild { padding: 0; min-height: var(--h-md); }
 .lys.mode-2d .rgb-bar { padding: var(--sp-1) var(--pad); }
-.lys .rgb-bar .pair { border-spacing: var(--sp-2); }
+.lys .rgb-bar .pair { border-spacing: var(--sp-2); min-height: var(--h-md); }
 
 /* Dellisten i 3D (sammenleggbar under scenen). */
 .lys .rgb-parts-expander { padding: 0 var(--pad) var(--sp-2); }
@@ -54,6 +53,7 @@ window.rigg .lys button.part:checked { background-color: var(--accent-soft); box
 .lys .swatches { border-spacing: 4px; }
 window.rigg .lys button.swatch { min-width: 24px; min-height: 24px; padding: 0; border-radius: 50%; background: none; border: none; }
 window.rigg .lys button.swatch:hover { background-color: var(--hover); }
+window.rigg .lys button.swatch.selected { box-shadow: inset 0 0 0 2px var(--text); }
 window.rigg .lys button.swatch:focus:focus-visible { outline-offset: 1px; }
 
 /* Fysisk kortlys har egne valg og egen bekreftelse. FlowBox lar knappene
@@ -77,7 +77,7 @@ window.rigg .lys button.swatch:focus:focus-visible { outline-offset: 1px; }
 .rgb-action-box.warn { background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); }
 .rgb-card-control button.suggested:disabled { background-color: var(--card-alt); color: var(--muted); opacity: 1; }
 window.rigg button.rgb-color-pick { min-height: var(--h-sm); padding: 0 6px; background: var(--field); border: 1px solid var(--field-border); border-radius: var(--r-sm); }
-.rgb-card-varig { margin-top: 2px; }
+.rgb-card-varig { margin-top: 2px; padding-top: var(--sp-2); border-top: 1px solid var(--border); }
 
 .rgb-picker-pop > contents { min-width: 244px; }
 .rgb-picker { padding: var(--sp-2); }

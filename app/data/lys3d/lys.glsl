@@ -8,6 +8,7 @@ uniform vec3 u_f1Pos;
 uniform vec3 u_f1Col;
 uniform vec3 u_f2Pos;
 uniform vec3 u_f2Col;
+uniform float u_ringRadius;
 uniform highp sampler2DShadow u_shadow;
 uniform float u_shadowTexel;
 in vec4 v_ls;
@@ -33,11 +34,16 @@ vec3 pointLight(vec3 pos, vec3 col, float range, vec3 P, vec3 N, vec3 diff, vec3
   float spec = (shin + 8.0) / 25.0 * pow(max(dot(N, H), 0.0), shin);
   return col * att * ndl * (diff + F0 * spec);
 }
+vec3 nearestRing(vec3 center, vec3 P) {
+  vec2 delta = P.xy - center.xy;
+  return center + vec3(delta * (u_ringRadius / max(length(delta), 1.0)), 0.0);
+}
 vec3 ledLights(vec3 P, vec3 N, vec3 diff, vec3 F0, float shin, vec3 V) {
   vec3 ab = u_barB - u_barA;
   float t = clamp(dot(P - u_barA, ab) / max(dot(ab, ab), 1e-3), 0.0, 1.0);
-  vec3 c = pointLight(u_barA + ab * t, u_barCol, 26.0, P, N, diff, F0, shin, V);
-  c += pointLight(u_f1Pos, u_f1Col, 40.0, P, N, diff, F0, shin, V);
-  c += pointLight(u_f2Pos, u_f2Col, 40.0, P, N, diff, F0, shin, V);
+  float spread = min(shin, 48.0);
+  vec3 c = pointLight(u_barA + ab * t, u_barCol, 12.0, P, N, diff, F0, spread, V);
+  c += pointLight(nearestRing(u_f1Pos, P), u_f1Col, 16.0, P, N, diff, F0, spread, V);
+  c += pointLight(nearestRing(u_f2Pos, P), u_f2Col, 16.0, P, N, diff, F0, spread, V);
   return c;
 }

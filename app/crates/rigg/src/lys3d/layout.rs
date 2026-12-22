@@ -93,6 +93,37 @@ pub fn finger_rect(x: f64) -> [f64; 4] {
     [x - FINGERS.w / 2.0, FINGERS.y0 + FINGER_BEVEL + 0.15, x + FINGERS.w / 2.0, -0.6]
 }
 
+pub fn lane_pairs(back: bool) -> [[f64; 2]; 16] {
+    let contacts = finger_xs();
+    let first = if back {
+        [16, 21, 25, 29, 35, 39, 43, 47, 52, 56, 60, 64, 68, 72, 76, 80]
+    } else {
+        [14, 19, 23, 27, 33, 37, 41, 45, 50, 54, 58, 62, 66, 70, 74, 78]
+    };
+    first.map(|pin| [contacts[pin - 1], contacts[pin]])
+}
+
+pub const TEST_PADS: [(f64, f64, &str); 5] = [
+    (229.0, 71.0, "+12V"), (236.0, 71.0, "VCORE"), (243.0, 71.0, "VDDQ"),
+    (250.0, 71.0, "+3V3"), (257.0, 71.0, "GND"),
+];
+
+pub fn package_caps() -> impl Iterator<Item = (f64, f64, bool)> {
+    (0..4).flat_map(|side| {
+        let vertical = side >= 2;
+        let sign = if side % 2 == 0 { -1.0 } else { 1.0 };
+        let count = if vertical { 16 } else { 18 };
+        (0..count).map(move |index| {
+            let offset = (f64::from(index) - f64::from(count - 1) / 2.0) * 1.35;
+            if vertical {
+                (GPU.cx + sign * (GPU.die_w / 2.0 + 2.5), GPU.cy + offset, true)
+            } else {
+                (GPU.cx + offset, GPU.cy + sign * (GPU.die_h / 2.0 + 2.5), false)
+            }
+        })
+    })
+}
+
 /// Sammenhengende PCB-kontur, med åpent nøkkelspor og avriss av fasen.
 pub fn pcb_outline() -> Vec<[f64; 2]> {
     let mut p = vec![[PCB.0, PCB.2]];
@@ -320,6 +351,9 @@ pub fn small_parts() -> Vec<Smd> {
                 return true;
             }
         }
+        if hit([224.0, 66.0, 262.0, 75.0]) || hit([228.0, 48.0, 264.0, 57.0]) {
+            return true;
+        }
         if hit([-3.0, 3.0, 16.0, 104.0]) || hit([0.0, 0.0, 267.0, 1.8]) || hit([0.0, 109.2, 267.0, 111.0]) || hit([265.0, 0.0, 267.0, 111.0]) {
             return true;
         }
@@ -353,15 +387,23 @@ pub fn small_parts() -> Vec<Smd> {
             }
         }
     }
-    for i in 0..16 {
-        place(&mut out, 66.0 + i as f64 * 4.2, 13.0, false, true, false);
-        place(&mut out, 67.6 + i as f64 * 4.2, 13.0, false, true, false);
+    for [left, right] in lane_pairs(false) {
+        place(&mut out, left - 0.2, 13.0, false, true, false);
+        place(&mut out, right + 0.2, 13.0, false, true, false);
+    }
+    for (cx, cy) in powerstages() {
+        for offset in [-2.4, 0.0, 2.4] {
+            place(&mut out, cx + offset, cy - 4.8, true, false, false);
+        }
     }
     let mut i = 0;
     while i < 1400 && out.len() < 430 {
         i += 1;
-        let x = 4.0 + rnd.next() * 259.0;
-        let y = 3.0 + rnd.next() * 104.0;
+        let x = 4.0 + (rnd.next() * 108.0).floor() * 2.4;
+        let y = 3.0 + (rnd.next() * 43.0).floor() * 2.4;
+        if (60.0..159.0).contains(&x) && (y < 36.0 || (78.0..146.0).contains(&x)) {
+            continue;
+        }
         let near_vrm = x > 160.0 && x < 236.0;
         if !near_vrm && rnd.next() < 0.45 {
             continue;
@@ -385,11 +427,13 @@ pub fn back_caps() -> Vec<Smd> {
             out.push(Smd { x: GPU.cx - 10.5 + i as f64 * 3.5, y: GPU.cy - 10.5 + j as f64 * 3.5, w: 1.6, h: 0.8, t: 0.5, res: false });
         }
     }
-    for i in 0..8 {
-        out.push(Smd { x: GPU.cx - 14.0 + i as f64 * 4.0, y: GPU.cy + 15.5, w: 1.0, h: 0.5, t: 0.35, res: false });
-    }
-    for i in 0..8 {
-        out.push(Smd { x: GPU.cx - 14.0 + i as f64 * 4.0, y: GPU.cy - 15.5, w: 1.0, h: 0.5, t: 0.35, res: false });
+    for side in [-1.0, 1.0] {
+        for index in 0..12 {
+            let offset = (f64::from(index) - 5.5) * 2.5;
+            for (cx, cy) in [(GPU.cx + offset, GPU.cy + side * 15.5), (GPU.cx + side * 15.5, GPU.cy + offset)] {
+                out.push(Smd { x: cx, y: cy, w: 1.0, h: 0.5, t: 0.35, res: false });
+            }
+        }
     }
     out
 }
@@ -425,9 +469,27 @@ mod tests {
         let b = small_parts();
         assert_eq!(a.len(), b.len());
         assert!(a.len() > 200, "{}", a.len());
-        assert_eq!(back_caps().len(), 44 + 16);
+        assert_eq!(back_caps().len(), 44 + 48);
         assert_eq!(ring_leds().len(), 36);
         assert_eq!(finger_xs().len(), 82);
+    }
+
+    #[test]
+    fn signalpar_folger_kontaktene_og_koblingskondensatorene() {
+        let installed = small_parts();
+        for back in [false, true] {
+            let pairs = lane_pairs(back);
+            assert!(pairs.windows(2).all(|pair| pair[0][1] < pair[1][0]));
+            for [left, right] in pairs {
+                assert!(left > FINGERS.tab_b.0 && right < FINGERS.tab_b.1);
+                assert!((right - left - FINGERS.pitch).abs() < 1e-6);
+                if !back {
+                    for position in [left - 0.2, right + 0.2] {
+                        assert!(installed.iter().any(|part| part.x == position && part.y == 13.0 && !part.res));
+                    }
+                }
+            }
+        }
     }
 
     #[test]
