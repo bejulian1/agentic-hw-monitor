@@ -8,10 +8,18 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/topbar.rs:64
+#: crates/rigg/src/topbar.rs:66
 msgid "Låst"
 msgstr "Verrouillé"
 
-#: crates/rigg/src/topbar.rs:66
+#: crates/rigg/src/topbar.rs:68
 msgid "Endringer er låst. Verdiene er lest fra kortet."
 msgstr "Les modifications sont verrouillées. Les valeurs sont lues sur la carte."
+
+#: crates/rigg/src/topbar.rs:74
+msgid "Hurtigsøk (Ctrl+K)"
+msgstr "Recherche rapide (Ctrl+K)"
+
+#: crates/rigg/src/topbar.rs:75
+msgid "Hurtigsøk"
+msgstr "Recherche rapide"

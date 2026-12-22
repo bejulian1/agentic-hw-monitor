@@ -144,8 +144,8 @@ msgid "Små komponenter"
 msgstr "Kleine Bauteile"
 
 #: crates/rigg/src/lys3d/model.rs:60
-msgid "Kondensatorer og motstander (0402 og 0603)"
-msgstr "Kondensatoren und Widerstände (0402 und 0603)"
+msgid "Kondensatorer og motstander (0402 til 0805)"
+msgstr "Kondensatoren und Widerstände (0402 bis 0805)"
 
 #: crates/rigg/src/lys3d/model.rs:61
 msgid "Kontrollere"
@@ -218,3 +218,59 @@ msgstr "Backplate"
 #: crates/rigg/src/lys3d/model.rs:69
 msgid "Aluminium, med vindu bak GPU-en"
 msgstr "Aluminium, mit Aussparung hinter der GPU"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "Sikringer og målemotstander"
+msgstr "Sicherungen und Messwiderstände"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "I hver 12 V-inngang"
+msgstr "An jedem 12-V-Eingang"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Rotor"
+msgstr "Rotor"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Viftehjulet, med ankerkoppen i stål"
+msgstr "Das Lüfterrad mit dem Stahltopf"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Magnetring"
+msgstr "Magnetring"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Permanentmagnet med vekslende poler"
+msgstr "Dauermagnet mit wechselnden Polen"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Viklinger"
+msgstr "Wicklungen"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Seks spoler i kobbertråd, to per fase"
+msgstr "Sechs Spulen aus Kupferdraht, zwei pro Phase"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Stator"
+msgstr "Stator"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Kjerne av laminert stål med seks poler"
+msgstr "Kern aus geschichtetem Stahl mit sechs Polen"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Driverkort"
+msgstr "Treiberplatine"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Styrer strømmen i de tre fasene"
+msgstr "Steuert den Strom in den drei Phasen"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Motorfeste og lager"
+msgstr "Motorhalterung und Lager"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Holder akselen og statoren"
+msgstr "Hält Welle und Stator"

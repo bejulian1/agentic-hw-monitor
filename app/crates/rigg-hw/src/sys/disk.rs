@@ -34,16 +34,20 @@ pub struct Counters {
 
 /// `major minor navn` og feltene etter (kernel Documentation/admin-guide/iostats).
 pub fn parse_diskstats(text: &str) -> Vec<(String, Counters)> {
-    let mut out = Vec::new();
-    for l in text.lines() {
-        let f: Vec<&str> = l.split_whitespace().collect();
-        if f.len() < 13 {
-            continue;
-        }
-        let n = |i: usize| f[i].parse::<u64>().unwrap_or(0);
-        out.push((f[2].to_string(), Counters { read_sectors: n(5), write_sectors: n(9), io_ms: n(12) }));
+    text.lines().filter_map(|l| diskstats_line(l, |_| true)).map(|(name, c)| (name.to_string(), c)).collect()
+}
+
+/// Én linje, når den er hel og navnet er `wanted`.
+fn diskstats_line(line: &str, wanted: impl Fn(&str) -> bool) -> Option<(&str, Counters)> {
+    let mut words = line.split_whitespace();
+    let name = words.nth(2).filter(|n| wanted(n))?;
+    // Feltene etter navnet: nummer 5, 9 og 12 på linja er i bruk.
+    let mut f = [""; 10];
+    for slot in &mut f {
+        *slot = words.next()?;
     }
-    out
+    let n = |i: usize| f[i - 3].parse::<u64>().unwrap_or(0);
+    Some((name, Counters { read_sectors: n(5), write_sectors: n(9), io_ms: n(12) }))
 }
 
 /// Rater mellom to lesinger: (les byte/s, skriv byte/s, aktivitet %).
@@ -403,10 +407,19 @@ impl DiskReader {
         }
         let Some(f) = self.stats.as_mut() else { return vec![] };
         let Ok(text) = f.read(64 * 1024) else { return vec![] };
-        let counters: HashMap<String, Counters> = parse_diskstats(text).into_iter().filter(|(n, _)| !is_virtual(n)).collect();
+        // Bare linjene til diskene vi viser (ikke loop, dm- og partisjoner).
+        let mut counters = vec![None; self.devs.len()];
+        for line in text.lines() {
+            let known = |name: &str| !is_virtual(name) && self.devs.iter().any(|d| d.name == name);
+            if let Some((name, c)) = diskstats_line(line, known) {
+                for (slot, _) in counters.iter_mut().zip(&self.devs).filter(|(_, d)| d.name == name) {
+                    *slot = Some(c);
+                }
+            }
+        }
         let mut out = Vec::with_capacity(self.devs.len());
-        for d in &self.devs {
-            let Some(c) = counters.get(&d.name).copied() else { continue };
+        for (d, c) in self.devs.iter().zip(counters) {
+            let Some(c) = c else { continue };
             let (read, write, busy) = match self.prev.get(&d.name) {
                 Some((t, p)) if now > *t => {
                     let (r, w, b) = rates(*p, c, now - t);
@@ -414,7 +427,10 @@ impl DiskReader {
                 }
                 _ => (None, None, None),
             };
-            self.prev.insert(d.name.clone(), (now, c));
+            match self.prev.get_mut(&d.name) {
+                Some(prev) => *prev = (now, c),
+                None => drop(self.prev.insert(d.name.clone(), (now, c))),
+            }
             let sc = self.smart.get(&d.name);
             let temp = sc.and_then(|s| s.temp).filter(|_| sc.and_then(|s| s.updated).is_some_and(|u| now - u <= rigg_core::disk::TEMP_MAX_AGE_MS));
             out.push(DiskSample { id: d.id.clone(), name: d.name.clone(), model: d.model.clone(), read, write, busy, temp });

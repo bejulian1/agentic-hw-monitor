@@ -14,6 +14,7 @@
 //! | `fit.rs` | antall spalter som får plass (felles for spalteoppsettene) | 1.6.1 |
 //! | `chart.rs`, `gauge.rs`, `bar.rs` | graf, målere, stolper | 2A |
 //! | `locked.rs` | låst-banneret og lesevisningene | 2C |
+//! | `palette.rs` | hurtigsøket (Ctrl+K) | 1.8 |
 //! | `oc.rs` | glideren, tallflisene og (i) på Kontroller og Viftekurve | 6C |
 
 pub mod bar;
@@ -29,6 +30,7 @@ pub mod ikoner_data;
 pub mod locked;
 pub mod masonry;
 pub mod oc;
+pub mod palette;
 pub mod panel;
 pub mod popover;
 pub mod rows;

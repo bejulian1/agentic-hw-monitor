@@ -7,38 +7,38 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: crates/rigg/src/rgb.rs:23
+#: crates/rigg/src/rgb.rs:26
 msgid "Hvit"
 msgstr "Branco"
 
-#: crates/rigg/src/rgb.rs:24
+#: crates/rigg/src/rgb.rs:27
 msgid "Rød"
 msgstr "Vermelho"
 
-#: crates/rigg/src/rgb.rs:25
+#: crates/rigg/src/rgb.rs:28
 msgid "Oransje"
 msgstr "Laranja"
 
-#: crates/rigg/src/rgb.rs:26
+#: crates/rigg/src/rgb.rs:29
 msgid "Gul"
 msgstr "Amarelo"
 
-#: crates/rigg/src/rgb.rs:27
+#: crates/rigg/src/rgb.rs:30
 msgid "Grønn"
 msgstr "Verde"
 
-#: crates/rigg/src/rgb.rs:28
+#: crates/rigg/src/rgb.rs:31
 msgid "Cyan"
 msgstr "Ciano"
 
-#: crates/rigg/src/rgb.rs:29
+#: crates/rigg/src/rgb.rs:32
 msgid "Blå"
 msgstr "Azul"
 
-#: crates/rigg/src/rgb.rs:30
+#: crates/rigg/src/rgb.rs:33
 msgid "Lilla"
 msgstr "Roxo"
 
-#: crates/rigg/src/rgb.rs:31
+#: crates/rigg/src/rgb.rs:34
 msgid "Rosa"
 msgstr "Rosa"

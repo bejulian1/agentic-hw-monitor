@@ -4,6 +4,9 @@
  * Fargene kommer fra tokens.css. */
 
 .nw-page .pr-v.na { color: var(--muted); }
+/* Største skrift: litt smalere marg ved skillelinjene, så farten («117,1 MB/s»)
+ * får plass ved siden av kurven også i 1024 px. */
+window.rigg.skrift-116 .nw-page .pr-tile:not(:first-child) { padding-left: var(--sp-2); padding-right: var(--sp-2); }
 .nw-section-title { padding: var(--sp-2) 2px 0; color: var(--muted); }
 .nw-rate { min-width: 5.6em; }
 .nw-state { min-width: 96px; }

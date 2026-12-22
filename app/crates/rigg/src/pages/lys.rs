@@ -9,10 +9,10 @@
 
 use super::lys_kort::{CardLight, VisualState};
 use super::{Key, Page};
-use crate::lys3d::{self, CardView, STEPS, VIEWS, flat::FlatCard};
+use crate::lys3d::{self, CardView, STEPS, VIEWS, fans, flat::FlatCard, pcbtex::Mask};
 use crate::motion::Level;
 use crate::rgb::{Engine, PreviewTarget};
-use crate::state::App;
+use crate::state::{App, Conn};
 use crate::widgets::locked;
 use crate::widgets::{Panel, Seg, button, class, hbox, label, set_text, tip, vbox};
 use gtk::prelude::*;
@@ -40,6 +40,7 @@ const RELEASE_S: u32 = 30;
 
 struct Ui {
     root: gtk::Box,
+    outer: gtk::ScrolledWindow,
     card_light: Rc<CardLight>,
     stack: gtk::Stack,
     overlay: gtk::Overlay,
@@ -56,6 +57,8 @@ struct Ui {
     readout_dot: gtk::DrawingArea,
     readout_color: Rc<Cell<Option<[u8; 3]>>>,
     readout_label: gtk::Label,
+    mask_seg: Seg,
+    fan_label: gtk::Label,
     caption: gtk::Label,
     keys: gtk::Label,
     loading: gtk::Label,
@@ -82,9 +85,8 @@ struct Lys {
     visible: Cell<bool>,
     ticking: Cell<bool>,
     last_us: Cell<i64>,
-    flat_draw: Cell<i64>,
     quiet: Cell<bool>,
-    pinned: RefCell<Option<&'static str>>,
+    pinned: Cell<Option<&'static str>>,
     release: RefCell<Option<glib::SourceId>>,
     save_view: RefCell<Option<glib::SourceId>>,
     describe_t: RefCell<Option<glib::SourceId>>,
@@ -92,7 +94,23 @@ struct Lys {
 }
 
 thread_local! {
+    /// Merkede testdata for viftefarten i skjermbildeplanene.
+    static TEST_FANS: Cell<Option<[fans::Fan; 2]>> = const { Cell::new(None) };
     static CURRENT: RefCell<std::rc::Weak<Lys>> = const { RefCell::new(std::rc::Weak::new()) };
+}
+
+/// Viftene på det valgte kortet, eller ukjent uten forbindelse til tjenesten.
+pub(crate) fn readings(app: &App) -> [fans::Fan; 2] {
+    if let Some(test) = TEST_FANS.with(Cell::get) {
+        return test;
+    }
+    let live = app.conn.get() == Conn::Connected;
+    fans::readings(if live { app.gpu_sample() } else { None }.as_ref())
+}
+
+/// Fargen kortlyset viser på Lys nå, for kretskortet. Bare visning.
+pub(crate) fn shown_light() -> Option<PreviewTarget> {
+    current().map(|p| p.engine.borrow().target().clone())
 }
 
 fn current() -> Option<Rc<Lys>> {
@@ -101,6 +119,25 @@ fn current() -> Option<Rc<Lys>> {
 
 pub(crate) fn debug_ready() -> bool {
     current().is_some_and(|p| p.mode() == "2d" || p.view.borrow().as_ref().is_some_and(|v| v.ready()))
+}
+
+pub(crate) fn debug_fans(fans: Option<[fans::Fan; 2]>) {
+    TEST_FANS.with(|t| t.set(fans));
+    if let Some(p) = current() {
+        p.sync_fans();
+    }
+}
+
+/// Vinklene til viftehjulene (radianer) og tegningen på RGB-lys, for målingene.
+pub(crate) fn debug_state() -> String {
+    let Some(p) = current() else { return "RGB-lys er ikke åpnet".into() };
+    match p.view.borrow().as_ref() {
+        Some(v) => {
+            let t = v.timing.get();
+            format!("lys 3D vinkel {:.3?}, {} bilder, {:.2} ms i GL, {:.0} ms per bilde", v.spin_angle(), t.frames, t.draw_ms_sum / t.frames.max(1) as f64, v.frame_cost())
+        }
+        None => format!("lys 2D vinkel {:.3?}", p.ui.flat.spin_angle()),
+    }
 }
 
 pub(crate) fn debug_mode(mode: &str) {
@@ -122,6 +159,16 @@ pub(crate) fn debug_explode(e: f64) {
         && let Some(v) = p.view.borrow().as_ref()
     {
         v.set_explode(e, true);
+    }
+}
+
+pub(crate) fn debug_layer(step: usize, angle: &str) {
+    if let Some(page) = current()
+        && let Some(view) = page.view.borrow().as_ref()
+    {
+        view.set_step(step);
+        view.set_view(angle);
+        page.render_parts();
     }
 }
 
@@ -157,7 +204,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     // Merket følger teksthøyden, ikke panelhodets høyde.
     mode_tag.set_valign(gtk::Align::Center);
     prev.head.insert_child_after(&mode_tag, Some(&prev.title));
-    let mode_seg = Seg::new(&[("3d", tr!("3D")), ("2d", tr!("2D"))], "2d", tr!("Visning")).small();
+    let mode_seg = Seg::new(&[("2d", tr!("2D")), ("3d", tr!("3D"))], "2d", tr!("Visning")).small();
     prev.aside.append(&mode_seg.root);
     prev.body.add_css_class("flush");
 
@@ -175,17 +222,23 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     overlay.set_valign(gtk::Align::Start);
     overlay.set_child(Some(&stack));
 
+    let footer = hbox(4, &[]);
+    footer.set_valign(gtk::Align::End);
+    footer.set_can_target(false);
     let caption = label("", &["stage-chip"]);
+    caption.set_hexpand(true);
     caption.set_halign(gtk::Align::Start);
     caption.set_valign(gtk::Align::End);
     caption.set_can_target(false);
-    overlay.add_overlay(&caption);
+    footer.append(&caption);
 
-    let keys = label(tr!("Dra for å vri · rull for zoom · 0 tilbakestiller"), &["stage-chip", "stage-hint"]);
+    let keys = label("", &["stage-chip", "stage-hint"]);
     keys.set_halign(gtk::Align::End);
     keys.set_valign(gtk::Align::End);
     keys.set_can_target(false);
-    overlay.add_overlay(&keys);
+    keys.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    footer.append(&keys);
+    overlay.add_overlay(&footer);
 
     let loading = label(tr!("Bygger 3D-kortet …"), &["stage-chip"]);
     loading.set_halign(gtk::Align::Center);
@@ -210,19 +263,18 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     let tip_desc = label("", &["sm"]);
     let tip_zone = label("", &["sm", "muted"]);
     for l in [&tip_name, &tip_desc, &tip_zone] {
+        l.set_xalign(0.0);
+        l.set_wrap(true);
+        l.set_max_width_chars(36);
         tip_box.append(l);
     }
     overlay.add_overlay(&tip_box);
     prev.body.append(&overlay);
 
     // Kompakt visningslinje under scenen.
-    let bar = gtk::FlowBox::new();
+    let bar = crate::widgets::wrap::Wrap::new();
     bar.add_css_class("rgb-bar");
-    bar.set_selection_mode(gtk::SelectionMode::None);
-    bar.set_min_children_per_line(1);
-    bar.set_max_children_per_line(8);
-    bar.set_column_spacing(12);
-    bar.set_row_spacing(6);
+    bar.set_gap(20);
 
     let angle_items: Vec<(&str, &str)> = VIEWS.iter().map(|v| (v.0, (v.1)())).collect();
     let angle_seg = Seg::new(&angle_items, "skraatt", tr!("Vinkel")).small();
@@ -234,16 +286,21 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     angle_pair.append(&label(tr!("Vinkel"), &["muted", "sm"]));
     angle_pair.append(&angle_seg.root);
     angle_pair.append(&reset_btn);
-    bar.insert(&angle_pair, -1);
+    bar.append(&angle_pair);
 
     let step_items: Vec<(String, &str)> = STEPS.iter().enumerate().map(|(i, f)| (i.to_string(), f())).collect();
     let step_refs: Vec<(&str, &str)> = step_items.iter().map(|(k, v)| (k.as_str(), *v)).collect();
     let step_seg = Seg::new(&step_refs, "0", tr!("Lag")).small();
+    for (index, describe) in lys3d::STEP_TEXT.iter().enumerate() {
+        if let Some(button) = step_seg.button(&index.to_string()) {
+            button.set_tooltip_text(Some(describe()));
+        }
+    }
     let step_pair = hbox(4, &["pair"]);
     step_pair.set_valign(gtk::Align::Center);
     step_pair.append(&label(tr!("Lag"), &["muted", "sm"]));
     step_pair.append(&step_seg.root);
-    bar.insert(&step_pair, -1);
+    bar.append(&step_pair);
 
     let explode = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
     explode.set_draw_value(false);
@@ -257,7 +314,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     explode_pair.append(&label(tr!("Skill lagene"), &["muted", "sm"]));
     explode_pair.append(&explode);
     explode_pair.append(&explode_out);
-    bar.insert(&explode_pair, -1);
+    bar.append(&explode_pair);
 
     let ambient = gtk::Switch::new();
     ambient.set_active(true);
@@ -267,7 +324,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     amb_pair.set_valign(gtk::Align::Center);
     amb_pair.append(&label(tr!("Bakgrunnslys"), &["muted", "sm"]));
     amb_pair.append(&ambient);
-    bar.insert(&amb_pair, -1);
+    bar.append(&amb_pair);
 
     let readout_box = hbox(6, &["pair"]);
     readout_box.set_valign(gtk::Align::Center);
@@ -287,10 +344,24 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
     readout_box.append(&readout_dot);
     readout_box.append(&readout_label);
     readout_box.set_visible(false);
-    bar.insert(&readout_box, -1);
-    if let Some(slot) = readout_box.parent() {
-        readout_box.bind_property("visible", &slot, "visible").sync_create().build();
-    }
+    bar.append(&readout_box);
+
+    let fan_label = label("", &["muted", "sm", "mono"]);
+    fan_label.set_valign(gtk::Align::Center);
+    fan_label.set_tooltip_text(Some(tr!("Viftehjulene følger turtallet som leses fra kortet, men går 48 ganger saktere så bladene kan ses. Uten turtall følger de prosenten.")));
+    bar.append(&fan_label);
+
+    let mask_seg = Seg::new(&[("svart", tr!("Sort")), ("gronn", tr!("Grønt"))], "svart", tr!("Kretskort")).small();
+    let mask_pair = hbox(4, &["pair"]);
+    mask_pair.set_valign(gtk::Align::Center);
+    mask_pair.append(&label(tr!("Kretskort"), &["muted", "sm"]));
+    mask_pair.append(&mask_seg.root);
+    bar.append(&mask_pair);
+    let explore = button(Some("microchip"), Some(tr!("Utforsk kretskortet")), &["flat", "sm"]);
+    tip(&explore, tr!("Kretskortet og skjemaet side om side, med forklaring av hver komponent."), None);
+    let a = app.clone();
+    explore.connect_clicked(move |_| a.go("kretskort"));
+    bar.append(&explore);
 
     prev.body.append(&bar);
 
@@ -328,6 +399,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
 
     let ui = Ui {
         root,
+        outer,
         card_light,
         stack,
         overlay,
@@ -344,6 +416,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         readout_dot,
         readout_color,
         readout_label,
+        mask_seg,
+        fan_label,
         caption,
         keys,
         loading,
@@ -370,9 +444,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         visible: Cell::new(false),
         ticking: Cell::new(false),
         last_us: Cell::new(0),
-        flat_draw: Cell::new(0),
         quiet: Cell::new(false),
-        pinned: RefCell::new(None),
+        pinned: Cell::new(None),
         release: RefCell::new(None),
         save_view: RefCell::new(None),
         describe_t: RefCell::new(None),
@@ -390,8 +463,32 @@ impl Lys {
         crate::motion::level(&self.app)
     }
 
+    /// Viftene slik de er lest nå. Uten forbindelse finnes det ingen fart.
+    fn sync_fans(self: &Rc<Self>) {
+        if !self.visible.get() {
+            return;
+        }
+        let now = readings(&self.app);
+        self.ui.flat.spin_like(now);
+        if let Some(cv) = self.view.borrow().as_ref() {
+            cv.spin_like(now);
+        }
+        set_text(&self.ui.fan_label, &fans::summary(now));
+        if now.iter().any(|f| f.rate() > 0.0) && self.motion() == Level::Full {
+            self.kick();
+        }
+    }
+
     fn wire(self: &Rc<Self>) {
         let ui = &self.ui;
+        for adjustment in [ui.outer.hadjustment(), ui.outer.vadjustment()] {
+            let weak = Rc::downgrade(self);
+            adjustment.connect_page_size_notify(move |_| {
+                if let Some(page) = weak.upgrade() {
+                    page.size_scene();
+                }
+            });
+        }
         let w = Rc::downgrade(self);
         *ui.card_light.on_visual.borrow_mut() = Some(Box::new(move |state| {
             if let Some(p) = w.upgrade() {
@@ -467,15 +564,35 @@ impl Lys {
         });
         let w = Rc::downgrade(self);
         self.app.on_telemetry.connect(move |_| {
-            if let Some(p) = w.upgrade()
-                && p.visible.get()
-                && let Some(f) = p.app.gpu_sample().and_then(|s| s.fan)
-            {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        self.app.on_devices.connect(move |_| {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        self.app.on_conn.connect(move |_| {
+            if let Some(p) = w.upgrade() {
+                p.sync_fans();
+            }
+        });
+        let w = Rc::downgrade(self);
+        ui.mask_seg.connect(move |v| {
+            if let Some(p) = w.upgrade() {
+                let mask = Mask::from_id(v);
+                locked::update(&p.app, "lys", |s| {
+                    if !s.lys.is_object() {
+                        s.lys = json!({});
+                    }
+                    s.lys["mask"] = json!(mask.id());
+                });
+                p.ui.flat.set_mask(mask);
                 if let Some(cv) = p.view.borrow().as_ref() {
-                    cv.show_fan_speed(f);
-                }
-                if f > 0.0 && p.motion() == Level::Full {
-                    p.kick();
+                    cv.set_mask(mask);
                 }
             }
         });
@@ -592,6 +709,13 @@ impl Lys {
         }
         self.theme_colors();
         self.sync_notes();
+        let mask = Mask::from_id(locked::stored(&self.app).lys["mask"].as_str().unwrap_or(""));
+        self.ui.mask_seg.set(mask.id());
+        self.ui.flat.set_mask(mask);
+        if let Some(cv) = self.view.borrow().as_ref() {
+            cv.set_mask(mask);
+        }
+        self.sync_fans();
         self.kick();
     }
 
@@ -625,6 +749,7 @@ impl Lys {
         let Some(cv) = self.view.borrow().clone() else { return false };
         let step = if k.shift { 15.0 } else { 5.0 };
         match k.key {
+            gdk::Key::Escape if cv.area.has_focus() && self.pinned.get().is_some() => self.select_part(None),
             gdk::Key::Left => cv.rotate_by(-step, 0.0),
             gdk::Key::Right => cv.rotate_by(step, 0.0),
             gdk::Key::Up => cv.rotate_by(0.0, step),
@@ -718,7 +843,7 @@ impl Lys {
         let w = Rc::downgrade(self);
         *cv.on_part.borrow_mut() = Some(Box::new(move |info| {
             if let Some(p) = w.upgrade() {
-                p.toggle_pinned(info.id);
+                p.select_part(info.map(|part| part.id));
             }
         }));
         let w = Rc::downgrade(self);
@@ -760,9 +885,7 @@ impl Lys {
         let ac = crate::theme::rgba(&self.app, "--stage-focus");
         cv.set_colors(bg, ac);
         cv.set_ambient_enabled(self.ambient_on.get());
-        if let Some(f) = self.app.gpu_sample().and_then(|s| s.fan) {
-            cv.show_fan_speed(f);
-        }
+        cv.spin_like(readings(&self.app));
         cv.set_running(self.visible.get());
         cv.set_lights(&self.engine.borrow());
         *self.view.borrow_mut() = Some(cv);
@@ -813,11 +936,21 @@ impl Lys {
             );
             cv.set_motion(self.motion());
             cv.set_ambient_enabled(self.ambient_on.get());
-            if let Some(f) = self.app.gpu_sample().and_then(|s| s.fan) {
-                cv.show_fan_speed(f);
-            }
+            cv.spin_like(readings(&self.app));
+            cv.set_mask(Mask::from_id(locked::stored(&self.app).lys["mask"].as_str().unwrap_or("")));
             cv.set_lights(&self.engine.borrow());
         }
+    }
+
+    fn size_scene(&self) {
+        let height = self.ui.outer.vadjustment().page_size() as i32;
+        let width = self.ui.outer.hadjustment().page_size() as i32;
+        let target = if self.mode() == "3d" {
+            (height - 480).clamp(280, 480)
+        } else {
+            (height - 440).min(width * 2 / 5).clamp(220, 400)
+        };
+        self.ui.overlay.set_height_request(target);
     }
 
     fn render_mode(&self) {
@@ -825,7 +958,7 @@ impl Lys {
         self.ui.mode_seg.set(mode);
         let three = mode == "3d";
         class(&self.ui.root, "mode-2d", !three);
-        self.ui.overlay.set_size_request(-1, if three { 290 } else { 240 });
+        self.size_scene();
         for w in [
             self.ui.caption.clone().upcast::<gtk::Widget>(),
             self.ui.keys.clone().upcast(),
@@ -837,7 +970,7 @@ impl Lys {
             self.ui.step_seg.root.clone().upcast(),
             self.ui.explode.clone().upcast(),
         ] {
-            if let Some(child) = w.parent().and_then(|p| p.parent()) {
+            if let Some(child) = w.parent() {
                 child.set_visible(three);
             }
         }
@@ -856,6 +989,7 @@ impl Lys {
             b.set_tooltip_text(Some(tr!("Flatt kort sett forfra. Bruker minst ressurser.")));
         }
         if !three {
+            self.pinned.take();
             self.ui.loading.set_visible(false);
         }
         self.sync_notes();
@@ -933,7 +1067,7 @@ impl Lys {
         });
     }
 
-    fn step(&self, now_us: i64) -> bool {
+    fn step(self: &Rc<Self>, now_us: i64) -> bool {
         if !self.visible.get() {
             return false;
         }
@@ -945,7 +1079,7 @@ impl Lys {
         }
         let last = self.last_us.replace(now_us);
         let dt = if last > 0 {
-            ((now_us - last) as f64 / 1e6).min(0.1)
+            ((now_us - last) as f64 / 1e6).min(0.5)
         } else {
             1.0 / 60.0
         };
@@ -970,7 +1104,12 @@ impl Lys {
                             "Grafikken tegnet 3D-kortet for tregt. Velg 3D over visningen for å prøve igjen."
                         )),
                     );
-                    self.sync_notes();
+                    let weak = Rc::downgrade(self);
+                    glib::idle_add_local_once(move || {
+                        if let Some(page) = weak.upgrade() && page.slow_warned.get() {
+                            page.ensure_renderer();
+                        }
+                    });
                 }
                 if !cv.ready() {
                     busy = true;
@@ -980,50 +1119,61 @@ impl Lys {
             if changed {
                 self.ui.flat.set_lights(&self.engine.borrow(), self.ambient_on.get());
             }
-            let fan = self.app.gpu_sample().and_then(|s| s.fan).unwrap_or(0.0);
-            if full && fan > 0.0 {
-                let prev = self.flat_draw.get();
-                if prev == 0 || now_us - prev >= 30_000 {
-                    self.flat_draw.set(now_us);
-                    self.ui.flat.spin(dt as f32, fan);
-                }
-                busy = true;
-            }
+            busy |= self.ui.flat.advance_fans(dt as f32, full, 0.03);
         }
         busy
     }
 
-    fn toggle_pinned(self: &Rc<Self>, id: &'static str) {
-        let mut pin = self.pinned.borrow_mut();
-        *pin = if *pin == Some(id) { None } else { Some(id) };
-        let cur = *pin;
-        drop(pin);
-        if let Some(cv) = self.view.borrow().as_ref() {
-            cv.set_focus_group(cur);
+    fn select_part(&self, id: Option<&'static str>) {
+        self.pinned.set(id.filter(|part| Some(*part) != self.pinned.get()));
+        self.sync_selection();
+    }
+
+    fn sync_selection(&self) {
+        let Some(view) = self.view.borrow().clone() else { return };
+        let mut selected = None;
+        let mut row = self.ui.parts_list.first_child();
+        for part in view.visible_groups() {
+            let active = self.pinned.get() == Some(part.id);
+            if let Some(button) = row.and_downcast::<gtk::ToggleButton>() {
+                button.set_active(active);
+                row = button.next_sibling();
+            } else {
+                break;
+            }
+            if active {
+                selected = Some(part);
+            }
         }
-        self.render_parts();
+        self.pinned.set(selected.as_ref().map(|part| part.id));
+        view.set_focus_group(self.pinned.get());
+        class(&self.ui.keys, "stage-hint", selected.is_none());
+        if let Some(part) = selected {
+            set_text(&self.ui.keys, &format!("{} · {}", part.title(), part.desc));
+        } else {
+            set_text(&self.ui.keys, tr!("Dra: vri · Høyre knapp: flytt · Rull: zoom · Klikk: fest info · 0: tilbakestill"));
+        }
     }
 
     fn render_parts(self: &Rc<Self>) {
+        self.hide_tip();
         while let Some(c) = self.ui.parts_list.first_child() {
             self.ui.parts_list.remove(&c);
         }
         let Some(cv) = self.view.borrow().clone() else { return };
-        let list = cv.visible_groups();
-        let pinned = *self.pinned.borrow();
-        for info in &list {
+        for info in cv.visible_groups() {
             let id = info.id;
             let b = gtk::ToggleButton::new();
             b.add_css_class("flat");
             b.add_css_class("part");
-            b.set_active(pinned == Some(id));
             let row = hbox(8, &[]);
-            let n = label(info.name, &["n"]);
+            let n = label(&info.title(), &["n"]);
             n.set_xalign(0.0);
             let d = label(info.desc, &["muted", "sm"]);
             d.set_xalign(0.0);
             d.set_hexpand(true);
             d.set_ellipsize(gtk::pango::EllipsizeMode::End);
+            b.set_tooltip_text(Some(info.desc));
             row.append(&n);
             row.append(&d);
             b.set_child(Some(&row));
@@ -1039,7 +1189,7 @@ impl Lys {
             let p = Rc::downgrade(self);
             hover.connect_leave(move |_| {
                 if let (Some(cv), Some(p)) = (w2.upgrade(), p.upgrade()) {
-                    cv.set_focus_group(*p.pinned.borrow());
+                    cv.set_focus_group(p.pinned.get());
                 }
             });
             b.add_controller(hover);
@@ -1047,12 +1197,12 @@ impl Lys {
             let p = Rc::downgrade(self);
             b.connect_clicked(move |_| {
                 if let Some(p) = p.upgrade() {
-                    let p2 = p.clone();
-                    glib::idle_add_local_once(move || p2.toggle_pinned(id));
+                    p.select_part(Some(id));
                 }
             });
             self.ui.parts_list.append(&b);
         }
+        self.sync_selection();
     }
 
     fn describe_soon(self: &Rc<Self>) {
@@ -1090,7 +1240,7 @@ impl Lys {
                 let step_label = STEPS[step.min(STEPS.len() - 1)]();
                 set_text(
                     &self.ui.caption,
-                    &if ex > 0.02 {
+                    &if ex > 0.02 && step < 3 {
                         trf!("{lag} · lagene skilt", lag = step_label)
                     } else {
                         step_label.to_string()
@@ -1106,6 +1256,9 @@ impl Lys {
                     }
                 }
                 self.ui.step_seg.set(&step.to_string());
+                if let Some(pair) = self.ui.explode.parent() {
+                    pair.set_sensitive(step < 3);
+                }
                 let pct = (ex * 100.0).round();
                 if self.ui.explode.value() != pct {
                     self.ui.explode.set_value(pct);
@@ -1127,16 +1280,23 @@ impl Lys {
             self.hide_tip();
             return;
         };
-        set_text(&self.ui.tip_name, i.name);
-        set_text(&self.ui.tip_desc, i.desc);
+        set_text(&self.ui.tip_name, &i.title());
+        let desc = i.comp.map_or_else(|| i.desc.to_owned(), |c| crate::board::text::purpose(&crate::board::parts::all()[c]));
+        set_text(&self.ui.tip_desc, &desc);
+        self.ui.tip_desc.set_visible(i.zone.is_none());
         self.ui.tip_zone.set_visible(i.zone.is_some());
         set_text(&self.ui.tip_zone, tr!("Kortet har én fysisk lyssone."));
+        let tip = &self.ui.tip_box;
+        tip.set_visible(true);
         let (w, h) = (self.ui.overlay.width() as f32, self.ui.overlay.height() as f32);
-        let (tw, th) = (
-            self.ui.tip_box.width().max(160) as f32,
-            self.ui.tip_box.height().max(44) as f32,
-        );
-        let px = (x + 14.0).min(w - tw - 8.0).max(8.0);
+        let measured = tip.measure(gtk::Orientation::Horizontal, -1).1;
+        let tw = measured - tip.margin_start();
+        let th = (tip.measure(gtk::Orientation::Vertical, measured).1 - tip.margin_top()) as f32;
+        let px = if x + 14.0 + tw as f32 > w - 8.0 {
+            (x - tw as f32 - 14.0).max(8.0)
+        } else {
+            x + 14.0
+        };
         let py = if y + 18.0 + th > h - 8.0 {
             (y - th - 12.0).max(8.0)
         } else {
@@ -1144,7 +1304,6 @@ impl Lys {
         };
         self.ui.tip_box.set_margin_start(px as i32);
         self.ui.tip_box.set_margin_top(py as i32);
-        self.ui.tip_box.set_visible(true);
     }
 
     fn hide_tip(&self) {

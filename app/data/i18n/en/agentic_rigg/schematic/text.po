@@ -1,0 +1,508 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/schematic/text.rs:49
+msgctxt "skjemalag"
+msgid "Alt"
+msgstr "All"
+
+#: crates/rigg/src/schematic/text.rs:50
+msgid "Strømvei"
+msgstr "Power path"
+
+#: crates/rigg/src/schematic/text.rs:51
+msgid "Databusser"
+msgstr "Data buses"
+
+#: crates/rigg/src/schematic/text.rs:52
+msgid "Termisk"
+msgstr "Thermal"
+
+#: crates/rigg/src/schematic/text.rs:59
+msgid "Strøm"
+msgstr "Power"
+
+#: crates/rigg/src/schematic/text.rs:60
+msgid "Minnebuss"
+msgstr "Memory bus"
+
+#: crates/rigg/src/schematic/text.rs:62
+msgid "SATA, USB, lyd og nett"
+msgstr "SATA, USB, audio and network"
+
+#: crates/rigg/src/schematic/text.rs:63 crates/rigg/src/schematic/text.rs:369
+msgid "Kald luft inn"
+msgstr "Cool air in"
+
+#: crates/rigg/src/schematic/text.rs:64 crates/rigg/src/schematic/text.rs:370
+msgid "Varm luft ut"
+msgstr "Warm air out"
+
+#: crates/rigg/src/schematic/text.rs:71
+msgid "CPU {cpu}, {cputemp}. GPU {gpu}, {gputemp}. Minne {minne}."
+msgstr "CPU {cpu}, {cputemp}. GPU {gpu}, {gputemp}. Memory {minne}."
+
+#: crates/rigg/src/schematic/text.rs:83
+msgid "Varmeste CPU"
+msgstr "Hottest CPU"
+
+#: crates/rigg/src/schematic/text.rs:84
+msgid "Varmeste GPU"
+msgstr "Hottest GPU"
+
+#: crates/rigg/src/schematic/text.rs:85
+msgid "Høyeste CPU-last"
+msgstr "Peak CPU load"
+
+#: crates/rigg/src/schematic/text.rs:86
+msgid "Høyeste GPU-effekt"
+msgstr "Peak GPU power"
+
+#: crates/rigg/src/schematic/text.rs:130
+msgid "Annen buss"
+msgstr "Other bus"
+
+#: crates/rigg/src/schematic/text.rs:215
+msgid "Vegguttak"
+msgstr "Wall outlet"
+
+#: crates/rigg/src/schematic/text.rs:216
+msgid "Strømforsyning"
+msgstr "Power supply"
+
+#: crates/rigg/src/schematic/text.rs:218 crates/rigg/src/schematic/text.rs:407 crates/rigg/src/schematic/text.rs:571
+msgid "Prosessor"
+msgstr "Processor"
+
+#: crates/rigg/src/schematic/text.rs:219 crates/rigg/src/schematic/text.rs:619
+msgid "Minne"
+msgstr "Memory"
+
+#: crates/rigg/src/schematic/text.rs:220 crates/rigg/src/schematic/text.rs:581
+msgid "Skjermkort"
+msgstr "Graphics card"
+
+#: crates/rigg/src/schematic/text.rs:221
+msgid "Hovedkort"
+msgstr "Motherboard"
+
+#: crates/rigg/src/schematic/text.rs:222 crates/rigg/src/schematic/text.rs:512
+msgid "Brikkesett"
+msgstr "Chipset"
+
+#: crates/rigg/src/schematic/text.rs:224 crates/rigg/src/schematic/text.rs:416
+msgid "Nettverk"
+msgstr "Network"
+
+#: crates/rigg/src/schematic/text.rs:225
+msgid "Lyd"
+msgstr "Audio"
+
+#: crates/rigg/src/schematic/text.rs:226
+msgid "CPU-kjøler"
+msgstr "CPU cooler"
+
+#: crates/rigg/src/schematic/text.rs:227 crates/rigg/src/schematic/text.rs:684
+msgid "GPU-vifter"
+msgstr "GPU fans"
+
+#: crates/rigg/src/schematic/text.rs:228
+msgid "Luftinntak"
+msgstr "Air intake"
+
+#: crates/rigg/src/schematic/text.rs:229
+msgid "Luftutløp"
+msgstr "Air exhaust"
+
+#: crates/rigg/src/schematic/text.rs:239
+msgid "{antall} modul"
+msgid_plural "{antall} moduler"
+msgstr[0] "{antall} module"
+msgstr[1] "{antall} modules"
+
+#: crates/rigg/src/schematic/text.rs:240
+msgid "Ingen måling"
+msgstr "No measurement"
+
+#: crates/rigg/src/schematic/text.rs:246
+msgid "Ingen aktiv tilkobling"
+msgstr "No active connection"
+
+#: crates/rigg/src/schematic/text.rs:249 crates/rigg/src/schematic/text.rs:324
+msgid "Ikke målt"
+msgstr "Not measured"
+
+#: crates/rigg/src/schematic/text.rs:256
+msgid "EMI-filter"
+msgstr "EMI filter"
+
+#: crates/rigg/src/schematic/text.rs:256
+msgid "Transformator"
+msgstr "Transformer"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:457
+msgid "Ut (DC)"
+msgstr "Output (DC)"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:458
+msgid "Tap"
+msgstr "Loss"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:449 crates/rigg/src/schematic/text.rs:459
+msgid "Virkningsgrad"
+msgstr "Efficiency"
+
+#: crates/rigg/src/schematic/text.rs:272 crates/rigg/src/schematic/text.rs:466
+msgid "Til CPU"
+msgstr "To CPU"
+
+#: crates/rigg/src/schematic/text.rs:277 crates/rigg/src/schematic/text.rs:279 crates/rigg/src/schematic/text.rs:280 crates/rigg/src/schematic/text.rs:288 crates/rigg/src/schematic/text.rs:290 crates/rigg/src/schematic/text.rs:291 crates/rigg/src/schematic/text.rs:473 crates/rigg/src/schematic/text.rs:499
+msgid "Last"
+msgstr "Usage"
+
+#: crates/rigg/src/schematic/text.rs:278 crates/rigg/src/schematic/text.rs:475
+msgid "Klokke (snitt)"
+msgstr "Clock (avg)"
+
+#: crates/rigg/src/schematic/text.rs:280 crates/rigg/src/schematic/text.rs:290 crates/rigg/src/schematic/text.rs:291 crates/rigg/src/schematic/text.rs:476 crates/rigg/src/schematic/text.rs:489 crates/rigg/src/schematic/text.rs:501 crates/rigg/src/schematic/text.rs:512 crates/rigg/src/schematic/text.rs:536 crates/rigg/src/schematic/text.rs:607 crates/rigg/src/schematic/text.rs:613
+msgid "Effekt"
+msgstr "Power"
+
+#: crates/rigg/src/schematic/text.rs:288
+msgid "Grense"
+msgstr "Limit"
+
+#: crates/rigg/src/schematic/text.rs:289
+msgid "Klokke"
+msgstr "Clock"
+
+#: crates/rigg/src/schematic/text.rs:297 crates/rigg/src/schematic/text.rs:299 crates/rigg/src/schematic/text.rs:488 crates/rigg/src/schematic/text.rs:631
+msgid "Totalt"
+msgstr "Total"
+
+#: crates/rigg/src/schematic/text.rs:299 crates/rigg/src/schematic/text.rs:486 crates/rigg/src/schematic/text.rs:631
+msgid "I bruk"
+msgstr "In use"
+
+#: crates/rigg/src/schematic/text.rs:304 crates/rigg/src/schematic/text.rs:519 crates/rigg/src/schematic/text.rs:667
+msgid "Trafikk"
+msgstr "Traffic"
+
+#: crates/rigg/src/schematic/text.rs:345 crates/rigg/src/schematic/text.rs:361
+msgid "SATA-strøm"
+msgstr "SATA power"
+
+#: crates/rigg/src/schematic/text.rs:346
+msgid "Kanal A / B"
+msgstr "Channel A / B"
+
+#: crates/rigg/src/schematic/text.rs:356
+msgid "Nettstrøm"
+msgstr "Mains power"
+
+#: crates/rigg/src/schematic/text.rs:357
+msgid "CPU-strøm (8-pin EPS)"
+msgstr "CPU power (8-pin EPS)"
+
+#: crates/rigg/src/schematic/text.rs:358
+msgid "Kjernespenning (Vcore)"
+msgstr "Core voltage (Vcore)"
+
+#: crates/rigg/src/schematic/text.rs:359
+msgid "GPU-strøm (PCIe 8+6-pin)"
+msgstr "GPU power (PCIe 8+6-pin)"
+
+#: crates/rigg/src/schematic/text.rs:360
+msgid "Hovedkortstrøm (24-pin ATX)"
+msgstr "Motherboard power (24-pin ATX)"
+
+#: crates/rigg/src/schematic/text.rs:362
+msgid "Minnebuss (dual-channel)"
+msgstr "Memory bus (dual channel)"
+
+#: crates/rigg/src/schematic/text.rs:363
+msgid "PCIe ×16 til skjermkortet"
+msgstr "PCIe ×16 to the graphics card"
+
+#: crates/rigg/src/schematic/text.rs:364
+msgid "PCIe ×4 til NVMe"
+msgstr "PCIe ×4 to NVMe"
+
+#: crates/rigg/src/schematic/text.rs:365
+msgid "Lenke til brikkesettet"
+msgstr "Chipset link"
+
+#: crates/rigg/src/schematic/text.rs:367
+msgid "Buss til nettverkskortet"
+msgstr "Bus to the network adapter"
+
+#: crates/rigg/src/schematic/text.rs:368
+msgid "Buss til lydkortet"
+msgstr "Bus to the audio device"
+
+#: crates/rigg/src/schematic/text.rs:403
+msgid "{snitt} (maks {maks})"
+msgstr "{snitt} (max {maks})"
+
+#: crates/rigg/src/schematic/text.rs:410
+msgid "Grafikkort"
+msgstr "Graphics card"
+
+#: crates/rigg/src/schematic/text.rs:413 crates/rigg/src/schematic/text.rs:624
+msgid "Disker"
+msgstr "Drives"
+
+#: crates/rigg/src/schematic/text.rs:419
+msgid "Wattmåler"
+msgstr "Power meter"
+
+#: crates/rigg/src/schematic/text.rs:422
+msgid "System"
+msgstr "System"
+
+#: crates/rigg/src/schematic/text.rs:425
+msgid "Kontakten er den vanlige for denne delen. Appen kan ikke lese hvilken kabel som er i bruk."
+msgstr "The connector shown is the usual one for this part. The app cannot read which cable is in use."
+
+#: crates/rigg/src/schematic/text.rs:429
+msgid "Effekten er målt av prosessoren."
+msgstr "Power is measured by the processor."
+
+#: crates/rigg/src/schematic/text.rs:430
+msgid "Effekten er et estimat fra CPU-lasten. Antakelsene står på Wattmåler."
+msgstr "Power is an estimate based on CPU load. The assumptions are listed on the Power meter page."
+
+#: crates/rigg/src/schematic/text.rs:449 crates/rigg/src/schematic/text.rs:601
+msgid "Fra vegguttaket"
+msgstr "From the wall outlet"
+
+#: crates/rigg/src/schematic/text.rs:450 crates/rigg/src/schematic/text.rs:602
+msgid "Anslått: målt og anslått forbruk inne i PC-en delt på virkningsgraden. Nettspenningen måles ikke."
+msgstr "Estimated: measured and estimated consumption inside the PC divided by the efficiency. Mains voltage is not measured."
+
+#: crates/rigg/src/schematic/text.rs:456
+msgid "Inn (AC)"
+msgstr "Input (AC)"
+
+#: crates/rigg/src/schematic/text.rs:460
+msgid "Målt andel"
+msgstr "Measured share"
+
+#: crates/rigg/src/schematic/text.rs:462
+msgid "EMI-filteret demper støy, APFC retter opp strømtrekket fra nettet, og transformatoren lager 12 V. Strømforsyningen har ingen sensor appen kan lese, så effekten er regnet ut og spenningene er vanlige verdier."
+msgstr "The EMI filter suppresses noise, APFC corrects the current drawn from the mains, and the transformer produces 12 V. The power supply has no sensor the app can read, so the power is calculated and the voltages are typical values."
+
+#: crates/rigg/src/schematic/text.rs:467
+msgid "Spenningsregulatoren på hovedkortet gjør 12 V om til den lave kjernespenningen prosessoren bruker."
+msgstr "The voltage regulator on the motherboard converts 12 V to the low core voltage the processor uses."
+
+#: crates/rigg/src/schematic/text.rs:474 crates/rigg/src/schematic/text.rs:500 crates/rigg/src/schematic/text.rs:533
+msgid "Temperatur"
+msgstr "Temperature"
+
+#: crates/rigg/src/schematic/text.rs:479
+msgid "Kjerner / tråder"
+msgstr "Cores / threads"
+
+#: crates/rigg/src/schematic/text.rs:487
+msgid "Brukt"
+msgstr "Used"
+
+#: crates/rigg/src/schematic/text.rs:491
+msgid "Bruken er målt. Effekten er et estimat ut fra størrelsen, og modulene har ingen temperatur appen kan lese."
+msgstr "Usage is measured. Power is an estimate based on the size, and the modules have no temperature the app can read."
+
+#: crates/rigg/src/schematic/text.rs:502 crates/rigg/src/schematic/text.rs:613
+msgid "Effektgrense"
+msgstr "Power limit"
+
+#: crates/rigg/src/schematic/text.rs:503
+msgid "Kjerneklokke"
+msgstr "Core clock"
+
+#: crates/rigg/src/schematic/text.rs:504
+msgid "Minneklokke"
+msgstr "Memory clock"
+
+#: crates/rigg/src/schematic/text.rs:506
+msgid "Vifter"
+msgstr "Fans"
+
+#: crates/rigg/src/schematic/text.rs:508
+msgid "Alt er målt av driveren (NVML)."
+msgstr "Everything is measured by the driver (NVML)."
+
+#: crates/rigg/src/schematic/text.rs:508
+msgid "Tjenesten leser ikke noe NVIDIA-kort nå."
+msgstr "The service is not reading any NVIDIA card right now."
+
+#: crates/rigg/src/schematic/text.rs:513
+msgid "Navnet kommer fra hovedkortets DMI-data. Effekten er en fast antakelse for hovedkort, brikkesett, vifter og USB."
+msgstr "The name comes from the motherboard’s DMI data. Power is a fixed assumption for the motherboard, chipset, fans and USB."
+
+#: crates/rigg/src/schematic/text.rs:520
+msgid "SATA-disker"
+msgstr "SATA drives"
+
+#: crates/rigg/src/schematic/text.rs:521
+msgid "USB-disker"
+msgstr "USB drives"
+
+#: crates/rigg/src/schematic/text.rs:523
+msgid "Brikkesettet samler SATA, USB, nettverk og lyd. Trafikken er summen av de målte diskene og nettverket under det. Noen porter kan gå rett til prosessoren."
+msgstr "The chipset connects SATA, USB, network and audio. Traffic is the sum of the measured drives and the network below it. Some ports may go straight to the processor."
+
+#: crates/rigg/src/schematic/text.rs:530 crates/rigg/src/schematic/text.rs:657
+msgid "Leser"
+msgstr "Read"
+
+#: crates/rigg/src/schematic/text.rs:531 crates/rigg/src/schematic/text.rs:658
+msgid "Skriver"
+msgstr "Write"
+
+#: crates/rigg/src/schematic/text.rs:532
+msgid "Aktivitet"
+msgstr "Activity"
+
+#: crates/rigg/src/schematic/text.rs:534
+msgid "Størrelse"
+msgstr "Size"
+
+#: crates/rigg/src/schematic/text.rs:535
+msgid "Lenke"
+msgstr "Link"
+
+#: crates/rigg/src/schematic/text.rs:539
+msgid "Disken har ingen målinger på dette tidspunktet. Effekten er en fast antakelse per disktype."
+msgstr "The drive has no measurements at this point in time. Power is a fixed assumption per drive type."
+
+#: crates/rigg/src/schematic/text.rs:541
+msgid "Fart og temperatur er målt. Effekten er en fast antakelse per disktype."
+msgstr "Speed and temperature are measured. Power is a fixed assumption per drive type."
+
+#: crates/rigg/src/schematic/text.rs:543
+msgid "Farten er målt. Disken har ingen temperatur på dette tidspunktet. Effekten er en fast antakelse per disktype."
+msgstr "Speed is measured. The drive has no temperature at this point in time. Power is a fixed assumption per drive type."
+
+#: crates/rigg/src/schematic/text.rs:552 crates/rigg/src/schematic/text.rs:673
+msgid "Ned"
+msgstr "Down"
+
+#: crates/rigg/src/schematic/text.rs:553 crates/rigg/src/schematic/text.rs:673
+msgid "Opp"
+msgstr "Up"
+
+#: crates/rigg/src/schematic/text.rs:554
+msgid "Tilkobling"
+msgstr "Connection"
+
+#: crates/rigg/src/schematic/text.rs:555 crates/rigg/src/schematic/text.rs:659
+msgid "Lenkehastighet"
+msgstr "Link speed"
+
+#: crates/rigg/src/schematic/text.rs:556
+msgid "Buss"
+msgstr "Bus"
+
+#: crates/rigg/src/schematic/text.rs:559
+msgid "Farten er summen av alle nettverkskortene. Historikken har ikke tall for dette kortet alene."
+msgstr "Speed is the sum of all network adapters. The history has no figures for this adapter alone."
+
+#: crates/rigg/src/schematic/text.rs:561
+msgid "Farten er målt på den aktive tilkoblingen."
+msgstr "Speed is measured on the active connection."
+
+#: crates/rigg/src/schematic/text.rs:566
+msgid "Lydkort"
+msgstr "Audio device"
+
+#: crates/rigg/src/schematic/text.rs:567
+msgid "Lyden har ingen målinger. Lydutgangen på skjermkortet er ikke med her."
+msgstr "Audio has no measurements. The audio output on the graphics card is not included here."
+
+#: crates/rigg/src/schematic/text.rs:572
+msgid "Kjøleren leder varmen fra prosessoren til luften. Farten på CPU-viften er ikke knyttet til en sensor her."
+msgstr "The cooler moves heat from the processor to the air. The CPU fan speed is not linked to a sensor here."
+
+#: crates/rigg/src/schematic/text.rs:577
+msgid "Viftefart"
+msgstr "Fan speed"
+
+#: crates/rigg/src/schematic/text.rs:579
+msgid "Vifte {nummer}"
+msgstr "Fan {nummer}"
+
+#: crates/rigg/src/schematic/text.rs:582
+msgid "Viftene er målt av driveren (NVML)."
+msgstr "The fans are measured by the driver (NVML)."
+
+#: crates/rigg/src/schematic/text.rs:586 crates/rigg/src/schematic/text.rs:685
+msgid "Vanlig luftvei i et kabinett: inn foran, gjennom kjølerne og ut bak. Appen måler ikke luftstrømmen eller lufttemperaturen."
+msgstr "The usual airflow in a case: in at the front, through the coolers and out at the back. The app does not measure airflow or air temperature."
+
+#: crates/rigg/src/schematic/text.rs:614
+msgid "Effekten er målt for hele skjermkortet (NVML). En del av den kommer gjennom PCIe-sporet."
+msgstr "Power is measured for the whole graphics card (NVML). Part of it comes through the PCIe slot."
+
+#: crates/rigg/src/schematic/text.rs:619
+msgid "Hovedkort og vifter"
+msgstr "Motherboard and fans"
+
+#: crates/rigg/src/schematic/text.rs:620
+msgid "Forsyner hovedkortet, minnet, brikkesettet og M.2-diskene. Alle tallene er estimater."
+msgstr "Supplies the motherboard, memory, chipset and M.2 drives. All the figures are estimates."
+
+#: crates/rigg/src/schematic/text.rs:626
+msgid "Diskene måler ikke egen effekt. Tallene er faste antakelser per disktype."
+msgstr "The drives do not measure their own power. The figures are fixed assumptions per drive type."
+
+#: crates/rigg/src/schematic/text.rs:633
+msgid "Moduler"
+msgstr "Modules"
+
+#: crates/rigg/src/schematic/text.rs:635
+msgid "Tegnet med to kanaler, som er vanlig på stasjonære PC-er. Appen leser ikke kanaloppsettet eller trafikken på bussen."
+msgstr "Drawn with two channels, which is common on desktop PCs. The app does not read the channel setup or the bus traffic."
+
+#: crates/rigg/src/schematic/text.rs:643
+msgid "Generasjon nå"
+msgstr "Generation now"
+
+#: crates/rigg/src/schematic/text.rs:644
+msgid "Bredde nå"
+msgstr "Width now"
+
+#: crates/rigg/src/schematic/text.rs:645
+msgid "Høyeste generasjon"
+msgstr "Highest generation"
+
+#: crates/rigg/src/schematic/text.rs:646
+msgid "Største bredde"
+msgstr "Maximum width"
+
+#: crates/rigg/src/schematic/text.rs:648
+msgid "Skjermkortet senker PCIe-generasjonen i hvile for å spare strøm. Bredden lagres ikke i historikken, og trafikken på bussen måles ikke."
+msgstr "The graphics card lowers its PCIe generation when idle to save power. The width is not stored in the history, and bus traffic is not measured."
+
+#: crates/rigg/src/schematic/text.rs:662
+msgid "Farten er målt på disken. Hvilken port disken står i, leses ikke, så plasseringen i skjemaet er den vanlige."
+msgstr "Speed is measured on the drive. The port it uses is not read, so its place in the schematic is the usual one."
+
+#: crates/rigg/src/schematic/text.rs:668
+msgid "Summen av målt trafikk fra SATA- og USB-disker og nettverket. Selve lenken har ingen teller."
+msgstr "The sum of measured traffic from SATA and USB drives and the network. The link itself has no counter."
+
+#: crates/rigg/src/schematic/text.rs:674
+msgid "Farten er målt på nettverkskortet."
+msgstr "Speed is measured on the network adapter."
+
+#: crates/rigg/src/schematic/text.rs:679
+msgid "Trafikken til lydkortet måles ikke."
+msgstr "Traffic to the audio device is not measured."

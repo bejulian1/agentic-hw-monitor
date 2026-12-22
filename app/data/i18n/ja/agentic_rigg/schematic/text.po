@@ -1,0 +1,507 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/schematic/text.rs:49
+msgctxt "skjemalag"
+msgid "Alt"
+msgstr "すべて"
+
+#: crates/rigg/src/schematic/text.rs:50
+msgid "Strømvei"
+msgstr "電源経路"
+
+#: crates/rigg/src/schematic/text.rs:51
+msgid "Databusser"
+msgstr "データバス"
+
+#: crates/rigg/src/schematic/text.rs:52
+msgid "Termisk"
+msgstr "温度"
+
+#: crates/rigg/src/schematic/text.rs:59
+msgid "Strøm"
+msgstr "電源"
+
+#: crates/rigg/src/schematic/text.rs:60
+msgid "Minnebuss"
+msgstr "メモリバス"
+
+#: crates/rigg/src/schematic/text.rs:62
+msgid "SATA, USB, lyd og nett"
+msgstr "SATA、USB、オーディオ、ネットワーク"
+
+#: crates/rigg/src/schematic/text.rs:63 crates/rigg/src/schematic/text.rs:369
+msgid "Kald luft inn"
+msgstr "冷たい空気の吸気"
+
+#: crates/rigg/src/schematic/text.rs:64 crates/rigg/src/schematic/text.rs:370
+msgid "Varm luft ut"
+msgstr "温かい空気の排気"
+
+#: crates/rigg/src/schematic/text.rs:71
+msgid "CPU {cpu}, {cputemp}. GPU {gpu}, {gputemp}. Minne {minne}."
+msgstr "CPU {cpu}、{cputemp}。GPU {gpu}、{gputemp}。メモリ {minne}。"
+
+#: crates/rigg/src/schematic/text.rs:83
+msgid "Varmeste CPU"
+msgstr "CPU 最高温度"
+
+#: crates/rigg/src/schematic/text.rs:84
+msgid "Varmeste GPU"
+msgstr "GPU 最高温度"
+
+#: crates/rigg/src/schematic/text.rs:85
+msgid "Høyeste CPU-last"
+msgstr "CPU 最大負荷"
+
+#: crates/rigg/src/schematic/text.rs:86
+msgid "Høyeste GPU-effekt"
+msgstr "GPU 最大電力"
+
+#: crates/rigg/src/schematic/text.rs:130
+msgid "Annen buss"
+msgstr "その他のバス"
+
+#: crates/rigg/src/schematic/text.rs:215
+msgid "Vegguttak"
+msgstr "コンセント"
+
+#: crates/rigg/src/schematic/text.rs:216
+msgid "Strømforsyning"
+msgstr "電源ユニット"
+
+#: crates/rigg/src/schematic/text.rs:218 crates/rigg/src/schematic/text.rs:407 crates/rigg/src/schematic/text.rs:571
+msgid "Prosessor"
+msgstr "プロセッサー"
+
+#: crates/rigg/src/schematic/text.rs:219 crates/rigg/src/schematic/text.rs:619
+msgid "Minne"
+msgstr "メモリ"
+
+#: crates/rigg/src/schematic/text.rs:220 crates/rigg/src/schematic/text.rs:581
+msgid "Skjermkort"
+msgstr "グラフィックスカード"
+
+#: crates/rigg/src/schematic/text.rs:221
+msgid "Hovedkort"
+msgstr "マザーボード"
+
+#: crates/rigg/src/schematic/text.rs:222 crates/rigg/src/schematic/text.rs:512
+msgid "Brikkesett"
+msgstr "チップセット"
+
+#: crates/rigg/src/schematic/text.rs:224 crates/rigg/src/schematic/text.rs:416
+msgid "Nettverk"
+msgstr "ネットワーク"
+
+#: crates/rigg/src/schematic/text.rs:225
+msgid "Lyd"
+msgstr "オーディオ"
+
+#: crates/rigg/src/schematic/text.rs:226
+msgid "CPU-kjøler"
+msgstr "CPU クーラー"
+
+#: crates/rigg/src/schematic/text.rs:227 crates/rigg/src/schematic/text.rs:684
+msgid "GPU-vifter"
+msgstr "GPU ファン"
+
+#: crates/rigg/src/schematic/text.rs:228
+msgid "Luftinntak"
+msgstr "吸気口"
+
+#: crates/rigg/src/schematic/text.rs:229
+msgid "Luftutløp"
+msgstr "排気口"
+
+#: crates/rigg/src/schematic/text.rs:239
+msgid "{antall} modul"
+msgid_plural "{antall} moduler"
+msgstr[0] "{antall} モジュール"
+
+#: crates/rigg/src/schematic/text.rs:240
+msgid "Ingen måling"
+msgstr "測定なし"
+
+#: crates/rigg/src/schematic/text.rs:246
+msgid "Ingen aktiv tilkobling"
+msgstr "アクティブな接続なし"
+
+#: crates/rigg/src/schematic/text.rs:249 crates/rigg/src/schematic/text.rs:324
+msgid "Ikke målt"
+msgstr "未測定"
+
+#: crates/rigg/src/schematic/text.rs:256
+msgid "EMI-filter"
+msgstr "EMI フィルター"
+
+#: crates/rigg/src/schematic/text.rs:256
+msgid "Transformator"
+msgstr "トランス"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:457
+msgid "Ut (DC)"
+msgstr "出力 (DC)"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:458
+msgid "Tap"
+msgstr "損失"
+
+#: crates/rigg/src/schematic/text.rs:269 crates/rigg/src/schematic/text.rs:449 crates/rigg/src/schematic/text.rs:459
+msgid "Virkningsgrad"
+msgstr "変換効率"
+
+#: crates/rigg/src/schematic/text.rs:272 crates/rigg/src/schematic/text.rs:466
+msgid "Til CPU"
+msgstr "CPU へ"
+
+#: crates/rigg/src/schematic/text.rs:277 crates/rigg/src/schematic/text.rs:279 crates/rigg/src/schematic/text.rs:280 crates/rigg/src/schematic/text.rs:288 crates/rigg/src/schematic/text.rs:290 crates/rigg/src/schematic/text.rs:291 crates/rigg/src/schematic/text.rs:473 crates/rigg/src/schematic/text.rs:499
+msgid "Last"
+msgstr "使用率"
+
+#: crates/rigg/src/schematic/text.rs:278 crates/rigg/src/schematic/text.rs:475
+msgid "Klokke (snitt)"
+msgstr "平均クロック"
+
+#: crates/rigg/src/schematic/text.rs:280 crates/rigg/src/schematic/text.rs:290 crates/rigg/src/schematic/text.rs:291 crates/rigg/src/schematic/text.rs:476 crates/rigg/src/schematic/text.rs:489 crates/rigg/src/schematic/text.rs:501 crates/rigg/src/schematic/text.rs:512 crates/rigg/src/schematic/text.rs:536 crates/rigg/src/schematic/text.rs:607 crates/rigg/src/schematic/text.rs:613
+msgid "Effekt"
+msgstr "電力"
+
+#: crates/rigg/src/schematic/text.rs:288
+msgid "Grense"
+msgstr "上限"
+
+#: crates/rigg/src/schematic/text.rs:289
+msgid "Klokke"
+msgstr "クロック"
+
+#: crates/rigg/src/schematic/text.rs:297 crates/rigg/src/schematic/text.rs:299 crates/rigg/src/schematic/text.rs:488 crates/rigg/src/schematic/text.rs:631
+msgid "Totalt"
+msgstr "合計"
+
+#: crates/rigg/src/schematic/text.rs:299 crates/rigg/src/schematic/text.rs:486 crates/rigg/src/schematic/text.rs:631
+msgid "I bruk"
+msgstr "使用中"
+
+#: crates/rigg/src/schematic/text.rs:304 crates/rigg/src/schematic/text.rs:519 crates/rigg/src/schematic/text.rs:667
+msgid "Trafikk"
+msgstr "通信量"
+
+#: crates/rigg/src/schematic/text.rs:345 crates/rigg/src/schematic/text.rs:361
+msgid "SATA-strøm"
+msgstr "SATA 電源"
+
+#: crates/rigg/src/schematic/text.rs:346
+msgid "Kanal A / B"
+msgstr "チャンネル A / B"
+
+#: crates/rigg/src/schematic/text.rs:356
+msgid "Nettstrøm"
+msgstr "商用電源"
+
+#: crates/rigg/src/schematic/text.rs:357
+msgid "CPU-strøm (8-pin EPS)"
+msgstr "CPU 電源 (8 ピン EPS)"
+
+#: crates/rigg/src/schematic/text.rs:358
+msgid "Kjernespenning (Vcore)"
+msgstr "コア電圧 (Vcore)"
+
+#: crates/rigg/src/schematic/text.rs:359
+msgid "GPU-strøm (PCIe 8+6-pin)"
+msgstr "GPU 電源 (PCIe 8+6 ピン)"
+
+#: crates/rigg/src/schematic/text.rs:360
+msgid "Hovedkortstrøm (24-pin ATX)"
+msgstr "マザーボード電源 (24 ピン ATX)"
+
+#: crates/rigg/src/schematic/text.rs:362
+msgid "Minnebuss (dual-channel)"
+msgstr "メモリバス (デュアルチャンネル)"
+
+#: crates/rigg/src/schematic/text.rs:363
+msgid "PCIe ×16 til skjermkortet"
+msgstr "グラフィックスカードへの PCIe ×16"
+
+#: crates/rigg/src/schematic/text.rs:364
+msgid "PCIe ×4 til NVMe"
+msgstr "NVMe への PCIe ×4"
+
+#: crates/rigg/src/schematic/text.rs:365
+msgid "Lenke til brikkesettet"
+msgstr "チップセットへのリンク"
+
+#: crates/rigg/src/schematic/text.rs:367
+msgid "Buss til nettverkskortet"
+msgstr "ネットワークアダプターへのバス"
+
+#: crates/rigg/src/schematic/text.rs:368
+msgid "Buss til lydkortet"
+msgstr "オーディオデバイスへのバス"
+
+#: crates/rigg/src/schematic/text.rs:403
+msgid "{snitt} (maks {maks})"
+msgstr "{snitt} (最大 {maks})"
+
+#: crates/rigg/src/schematic/text.rs:410
+msgid "Grafikkort"
+msgstr "グラフィックスカード"
+
+#: crates/rigg/src/schematic/text.rs:413 crates/rigg/src/schematic/text.rs:624
+msgid "Disker"
+msgstr "ドライブ"
+
+#: crates/rigg/src/schematic/text.rs:419
+msgid "Wattmåler"
+msgstr "電力計"
+
+#: crates/rigg/src/schematic/text.rs:422
+msgid "System"
+msgstr "システム"
+
+#: crates/rigg/src/schematic/text.rs:425
+msgid "Kontakten er den vanlige for denne delen. Appen kan ikke lese hvilken kabel som er i bruk."
+msgstr "表示しているコネクタはこの部品で一般的なものです。使用中のケーブルはアプリでは読み取れません。"
+
+#: crates/rigg/src/schematic/text.rs:429
+msgid "Effekten er målt av prosessoren."
+msgstr "電力はプロセッサーの測定値です。"
+
+#: crates/rigg/src/schematic/text.rs:430
+msgid "Effekten er et estimat fra CPU-lasten. Antakelsene står på Wattmåler."
+msgstr "電力は CPU 負荷からの推定です。前提は「電力計」ページにあります。"
+
+#: crates/rigg/src/schematic/text.rs:449 crates/rigg/src/schematic/text.rs:601
+msgid "Fra vegguttaket"
+msgstr "コンセントから"
+
+#: crates/rigg/src/schematic/text.rs:450 crates/rigg/src/schematic/text.rs:602
+msgid "Anslått: målt og anslått forbruk inne i PC-en delt på virkningsgraden. Nettspenningen måles ikke."
+msgstr "推定: PC 内部の実測と推定の消費電力を変換効率で割った値です。商用電源の電圧は測定していません。"
+
+#: crates/rigg/src/schematic/text.rs:456
+msgid "Inn (AC)"
+msgstr "入力 (AC)"
+
+#: crates/rigg/src/schematic/text.rs:460
+msgid "Målt andel"
+msgstr "実測分"
+
+#: crates/rigg/src/schematic/text.rs:462
+msgid "EMI-filteret demper støy, APFC retter opp strømtrekket fra nettet, og transformatoren lager 12 V. Strømforsyningen har ingen sensor appen kan lese, så effekten er regnet ut og spenningene er vanlige verdier."
+msgstr "EMI フィルターがノイズを抑え、APFC が商用電源からの電流を補正し、トランスが 12 V を作ります。電源ユニットにはアプリで読めるセンサーがないため、電力は計算値、電圧は一般的な値です。"
+
+#: crates/rigg/src/schematic/text.rs:467
+msgid "Spenningsregulatoren på hovedkortet gjør 12 V om til den lave kjernespenningen prosessoren bruker."
+msgstr "マザーボードの電圧レギュレーターが 12 V をプロセッサーが使う低いコア電圧に変換します。"
+
+#: crates/rigg/src/schematic/text.rs:474 crates/rigg/src/schematic/text.rs:500 crates/rigg/src/schematic/text.rs:533
+msgid "Temperatur"
+msgstr "温度"
+
+#: crates/rigg/src/schematic/text.rs:479
+msgid "Kjerner / tråder"
+msgstr "コア / スレッド"
+
+#: crates/rigg/src/schematic/text.rs:487
+msgid "Brukt"
+msgstr "使用済み"
+
+#: crates/rigg/src/schematic/text.rs:491
+msgid "Bruken er målt. Effekten er et estimat ut fra størrelsen, og modulene har ingen temperatur appen kan lese."
+msgstr "使用量は実測です。電力は容量からの推定で、モジュールにはアプリで読める温度がありません。"
+
+#: crates/rigg/src/schematic/text.rs:502 crates/rigg/src/schematic/text.rs:613
+msgid "Effektgrense"
+msgstr "電力制限"
+
+#: crates/rigg/src/schematic/text.rs:503
+msgid "Kjerneklokke"
+msgstr "コアクロック"
+
+#: crates/rigg/src/schematic/text.rs:504
+msgid "Minneklokke"
+msgstr "メモリクロック"
+
+#: crates/rigg/src/schematic/text.rs:506
+msgid "Vifter"
+msgstr "ファン"
+
+#: crates/rigg/src/schematic/text.rs:508
+msgid "Alt er målt av driveren (NVML)."
+msgstr "すべてドライバー (NVML) の測定値です。"
+
+#: crates/rigg/src/schematic/text.rs:508
+msgid "Tjenesten leser ikke noe NVIDIA-kort nå."
+msgstr "サービスは現在 NVIDIA カードを読み取っていません。"
+
+#: crates/rigg/src/schematic/text.rs:513
+msgid "Navnet kommer fra hovedkortets DMI-data. Effekten er en fast antakelse for hovedkort, brikkesett, vifter og USB."
+msgstr "名前はマザーボードの DMI データからです。電力はマザーボード、チップセット、ファン、USB の固定の前提値です。"
+
+#: crates/rigg/src/schematic/text.rs:520
+msgid "SATA-disker"
+msgstr "SATA ドライブ"
+
+#: crates/rigg/src/schematic/text.rs:521
+msgid "USB-disker"
+msgstr "USB ドライブ"
+
+#: crates/rigg/src/schematic/text.rs:523
+msgid "Brikkesettet samler SATA, USB, nettverk og lyd. Trafikken er summen av de målte diskene og nettverket under det. Noen porter kan gå rett til prosessoren."
+msgstr "チップセットは SATA、USB、ネットワーク、オーディオをまとめます。通信量は配下のドライブとネットワークの実測値の合計です。一部のポートはプロセッサーに直結している場合があります。"
+
+#: crates/rigg/src/schematic/text.rs:530 crates/rigg/src/schematic/text.rs:657
+msgid "Leser"
+msgstr "読み取り"
+
+#: crates/rigg/src/schematic/text.rs:531 crates/rigg/src/schematic/text.rs:658
+msgid "Skriver"
+msgstr "書き込み"
+
+#: crates/rigg/src/schematic/text.rs:532
+msgid "Aktivitet"
+msgstr "アクティビティ"
+
+#: crates/rigg/src/schematic/text.rs:534
+msgid "Størrelse"
+msgstr "サイズ"
+
+#: crates/rigg/src/schematic/text.rs:535
+msgid "Lenke"
+msgstr "リンク"
+
+#: crates/rigg/src/schematic/text.rs:539
+msgid "Disken har ingen målinger på dette tidspunktet. Effekten er en fast antakelse per disktype."
+msgstr "この時点ではドライブの測定値がありません。電力はドライブの種類ごとの固定の前提値です。"
+
+#: crates/rigg/src/schematic/text.rs:541
+msgid "Fart og temperatur er målt. Effekten er en fast antakelse per disktype."
+msgstr "速度と温度は実測です。電力はドライブの種類ごとの固定の前提値です。"
+
+#: crates/rigg/src/schematic/text.rs:543
+msgid "Farten er målt. Disken har ingen temperatur på dette tidspunktet. Effekten er en fast antakelse per disktype."
+msgstr "速度は実測です。この時点ではドライブの温度がありません。電力はドライブの種類ごとの固定の前提値です。"
+
+#: crates/rigg/src/schematic/text.rs:552 crates/rigg/src/schematic/text.rs:673
+msgid "Ned"
+msgstr "受信"
+
+#: crates/rigg/src/schematic/text.rs:553 crates/rigg/src/schematic/text.rs:673
+msgid "Opp"
+msgstr "送信"
+
+#: crates/rigg/src/schematic/text.rs:554
+msgid "Tilkobling"
+msgstr "接続"
+
+#: crates/rigg/src/schematic/text.rs:555 crates/rigg/src/schematic/text.rs:659
+msgid "Lenkehastighet"
+msgstr "リンク速度"
+
+#: crates/rigg/src/schematic/text.rs:556
+msgid "Buss"
+msgstr "バス"
+
+#: crates/rigg/src/schematic/text.rs:559
+msgid "Farten er summen av alle nettverkskortene. Historikken har ikke tall for dette kortet alene."
+msgstr "速度はすべてのネットワークアダプターの合計です。履歴にはこのアダプター単独の値がありません。"
+
+#: crates/rigg/src/schematic/text.rs:561
+msgid "Farten er målt på den aktive tilkoblingen."
+msgstr "速度はアクティブな接続の実測値です。"
+
+#: crates/rigg/src/schematic/text.rs:566
+msgid "Lydkort"
+msgstr "オーディオデバイス"
+
+#: crates/rigg/src/schematic/text.rs:567
+msgid "Lyden har ingen målinger. Lydutgangen på skjermkortet er ikke med her."
+msgstr "オーディオには測定値がありません。グラフィックスカードの音声出力はここに含みません。"
+
+#: crates/rigg/src/schematic/text.rs:572
+msgid "Kjøleren leder varmen fra prosessoren til luften. Farten på CPU-viften er ikke knyttet til en sensor her."
+msgstr "クーラーはプロセッサーの熱を空気へ逃がします。CPU ファンの回転数はここではセンサーに結び付いていません。"
+
+#: crates/rigg/src/schematic/text.rs:577
+msgid "Viftefart"
+msgstr "ファン回転数"
+
+#: crates/rigg/src/schematic/text.rs:579
+msgid "Vifte {nummer}"
+msgstr "ファン {nummer}"
+
+#: crates/rigg/src/schematic/text.rs:582
+msgid "Viftene er målt av driveren (NVML)."
+msgstr "ファンはドライバー (NVML) の測定値です。"
+
+#: crates/rigg/src/schematic/text.rs:586 crates/rigg/src/schematic/text.rs:685
+msgid "Vanlig luftvei i et kabinett: inn foran, gjennom kjølerne og ut bak. Appen måler ikke luftstrømmen eller lufttemperaturen."
+msgstr "ケース内の一般的な空気の流れです。前面から入り、クーラーを通って背面へ抜けます。アプリは風量や気温を測定しません。"
+
+#: crates/rigg/src/schematic/text.rs:614
+msgid "Effekten er målt for hele skjermkortet (NVML). En del av den kommer gjennom PCIe-sporet."
+msgstr "電力はグラフィックスカード全体の実測値 (NVML) です。一部は PCIe スロットから供給されます。"
+
+#: crates/rigg/src/schematic/text.rs:619
+msgid "Hovedkort og vifter"
+msgstr "マザーボードとファン"
+
+#: crates/rigg/src/schematic/text.rs:620
+msgid "Forsyner hovedkortet, minnet, brikkesettet og M.2-diskene. Alle tallene er estimater."
+msgstr "マザーボード、メモリ、チップセット、M.2 ドライブに給電します。数値はすべて推定です。"
+
+#: crates/rigg/src/schematic/text.rs:626
+msgid "Diskene måler ikke egen effekt. Tallene er faste antakelser per disktype."
+msgstr "ドライブは自身の電力を測定しません。数値は種類ごとの固定の前提値です。"
+
+#: crates/rigg/src/schematic/text.rs:633
+msgid "Moduler"
+msgstr "モジュール"
+
+#: crates/rigg/src/schematic/text.rs:635
+msgid "Tegnet med to kanaler, som er vanlig på stasjonære PC-er. Appen leser ikke kanaloppsettet eller trafikken på bussen."
+msgstr "デスクトップ PC で一般的な 2 チャンネルで描いています。チャンネル構成やバスの通信量は読み取りません。"
+
+#: crates/rigg/src/schematic/text.rs:643
+msgid "Generasjon nå"
+msgstr "現在の世代"
+
+#: crates/rigg/src/schematic/text.rs:644
+msgid "Bredde nå"
+msgstr "現在の幅"
+
+#: crates/rigg/src/schematic/text.rs:645
+msgid "Høyeste generasjon"
+msgstr "最大の世代"
+
+#: crates/rigg/src/schematic/text.rs:646
+msgid "Største bredde"
+msgstr "最大の幅"
+
+#: crates/rigg/src/schematic/text.rs:648
+msgid "Skjermkortet senker PCIe-generasjonen i hvile for å spare strøm. Bredden lagres ikke i historikken, og trafikken på bussen måles ikke."
+msgstr "グラフィックスカードはアイドル時に省電力のため PCIe の世代を下げます。幅は履歴に保存されず、バスの通信量は測定しません。"
+
+#: crates/rigg/src/schematic/text.rs:662
+msgid "Farten er målt på disken. Hvilken port disken står i, leses ikke, så plasseringen i skjemaet er den vanlige."
+msgstr "速度はドライブの実測値です。使用中のポートは読み取らないため、構成図の位置は一般的なものです。"
+
+#: crates/rigg/src/schematic/text.rs:668
+msgid "Summen av målt trafikk fra SATA- og USB-disker og nettverket. Selve lenken har ingen teller."
+msgstr "SATA と USB のドライブ、ネットワークの実測通信量の合計です。リンク自体にはカウンターがありません。"
+
+#: crates/rigg/src/schematic/text.rs:674
+msgid "Farten er målt på nettverkskortet."
+msgstr "速度はネットワークアダプターの実測値です。"
+
+#: crates/rigg/src/schematic/text.rs:679
+msgid "Trafikken til lydkortet måles ikke."
+msgstr "オーディオデバイスへの通信量は測定しません。"

@@ -144,8 +144,8 @@ msgid "Små komponenter"
 msgstr "小型部品"
 
 #: crates/rigg/src/lys3d/model.rs:60
-msgid "Kondensatorer og motstander (0402 og 0603)"
-msgstr "コンデンサおよび抵抗器（0402・0603）"
+msgid "Kondensatorer og motstander (0402 til 0805)"
+msgstr "コンデンサーと抵抗 (0402〜0805)"
 
 #: crates/rigg/src/lys3d/model.rs:61
 msgid "Kontrollere"
@@ -218,3 +218,59 @@ msgstr "バックプレート"
 #: crates/rigg/src/lys3d/model.rs:69
 msgid "Aluminium, med vindu bak GPU-en"
 msgstr "アルミ製、GPU 背面に開口部あり"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "Sikringer og målemotstander"
+msgstr "ヒューズとシャント抵抗"
+
+#: crates/rigg/src/lys3d/model.rs:70
+msgid "I hver 12 V-inngang"
+msgstr "各 12 V 入力にあります"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Rotor"
+msgstr "ローター"
+
+#: crates/rigg/src/lys3d/model.rs:71
+msgid "Viftehjulet, med ankerkoppen i stål"
+msgstr "鋼のカップが付いたファンの羽根車"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Magnetring"
+msgstr "マグネットリング"
+
+#: crates/rigg/src/lys3d/model.rs:72
+msgid "Permanentmagnet med vekslende poler"
+msgstr "極が交互に並ぶ永久磁石"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Viklinger"
+msgstr "巻線"
+
+#: crates/rigg/src/lys3d/model.rs:73
+msgid "Seks spoler i kobbertråd, to per fase"
+msgstr "銅線コイル 6 個、1 相につき 2 個"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Stator"
+msgstr "ステーター"
+
+#: crates/rigg/src/lys3d/model.rs:74
+msgid "Kjerne av laminert stål med seks poler"
+msgstr "6 極の積層鋼コア"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Driverkort"
+msgstr "ドライバー基板"
+
+#: crates/rigg/src/lys3d/model.rs:75
+msgid "Styrer strømmen i de tre fasene"
+msgstr "3 相の電流を制御します"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Motorfeste og lager"
+msgstr "モーター台座と軸受け"
+
+#: crates/rigg/src/lys3d/model.rs:76
+msgid "Holder akselen og statoren"
+msgstr "軸とステーターを支えます"

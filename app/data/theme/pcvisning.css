@@ -1,0 +1,140 @@
+/* pcvisning.css · PC-visning. Scenen er mørk i alle temaer (--stage), så
+ * metall, glass og lys leses likt; merkene over den bruker --stage-text og
+ * --stage-chip. Resten følger panelene og tettheten ellers i appen. */
+
+.pcvisning .pc-stage { background-color: var(--stage); }
+.pcvisning .pc-main > .group-body { padding: 0; }
+.pcvisning .pc-view { outline: none; }
+.pcvisning .pc-view:focus:focus-visible { outline: var(--focus-w) solid var(--stage-focus); outline-offset: -3px; }
+
+.pcvisning .stage-chip {
+  margin: var(--sp-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  background-color: var(--stage-chip);
+  color: var(--stage-text);
+  font-size: var(--fs-cap);
+}
+.pcvisning .stage-chip.stage-hint { color: var(--stage-dim); }
+/* Forklaringen til varmefargene og luften. */
+.pcvisning .pc-legend {
+  margin: var(--sp-2);
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-sm);
+  background-color: var(--stage-chip);
+  color: var(--stage-text);
+  font-size: var(--fs-cap);
+}
+.pcvisning .pc-legend .dim { color: var(--stage-dim); }
+.pcvisning .pc-legend .pc-scale { padding: 2px 0; }
+.pcvisning .stage-tip {
+  padding: 5px var(--sp-2);
+  border-radius: var(--r);
+  background-color: var(--tip-bg);
+  color: var(--tip-fg);
+  font-size: var(--fs-sm);
+  box-shadow: 0 2px 8px var(--shadow-pop);
+}
+.pcvisning .stage-tip label { color: var(--tip-fg); }
+window.rigg .pcvisning button.stage-back { margin: var(--sp-2); background-color: var(--stage-chip); border-color: transparent; box-shadow: none; color: var(--stage-text); }
+window.rigg .pcvisning button.stage-back:hover { background-color: color-mix(in srgb, var(--stage-text) 22%, var(--stage)); }
+/* Stien inn i det som er åpnet: knappene ut, og navnet på det du ser på. */
+.pcvisning .pc-crumbs { margin: var(--sp-2); }
+window.rigg .pcvisning .pc-crumbs > button.stage-back { margin: 0; }
+.pcvisning .pc-crumbs > .stage-chip { margin: 0; padding: 4px var(--sp-2); font-size: var(--fs-sm); font-weight: 600; }
+
+/* Linja under scenen. */
+.pcvisning .pc-bar { padding: var(--sp-2) var(--pad); border-top: 1px solid var(--border-soft); }
+.pcvisning .pc-bar > flowboxchild { padding: 0; min-height: var(--h-md); }
+/* Fri vinkel eller en stilling mellom lagene: ingen knapp er valgt. */
+window.rigg .pcvisning .seg > button.pc-off:checked { background: none; box-shadow: none; border-color: transparent; font-weight: 400; color: var(--muted); }
+.pcvisning .pc-swatch { min-width: 11px; min-height: 11px; border-radius: 3px; border: 1px solid var(--field-border); }
+.pcvisning .pc-swatch.black { background-color: #17191c; }
+.pcvisning .pc-swatch.green { background-color: #1f7a45; }
+
+/* Detaljene. */
+.pcvisning .pc-d-head { padding-bottom: var(--sp-1); }
+.pcvisning .pc-d-head > icon { color: var(--accent); }
+.pcvisning .pc-d-name { font-weight: 700; font-size: calc(var(--fs-body) + 2px); }
+.pcvisning .pc-d-model { font-weight: 600; padding-bottom: 2px; }
+.pcvisning .pc-d-desc { color: var(--muted); font-size: var(--fs-sm); padding-bottom: var(--sp-1); }
+.pcvisning .pc-src { padding: var(--sp-2) 0 2px; }
+.pcvisning .pc-src .tag { min-height: 18px; padding: 0 6px; font-size: var(--fs-cap); }
+.pcvisning .pc-kv { min-height: 22px; padding: 2px 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-sm); }
+.pcvisning .pc-actions { padding-top: var(--sp-2); }
+.pcvisning .pc-actions > flowboxchild { padding: 0; }
+
+/* Delelisten. */
+.pcvisning .pc-group { padding: var(--sp-2) 0 2px; color: var(--muted); font-size: var(--fs-cap); font-weight: 600; }
+.pcvisning .pc-list { padding: 0 var(--sp-1) var(--sp-1); }
+.pcvisning .pc-list > .pc-group { padding-left: var(--sp-2); }
+window.rigg .pcvisning button.part {
+  min-height: var(--h-row);
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  font-weight: 400;
+}
+window.rigg .pcvisning button.part.hover { background-color: var(--hover); }
+window.rigg .pcvisning button.part:checked { background-color: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+window.rigg .pcvisning button.part:checked .n { font-weight: 600; }
+
+/* Tilpass. */
+.pcvisning .pc-form { padding: 0 var(--pad) var(--sp-3); }
+.pcvisning .pc-field { min-height: 32px; padding: 3px 0; border-bottom: 1px solid var(--border-soft); }
+.pcvisning .pc-presets > flowboxchild { padding: 0; }
+window.rigg .pcvisning button.pc-preset { padding: 5px var(--sp-2); font-weight: 400; }
+window.rigg .pcvisning button.pc-preset:checked { background-color: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+window.rigg .pcvisning spinbutton.pc-spin {
+  min-height: var(--h-sm);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r);
+  background-color: var(--field);
+  color: var(--text);
+  box-shadow: none;
+}
+window.rigg .pcvisning spinbutton.pc-spin:focus-within { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+window.rigg .pcvisning spinbutton.pc-spin > text { min-width: 40px; padding: 0 6px; font-feature-settings: "tnum"; }
+window.rigg .pcvisning spinbutton.pc-spin > button { min-height: 0; min-width: 22px; padding: 0; border: none; border-left: 1px solid var(--border-soft); border-radius: 0; background-color: transparent; }
+window.rigg .pcvisning spinbutton.pc-spin > button:hover { background-color: var(--hover); }
+
+/* Nummer, navn og antall over trinnstripen. */
+.pcvisning .pc-step .nr {
+  min-width: 26px;
+  min-height: 22px;
+  border-radius: var(--r-sm);
+  background-color: var(--accent-bg);
+  color: var(--accent-fg);
+  font-weight: 700;
+}
+.pcvisning .pc-step .n { font-weight: 600; }
+.pcvisning .pc-step .of { color: var(--muted); font-size: var(--fs-sm); }
+/* Stripen over scenen: ett felt per trinn. Feltet er høyere enn streken, så det er lett å treffe. */
+.pcvisning .pc-nav { padding: var(--sp-2) var(--pad); border-bottom: 1px solid var(--border-soft); }
+window.rigg .pcvisning .pc-track > button {
+  min-width: 4px;
+  min-height: 22px;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.pcvisning .pc-track .bar { min-height: 4px; border-radius: 2px; background-color: var(--field-border); }
+.pcvisning .pc-track > button.done .bar { background-color: color-mix(in srgb, var(--accent-fill) 45%, var(--field-border)); }
+.pcvisning .pc-track > button:hover .bar { min-height: 8px; }
+.pcvisning .pc-track > button.now .bar { min-height: 8px; background-color: var(--accent-fill); }
+.pcvisning scale.ctl-scale { min-height: 24px; padding: 0; }
+.pcvisning .pc-step-parts { padding-bottom: var(--sp-1); }
+.pcvisning .pc-step-parts .step-n { min-width: 26px; color: var(--accent); font-weight: 700; }
+.pcvisning .pc-step-text { padding: var(--sp-2) 0; }
+.pcvisning .pc-steps .step-nr {
+  min-width: 20px;
+  min-height: 18px;
+  border-radius: var(--r-sm);
+  background-color: var(--hover);
+  color: var(--muted);
+  font-size: var(--fs-cap);
+  font-weight: 600;
+}
+.pcvisning .pc-steps .step-nr.done { background-color: var(--accent-soft); color: var(--accent); }
+.pcvisning .pc-steps .step-nr.now { background-color: var(--accent-bg); color: var(--accent-fg); }
+window.rigg .pcvisning .pc-steps button.part.later .n { color: var(--muted); }

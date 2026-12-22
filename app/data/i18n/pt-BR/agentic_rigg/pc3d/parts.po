@@ -1,0 +1,341 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/parts.rs:103
+msgid "Hovedkomponenter"
+msgstr "Componentes principais"
+
+#: crates/rigg/src/pc3d/parts.rs:104
+msgid "Lagring"
+msgstr "Armazenamento"
+
+#: crates/rigg/src/pc3d/parts.rs:105
+msgid "Kjøling"
+msgstr "Refrigeração"
+
+#: crates/rigg/src/pc3d/parts.rs:106
+msgid "På hovedkortet"
+msgstr "Na placa-mãe"
+
+#: crates/rigg/src/pc3d/parts.rs:107
+msgid "Kabinett og kabler"
+msgstr "Gabinete e cabos"
+
+#: crates/rigg/src/pc3d/parts.rs:165
+msgid "Prosessor"
+msgstr "Processador"
+
+#: crates/rigg/src/pc3d/parts.rs:166
+msgid "Skjermkort"
+msgstr "Placa de vídeo"
+
+#: crates/rigg/src/pc3d/parts.rs:167
+msgid "Minne (RAM)"
+msgstr "Memória (RAM)"
+
+#: crates/rigg/src/pc3d/parts.rs:168
+msgid "Hovedkort"
+msgstr "Placa-mãe"
+
+#: crates/rigg/src/pc3d/parts.rs:169
+msgid "Strømforsyning"
+msgstr "Fonte de alimentação"
+
+#: crates/rigg/src/pc3d/parts.rs:170
+msgid "NVMe-disk"
+msgstr "Unidade NVMe"
+
+#: crates/rigg/src/pc3d/parts.rs:171
+msgid "2,5\" SSD"
+msgstr "SSD de 2,5\""
+
+#: crates/rigg/src/pc3d/parts.rs:172
+msgid "3,5\" harddisk"
+msgstr "HD de 3,5\""
+
+#: crates/rigg/src/pc3d/parts.rs:173
+msgid "Pumpeblokk"
+msgstr "Bloco da bomba"
+
+#: crates/rigg/src/pc3d/parts.rs:174
+msgid "Kjøleslanger"
+msgstr "Mangueiras de refrigeração"
+
+#: crates/rigg/src/pc3d/parts.rs:175
+msgid "Radiator"
+msgstr "Radiador"
+
+#: crates/rigg/src/pc3d/parts.rs:176
+msgid "Push-vifter"
+msgstr "Ventoinhas push"
+
+#: crates/rigg/src/pc3d/parts.rs:177
+msgid "Pull-vifter"
+msgstr "Ventoinhas pull"
+
+#: crates/rigg/src/pc3d/parts.rs:178
+msgid "Luftkjøler"
+msgstr "Cooler a ar"
+
+#: crates/rigg/src/pc3d/parts.rs:179
+msgid "Kabinettvifter"
+msgstr "Ventoinhas do gabinete"
+
+#: crates/rigg/src/pc3d/parts.rs:180
+msgid "CPU-sokkel"
+msgstr "Soquete da CPU"
+
+#: crates/rigg/src/pc3d/parts.rs:181
+msgid "VRM-kjølere"
+msgstr "Dissipadores do VRM"
+
+#: crates/rigg/src/pc3d/parts.rs:182
+msgid "Spoler og kondensatorer"
+msgstr "Indutores e capacitores"
+
+#: crates/rigg/src/pc3d/parts.rs:183
+msgid "Brikkesett"
+msgstr "Chipset"
+
+#: crates/rigg/src/pc3d/parts.rs:184
+msgid "DIMM-spor"
+msgstr "Slots DIMM"
+
+#: crates/rigg/src/pc3d/parts.rs:185
+msgid "PCIe-spor"
+msgstr "Slots PCIe"
+
+#: crates/rigg/src/pc3d/parts.rs:186
+msgid "M.2-spor"
+msgstr "Slots M.2"
+
+#: crates/rigg/src/pc3d/parts.rs:187
+msgid "SATA-porter"
+msgstr "Portas SATA"
+
+#: crates/rigg/src/pc3d/parts.rs:188
+msgid "24-pins ATX-kontakt"
+msgstr "Conector ATX de 24 pinos"
+
+#: crates/rigg/src/pc3d/parts.rs:189
+msgid "8-pins EPS-kontakt"
+msgstr "Conector EPS de 8 pinos"
+
+#: crates/rigg/src/pc3d/parts.rs:190
+msgid "CMOS-batteri"
+msgstr "Bateria CMOS"
+
+#: crates/rigg/src/pc3d/parts.rs:191
+msgid "Lydkrets"
+msgstr "Circuito de áudio"
+
+#: crates/rigg/src/pc3d/parts.rs:192
+msgid "BIOS-brikke"
+msgstr "Chip do BIOS"
+
+#: crates/rigg/src/pc3d/parts.rs:193
+msgid "Kontakter for vifter og USB"
+msgstr "Conectores de ventoinhas e USB"
+
+#: crates/rigg/src/pc3d/parts.rs:194
+msgid "Bakpanel (I/O)"
+msgstr "Painel traseiro (E/S)"
+
+#: crates/rigg/src/pc3d/parts.rs:195
+msgid "Strømkabler"
+msgstr "Cabos de energia"
+
+#: crates/rigg/src/pc3d/parts.rs:196
+msgid "Kabinett"
+msgstr "Gabinete"
+
+#: crates/rigg/src/pc3d/parts.rs:197
+msgid "Sideglass"
+msgstr "Vidro lateral"
+
+#: crates/rigg/src/pc3d/parts.rs:198
+msgid "Frontpanel"
+msgstr "Painel frontal"
+
+#: crates/rigg/src/pc3d/parts.rs:199
+msgid "Toppfilter"
+msgstr "Filtro superior"
+
+#: crates/rigg/src/pc3d/parts.rs:200
+msgid "PSU-deksel"
+msgstr "Cobertura da fonte"
+
+#: crates/rigg/src/pc3d/parts.rs:230
+msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet kobber fører varmen fra brikken til kjøleren. I eksplodert visning løftes kjøleren så den synes."
+msgstr "Executa as instruções de todos os programas. O dissipador integrado de cobre niquelado leva o calor do chip ao cooler. Na vista explodida, o cooler se levanta para que ele apareça."
+
+#: crates/rigg/src/pc3d/parts.rs:231
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
+msgstr "Fica no slot PCIe x16 superior e tem processador gráfico, memória e ventoinhas próprios. As ventoinhas do modelo seguem a velocidade medida."
+
+#: crates/rigg/src/pc3d/parts.rs:232
+msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
+msgstr "A memória de trabalho do processador. Dois ou quatro módulos iguais funcionam em canal duplo, com um barramento de dados duas vezes mais largo que o de um módulo."
+
+#: crates/rigg/src/pc3d/parts.rs:233
+msgid "Kobler alt sammen. Kobberbanene mellom prosessoren, minnet og det øverste PCIe-sporet er korte og like lange, så signalene kommer fram samtidig."
+msgstr "Conecta tudo. As trilhas de cobre entre o processador, a memória e o slot PCIe superior são curtas e do mesmo comprimento, para que os sinais cheguem ao mesmo tempo."
+
+#: crates/rigg/src/pc3d/parts.rs:234
+msgid "Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."
+msgstr "Converte a corrente alternada da tomada em 12, 5 e 3,3 V. Não tem sensor que o aplicativo possa ler, por isso você define o nome e a potência, e a carga é calculada em Wattímetro."
+
+#: crates/rigg/src/pc3d/parts.rs:235
+msgid "Lagring rett på PCIe-bussen, uten kabler. Kontrolleren blir varm under lange overføringer, derfor ligger det en kjøleplate over."
+msgstr "Armazenamento direto no barramento PCIe, sem cabos. O controlador esquenta em transferências longas, por isso há um dissipador por cima."
+
+#: crates/rigg/src/pc3d/parts.rs:236
+msgid "Lagring på SATA-bussen uten bevegelige deler. Begrenset av SATA til omtrent 550 MB/s."
+msgstr "Armazenamento no barramento SATA sem partes móveis. Limitado pelo SATA a cerca de 550 MB/s."
+
+#: crates/rigg/src/pc3d/parts.rs:237
+msgid "Magnetplater som snurrer, med stor plass og lang aksesstid. Monteres i skuffer nederst i kabinettet."
+msgstr "Pratos magnéticos giratórios, com muito espaço e tempo de acesso longo. Montado em gavetas na parte inferior do gabinete."
+
+#: crates/rigg/src/pc3d/parts.rs:238
+msgid "Presser kjølevæsken gjennom en kobberplate på prosessoren og ut i radiatoren. Skjermen i modellen viser den målte prosessortemperaturen."
+msgstr "Empurra o líquido por uma placa de cobre sobre o processador e para o radiador. A tela no modelo mostra a temperatura medida do processador."
+
+#: crates/rigg/src/pc3d/parts.rs:239
+msgid "Den ene slangen fører varm væske til radiatoren, den andre avkjølt væske tilbake til pumpen."
+msgstr "Uma mangueira leva o líquido quente ao radiador e a outra devolve o líquido resfriado à bomba."
+
+#: crates/rigg/src/pc3d/parts.rs:240
+msgid "Væsken går gjennom flate rør mellom tynne lameller, og luften som trekkes gjennom tar med seg varmen."
+msgstr "O líquido passa por tubos planos entre aletas finas, e o ar que as atravessa leva o calor embora."
+
+#: crates/rigg/src/pc3d/parts.rs:241
+msgid "Står på innsugsiden og presser luften gjennom lamellene i radiatoren."
+msgstr "Ficam no lado da entrada e empurram o ar pelas aletas do radiador."
+
+#: crates/rigg/src/pc3d/parts.rs:242
+msgid "Står på utblåssiden og trekker luften ut. Med vifter på begge sider holdes luftstrømmen oppe ved lavere turtall."
+msgstr "Ficam no lado da saída e puxam o ar para fora. Com ventoinhas nos dois lados, o fluxo de ar se mantém com rotação menor."
+
+#: crates/rigg/src/pc3d/parts.rs:243
+msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blåser den mot bakviften."
+msgstr "Os tubos de calor levam o calor da base até as aletas, e a ventoinha o sopra em direção à ventoinha traseira."
+
+#: crates/rigg/src/pc3d/parts.rs:244
+msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
+msgstr "Puxam ar frio pela frente e expelem ar quente por trás. No modelo, só giram quando o sensor informa qual ventoinha ele mede."
+
+#: crates/rigg/src/pc3d/parts.rs:245
+msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."
+msgstr "Prende o processador com uma moldura de trava e tem um contato para cada condutor que vai à placa."
+
+#: crates/rigg/src/pc3d/parts.rs:246
+msgid "Aluminium over transistorene som lager prosessorspenningen. De blir varmest når prosessoren er fullt belastet."
+msgstr "Alumínio sobre os transistores que geram a tensão do processador. Eles esquentam mais quando o processador está em carga máxima."
+
+#: crates/rigg/src/pc3d/parts.rs:247
+msgid "Hver strømfase har en spole og transistorer. Kondensatorene jevner ut spenningen til prosessoren, som er på rundt én volt."
+msgstr "Cada fase tem um indutor e transistores. Os capacitores estabilizam a tensão do processador, que fica em torno de um volt."
+
+#: crates/rigg/src/pc3d/parts.rs:248
+msgid "Knutepunktet for SATA, USB, nettverk, lyd og de nederste PCIe-sporene. Koblet til prosessoren med en egen buss."
+msgstr "O ponto central de SATA, USB, rede, áudio e dos slots PCIe inferiores. Ligado ao processador por um barramento próprio."
+
+#: crates/rigg/src/pc3d/parts.rs:249
+msgid "Sporene for minnet. To og to deler kanal, så to brikker står vanligvis i spor to og fire fra prosessoren."
+msgstr "Os slots de memória. Eles dividem o canal em pares, então dois módulos costumam ficar no segundo e no quarto slot a partir do processador."
+
+#: crates/rigg/src/pc3d/parts.rs:250
+msgid "Det øverste x16-sporet går rett til prosessoren og er forsterket med stål for tunge skjermkort. De andre går som regel gjennom brikkesettet."
+msgstr "O slot x16 superior vai direto ao processador e é reforçado com aço para placas de vídeo pesadas. Os outros geralmente passam pelo chipset."
+
+#: crates/rigg/src/pc3d/parts.rs:251
+msgid "Plass til NVMe-disker rett på kortet. Kjøleplaten skrus over disken."
+msgstr "Espaço para unidades NVMe direto na placa. O dissipador é parafusado por cima."
+
+#: crates/rigg/src/pc3d/parts.rs:252
+msgid "Kontakter for 2,5\" SSD-er og 3,5\" harddisker."
+msgstr "Conectores para SSDs de 2,5\" e HDs de 3,5\"."
+
+#: crates/rigg/src/pc3d/parts.rs:253
+msgid "Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."
+msgstr "A alimentação principal da placa vinda da fonte: 12, 5 e 3,3 V."
+
+#: crates/rigg/src/pc3d/parts.rs:254
+msgid "Egen 12 V-forsyning til prosessorens strømfaser."
+msgstr "Alimentação de 12 V dedicada às fases do processador."
+
+#: crates/rigg/src/pc3d/parts.rs:255
+msgid "En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."
+msgstr "Uma bateria tipo moeda CR2032 de 3 V que mantém o relógio e as configurações do BIOS sem energia. Costuma durar vários anos."
+
+#: crates/rigg/src/pc3d/parts.rs:256
+msgid "Lydbrikken og kondensatorene ligger i et eget område, skilt fra resten av kortet så støy ikke høres i utgangen."
+msgstr "O chip de áudio e os capacitores ficam em uma área própria, separada do resto da placa para que não haja ruído na saída."
+
+#: crates/rigg/src/pc3d/parts.rs:257
+msgid "Flash-brikken med fastvaren som starter maskinen før operativsystemet tar over."
+msgstr "O chip flash com o firmware que inicia a máquina antes de o sistema operacional assumir."
+
+#: crates/rigg/src/pc3d/parts.rs:258
+msgid "Pinnerader for kabinettvifter, USB foran og knappene på fronten."
+msgstr "Conectores de pinos para as ventoinhas do gabinete, o USB frontal e os botões da frente."
+
+#: crates/rigg/src/pc3d/parts.rs:259
+msgid "Portene bak: USB, nettverk, skjerm og lyd, under et deksel."
+msgstr "As portas traseiras: USB, rede, monitor e áudio, sob uma cobertura."
+
+#: crates/rigg/src/pc3d/parts.rs:260
+msgid "Modulære kabler fra strømforsyningen: 24-pins til hovedkortet, 8-pins til prosessoren og egne kabler til skjermkortet. De går bak hovedkortet."
+msgstr "Cabos modulares da fonte: 24 pinos para a placa-mãe, 8 pinos para o processador e cabos próprios para a placa de vídeo. Eles passam por trás da placa-mãe."
+
+#: crates/rigg/src/pc3d/parts.rs:261
+msgid "Rammen alt er skrudd fast i, med åpninger for luft foran, over og bak."
+msgstr "A estrutura em que tudo é parafusado, com aberturas para o ar na frente, em cima e atrás."
+
+#: crates/rigg/src/pc3d/parts.rs:262
+msgid "Herdet glass som skrus av når du skal inn i maskinen."
+msgstr "Vidro temperado que se desparafusa para acessar o interior da máquina."
+
+#: crates/rigg/src/pc3d/parts.rs:263
+msgid "Perforert stål som slipper inn luft til viftene foran."
+msgstr "Aço perfurado que deixa o ar entrar para as ventoinhas dianteiras."
+
+#: crates/rigg/src/pc3d/parts.rs:264
+msgid "Finmasket støvfilter som løftes av og skylles."
+msgstr "Filtro de poeira de malha fina que sai para ser enxaguado."
+
+#: crates/rigg/src/pc3d/parts.rs:265
+msgid "Skiller strømforsyningen, harddiskene og kablene fra resten av luftstrømmen."
+msgstr "Separa a fonte, os HDs e os cabos do restante do fluxo de ar."
+
+#: crates/rigg/src/pc3d/parts.rs:272
+msgid "Åpne Prosessor"
+msgstr "Abrir Processador"
+
+#: crates/rigg/src/pc3d/parts.rs:273
+msgid "Åpne Grafikkort"
+msgstr "Abrir Placa de vídeo"
+
+#: crates/rigg/src/pc3d/parts.rs:274
+msgid "Åpne Disker"
+msgstr "Abrir Discos"
+
+#: crates/rigg/src/pc3d/parts.rs:275
+msgid "Åpne Wattmåler"
+msgstr "Abrir Wattímetro"
+
+#: crates/rigg/src/pc3d/parts.rs:276
+msgid "Åpne Sensorer"
+msgstr "Abrir Sensores"
+
+#: crates/rigg/src/pc3d/parts.rs:277
+msgid "Åpne System"
+msgstr "Abrir Sistema"

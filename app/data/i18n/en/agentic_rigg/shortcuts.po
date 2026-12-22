@@ -8,142 +8,146 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/shortcuts.rs:179
+#: crates/rigg/src/shortcuts.rs:189
 msgid "Navigasjon"
 msgstr "Navigation"
 
-#: crates/rigg/src/shortcuts.rs:181
+#: crates/rigg/src/shortcuts.rs:191
+msgid "Hurtigsøk etter sider, sensorer, innstillinger og handlinger"
+msgstr "Quick search for pages, sensors, settings and actions"
+
+#: crates/rigg/src/shortcuts.rs:192
 msgid "Åpne de ti opprinnelige sidene; 0 åpner RGB-lys"
 msgstr "Open the ten original pages; 0 opens RGB lighting"
 
-#: crates/rigg/src/shortcuts.rs:182
+#: crates/rigg/src/shortcuts.rs:193
 msgid "Åpne Oppgaver"
 msgstr "Open Tasks"
 
-#: crates/rigg/src/shortcuts.rs:183
+#: crates/rigg/src/shortcuts.rs:194
 msgid "Flytt i sidefeltet"
 msgstr "Move through the sidebar"
 
-#: crates/rigg/src/shortcuts.rs:184
+#: crates/rigg/src/shortcuts.rs:195
 msgid "Åpne og lukk Innstillinger"
 msgstr "Open or close Settings"
 
-#: crates/rigg/src/shortcuts.rs:185
+#: crates/rigg/src/shortcuts.rs:196
 msgid "Denne oversikten"
 msgstr "Show this shortcut list"
 
-#: crates/rigg/src/shortcuts.rs:186
+#: crates/rigg/src/shortcuts.rs:197
 msgid "Legg sammen eller utvid sidefeltet"
 msgstr "Collapse or expand the sidebar"
 
-#: crates/rigg/src/shortcuts.rs:187
+#: crates/rigg/src/shortcuts.rs:198
 msgid "Lukk meny, popover, dialog eller Innstillinger"
 msgstr "Close a menu, popover, dialog or Settings"
 
-#: crates/rigg/src/shortcuts.rs:191
+#: crates/rigg/src/shortcuts.rs:202
 msgid "Sider"
 msgstr "Pages"
 
-#: crates/rigg/src/shortcuts.rs:193
+#: crates/rigg/src/shortcuts.rs:204
 msgid "Søk i Oppgaver, Sensorer eller Innstillinger"
 msgstr "Search in Tasks, Sensors or Settings"
 
-#: crates/rigg/src/shortcuts.rs:194
+#: crates/rigg/src/shortcuts.rs:205
 msgid "Søk i Innstillinger"
 msgstr "Search Settings"
 
-#: crates/rigg/src/shortcuts.rs:195
+#: crates/rigg/src/shortcuts.rs:206
 msgid "Flytt en verdi i statusblokken (Innstillinger › Sidefelt)"
 msgstr "Move a reading in the status area (Settings › Sidebar)"
 
-#: crates/rigg/src/shortcuts.rs:196
+#: crates/rigg/src/shortcuts.rs:207
 msgid "Mellomrom"
 msgstr "Space"
 
-#: crates/rigg/src/shortcuts.rs:196
+#: crates/rigg/src/shortcuts.rs:207
 msgid "Pause og fortsett (Grafer)"
 msgstr "Pause or resume (Charts)"
 
-#: crates/rigg/src/shortcuts.rs:197
+#: crates/rigg/src/shortcuts.rs:208
 msgid "Logg til fil av og på"
 msgstr "Toggle logging to file"
 
-#: crates/rigg/src/shortcuts.rs:198
+#: crates/rigg/src/shortcuts.rs:209
 msgid "Nullstill min og maks (Sensorer)"
 msgstr "Reset minimum and maximum (Sensors)"
 
-#: crates/rigg/src/shortcuts.rs:199
+#: crates/rigg/src/shortcuts.rs:210
 msgid "Oppdater nå (Oppgaver) eller les faste data på nytt (Grafikkort, Prosessor og System)"
 msgstr "Refresh now (Tasks) or reload static information (Graphics card, Processor and System)"
 
-#: crates/rigg/src/shortcuts.rs:203
+#: crates/rigg/src/shortcuts.rs:214
 msgid "Vinduet"
 msgstr "Window"
 
-#: crates/rigg/src/shortcuts.rs:205
+#: crates/rigg/src/shortcuts.rs:216
 msgid "Større eller mindre skrift"
 msgstr "Increase or decrease text size"
 
-#: crates/rigg/src/shortcuts.rs:206
+#: crates/rigg/src/shortcuts.rs:217
 msgid "Vanlig skriftstørrelse"
 msgstr "Restore default text size"
 
-#: crates/rigg/src/shortcuts.rs:207
+#: crates/rigg/src/shortcuts.rs:218
 msgid "Lukk vinduet"
 msgstr "Close window"
 
-#: crates/rigg/src/shortcuts.rs:208
+#: crates/rigg/src/shortcuts.rs:219
 msgid "Avslutt"
 msgstr "Quit"
 
-#: crates/rigg/src/shortcuts.rs:212
+#: crates/rigg/src/shortcuts.rs:223
 msgid "Skjermkortstyring (klokker og effekt, vifter)"
 msgstr "GPU controls (clocks and power, fans)"
 
-#: crates/rigg/src/shortcuts.rs:214
+#: crates/rigg/src/shortcuts.rs:225
 msgid "Angre i utkastet"
 msgstr "Undo draft change"
 
-#: crates/rigg/src/shortcuts.rs:215
+#: crates/rigg/src/shortcuts.rs:226
 msgid "Gjør om"
 msgstr "Redo"
 
-#: crates/rigg/src/shortcuts.rs:216
+#: crates/rigg/src/shortcuts.rs:227
 msgid "Bruk utkastet"
 msgstr "Apply draft"
 
-#: crates/rigg/src/shortcuts.rs:217
+#: crates/rigg/src/shortcuts.rs:228
 msgid "Glideren: ett steg ned eller opp (Shift: stort steg)"
 msgstr "Slider: step down or up (Shift: large step)"
 
-#: crates/rigg/src/shortcuts.rs:218
+#: crates/rigg/src/shortcuts.rs:229
 msgid "Glideren: stort steg opp eller ned"
 msgstr "Slider: large step up or down"
 
-#: crates/rigg/src/shortcuts.rs:219
+#: crates/rigg/src/shortcuts.rs:230
 msgid "Glideren: laveste eller høyeste verdi"
 msgstr "Slider: minimum or maximum"
 
-#: crates/rigg/src/shortcuts.rs:220
+#: crates/rigg/src/shortcuts.rs:231
 msgid "Kurven: forrige eller neste punkt (også PgUp og PgDn)"
 msgstr "Curve: previous or next point (also PgUp and PgDn)"
 
-#: crates/rigg/src/shortcuts.rs:221
+#: crates/rigg/src/shortcuts.rs:232
 msgid "Kurven: flytt punktet 1 °C eller 1 % (Shift: 5)"
 msgstr "Curve: move point by 1 °C or 1 % (Shift: 5)"
 
-#: crates/rigg/src/shortcuts.rs:222
+#: crates/rigg/src/shortcuts.rs:233
 msgid "Kurven: legg til eller fjern et punkt"
 msgstr "Curve: add or remove a point"
 
-#: crates/rigg/src/shortcuts.rs:329
+#: crates/rigg/src/shortcuts.rs:340
 msgid "Tastatursnarveier"
 msgstr "Keyboard shortcuts"
 
-#: crates/rigg/src/shortcuts.rs:349
+#: crates/rigg/src/shortcuts.rs:360
 msgid "eller"
 msgstr "or"
 
-#: crates/rigg/src/shortcuts.rs:364
+#: crates/rigg/src/shortcuts.rs:375
 msgid "Versjon og feilsøking står under Innstillinger › Om."
 msgstr "For version and troubleshooting information, see Settings › About."

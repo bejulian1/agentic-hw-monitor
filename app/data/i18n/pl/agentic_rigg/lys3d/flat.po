@@ -7,6 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
 
-#: crates/rigg/src/lys3d/flat.rs:331
+#: crates/rigg/src/lys3d/flat.rs:464
 msgid "Skjermkortets lys, sett forfra"
 msgstr "Podświetlenie karty graficznej, widok z przodu"

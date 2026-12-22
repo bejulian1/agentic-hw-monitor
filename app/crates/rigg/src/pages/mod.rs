@@ -12,13 +12,16 @@ pub mod disker;
 pub mod grafer;
 pub mod grafikkort;
 pub mod kontroller;
+pub mod kretskort;
 pub mod lys;
 pub mod nettverk;
 pub(crate) mod lys_kort;
 pub mod oversikt;
 pub mod oppgaver;
+pub mod pcvisning;
 pub mod prosessor;
 pub mod sensorer;
+pub mod skjema;
 pub mod system;
 pub mod viftekurve;
 pub mod wattmaler;
@@ -83,7 +86,7 @@ impl PageDef {
     }
 }
 
-pub const PAGES: [PageDef; 13] = [
+pub const PAGES: [PageDef; 16] = [
     PageDef { id: "oversikt", title: || tr!("Oversikt"), icon: "layout-dashboard", section: Section::Monitor, build: oversikt::build },
     PageDef { id: "sensorer", title: || tr!("Sensorer"), icon: "thermometer", section: Section::Monitor, build: sensorer::build },
     PageDef { id: "grafer", title: || tr!("Grafer"), icon: "chart-line", section: Section::Monitor, build: grafer::build },
@@ -100,6 +103,9 @@ pub const PAGES: [PageDef; 13] = [
     PageDef { id: "nettverk", title: || tr!("Nettverk"), icon: "network", section: Section::Hardware, build: nettverk::build },
     // Sist, så tastene står; sidefeltet viser den under Overvåking.
     PageDef { id: "wattmaler", title: || tr!("Wattmåler"), icon: "zap", section: Section::Monitor, build: wattmaler::build },
+    PageDef { id: "pcvisning", title: || tr!("PC-visning"), icon: "pc-case", section: Section::Hardware, build: pcvisning::build },
+    PageDef { id: "skjema", title: || tr!("Skjema"), icon: "circuit-board", section: Section::Hardware, build: skjema::build },
+    PageDef { id: "kretskort", title: || tr!("Kretskort"), icon: "microchip", section: Section::Hardware, build: kretskort::build },
 ];
 
 pub fn def(id: &str) -> Option<&'static PageDef> {

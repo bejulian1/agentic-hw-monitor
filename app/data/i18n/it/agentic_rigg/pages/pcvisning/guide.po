@@ -1,0 +1,157 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:113
+msgid "Dra for å se delen hele veien rundt · rull for zoom · Esc går tilbake"
+msgstr "Trascina per vedere il pezzo tutto intorno · scorri per lo zoom · Esc torna indietro"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:114
+msgid "2D viser delen fra én side · velg 3D for å vri den · Esc går tilbake"
+msgstr "Il 2D mostra il pezzo da un lato · scegli 3D per ruotarlo · Esc torna indietro"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:115
+msgid "Dra for å vri · klikk på en del · PgUp og PgDn blar"
+msgstr "Trascina per ruotare · fai clic su un pezzo · Pag su e Pag giù cambiano passaggio"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:116
+msgid "Dra for å flytte · klikk på en del · PgUp og PgDn blar"
+msgstr "Trascina per spostare · fai clic su un pezzo · Pag su e Pag giù cambiano passaggio"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:117
+msgid "Dra for å vri · dobbeltklikk for å se delen alene · Esc går tilbake"
+msgstr "Trascina per ruotare · doppio clic per vedere il pezzo da solo · Esc torna indietro"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:118
+msgid "Dra for å flytte · dobbeltklikk for å se delen alene · Esc går tilbake"
+msgstr "Trascina per spostare · doppio clic per vedere il pezzo da solo · Esc torna indietro"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:132
+msgid "{antall} plugg"
+msgid_plural "{antall} plugger"
+msgstr[0] "{antall} connettore"
+msgstr[1] "{antall} connettori"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:134
+msgid "{antall} del"
+msgid_plural "{antall} deler"
+msgstr[0] "{antall} pezzo"
+msgstr[1] "{antall} pezzi"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:175 crates/rigg/src/pages/pcvisning/guide.rs:264
+msgid "Bygg PC-en"
+msgstr "Monta il PC"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:178
+msgid "Sett sammen PC-en trinn for trinn, eller ta den fra hverandre"
+msgstr "Monta il PC passo dopo passo, oppure smontalo"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:212
+msgid "Forrige"
+msgstr "Precedente"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:213
+msgid "Forrige trinn"
+msgstr "Passaggio precedente"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:217
+msgid "Neste"
+msgstr "Avanti"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:220 crates/rigg/src/pages/pcvisning/guide.rs:221
+msgid "Neste trinn"
+msgstr "Passaggio successivo"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231
+msgid "Bygg opp"
+msgstr "Monta"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231
+msgid "Ta fra hverandre"
+msgstr "Smonta"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:231 crates/rigg/src/pages/pcvisning/guide.rs:272
+msgid "Retning"
+msgstr "Direzione"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:234
+msgid "På plass"
+msgstr "In posizione"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:239
+msgid "Hvor langt delen er på plass"
+msgstr "Quanto il pezzo è in posizione"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:243 crates/rigg/src/pages/pcvisning/guide.rs:244
+msgid "Vis bevegelsen igjen"
+msgstr "Mostra di nuovo il movimento"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:246 crates/rigg/src/pages/pcvisning/guide.rs:247
+msgid "Tilbake til vinkelen for trinnet"
+msgstr "Torna all'angolo del passaggio"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:254
+msgid "Side av delen"
+msgstr "Lato del pezzo"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:256 crates/rigg/src/pages/pcvisning/guide.rs:257
+msgid "Tilbake til vinkelen du startet med"
+msgstr "Torna all'angolo iniziale"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:260
+msgid "Se fra"
+msgstr "Vista da"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:266 crates/rigg/src/pages/pcvisning/guide.rs:267
+msgid "Lukk veiledningen"
+msgstr "Chiudi la guida"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:271
+msgid "Plass"
+msgstr "Posto"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:279
+msgid "Illustrert modell. Håndbøkene til dine egne deler gjelder for skruer, kabler og rekkefølge."
+msgstr "Modello illustrato. Per viti, cavi e ordine valgono i manuali dei tuoi componenti."
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:284
+msgid "Alle trinnene"
+msgstr "Tutti i passaggi"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:469
+msgid "Trinn {nr} av {antall}"
+msgstr "Passaggio {nr} di {antall}"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:561
+msgid "av {antall}"
+msgstr "di {antall}"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:685
+msgid "Tilbake til trinnet"
+msgstr "Torna al passaggio"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:685
+msgid "Tilbake"
+msgstr "Indietro"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:686
+msgid "Se delen alene · 360°"
+msgstr "Vedi il pezzo da solo · 360°"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:686
+msgid "Se delen alene"
+msgstr "Vedi il pezzo da solo"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:700
+msgid "Tilbake til alle delene, i samme vinkel som før"
+msgstr "Torna a tutti i pezzi, con lo stesso angolo di prima"
+
+#: crates/rigg/src/pages/pcvisning/guide.rs:700
+msgid "Vis bare denne delen, og se den fra alle sider"
+msgstr "Mostra solo questo pezzo e guardalo da tutti i lati"

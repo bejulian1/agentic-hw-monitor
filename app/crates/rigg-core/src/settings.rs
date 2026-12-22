@@ -33,7 +33,7 @@ fn err<T>(m: impl Into<String>) -> Result<T, ValidationError> {
 /// Oppgaver åpnes med Ctrl+Shift+Esc og grupperes under Overvåking.
 /// Prosessor og Disker kom i 1.1.0 (runde 6A), og Styring-sidene fikk nye
 /// navn i runde 6B (`id` er den samme).
-pub const PAGES: [(&str, &str); 13] = [
+pub const PAGES: [(&str, &str); 16] = [
     ("oversikt", "Oversikt"),
     ("sensorer", "Sensorer"),
     ("grafer", "Grafer"),
@@ -47,6 +47,9 @@ pub const PAGES: [(&str, &str); 13] = [
     ("oppgaver", "Oppgaver"),
     ("nettverk", "Nettverk"),
     ("wattmaler", "Wattmåler"),
+    ("pcvisning", "PC-visning"),
+    ("skjema", "Skjema"),
+    ("kretskort", "Kretskort"),
 ];
 
 /// Lokalisert navn for en side-ID (brukes i Innstillinger).
@@ -65,6 +68,9 @@ pub fn page_name(id: &str) -> &'static str {
         "oppgaver" => tr!("Oppgaver"),
         "nettverk" => tr!("Nettverk"),
         "wattmaler" => tr!("Wattmåler"),
+        "pcvisning" => tr!("PC-visning"),
+        "skjema" => tr!("Skjema"),
+        "kretskort" => tr!("Kretskort"),
         _ => "",
     }
 }
@@ -242,6 +248,9 @@ pub struct Settings {
     /// Wattmåleren: antakelsene bak estimatene og strømprisen.
     #[serde(default)]
     pub power: crate::power::PowerSettings,
+    /// PC-visning: brukerens beskrivelse av maskinen (kabinett, kjøling, PSU).
+    #[serde(default)]
+    pub pc_view: crate::pcview::PcView,
 }
 
 /// Måtene «Av» kan skrives på (prøves med `scripts/rgb-av-prove.py`).
@@ -309,6 +318,7 @@ impl Default for Settings {
             rgb_varig: true,
             gpu_makers: Default::default(),
             power: Default::default(),
+            pc_view: Default::default(),
         }
     }
 }
@@ -477,6 +487,7 @@ pub fn merge(base: &Settings, patch: &Value) -> Result<Settings, ValidationError
             "rgbVarig" => o.rgb_varig = boolean(v, "rgbVarig")?,
             "gpuMakers" => o.gpu_makers = gpu_makers(v)?,
             "power" => o.power = o.power.merge(v).map_err(ValidationError)?,
+            "pcView" => o.pc_view = o.pc_view.merge(v).map_err(ValidationError)?,
             "eggsFound" => {
                 let mut value = v.clone();
                 if let Some(found) = value.as_array_mut() {
@@ -537,10 +548,11 @@ pub fn lenient(raw: &Value) -> Settings {
     let mut out = Settings::default();
     if let Some(o) = raw.as_object() {
         for (k, v) in o {
-            // Wattmålerens felt leses hver for seg, så ett dårlig tall ikke
-            // nullstiller de andre antakelsene.
+            // Wattmålerens og PC-oppsettets felt leses hver for seg, så ett
+            // dårlig felt ikke nullstiller de andre.
             let parts: Vec<Value> = match (k.as_str(), v.as_object()) {
                 ("power", Some(p)) => p.iter().map(|(pk, pv)| json!({ "power": { pk.clone(): pv.clone() } })).collect(),
+                ("pcView", Some(p)) => p.iter().map(|(pk, pv)| json!({ "pcView": { pk.clone(): pv.clone() } })).collect(),
                 _ => {
                     let mut one = Map::new();
                     one.insert(k.clone(), v.clone());
@@ -961,5 +973,26 @@ mod tests {
         assert_eq!(l.power.hdd_w, 7.0, "nabofeltet beholdes");
         assert!(PAGES.iter().any(|p| p.0 == "wattmaler"));
         assert_eq!(page_name("wattmaler"), "Wattmåler");
+    }
+
+    #[test]
+    fn pc_oppsettet_lagres_bakoverkompatibelt() {
+        use crate::pcview::PcView;
+        // Eldre ui.json uten `pcView`, både skånsomt og rett gjennom serde.
+        assert_eq!(lenient(&json!({"theme": "dark"})).pc_view, PcView::default());
+        let mut v = Settings::default().to_value();
+        assert!(v["pcView"].is_object(), "feltnavnet i ui.json");
+        v.as_object_mut().unwrap().remove("pcView");
+        assert_eq!(serde_json::from_value::<Settings>(v).unwrap(), Settings::default());
+        // Endring og rundtur.
+        let s = merge(&Settings::default(), &json!({"pcView": {"pcb": "green", "cooler": "air", "psuName": "Seasonic Focus GX-750", "psuW": 750}})).unwrap();
+        assert_eq!((s.pc_view.pcb.as_str(), s.pc_view.cooler.as_str(), s.pc_view.psu_w, s.pc_view.ram), ("green", "air", 750, 4));
+        assert_eq!(lenient(&s.to_value()), s);
+        // Ett dårlig felt tar ikke med seg de andre.
+        assert!(merge(&s, &json!({"pcView": {"ram": 3}})).is_err());
+        let l = lenient(&json!({"pcView": {"ram": 3, "form": "itx", "psuW": "mye", "psuName": "Min PSU"}, "unit": "F"}));
+        assert_eq!((l.pc_view.ram, l.pc_view.form.as_str(), l.pc_view.psu_w, l.pc_view.psu_name.as_str(), l.unit.as_str()), (4, "itx", 650, "Min PSU", "F"));
+        assert_eq!(page_name("pcvisning"), "PC-visning");
+        assert_eq!((PAGES[13].0, PAGES[14].0), ("pcvisning", "skjema"));
     }
 }

@@ -1,0 +1,278 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/widgets/palette.rs:50
+msgid "Sider"
+msgstr "Sider"
+
+#: crates/rigg/src/widgets/palette.rs:51
+msgid "Hurtighandlinger"
+msgstr "Hurtighandlinger"
+
+#: crates/rigg/src/widgets/palette.rs:52
+msgid "Innstillinger"
+msgstr "Innstillinger"
+
+#: crates/rigg/src/widgets/palette.rs:53
+msgid "Sensorer"
+msgstr "Sensorer"
+
+#: crates/rigg/src/widgets/palette.rs:60
+msgid "Side"
+msgstr "Side"
+
+#: crates/rigg/src/widgets/palette.rs:61
+msgid "Handling"
+msgstr "Handling"
+
+#: crates/rigg/src/widgets/palette.rs:62
+msgid "Innstilling"
+msgstr "Innstilling"
+
+#: crates/rigg/src/widgets/palette.rs:63
+msgid "Sensor"
+msgstr "Sensor"
+
+#: crates/rigg/src/widgets/palette.rs:165
+msgctxt "søkeord"
+msgid "oversikt hjem start sammendrag"
+msgstr "oversikt hjem start sammendrag"
+
+#: crates/rigg/src/widgets/palette.rs:166
+msgctxt "søkeord"
+msgid "sensorer målinger verdier temperatur min maks"
+msgstr "sensorer målinger verdier temperatur min maks"
+
+#: crates/rigg/src/widgets/palette.rs:167
+msgctxt "søkeord"
+msgid "grafer historikk kurver diagram"
+msgstr "grafer historikk kurver diagram"
+
+#: crates/rigg/src/widgets/palette.rs:168
+msgctxt "søkeord"
+msgid "grafikkort skjermkort gpu driver vram"
+msgstr "grafikkort skjermkort gpu driver vram"
+
+#: crates/rigg/src/widgets/palette.rs:169
+msgctxt "søkeord"
+msgid "prosessor cpu kjerner tråder"
+msgstr "prosessor cpu kjerner tråder"
+
+#: crates/rigg/src/widgets/palette.rs:170
+msgctxt "søkeord"
+msgid "disker lagring ssd nvme smart helse"
+msgstr "disker lagring ssd nvme smart helse"
+
+#: crates/rigg/src/widgets/palette.rs:171
+msgctxt "søkeord"
+msgid "system hovedkort bios minne operativsystem"
+msgstr "system hovedkort bios minne operativsystem"
+
+#: crates/rigg/src/widgets/palette.rs:172
+msgctxt "søkeord"
+msgid "klokker effekt effektgrense overklokking offset"
+msgstr "klokker effekt effektgrense overklokking offset"
+
+#: crates/rigg/src/widgets/palette.rs:173
+msgctxt "søkeord"
+msgid "vifter viftekurve turtall kjøling rpm"
+msgstr "vifter viftekurve turtall kjøling rpm"
+
+#: crates/rigg/src/widgets/palette.rs:174
+msgctxt "søkeord"
+msgid "rgb lys farger effekter led"
+msgstr "rgb lys farger effekter led"
+
+#: crates/rigg/src/widgets/palette.rs:175
+msgctxt "søkeord"
+msgid "oppgaver prosesser oppgavebehandling programmer minne ram"
+msgstr "oppgaver prosesser oppgavebehandling programmer minne ram"
+
+#: crates/rigg/src/widgets/palette.rs:176
+msgctxt "søkeord"
+msgid "nettverk internett wifi ip-adresse nedlasting"
+msgstr "nettverk internett wifi ip-adresse nedlasting"
+
+#: crates/rigg/src/widgets/palette.rs:177
+msgctxt "søkeord"
+msgid "wattmåler strømforbruk watt kostnad kwh"
+msgstr "wattmåler strømforbruk watt kostnad kwh"
+
+#: crates/rigg/src/widgets/palette.rs:220
+msgctxt "søkeord"
+msgid "bytt tema modus lys mørk utseende"
+msgstr "bytt tema modus lys mørk utseende"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Lyst tema"
+msgstr "Lyst tema"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Mørkt tema"
+msgstr "Mørkt tema"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Følg systemets tema"
+msgstr "Følg systemets tema"
+
+#: crates/rigg/src/widgets/palette.rs:222
+msgid "valgt nå"
+msgstr "valgt nå"
+
+#: crates/rigg/src/widgets/palette.rs:226
+msgid "Slå av kompakt sidefelt"
+msgstr "Slå av kompakt sidefelt"
+
+#: crates/rigg/src/widgets/palette.rs:226
+msgid "Slå på kompakt sidefelt"
+msgstr "Slå på kompakt sidefelt"
+
+#: crates/rigg/src/widgets/palette.rs:227
+msgctxt "søkeord"
+msgid "kompakt sidefelt ikonlist legg sammen utvid"
+msgstr "kompakt sidefelt ikonlist legg sammen utvid"
+
+#: crates/rigg/src/widgets/palette.rs:230
+msgid "Stopp logg til fil"
+msgstr "Stopp logg til fil"
+
+#: crates/rigg/src/widgets/palette.rs:230
+msgid "Start logg til fil"
+msgstr "Start logg til fil"
+
+#: crates/rigg/src/widgets/palette.rs:231
+msgctxt "søkeord"
+msgid "logg csv fil opptak eksport"
+msgstr "logg csv fil opptak eksport"
+
+#: crates/rigg/src/widgets/palette.rs:233
+msgctxt "søkeord"
+msgid "rapport eksport lagre markdown"
+msgstr "rapport eksport lagre markdown"
+
+#: crates/rigg/src/widgets/palette.rs:234
+msgid "Lagre rapport …"
+msgstr "Lagre rapport …"
+
+#: crates/rigg/src/widgets/palette.rs:235
+msgctxt "søkeord"
+msgid "eksport import innstillinger sikkerhetskopi"
+msgstr "eksport import innstillinger sikkerhetskopi"
+
+#: crates/rigg/src/widgets/palette.rs:236
+msgid "Eksporter innstillinger …"
+msgstr "Eksporter innstillinger …"
+
+#: crates/rigg/src/widgets/palette.rs:237
+msgctxt "søkeord"
+msgid "tastatursnarveier hurtigtaster hjelp"
+msgstr "tastatursnarveier hurtigtaster hjelp"
+
+#: crates/rigg/src/widgets/palette.rs:238
+msgid "Tastatursnarveier"
+msgstr "Tastatursnarveier"
+
+#: crates/rigg/src/widgets/palette.rs:261
+msgctxt "søkeord"
+msgid "temperatur varme grader"
+msgstr "temperatur varme grader"
+
+#: crates/rigg/src/widgets/palette.rs:262
+msgctxt "søkeord"
+msgid "last belastning bruk prosent"
+msgstr "last belastning bruk prosent"
+
+#: crates/rigg/src/widgets/palette.rs:263
+msgctxt "søkeord"
+msgid "klokke frekvens mhz"
+msgstr "klokke frekvens mhz"
+
+#: crates/rigg/src/widgets/palette.rs:264
+msgctxt "søkeord"
+msgid "effekt strømforbruk watt"
+msgstr "effekt strømforbruk watt"
+
+#: crates/rigg/src/widgets/palette.rs:265
+msgctxt "søkeord"
+msgid "vifte turtall rpm o/min"
+msgstr "vifte turtall rpm o/min"
+
+#: crates/rigg/src/widgets/palette.rs:266
+msgctxt "søkeord"
+msgid "minne brukt ledig"
+msgstr "minne brukt ledig"
+
+#: crates/rigg/src/widgets/palette.rs:267
+msgctxt "søkeord"
+msgid "spenning volt"
+msgstr "spenning volt"
+
+#: crates/rigg/src/widgets/palette.rs:268
+msgctxt "søkeord"
+msgid "strøm ampere"
+msgstr "strøm ampere"
+
+#: crates/rigg/src/widgets/palette.rs:269
+msgctxt "søkeord"
+msgid "nettverk trafikk mottatt sendt"
+msgstr "nettverk trafikk mottatt sendt"
+
+#: crates/rigg/src/widgets/palette.rs:270
+msgctxt "søkeord"
+msgid "disk lesing skriving hastighet"
+msgstr "disk lesing skriving hastighet"
+
+#: crates/rigg/src/widgets/palette.rs:313
+msgctxt "søkeord"
+msgid "skjermkort grafikkort gpu"
+msgstr "skjermkort grafikkort gpu"
+
+#: crates/rigg/src/widgets/palette.rs:314
+msgctxt "søkeord"
+msgid "prosessor cpu"
+msgstr "prosessor cpu"
+
+#: crates/rigg/src/widgets/palette.rs:370
+msgid "Prosessoreffekt"
+msgstr "Prosessoreffekt"
+
+#: crates/rigg/src/widgets/palette.rs:528 crates/rigg/src/widgets/palette.rs:536
+msgid "Hurtigsøk"
+msgstr "Hurtigsøk"
+
+#: crates/rigg/src/widgets/palette.rs:535
+msgid "Søk etter side, sensor, innstilling eller handling"
+msgstr "Søk etter side, sensor, innstilling eller handling"
+
+#: crates/rigg/src/widgets/palette.rs:543
+msgid "Treff"
+msgstr "Treff"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "flytt"
+msgstr "flytt"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "åpne"
+msgstr "åpne"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "lukk"
+msgstr "lukk"
+
+#: crates/rigg/src/widgets/palette.rs:779
+msgid "Ingen treff. Prøv et kortere ord, for eksempel temp, vifte eller tema."
+msgstr "Ingen treff. Prøv et kortere ord, for eksempel temp, vifte eller tema."
+
+#: crates/rigg/src/widgets/palette.rs:781
+msgid "{antall} treff"
+msgid_plural "{antall} treff"
+msgstr[0] "{antall} treff"
+msgstr[1] "{antall} treff"

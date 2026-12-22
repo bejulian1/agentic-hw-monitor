@@ -1,0 +1,263 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Kretskort"
+msgstr "Płytka drukowana"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Viftemotor"
+msgstr "Silnik wentylatora"
+
+#: crates/rigg/src/pages/kretskort.rs:202 crates/rigg/src/pages/kretskort.rs:204
+msgid "Modell"
+msgstr "Model"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Begge"
+msgstr "Oba"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Skjema"
+msgstr "Schemat"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Visning"
+msgstr "Widok"
+
+#: crates/rigg/src/pages/kretskort.rs:205
+msgid "Vis"
+msgstr "Pokaż"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "2D"
+msgstr "2D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "Tegnemåte"
+msgstr "Sposób rysowania"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Forside"
+msgstr "Przód"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Bakside"
+msgstr "Tył"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Side"
+msgstr "Strona"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Sort"
+msgstr "Czarna"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Grønt"
+msgstr "Zielona"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Farge på kretskortet"
+msgstr "Kolor płytki"
+
+#: crates/rigg/src/pages/kretskort.rs:213 crates/rigg/src/pages/kretskort.rs:214
+msgid "Rotor"
+msgstr "Wirnik"
+
+#: crates/rigg/src/pages/kretskort.rs:221 crates/rigg/src/pages/kretskort.rs:222
+msgid "Skill delene"
+msgstr "Rozsuń części"
+
+#: crates/rigg/src/pages/kretskort.rs:224 crates/rigg/src/pages/kretskort.rs:225
+msgid "Lys fra kortet"
+msgstr "Światło karty"
+
+#: crates/rigg/src/pages/kretskort.rs:235
+msgid "Kretskortet"
+msgstr "Płytka drukowana"
+
+#: crates/rigg/src/pages/kretskort.rs:244
+msgid "Tegner kretskortet …"
+msgstr "Rysowanie płytki…"
+
+#: crates/rigg/src/pages/kretskort.rs:255
+msgid "Prinsippskjema for skjermkortet"
+msgstr "Schemat ideowy karty graficznej"
+
+#: crates/rigg/src/pages/kretskort.rs:270
+msgid "Søk: spole, Q4, +12V …"
+msgstr "Szukaj: cewka, Q4, +12V …"
+
+#: crates/rigg/src/pages/kretskort.rs:271
+msgid "Søk etter komponent"
+msgstr "Szukaj elementu"
+
+#: crates/rigg/src/pages/kretskort.rs:280
+msgid "Illustrert modell og prinsippskjema. Plassering, verdier og ledere er typiske, ikke målt på kortet ditt."
+msgstr "Model poglądowy i schemat ideowy. Rozmieszczenie, wartości i ścieżki są typowe, nie zmierzone na twojej karcie."
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom ut"
+msgstr "Pomniejsz"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom inn"
+msgstr "Powiększ"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Vis alt"
+msgstr "Pokaż całość"
+
+#: crates/rigg/src/pages/kretskort.rs:765
+msgid "Prinsippskjema · ikke målt · klikk en blokk, et symbol eller en ledning"
+msgstr "Schemat ideowy · nie zmierzony · kliknij blok, symbol lub przewód"
+
+#: crates/rigg/src/pages/kretskort.rs:766
+msgid "Illustrert modell · dra for å vri, høyre knapp flytter, rull for å zoome"
+msgstr "Model poglądowy · przeciągnij, aby obrócić, prawy przycisk przesuwa, przewiń, aby powiększyć"
+
+#: crates/rigg/src/pages/kretskort.rs:767
+msgid "Illustrert modell · dra for å flytte, rull for å zoome"
+msgstr "Model poglądowy · przeciągnij, aby przesunąć, przewiń, aby powiększyć"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "Kretskortet vises i 2D"
+msgstr "Płytka jest pokazana w 2D"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "3D kunne ikke tegnes med grafikken her."
+msgstr "Nie udało się narysować 3D na tej grafice."
+
+#: crates/rigg/src/pages/kretskort.rs:959
+msgid "Vifte 1: ingen data"
+msgstr "Wentylator 1: brak danych"
+
+#: crates/rigg/src/pages/kretskort.rs:960
+msgid "Vifte 1: {fart} (illustrert fart)"
+msgstr "Wentylator 1: {fart} (prędkość poglądowa)"
+
+#: crates/rigg/src/pages/kretskort.rs:961
+msgid "Vifte 1: {fart}"
+msgstr "Wentylator 1: {fart}"
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Fargen er den som vises på RGB-lys. Her endres ingenting på kortet."
+msgstr "Kolor jest taki jak na stronie Oświetlenie RGB. Tu nic nie zmienia się na karcie."
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Åpne RGB-lys først, så brukes fargen derfra."
+msgstr "Najpierw otwórz Oświetlenie RGB, a zostanie użyty tamtejszy kolor."
+
+#: crates/rigg/src/pages/kretskort.rs:1069
+msgid "Ingen treff. Prøv en type, en referanse som L3, eller et nett som VCORE."
+msgstr "Brak wyników. Spróbuj typu, oznaczenia jak L3 lub sieci jak VCORE."
+
+#: crates/rigg/src/pages/kretskort.rs:1072
+msgid "{n} treff"
+msgid_plural "{n} treff"
+msgstr[0] "{n} wynik"
+msgstr[1] "{n} wyniki"
+msgstr[2] "{n} wyników"
+
+#: crates/rigg/src/pages/kretskort.rs:1079
+msgid "Skriv mer for å snevre inn."
+msgstr "Wpisz więcej, aby zawęzić."
+
+#: crates/rigg/src/pages/kretskort.rs:1084
+msgid "Utforsk skjermkortet"
+msgstr "Poznaj kartę graficzną"
+
+#: crates/rigg/src/pages/kretskort.rs:1085
+msgid "Klikk en komponent på kretskortet eller i skjemaet. Den samme delen vises begge steder, med forklaring her."
+msgstr "Kliknij element na płytce lub na schemacie. Ta sama część pojawi się w obu miejscach, a opis tutaj."
+
+#: crates/rigg/src/pages/kretskort.rs:1086
+msgid "Følg veien"
+msgstr "Prześledź drogę"
+
+#: crates/rigg/src/pages/kretskort.rs:1103
+msgid "Finn en komponent"
+msgstr "Znajdź element"
+
+#: crates/rigg/src/pages/kretskort.rs:1106
+msgid "I viftemotoren"
+msgstr "W silniku wentylatora"
+
+#: crates/rigg/src/pages/kretskort.rs:1125
+msgid "Fargene"
+msgstr "Kolory"
+
+#: crates/rigg/src/pages/kretskort.rs:1140
+msgid "Koblet til"
+msgstr "Połączony z"
+
+#: crates/rigg/src/pages/kretskort.rs:1160 crates/rigg/src/pages/kretskort.rs:1250
+msgid "+ {n} til"
+msgstr "+ jeszcze {n}"
+
+#: crates/rigg/src/pages/kretskort.rs:1176
+msgid "{nr} av {antall}"
+msgstr "{nr} z {antall}"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Forrige av samme type"
+msgstr "Poprzedni tego samego typu"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Neste av samme type"
+msgstr "Następny tego samego typu"
+
+#: crates/rigg/src/pages/kretskort.rs:1194
+msgid "Typisk verdi: {verdi}"
+msgstr "Typowa wartość: {verdi}"
+
+#: crates/rigg/src/pages/kretskort.rs:1197 crates/rigg/src/pages/kretskort.rs:1317
+msgid "Slik kjenner du den igjen"
+msgstr "Jak to rozpoznać"
+
+#: crates/rigg/src/pages/kretskort.rs:1200
+msgid "Sitter på baksiden av kortet."
+msgstr "Znajduje się z tyłu karty."
+
+#: crates/rigg/src/pages/kretskort.rs:1204
+msgid "Skjemaet tegner {id} for alle delene med samme oppgave."
+msgstr "Schemat pokazuje {id} w imieniu wszystkich części o tym samym zadaniu."
+
+#: crates/rigg/src/pages/kretskort.rs:1210 crates/rigg/src/pages/kretskort.rs:1211
+msgid "Lukk"
+msgstr "Zamknij"
+
+#: crates/rigg/src/pages/kretskort.rs:1240
+msgid "{n} del er koblet til dette nettet."
+msgid_plural "{n} deler er koblet til dette nettet."
+msgstr[0] "{n} część jest połączona z tą siecią."
+msgstr[1] "{n} części są połączone z tą siecią."
+msgstr[2] "{n} części jest połączonych z tą siecią."
+
+#: crates/rigg/src/pages/kretskort.rs:1242
+msgid "Jord er den felles returveien. Nesten alle delene er koblet til den gjennom hele kobberlag i kortet."
+msgstr "Masa to wspólna droga powrotna. Prawie wszystkie części łączą się z nią przez całe warstwy miedzi."
+
+#: crates/rigg/src/pages/kretskort.rs:1266
+msgid "Forrige"
+msgstr "Wstecz"
+
+#: crates/rigg/src/pages/kretskort.rs:1268
+msgid "Neste"
+msgstr "Dalej"
+
+#: crates/rigg/src/pages/kretskort.rs:1279
+msgid "Steg {nr} av {antall}"
+msgstr "Krok {nr} z {antall}"

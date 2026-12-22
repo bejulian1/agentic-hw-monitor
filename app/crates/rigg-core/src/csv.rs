@@ -40,13 +40,22 @@ impl CsvFormat {
 
 /// Én verdi som tekst i formatet. Tomt felt når verdien mangler.
 pub fn cell(v: Option<f64>, decimals: usize, f: CsvFormat) -> String {
-    match v.filter(|v| v.is_finite()) {
-        None => String::new(),
-        Some(v) => {
-            let v = if v.abs() < 0.5 * 10f64.powi(-(decimals as i32)) { 0.0 } else { v };
-            let s = format!("{v:.decimals$}");
-            if f == CsvFormat::Norsk { s.replace('.', ",") } else { s }
-        }
+    let mut out = String::new();
+    push_cell(&mut out, v, decimals, f);
+    out
+}
+
+/// [`cell`] på slutten av `out`.
+fn push_cell(out: &mut String, v: Option<f64>, decimals: usize, f: CsvFormat) {
+    use std::fmt::Write;
+    let Some(v) = v.filter(|v| v.is_finite()) else { return };
+    let v = if v.abs() < 0.5 * 10f64.powi(-(decimals as i32)) { 0.0 } else { v };
+    let start = out.len();
+    let _ = write!(out, "{v:.decimals$}");
+    if f == CsvFormat::Norsk
+        && let Some(dot) = out[start..].find('.')
+    {
+        out.replace_range(start + dot..start + dot + 1, ",");
     }
 }
 
@@ -220,14 +229,16 @@ pub fn header_line(cols: &[Column], f: CsvFormat) -> String {
 
 /// Én rad: tid, sekunder fra start og verdiene i kolonnerekkefølgen.
 pub fn row_line(time: &str, seconds: f64, cols: &[Column], values: &[Option<f64>], f: CsvFormat) -> String {
-    let sep = f.sep().to_string();
-    let mut out: Vec<String> = Vec::with_capacity(cols.len() + 2);
-    out.push(text(time, f));
-    out.push(cell(Some(seconds), 1, f));
+    let mut out = String::with_capacity(48 + cols.len() * 10);
+    out.push_str(&text(time, f));
+    out.push(f.sep());
+    push_cell(&mut out, Some(seconds), 1, f);
     for (i, c) in cols.iter().enumerate() {
-        out.push(cell(values.get(i).copied().flatten(), c.decimals, f));
+        out.push(f.sep());
+        push_cell(&mut out, values.get(i).copied().flatten(), c.decimals, f);
     }
-    out.join(&sep) + "\n"
+    out.push('\n');
+    out
 }
 
 #[cfg(test)]

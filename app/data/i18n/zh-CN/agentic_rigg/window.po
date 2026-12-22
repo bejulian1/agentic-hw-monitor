@@ -8,10 +8,10 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/window.rs:375
+#: crates/rigg/src/window.rs:424
 msgid "Oversikt"
 msgstr "概览"
 
-#: crates/rigg/src/window.rs:380
+#: crates/rigg/src/window.rs:429
 msgid "Innstillinger · {verdi}"
 msgstr "设置 · {verdi}"

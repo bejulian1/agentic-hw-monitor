@@ -1,6 +1,19 @@
 # Versjonslogg
 
-Gjeldende kildeversjon er **1.7.3 · bygg 36**.
+Gjeldende kildeversjon er **1.8.0 · bygg 37**.
+
+## 1.8.0 · bygg 37 – 22. desember 2026
+
+- **PC-visning** lar deg utforske PC-en i 3D og 2D, skille lagene og se inn i blant annet strømforsyningen, hovedkortet og diskene. Du kan tilpasse maskinen og velge en del for å se målinger, systemopplysninger, beregninger og egne valg.
+- **Bygg PC-en** viser hvor delene skal sitte, trinn for trinn. Du kan gå baklengs for å demontere maskinen, velge en del og vri den 360° i 3D.
+- **Termisk** viser målte temperaturer på prosessoren, skjermkortet og diskene. Luftstrømmen illustrerer valgt kjøling, også 120 mm radiator med utblås bak. Viftene vises i sakte film når turtallet er kjent. Skjermkort med bare prosent får en merket illustrasjon.
+- **Skjema** viser strømvei, databusser og temperaturer. Du kan spole i inntil 48 timers historikk, endre avspillingsfarten og hoppe til topper i temperatur, last og effekt.
+- **Kretskort** viser skjermkortet i 2D og 3D sammen med et prinsippskjema. Velg en kondensator for å se hva den gjør, følg strømmen til minnet eller se viklingene i viftemotoren.
+- **Hurtigsøk** åpnes med Ctrl+K og finner sider, innstillinger, måleverdier og handlinger. Minne og Nettverk på Oversikt tar deg til hver sin fagside. Sidefeltet følger skriftstørrelsen.
+- **RGB-lys** har mer detaljerte kortmodeller, festbar komponentinformasjon og tydeligere markering av valgt hurtigfarge.
+- **Ytelse.** Grafer gjenbruker tegningen når du flytter markøren. Oppgaver og Sensorer oppdaterer bare endrede felt. Tjenesten bruker mindre CPU når Oppgaver er åpen. Vi målte ingen sikker forskjell i hvile.
+- **Avgrensninger.** Modellene og tilkoblingene er illustrative. Varmekartet bruker tilgjengelige sensorer. Tidslinjen avhenger av hvilke data tjenesten har lagret.
+- **Kompatibilitet.** Allerede autoriserte GPU- og RGB-hjelpere fra bygg 34 og nyere kan fortsatt brukes innenfor gjeldende protokoll og appens byggnummer.
 
 ## 1.7.3 · bygg 36 – 5. desember 2026
 

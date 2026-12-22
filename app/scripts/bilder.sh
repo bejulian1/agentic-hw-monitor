@@ -54,6 +54,13 @@
 #   sprak             sim: appnavnet og språket. Alle sidene og Innstillinger i
 #                     1440 px, de tekstrike sidene i 1100 og 640 px. Kjør én
 #                     gang per språk med RIGG_BILDER_SPRAK=sv (de, ja …)
+#   pc-ui             sim: PC-visning i 3D og 2D, samlet og eksplodert, valgte
+#                     deler, svart/grønn PCB, Tilpass, temaer og 640–1920 px,
+#                     alle diskene, og innsiden av hver komponent
+#   pc-hoyde          sim: plass til vinkel og kortfarge med skjermkortet valgt
+#   pc-inne           sim: bare diskene og innsidene fra pc-ui
+#   pc-bygg           sim: byggeveiledningen trinn for trinn, og én del alene
+#                     fra alle sider, i 3D og 2D
 #   rgb-tilstander    alle tilstandene på RGB-lys (1.7.0) ved 1280 og 1024 px:
 #                     ikke aktivert, klar, prøve, lys av, effekt, uavklart, feil
 #   rgb-ui            fysisk RGB-panel med merkede simulerte visningstilstander;
@@ -70,8 +77,16 @@
 #                     med uavklart økt (merket fixture), 1024 og 1280 px
 #   oppgaver          ekte /proc uten GPU: søk/sortering/tre, pause, sideskifte,
 #                     lyst/mørkt og 640 px. Ingen signalprøve som standard.
+#   kretskort         sim: Kretskort i 2D og 3D, sort og grønt, nærbilder,
+#                     turene, viftemotoren og skjemaet; viftefart og lys er
+#                     merkede testdata
+#   vifter            sim: viftehjulene på RGB-lys med ulik fart, stillstand,
+#                     bare prosent og ingen data, og tegninger i ro
 #   nettverk          sim: Nettverk med simulerte grensesnitt (dokumentasjons-
 #                     adresser) i 1920, 1280 og 1024 px, lyst/mørkt, virtuelle
+#   skjema-ui         sim med syntetisk 48 t: Skjema i de fire lagene, detaljene
+#                     og historikken, lyst/mørkt, 640, 1024, 1440 og 1920 px
+#   skjema-kortbytte  sim:to-kort med historikk og bytte mellom to kort
 #   nettverk-ekte     samme plan mot maskinens egne nettdata uten NetworkManager
 #   readme            bildene til README.md: engelsk brukerflate (standard
 #                     RIGG_BILDER_SPRAK=en), sim:spill, 1440 × 1000 px:
@@ -80,6 +95,10 @@
 #                     (docs/images/rgb-lighting.png er planens rgb-lighting.png
 #                     med merket fixture; rgb-flow-pending-sim.png fra
 #                     --plan rgb-flow viser samme tilstand med ekte IPC mot fake)
+#   readme-pc         PC-visning og Skjema til README i begge temaer, sim med
+#                     syntetisk 48 t: pc-view, gpu-inside, schematic m.fl.
+#                     Alle tre README-planene leser den simulerte maskinen
+#                     (scripts/readme-prosesser.py), aldri vertens /proc og /sys.
 #   readme-oppgaver   Oppgaver til README mot en falsk --root med simulerte
 #                     prosesser og brukere (scripts/readme-prosesser.py)
 #
@@ -170,7 +189,7 @@ if [ -n "$rgb_fake_pid" ]; then
     kill -TERM "$rgb_fake_pid" 2>/dev/null || true
     wait "$rgb_fake_pid" 2>/dev/null || true
 fi
-grep -E "CSS|CRITICAL|WARNING|panicked|RIGG_KORTMENY|kortmenyen er bredere|RIGG_SKJERMBILDE|RIGG_BILDER_2C|RIGG_BREDDE|RIGG_2C_MAAL|RIGG_2C_KLAR|fant ikke|mangler kroken" "$OKT_BASE/rigg.log" | head -80 >&2
+grep -E "CSS|CRITICAL|WARNING|panicked|RIGG_KORTMENY|kortmenyen er bredere|RIGG_SKJERMBILDE|RIGG_BILDER_2C|RIGG_BREDDE|RIGG_2C_MAAL|RIGG_2C_KLAR|fant ikke|mangler kroken|KRETSKORT_MAAL" "$OKT_BASE/rigg.log" | head -80 >&2
 exit $rc
 RUN
 
@@ -254,19 +273,30 @@ for plan in "${plans[@]}"; do
     forste-mote) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=forste-mote" "RIGG_GAMMEL_HJELPER=$here/scripts/falsk-gammel-hjelper.py") backend=sim warm=${RIGG_OPPVARMING:-6} ;;
     # Layoutrevisjon: alle sider og innstillingsdeler × bredder × tetthet/skrift.
     revisjon) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=revisjon") backend=${RIGG_REVISJON_BACKEND:-sim} dargs=${RIGG_REVISJON_RIGGD_ARGS:-} warm=${RIGG_OPPVARMING:-12} ;;
+    pc-ui | pc-inne | pc-hoyde | pc-bygg) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim warm=${RIGG_OPPVARMING:-12} ;;
     # RIGG_OPPGAVER_BACKEND=sim viser GPU-kortet med simulerte data (merk bildene).
     oppgaver) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=oppgaver") backend=${RIGG_OPPGAVER_BACKEND:-ingen} warm=${RIGG_OPPVARMING:-1} ;;
+    kretskort | vifter) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim warm=${RIGG_OPPVARMING:-6} ;;
     nettverk) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk") backend=sim warm=${RIGG_OPPVARMING:-20} ;;
-    readme) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim:spill warm=${RIGG_OPPVARMING:-300} ;;
-    readme-oppgaver)
-        # Aldri maskinens egen prosessliste: tjenesten leser en falsk rot.
-        prosrot=$(mktemp -d "$target/readme-rot.XXXXXX")
+    readme | readme-pc | readme-oppgaver)
+        # Aldri maskinens egne data: tjenesten leser en falsk rot med simulert
+        # prosessor, hovedkort og prosessliste i stedet for /proc og /sys.
+        # Den ligger i minnet (tmpfs): på en travel disk stopper tellerne opp, og
+        # prosessorlasten faller til 0 i grafen.
+        prosrot=$(mktemp -d /tmp/rigg-readme-rot.XXXXXX)
         /usr/bin/python3 -I "$here/scripts/readme-prosesser.py" --root "$prosrot/rot" &
         prospid=$!
         for _ in $(seq 1 50); do [ -f "$prosrot/rot/.klar" ] && break; sleep 0.1; done
         [ -f "$prosrot/rot/.klar" ] || { kill "$prospid" 2>/dev/null; echo "Den simulerte prosesslista startet ikke." >&2; exit 2; }
-        vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_README_DEL=oppgaver" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}") backend=sim dargs="--root $prosrot/rot" warm=${RIGG_OPPVARMING:-4}
+        vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=readme" "RIGG_BILDER_SPRAK=${RIGG_BILDER_SPRAK:-en}" LANG=C.UTF-8) backend=sim dargs="--root $prosrot/rot" warm=${RIGG_OPPVARMING:-4}
+        case "$plan" in
+        readme) backend=sim:spill dargs+=" --syntetisk-historikk" warm=${RIGG_OPPVARMING:-300} ;;
+        readme-pc) backend=sim:spill vars+=("RIGG_README_DEL=pc") dargs+=" --syntetisk-historikk" warm=${RIGG_OPPVARMING:-20} ;;
+        readme-oppgaver) vars+=("RIGG_README_DEL=oppgaver") ;;
+        esac
         ;;
+    skjema-kortbytte) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=$plan") backend=sim:to-kort dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
+    skjema-ui) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=skjema-ui") backend=sim dargs=--syntetisk-historikk warm=${RIGG_OPPVARMING:-8} ;;
     nettverk-ekte) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk" "RIGG_NETT=ekte") backend=ingen warm=${RIGG_OPPVARMING:-8} ;;
     7b-ekte) vars=("RIGG_BILDER_2C=$dir" "RIGG_6C_PLAN=7b-ekte") wargs="--side kontroller" ;;
     # Fem minutter spill-last i historikken til «Siste 5 minutter».
@@ -300,7 +330,7 @@ for plan in "${plans[@]}"; do
         rm -rf -- "$fake" "$hdata"
         ;;
     esac
-    if [ "$plan" = readme-oppgaver ]; then
+    if [[ "$plan" = readme* ]]; then
         kill "$prospid" 2>/dev/null || true
         wait "$prospid" 2>/dev/null || true
         rm -rf -- "$prosrot"

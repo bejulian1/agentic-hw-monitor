@@ -7,146 +7,170 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/rigg/src/pages/lys.rs:154
+#: crates/rigg/src/pages/lys.rs:201
 msgid "Skjermkort"
 msgstr "显卡"
 
-#: crates/rigg/src/pages/lys.rs:156 crates/rigg/src/pages/lys.rs:535
+#: crates/rigg/src/pages/lys.rs:203 crates/rigg/src/pages/lys.rs:652
 msgid "Ikke aktivert"
 msgstr "未启用"
 
-#: crates/rigg/src/pages/lys.rs:160
-msgid "3D"
-msgstr "3D"
-
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
 msgid "2D"
 msgstr "2D"
 
-#: crates/rigg/src/pages/lys.rs:160
+#: crates/rigg/src/pages/lys.rs:207
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/lys.rs:207
 msgid "Visning"
 msgstr "视图"
 
-#: crates/rigg/src/pages/lys.rs:184
-msgid "Dra for å vri · rull for zoom · 0 tilbakestiller"
-msgstr "拖动旋转 · 滚轮缩放 · 按 0 重置"
-
-#: crates/rigg/src/pages/lys.rs:190
+#: crates/rigg/src/pages/lys.rs:243
 msgid "Bygger 3D-kortet …"
 msgstr "正在构建 3D 显卡 …"
 
-#: crates/rigg/src/pages/lys.rs:228 crates/rigg/src/pages/lys.rs:234
+#: crates/rigg/src/pages/lys.rs:280 crates/rigg/src/pages/lys.rs:286
 msgid "Vinkel"
 msgstr "视角"
 
-#: crates/rigg/src/pages/lys.rs:230 crates/rigg/src/pages/lys.rs:231
+#: crates/rigg/src/pages/lys.rs:282 crates/rigg/src/pages/lys.rs:283
 msgid "Tilbakestill visningen"
 msgstr "重置视图"
 
-#: crates/rigg/src/pages/lys.rs:241 crates/rigg/src/pages/lys.rs:244
+#: crates/rigg/src/pages/lys.rs:293 crates/rigg/src/pages/lys.rs:301
 msgid "Lag"
 msgstr "层级"
 
-#: crates/rigg/src/pages/lys.rs:252 crates/rigg/src/pages/lys.rs:257
+#: crates/rigg/src/pages/lys.rs:309 crates/rigg/src/pages/lys.rs:314
 msgid "Skill lagene"
 msgstr "展开层级"
 
-#: crates/rigg/src/pages/lys.rs:265 crates/rigg/src/pages/lys.rs:268
+#: crates/rigg/src/pages/lys.rs:322 crates/rigg/src/pages/lys.rs:325
 msgid "Bakgrunnslys"
 msgstr "环境光晕"
 
-#: crates/rigg/src/pages/lys.rs:298
+#: crates/rigg/src/pages/lys.rs:351
+msgid "Viftehjulene følger turtallet som leses fra kortet, men går 48 ganger saktere så bladene kan ses. Uten turtall følger de prosenten."
+msgstr "扇叶跟随从显卡读取的转速，但慢 48 倍以便看清叶片。没有转速时则跟随百分比。"
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Sort"
+msgstr "黑色"
+
+#: crates/rigg/src/pages/lys.rs:354
+msgid "Grønt"
+msgstr "绿色"
+
+#: crates/rigg/src/pages/lys.rs:354 crates/rigg/src/pages/lys.rs:357
+msgid "Kretskort"
+msgstr "电路板"
+
+#: crates/rigg/src/pages/lys.rs:360
+msgid "Utforsk kretskortet"
+msgstr "探索电路板"
+
+#: crates/rigg/src/pages/lys.rs:361
+msgid "Kretskortet og skjemaet side om side, med forklaring av hver komponent."
+msgstr "电路板与原理图并排显示，并说明每个元件。"
+
+#: crates/rigg/src/pages/lys.rs:369
 msgid "Deler i 3D-modellen"
 msgstr "3D 模型中的部件"
 
-#: crates/rigg/src/pages/lys.rs:537
+#: crates/rigg/src/pages/lys.rs:654
 msgid "Prøve på kortet"
 msgstr "显卡测试中"
 
-#: crates/rigg/src/pages/lys.rs:539
+#: crates/rigg/src/pages/lys.rs:656
 msgid "Aktiv effekt"
 msgstr "效果运行中"
 
-#: crates/rigg/src/pages/lys.rs:551
+#: crates/rigg/src/pages/lys.rs:668
 msgid "Speiler kortlyset"
 msgstr "与显卡灯光一致"
 
-#: crates/rigg/src/pages/lys.rs:553
+#: crates/rigg/src/pages/lys.rs:670
 msgid "Forhåndsvisning av valg"
 msgstr "预览当前选择"
 
-#: crates/rigg/src/pages/lys.rs:568
+#: crates/rigg/src/pages/lys.rs:685
 msgid "Utgangspunkt: Av"
 msgstr "基准状态：关闭"
 
-#: crates/rigg/src/pages/lys.rs:570
+#: crates/rigg/src/pages/lys.rs:687
 msgid "Sist lest: Av"
 msgstr "上次读取：关闭"
 
-#: crates/rigg/src/pages/lys.rs:572
+#: crates/rigg/src/pages/lys.rs:689
 msgid "Utgangspunkt: {farge} · {styrke}"
 msgstr "初始状态：{farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:574
+#: crates/rigg/src/pages/lys.rs:691
 msgid "Sist lest: {farge} · {styrke}"
 msgstr "上次读取：{farge} · {styrke}"
 
-#: crates/rigg/src/pages/lys.rs:748 crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:873 crates/rigg/src/pages/lys.rs:1103
 msgid "Lys vises i 2D"
 msgstr "以 2D 模式显示"
 
-#: crates/rigg/src/pages/lys.rs:748
+#: crates/rigg/src/pages/lys.rs:873
 msgid "3D-kortet kunne ikke tegnes med grafikken her. Det flate kortet viser de samme lysvalgene."
 msgstr "当前图形环境无法渲染 3D 显卡。平面 2D 视图会显示相同的灯光设置。"
 
-#: crates/rigg/src/pages/lys.rs:847
+#: crates/rigg/src/pages/lys.rs:980
 msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
 msgstr "无法在此渲染 3D（{feil}）。点击重试。"
 
-#: crates/rigg/src/pages/lys.rs:849
+#: crates/rigg/src/pages/lys.rs:982
 msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
 msgstr "3D 渲染速度过慢。点击重试。"
 
-#: crates/rigg/src/pages/lys.rs:851
+#: crates/rigg/src/pages/lys.rs:984
 msgid "Kortet i 3D. Dra for å vri."
 msgstr "3D 显卡视图。拖动可旋转。"
 
-#: crates/rigg/src/pages/lys.rs:856
+#: crates/rigg/src/pages/lys.rs:989
 msgid "Flatt kort sett forfra. Bruker minst ressurser."
 msgstr "正面平面显卡视图。资源占用最低。"
 
-#: crates/rigg/src/pages/lys.rs:871
+#: crates/rigg/src/pages/lys.rs:1005
 msgid "Stillbilde: grafikken tegner for tregt"
 msgstr "静止画面：图形渲染过慢"
 
-#: crates/rigg/src/pages/lys.rs:873
+#: crates/rigg/src/pages/lys.rs:1007
 msgid "Animasjon av"
 msgstr "动画已关闭"
 
-#: crates/rigg/src/pages/lys.rs:969
+#: crates/rigg/src/pages/lys.rs:1103
 msgid "Grafikken tegnet 3D-kortet for tregt. Velg 3D over visningen for å prøve igjen."
 msgstr "3D 显卡渲染过慢。可在视图上方重新选择 3D 重试。"
 
-#: crates/rigg/src/pages/lys.rs:1076
+#: crates/rigg/src/pages/lys.rs:1154
+msgid "Dra: vri · Høyre knapp: flytt · Rull: zoom · Klikk: fest info · 0: tilbakestill"
+msgstr "拖动：旋转 · 右键：平移 · 滚动：缩放 · 点击：固定信息 · 0：重置"
+
+#: crates/rigg/src/pages/lys.rs:1226
 msgid "Kortlys er ikke aktivert."
 msgstr "显卡灯光未启用。"
 
-#: crates/rigg/src/pages/lys.rs:1078
+#: crates/rigg/src/pages/lys.rs:1228
 msgid "Lysene er av."
 msgstr "灯光已关闭。"
 
-#: crates/rigg/src/pages/lys.rs:1080
+#: crates/rigg/src/pages/lys.rs:1230
 msgid "Lysstyrke {styrke}."
 msgstr "亮度 {styrke}。"
 
-#: crates/rigg/src/pages/lys.rs:1094
+#: crates/rigg/src/pages/lys.rs:1244
 msgid "{lag} · lagene skilt"
 msgstr "{lag} · 层级已展开"
 
-#: crates/rigg/src/pages/lys.rs:1117
+#: crates/rigg/src/pages/lys.rs:1270
 msgid "Flatt skjermkort sett forfra."
 msgstr "正面平面显卡视图。"
 
-#: crates/rigg/src/pages/lys.rs:1133
+#: crates/rigg/src/pages/lys.rs:1288
 msgid "Kortet har én fysisk lyssone."
 msgstr "该显卡只有一个物理灯区。"

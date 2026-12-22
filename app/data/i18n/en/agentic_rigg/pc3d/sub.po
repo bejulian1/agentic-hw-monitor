@@ -1,0 +1,765 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "Primære bulk-kondensatorer"
+msgstr "Primary bulk capacitors"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "To store elektrolyttkondensatorer for 400 V. De glatter den likerettede nettspenningen og holder maskinen i gang noen millisekunder når spenningen faller bort (hold-up-tid)."
+msgstr "Two large electrolytic capacitors rated for 400 V. They smooth the rectified mains voltage and keep the machine running for a few milliseconds when the voltage drops out (hold-up time)."
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Hovedtransformator"
+msgstr "Main transformer"
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Fører energien over som et magnetfelt. Det gir galvanisk skille mellom nettspenningen og 12 V-siden. Fordi svitsjefrekvensen er høy, rundt 100 kHz, kan den være så liten."
+msgstr "Carries the energy across as a magnetic field. That galvanically isolates the mains from the 12 V side. It can be this small because the switching frequency is high, around 100 kHz."
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Standby-transformator"
+msgstr "Standby transformer"
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Lager 5 V standby også når PC-en er av, så strømknappen, USB-lading og vekking over nettverk virker."
+msgstr "Makes 5 V standby even when the PC is off, so the power button, USB charging and wake over the network work."
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "APFC-spole"
+msgstr "APFC choke"
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "Lagrer energi mellom hver svitsjing, så strømmen følger formen på nettspenningen. Det gir en effektfaktor nær 1 og løfter spenningen til rundt 380 V likestrøm."
+msgstr "Stores energy between each switching cycle so the current follows the shape of the mains voltage. That gives a power factor close to 1 and raises the voltage to around 380 V DC."
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Primær kjøleribbe"
+msgstr "Primary heatsink"
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Kjøler likeretterbroen, APFC-transistoren og svitsjetransistorene på nettsiden."
+msgstr "Cools the bridge rectifier, the APFC transistor and the switching transistors on the mains side."
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Sekundær kjøleribbe"
+msgstr "Secondary heatsink"
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Kjøler transistorene som likeretter 12 V etter transformatoren. Transistorer taper mindre enn dioder, og det gir høyere virkningsgrad."
+msgstr "Cools the transistors that rectify 12 V after the transformer. Transistors lose less than diodes, which gives higher efficiency."
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "EMI-filter"
+msgstr "EMI filter"
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "X- og Y-kondensatorer og spoler med to viklinger stopper høyfrekvent støy begge veier: fra PC-en ut på nettet og fra nettet inn."
+msgstr "X and Y capacitors and coils with two windings stop high-frequency noise both ways: from the PC out to the mains and from the mains in."
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Nettinntak og jord"
+msgstr "Mains inlet and ground"
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Her kommer nettspenningen inn. Den grønne og gule jordledningen er skrudd rett i kassen, så en feil løser ut sikringen i stedet for å gjøre kassen farlig å ta på."
+msgstr "This is where the mains voltage enters. The green and yellow ground wire is bolted straight to the housing, so a fault trips the breaker instead of making the housing dangerous to touch."
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "DC-DC-datterkort"
+msgstr "DC-DC daughterboard"
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "Lager 3,3 V og 5 V fra 12 V-skinnen. Da kan nesten hele effekten tas ut på 12 V, der prosessoren og skjermkortet henter sin."
+msgstr "Makes 3.3 V and 5 V from the 12 V rail. Nearly all the power can then be drawn from 12 V, where the processor and graphics card get theirs."
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Utgangsspoler"
+msgstr "Output chokes"
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Kobberviklede ringer som glatter strømmen fra DC-DC-omformerne før den går ut på 3,3 V og 5 V."
+msgstr "Copper-wound rings that smooth the current from the DC-DC converters before it goes out on 3.3 V and 5 V."
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Sekundære filterkondensatorer"
+msgstr "Secondary filter capacitors"
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Demper rippelen på 12, 5 og 3,3 V. Polymertypen tåler varme og raske pulser best, elektrolytten lagrer mest."
+msgstr "Reduces the ripple on 12, 5 and 3.3 V. The polymer type handles heat and fast pulses best, the electrolytic type stores the most."
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrebrikker"
+msgstr "Control chips"
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrer APFC og svitsjing, og slår av ved overlast, overspenning, kortslutning eller for høy temperatur."
+msgstr "Controls APFC and switching, and shuts down on overload, overvoltage, short circuit or too high a temperature."
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Modulært utgangskort"
+msgstr "Modular output board"
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Fordeler 12, 5 og 3,3 V til kontaktene for de avtagbare kablene. Kabler fra en annen modell kan ha andre pinner og må aldri brukes her."
+msgstr "Distributes 12, 5 and 3.3 V to the connectors for the detachable cables. Cables from another model may have a different pinout and must never be used here."
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Interne ledninger"
+msgstr "Internal wires"
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Gul er 12 V, rød 5 V, oransje 3,3 V og svart jord. Lilla er 5 V standby."
+msgstr "Yellow is 12 V, red 5 V, orange 3.3 V and black ground. Purple is 5 V standby."
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "120 mm-vifte"
+msgstr "120 mm fan"
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "Trekker luft ned over kjøleribbene og presser den ut gjennom nettet bak. Mange modeller lar den stå stille ved lav last."
+msgstr "Draws air down over the heatsinks and pushes it out through the mesh at the back. Many models let it stand still at low load."
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Toppdeksel"
+msgstr "Top cover"
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Dekselet med gitteret over viften. Åpne aldri en ekte strømforsyning: kondensatorene kan holde livsfarlig spenning lenge etter at støpselet er trukket ut."
+msgstr "The cover with the grille over the fan. Never open a real power supply: the capacitors can hold a deadly voltage long after the plug has been pulled."
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Hovedkretskort"
+msgstr "Main circuit board"
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Nettsiden og lavspenningssiden er skilt av et felt uten kobber. Bare transformatorene og de optiske koblerne krysser det."
+msgstr "The mains side and the low-voltage side are separated by a strip without copper. Only the transformers and the optocouplers cross it."
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Stålkasse"
+msgstr "Steel housing"
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Kassen er jordet. Den skjermer mot elektrisk støy og holder nettspenningen utilgjengelig."
+msgstr "The housing is grounded. It shields against electrical noise and keeps the mains voltage out of reach."
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "VRM-kondensatorer"
+msgstr "VRM capacitors"
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "Polymerkondensatorer som glatter spenningspulsene fra effekttrinnene og leverer lynrask toppstrøm når lasten på prosessoren spretter opp."
+msgstr "Polymer capacitors that smooth the voltage pulses from the power stages and deliver lightning-fast peak current when the processor load jumps."
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "VRM-spoler"
+msgstr "VRM chokes"
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "Ferrittspoler som lagrer energi i magnetfeltet og jevner ut strømmen til kjernene. Det er vanligvis én spole for hver strømfase."
+msgstr "Ferrite chokes that store energy in the magnetic field and smooth the current to the cores. There is usually one choke per power phase."
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "MOSFET-effekttrinn"
+msgstr "MOSFET power stages"
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "Slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor stor del av tiden de er på, bestemmer kjernespenningen, vanligvis mellom 1,0 og 1,4 V."
+msgstr "Switches 12 V on and off several hundred thousand times a second. The share of time they are on sets the core voltage, usually between 1.0 and 1.4 V."
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "VRM-kontroller"
+msgstr "VRM controller"
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "En PWM-krets som fordeler lasten på strømfasene og regulerer spenningen etter det prosessoren ber om."
+msgstr "A PWM chip that spreads the load across the power phases and regulates the voltage the processor asks for."
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Forsterket PCIe x16-spor"
+msgstr "Reinforced PCIe x16 slot"
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Seksten baner rett til prosessoren. Stålmantelen er loddet fast i kortet og tar vekten av tunge skjermkort."
+msgstr "Sixteen lanes straight to the processor. The steel shell is soldered to the board and takes the weight of heavy graphics cards."
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Andre PCIe-spor"
+msgstr "Other PCIe slots"
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Plass til utvidelseskort som nettverk, lyd og lagring. De går som regel gjennom brikkesettet og har færre baner."
+msgstr "Room for expansion cards such as network, sound and storage. They usually go through the chipset and have fewer lanes."
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "M.2-kjøleskjold"
+msgstr "M.2 heatsink"
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "Aluminium med en varmeledende pute mot NVMe-disken. Skjoldet hindrer at disken må senke farten under lange overføringer."
+msgstr "Aluminum with a thermal pad against the NVMe drive. The shield keeps the drive from having to slow down during long transfers."
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "Brikkesettkjøler"
+msgstr "Chipset heatsink"
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "En passiv kjøler med karbonmønster. Brikkesettet avgir bare noen få watt, så det trenger sjelden egen vifte."
+msgstr "A passive heatsink with a carbon pattern. The chipset only gives off a few watts, so it rarely needs a fan of its own."
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Brikkesett-silisium"
+msgstr "Chipset silicon"
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Selve brikken under kjøleren. Den samler SATA, USB og de nederste PCIe-sporene på én buss til prosessoren."
+msgstr "The chip itself, under the heatsink. It gathers SATA, USB and the lower PCIe slots on one bus to the processor."
+
+#: crates/rigg/src/pc3d/sub.rs:74
+msgid "BIOS/UEFI-flashbrikke"
+msgstr "BIOS/UEFI flash chip"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Super I/O-brikke"
+msgstr "Super I/O chip"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Måler spenninger, temperaturer og viftefart, og styrer viftene. Mange av tallene på siden Sensorer kommer herfra."
+msgstr "Measures voltages, temperatures and fan speed, and controls the fans. Many of the numbers on the Sensors page come from here."
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Nettverksbrikke"
+msgstr "Network chip"
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Kontrolleren for nettverksporten bak. Den tar imot og sender pakkene og avlaster prosessoren for sjekksummer."
+msgstr "The controller for the network port at the back. It receives and sends the packets and takes checksums off the processor's hands."
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Lydbrikke"
+msgstr "Audio chip"
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Gjør digital lyd om til analog og omvendt. Metallskjermen holder elektrisk støy fra resten av kortet ute."
+msgstr "Converts digital sound to analog and back. The metal shield keeps out electrical noise from the rest of the board."
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Lydkondensatorer"
+msgstr "Audio capacitors"
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Gullfargede kondensatorer laget for lyd. De stopper likestrøm og gir hodetelefonutgangen rolig strøm."
+msgstr "Gold-colored capacitors made for audio. They block direct current and give the headphone output steady power."
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Feilsøkingslys (EZ Debug)"
+msgstr "Debug lights (EZ Debug)"
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Fire lysdioder merket CPU, DRAM, VGA og BOOT. Den som blir stående og lyse, viser hvor oppstarten stoppet."
+msgstr "Four LEDs marked CPU, DRAM, VGA and BOOT. The one that stays lit shows where startup stopped."
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Kretskort (PCB)"
+msgstr "Circuit board (PCB)"
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Glassfiber med flere lag kobber. De ytterste lagene bærer signaler, de innerste jord og strøm."
+msgstr "Fiberglass with several layers of copper. The outer layers carry signals, the inner ones ground and power."
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Varmespreder (IHS)"
+msgstr "Heat spreader (IHS)"
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Forniklet kobber som fordeler varmen fra de små brikkene over en større flate og beskytter silisiumet mot trykket fra kjøleren."
+msgstr "Nickel-plated copper that spreads the heat from the small dies over a larger area and protects the silicon from the pressure of the cooler."
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Varmeledende lag"
+msgstr "Thermal interface"
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Loddemetall eller varmepasta mellom silisiumet og varmesprederen. Det fyller luftspalter som ellers ville isolert."
+msgstr "Solder or thermal paste between the silicon and the heat spreader. It fills air gaps that would otherwise insulate."
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Kjernebrikke (CCD)"
+msgstr "Core die (CCD)"
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Her sitter kjernene og L3-cachen, samlet i grupper som kalles CCX. Kjerner i samme gruppe deler cache og når hverandre raskest."
+msgstr "This holds the cores and the L3 cache, gathered in groups called CCX. Cores in the same group share cache and reach each other fastest."
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "I/O-brikke"
+msgstr "I/O die"
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "Minnekontrolleren, PCIe og forbindelsen til brikkesettet. Den lages i en eldre og rimeligere prosess enn kjernene, fordi den har mindre å vinne på små transistorer."
+msgstr "The memory controller, PCIe and the link to the chipset. It is made in an older, cheaper process than the cores because it gains less from small transistors."
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Silisiumbrikke"
+msgstr "Silicon die"
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Kjernene og L3-cachen, med milliarder av transistorer. På mange prosessorer ligger også minnekontrolleren og PCIe på den samme brikken."
+msgstr "The cores and the L3 cache, with billions of transistors. On many processors the memory controller and PCIe sit on the same die."
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "3D V-Cache"
+msgstr "3D V-Cache"
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "Ekstra L3-cache stablet på kjernebrikken. Data som får plass her, slipper turen ut til minnet."
+msgstr "Extra L3 cache stacked on the core die. Data that fits here avoids the trip out to memory."
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Avkoblingskondensatorer (MLCC)"
+msgstr "Decoupling capacitors (MLCC)"
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Små keramiske kondensatorer tett på silisiumet. De holder spenningen stabil de nanosekundene det tar før hovedkortet rekker å svare."
+msgstr "Small ceramic capacitors close to the silicon. They hold the voltage steady for the nanoseconds before the motherboard can respond."
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Underlag (substrat)"
+msgstr "Substrate"
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Et lite kretskort i mange lag som sprer de tette kontaktene på silisiumet ut til kontaktene i sokkelen."
+msgstr "A small multilayer circuit board that spreads the dense contacts on the silicon out to the contacts in the socket."
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Kjølespreder"
+msgstr "Heat spreader"
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Aluminium limt til brikkene med varmepute. DRAM blir ikke svært varmt, men minne som går over standardfarten har nytte av den."
+msgstr "Aluminum bonded to the chips with a thermal pad. DRAM does not run very hot, but memory running above the standard speed benefits from it."
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "DRAM-brikker"
+msgstr "DRAM chips"
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "Hver bit ligger som ladning i en ørliten kondensator. Ladningen lekker, så alle radene leses og skrives på nytt mange ganger i sekundet."
+msgstr "Each bit is a charge in a tiny capacitor. The charge leaks, so every row is read and rewritten many times a second."
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "SPD-brikke"
+msgstr "SPD chip"
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "Et lite minne med produsent, størrelse, hastigheter og XMP- eller EXPO-profiler. Hovedkortet leser det før minnet tas i bruk."
+msgstr "A small memory holding the manufacturer, size, speeds and XMP or EXPO profiles. The motherboard reads it before the memory is put to use."
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Småkondensatorer og motstander"
+msgstr "Small capacitors and resistors"
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Kondensatorene jevner ut strømmen til hver brikke. Motstandene demper refleksjoner på de raske datalinjene."
+msgstr "The capacitors smooth the power to each chip. The resistors damp reflections on the fast data lines."
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Kontaktrekke"
+msgstr "Edge connector"
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Gullbelagte kontakter mot minnesporet. Hakket sitter forskjellig i DDR4 og DDR5, så feil type ikke kan settes i."
+msgstr "Gold-plated contacts for the memory slot. The notch sits in a different place on DDR4 and DDR5, so the wrong type cannot be inserted."
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Kretskortet i minnebrikken"
+msgstr "The memory module's circuit board"
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Lederne fra kontaktene til hver DRAM-brikke er tilpasset i lengde, så alle bitene kommer fram samtidig."
+msgstr "The traces from the contacts to each DRAM chip are matched in length, so all the bits arrive at the same time."
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "Lyslist"
+msgstr "Light bar"
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "En matt diffusor over en rad med lysdioder."
+msgstr "A matte diffuser over a row of LEDs."
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "GPU-silisiumbrikke"
+msgstr "GPU die"
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "Grafikkprosessoren har tusenvis av små regneenheter som jobber med hver sin piksel eller verdi samtidig. Det er her det meste av varmen oppstår."
+msgstr "The graphics processor has thousands of small compute units, each working on its own pixel or value at the same time. Most of the heat is produced here."
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "GDDR-minnebrikker"
+msgstr "GDDR memory chips"
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "Videominnet står tett rundt GPU-en fordi hver ledning går i svært høy fart. Teksturer, bilder og modeller ligger her."
+msgstr "The video memory sits close around the GPU because each wire runs at very high speed. Textures, images and models are kept here."
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "GPU-effekttrinn"
+msgstr "GPU power stages"
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "Transistorene som gjør 12 V om til rundt én volt til GPU-en. Ved full last går det flere hundre ampere gjennom dem."
+msgstr "The transistors that turn 12 V into about one volt for the GPU. At full load, several hundred amps run through them."
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "GPU-spoler"
+msgstr "GPU chokes"
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "Jevner ut strømmen fra effekttrinnene. Den summelyden noen kort lager ved høy bildefrekvens, kommer fra vibrasjoner her."
+msgstr "Smooths the current from the power stages. The buzzing some cards make at high frame rates comes from vibrations here."
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "GPU-kondensatorer"
+msgstr "GPU capacitors"
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "Tar toppene når lasten endrer seg på mikrosekunder, så spenningen til GPU-en ikke dupper."
+msgstr "Handle the peaks when the load changes within microseconds, so the GPU voltage does not dip."
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "Strømkontakter"
+msgstr "Power connectors"
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "PCIe-sporet gir høyst 75 W. Resten kommer rett fra strømforsyningen gjennom disse kontaktene."
+msgstr "The PCIe slot provides at most 75 W. The rest comes straight from the power supply through these connectors."
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "PCIe-kontakt"
+msgstr "PCIe connector"
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "Seksten baner mot hovedkortet. Den korte delen foran hakket fører strøm, den lange fører data."
+msgstr "Sixteen lanes to the motherboard. The short part in front of the notch carries power, the long part carries data."
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "Skjermutganger"
+msgstr "Display outputs"
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "DisplayPort og HDMI, festet i braketten som skrus i kabinettet."
+msgstr "DisplayPort and HDMI, mounted in the bracket that is screwed to the case."
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Kretskortet i skjermkortet"
+msgstr "The graphics card's circuit board"
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Mange kobberlag som bærer både stor strøm til GPU-en og raske signaler til minnet."
+msgstr "Many layers of copper that carry both the high current to the GPU and the fast signals to the memory."
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Viftedeksel"
+msgstr "Fan shroud"
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Styrer luften ned i kjøleribben, så den ikke slipper ut på sidene."
+msgstr "Guides the air down into the heatsink so it does not escape at the sides."
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Skjermkortvifter"
+msgstr "Graphics card fans"
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
+msgstr "Push air through the heatsink. In the model they spin according to the measured fan speed."
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Bakplate"
+msgstr "Backplate"
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Stiver av kortet og beskytter loddepunktene på baksiden. På noen kort kjøler den også minnet."
+msgstr "Stiffens the card and protects the solder joints on the back. On some cards it also cools the memory."
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Kjøleribbe"
+msgstr "Heatsink"
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Tynne aluminiumslameller med stor samlet overflate. Luften som går mellom dem, tar med seg varmen."
+msgstr "Thin aluminum fins with a large combined surface. The air passing between them carries the heat away."
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Varmerør og kobberplate"
+msgstr "Heat pipes and copper plate"
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Rørene er lukkede og inneholder litt væske. Den fordamper over brikken, kondenserer ute i lamellene og trekkes tilbake langs rørveggen."
+msgstr "The pipes are sealed and hold a little liquid. It evaporates over the chip, condenses out in the fins and is drawn back along the wall of the pipe."
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Topplokk med skjerm"
+msgstr "Top lid with display"
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Skjermen i modellen viser den målte prosessortemperaturen når den finnes."
+msgstr "The display in the model shows the measured processor temperature when it is available."
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Motorspoler"
+msgstr "Motor coils"
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Spolene lager et roterende magnetfelt som drar pumpehjulet rundt gjennom veggen. Da trengs ingen aksel som kan lekke."
+msgstr "The coils create a rotating magnetic field that pulls the impeller around through the wall. That way no shaft is needed that could leak."
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Pumpehjul"
+msgstr "Impeller"
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Slynger kjølevæsken utover og videre i kretsen. Hjulet er magnetisk og flyter i væsken, som også smører lageret."
+msgstr "Flings the coolant outward and on through the loop. The wheel is magnetic and floats in the coolant, which also lubricates the bearing."
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Pumpehus"
+msgstr "Pump housing"
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Skiller kald og varm væske og leder den kalde rett ned på midten av kobberplaten."
+msgstr "Separates cold and warm coolant and leads the cold straight down onto the middle of the copper plate."
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Mikrofinner"
+msgstr "Microfins"
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Spor på brøkdelen av en millimeter, skåret i kobberet. De gir væsken mange ganger større flate å hente varme fra."
+msgstr "Grooves a fraction of a millimeter wide, cut into the copper. They give the coolant many times more surface to draw heat from."
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Kobberplate (coldplate)"
+msgstr "Copper plate (coldplate)"
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Ligger mot varmesprederen på prosessoren med kjølepasta imellom. Kobber leder varme nesten dobbelt så godt som aluminium."
+msgstr "Sits against the processor's heat spreader with thermal paste in between. Copper conducts heat almost twice as well as aluminum."
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Slangetilkoblinger"
+msgstr "Tube connections"
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Én inn og én ut. Koblingene kan dreies, så slangene ikke står i spenn."
+msgstr "One in and one out. The fittings swivel, so the tubes are not under strain."
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Festebøyle"
+msgstr "Mounting bracket"
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Fire fjærskruer gir jevnt trykk mot prosessoren. For løst gir dårlig kontakt, for hardt kan bøye sokkelen."
+msgstr "Four spring screws give even pressure on the processor. Too loose means poor contact, too tight can bend the socket."
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Kjølelameller"
+msgstr "Cooling fins"
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Tynne, bølgete lameller mellom væskekanalene. Tette lameller kjøler best, men krever vifter med høyt trykk."
+msgstr "Thin, corrugated fins between the coolant channels. Dense fins cool best but need fans with high pressure."
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Væskekanaler"
+msgstr "Coolant channels"
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Flate rør der væsken renner i et tynt lag, så varmen har kort vei ut til lamellene."
+msgstr "Flat tubes where the coolant runs in a thin layer, so the heat has a short path out to the fins."
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Endekamre"
+msgstr "End tanks"
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Fordeler væsken på kanalene. I det ene kammeret snur den og går tilbake gjennom den andre halvdelen."
+msgstr "Distributes the coolant to the channels. In one of the tanks it turns and goes back through the other half."
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Slangestusser"
+msgstr "Tube fittings"
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Varm væske inn fra pumpen og avkjølt væske ut igjen."
+msgstr "Warm coolant in from the pump and cooled coolant back out."
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Tårnvifte"
+msgstr "Tower fan"
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Blåser gjennom lamellene mot bakviften. Hovedkortet styrer farten etter prosessortemperaturen."
+msgstr "Blows through the fins toward the rear fan. The motherboard sets the speed from the processor temperature."
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Kobberfot"
+msgstr "Copper base"
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Ligger mot prosessoren og fører varmen inn i varmerørene."
+msgstr "Sits against the processor and leads the heat into the heat pipes."
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Topplokk"
+msgstr "Top lid"
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Holder støv ute. Hodet svever så lavt at ett støvkorn kan ødelegge platen, så lokket åpnes bare i renrom."
+msgstr "Keeps dust out. The head floats so low that a single speck of dust can ruin the platter, so the lid is only opened in a clean room."
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Magnetplater"
+msgstr "Magnetic platters"
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Blanke skiver av glass eller aluminium med et tynt magnetisk lag. Dataene ligger i spor som er smalere enn en bølgelengde lys."
+msgstr "Polished discs of glass or aluminum with a thin magnetic layer. The data sits in tracks narrower than a wavelength of light."
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Spindelmotor"
+msgstr "Spindle motor"
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Holder platene i jevn fart, vanligvis 5400 eller 7200 omdreininger i minuttet. Å få dem i gang krever mest strøm."
+msgstr "Keeps the platters at a steady speed, usually 5400 or 7200 revolutions per minute. Getting them started takes the most power."
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Lesearm (aktuator)"
+msgstr "Read arm (actuator)"
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Svinger hodene ut til riktig spor på noen millisekunder. Den bevegelsen er grunnen til at harddisker er trege på små filer."
+msgstr "Swings the heads out to the right track in a few milliseconds. That movement is why hard drives are slow with small files."
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Lese- og skrivehode"
+msgstr "Read/write head"
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Svever noen få nanometer over platen på luften den drar med seg. Når disken stopper, parkeres hodet på en rampe."
+msgstr "Floats a few nanometers above the platter on the air it drags along. When the drive stops, the head is parked on a ramp."
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Svingspole og magneter"
+msgstr "Voice coil and magnets"
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Strøm gjennom spolen mellom to sterke magneter flytter armen, etter samme prinsipp som i en høyttaler."
+msgstr "Current through the coil between two strong magnets moves the arm, on the same principle as a loudspeaker."
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Styrekort"
+msgstr "Controller board"
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Kretskortet på undersiden. Det inneholder kalibreringsdata for akkurat denne disken og kan sjelden byttes uten videre."
+msgstr "The circuit board on the underside. It holds calibration data for this particular drive and can rarely be swapped just like that."
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Diskkontroller"
+msgstr "Drive controller"
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Styrer motor og arm, retter lesefeil og oversetter mellom SATA og signalet fra hodene."
+msgstr "Controls the motor and arm, corrects read errors and translates between SATA and the signal from the heads."
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Støpt ramme"
+msgstr "Cast frame"
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Stiv aluminium som holder motor og arm i nøyaktig posisjon og leder varmen ut."
+msgstr "Rigid aluminum that holds the motor and arm in exact position and leads the heat out."
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "DRAM-cache"
+msgstr "DRAM cache"
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "Raskt mellomlager for data og for tabellen over hvor alt ligger. Enkelte rimelige disker mangler den og bruker litt av PC-ens minne i stedet."
+msgstr "Fast buffer for data and for the table of where everything is stored. Some budget drives lack it and use a little of the PC's memory instead."
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "SATA-kontakt"
+msgstr "SATA connector"
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "Den korte delen fører data, den lange fører strøm."
+msgstr "The short part carries data, the long part carries power."
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Deksel"
+msgstr "Cover"
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Tynt aluminium eller plast. Kretskortet inni fyller ofte bare en del av kassen."
+msgstr "Thin aluminum or plastic. The circuit board inside often fills only part of the housing."
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Bunnramme"
+msgstr "Bottom frame"
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Holder kretskortet og gir disken 2,5\"-målene med skruehull."
+msgstr "Holds the circuit board and gives the drive its 2.5-inch dimensions and screw holes."
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "NAND-flashbrikker"
+msgstr "NAND flash chips"
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "Her ligger dataene, som ladning fanget i celler stablet i mange lag. Cellene slites litt hver gang de skrives."
+msgstr "The data is kept here, as charge trapped in cells stacked in many layers. The cells wear a little each time they are written."
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "SSD-kontroller"
+msgstr "SSD controller"
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "En liten prosessor som fordeler skrivingen jevnt på cellene, retter feil og flytter data. På NVMe-disker er det den som blir varmest."
+msgstr "A small processor that spreads writes evenly across the cells, corrects errors and moves data. On NVMe drives this is the part that gets hottest."
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Kondensatorer og strømkrets"
+msgstr "Capacitors and power circuit"
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Lager spenningene brikkene trenger og jevner ut toppene. På noen disker holder de strøm lenge nok til å fullføre skrivingen ved strømbrudd."
+msgstr "Makes the voltages the chips need and evens out the peaks. On some drives they hold power long enough to finish the write if the power fails."
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kretskortet i disken"
+msgstr "The drive's circuit board"
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kobler kontrolleren til flashbrikkene over flere kanaler. Flere kanaler gir høyere fart."
+msgstr "Connects the controller to the flash chips over several channels. More channels mean higher speed."
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "M.2-kontakt"
+msgstr "M.2 connector"
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "Gullbelagte kontakter med fire PCIe-baner rett inn i M.2-sporet."
+msgstr "Gold-plated contacts with four PCIe lanes straight into the M.2 slot."

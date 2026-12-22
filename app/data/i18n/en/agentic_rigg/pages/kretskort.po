@@ -1,0 +1,261 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Kretskort"
+msgstr "Circuit board"
+
+#: crates/rigg/src/pages/kretskort.rs:202
+msgid "Viftemotor"
+msgstr "Fan motor"
+
+#: crates/rigg/src/pages/kretskort.rs:202 crates/rigg/src/pages/kretskort.rs:204
+msgid "Modell"
+msgstr "Model"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Begge"
+msgstr "Both"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Skjema"
+msgstr "Schematic"
+
+#: crates/rigg/src/pages/kretskort.rs:204
+msgid "Visning"
+msgstr "View"
+
+#: crates/rigg/src/pages/kretskort.rs:205
+msgid "Vis"
+msgstr "Show"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "2D"
+msgstr "2D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "3D"
+msgstr "3D"
+
+#: crates/rigg/src/pages/kretskort.rs:206
+msgid "Tegnemåte"
+msgstr "Drawing mode"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Forside"
+msgstr "Front"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Bakside"
+msgstr "Back"
+
+#: crates/rigg/src/pages/kretskort.rs:208
+msgid "Side"
+msgstr "Side"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Sort"
+msgstr "Black"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Grønt"
+msgstr "Green"
+
+#: crates/rigg/src/pages/kretskort.rs:211
+msgid "Farge på kretskortet"
+msgstr "Circuit board color"
+
+#: crates/rigg/src/pages/kretskort.rs:213 crates/rigg/src/pages/kretskort.rs:214
+msgid "Rotor"
+msgstr "Rotor"
+
+#: crates/rigg/src/pages/kretskort.rs:221 crates/rigg/src/pages/kretskort.rs:222
+msgid "Skill delene"
+msgstr "Explode parts"
+
+#: crates/rigg/src/pages/kretskort.rs:224 crates/rigg/src/pages/kretskort.rs:225
+msgid "Lys fra kortet"
+msgstr "Light from the card"
+
+#: crates/rigg/src/pages/kretskort.rs:235
+msgid "Kretskortet"
+msgstr "The circuit board"
+
+#: crates/rigg/src/pages/kretskort.rs:244
+msgid "Tegner kretskortet …"
+msgstr "Drawing the circuit board …"
+
+#: crates/rigg/src/pages/kretskort.rs:255
+msgid "Prinsippskjema for skjermkortet"
+msgstr "Principle schematic of the graphics card"
+
+#: crates/rigg/src/pages/kretskort.rs:270
+msgid "Søk: spole, Q4, +12V …"
+msgstr "Search: choke, Q4, +12V …"
+
+#: crates/rigg/src/pages/kretskort.rs:271
+msgid "Søk etter komponent"
+msgstr "Search for a component"
+
+#: crates/rigg/src/pages/kretskort.rs:280
+msgid "Illustrert modell og prinsippskjema. Plassering, verdier og ledere er typiske, ikke målt på kortet ditt."
+msgstr "Illustrated model and principle schematic. Placement, values and traces are typical, not measured on your card."
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom ut"
+msgstr "Zoom out"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Zoom inn"
+msgstr "Zoom in"
+
+#: crates/rigg/src/pages/kretskort.rs:400
+msgid "Vis alt"
+msgstr "Show all"
+
+#: crates/rigg/src/pages/kretskort.rs:765
+msgid "Prinsippskjema · ikke målt · klikk en blokk, et symbol eller en ledning"
+msgstr "Principle schematic · not measured · click a block, a symbol or a wire"
+
+#: crates/rigg/src/pages/kretskort.rs:766
+msgid "Illustrert modell · dra for å vri, høyre knapp flytter, rull for å zoome"
+msgstr "Illustrated model · drag to rotate, right button moves, scroll to zoom"
+
+#: crates/rigg/src/pages/kretskort.rs:767
+msgid "Illustrert modell · dra for å flytte, rull for å zoome"
+msgstr "Illustrated model · drag to move, scroll to zoom"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "Kretskortet vises i 2D"
+msgstr "The circuit board is shown in 2D"
+
+#: crates/rigg/src/pages/kretskort.rs:877
+msgid "3D kunne ikke tegnes med grafikken her."
+msgstr "3D could not be drawn with the graphics here."
+
+#: crates/rigg/src/pages/kretskort.rs:959
+msgid "Vifte 1: ingen data"
+msgstr "Fan 1: no data"
+
+#: crates/rigg/src/pages/kretskort.rs:960
+msgid "Vifte 1: {fart} (illustrert fart)"
+msgstr "Fan 1: {fart} (illustrated speed)"
+
+#: crates/rigg/src/pages/kretskort.rs:961
+msgid "Vifte 1: {fart}"
+msgstr "Fan 1: {fart}"
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Fargen er den som vises på RGB-lys. Her endres ingenting på kortet."
+msgstr "The color is the one shown under RGB lighting. Nothing on the card is changed here."
+
+#: crates/rigg/src/pages/kretskort.rs:1001
+msgid "Åpne RGB-lys først, så brukes fargen derfra."
+msgstr "Open RGB lighting first, and the color from there is used."
+
+#: crates/rigg/src/pages/kretskort.rs:1069
+msgid "Ingen treff. Prøv en type, en referanse som L3, eller et nett som VCORE."
+msgstr "No matches. Try a type, a reference such as L3, or a net such as VCORE."
+
+#: crates/rigg/src/pages/kretskort.rs:1072
+msgid "{n} treff"
+msgid_plural "{n} treff"
+msgstr[0] "{n} match"
+msgstr[1] "{n} matches"
+
+#: crates/rigg/src/pages/kretskort.rs:1079
+msgid "Skriv mer for å snevre inn."
+msgstr "Type more to narrow it down."
+
+#: crates/rigg/src/pages/kretskort.rs:1084
+msgid "Utforsk skjermkortet"
+msgstr "Explore the graphics card"
+
+#: crates/rigg/src/pages/kretskort.rs:1085
+msgid "Klikk en komponent på kretskortet eller i skjemaet. Den samme delen vises begge steder, med forklaring her."
+msgstr "Click a component on the circuit board or in the schematic. The same part is shown in both places, with an explanation here."
+
+#: crates/rigg/src/pages/kretskort.rs:1086
+msgid "Følg veien"
+msgstr "Follow the path"
+
+#: crates/rigg/src/pages/kretskort.rs:1103
+msgid "Finn en komponent"
+msgstr "Find a component"
+
+#: crates/rigg/src/pages/kretskort.rs:1106
+msgid "I viftemotoren"
+msgstr "In the fan motor"
+
+#: crates/rigg/src/pages/kretskort.rs:1125
+msgid "Fargene"
+msgstr "The colors"
+
+#: crates/rigg/src/pages/kretskort.rs:1140
+msgid "Koblet til"
+msgstr "Connected to"
+
+#: crates/rigg/src/pages/kretskort.rs:1160 crates/rigg/src/pages/kretskort.rs:1250
+msgid "+ {n} til"
+msgstr "+ {n} more"
+
+#: crates/rigg/src/pages/kretskort.rs:1176
+msgid "{nr} av {antall}"
+msgstr "{nr} of {antall}"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Forrige av samme type"
+msgstr "Previous of the same type"
+
+#: crates/rigg/src/pages/kretskort.rs:1177
+msgid "Neste av samme type"
+msgstr "Next of the same type"
+
+#: crates/rigg/src/pages/kretskort.rs:1194
+msgid "Typisk verdi: {verdi}"
+msgstr "Typical value: {verdi}"
+
+#: crates/rigg/src/pages/kretskort.rs:1197 crates/rigg/src/pages/kretskort.rs:1317
+msgid "Slik kjenner du den igjen"
+msgstr "How to recognize it"
+
+#: crates/rigg/src/pages/kretskort.rs:1200
+msgid "Sitter på baksiden av kortet."
+msgstr "Sits on the back of the card."
+
+#: crates/rigg/src/pages/kretskort.rs:1204
+msgid "Skjemaet tegner {id} for alle delene med samme oppgave."
+msgstr "The schematic draws {id} for all parts with the same job."
+
+#: crates/rigg/src/pages/kretskort.rs:1210 crates/rigg/src/pages/kretskort.rs:1211
+msgid "Lukk"
+msgstr "Close"
+
+#: crates/rigg/src/pages/kretskort.rs:1240
+msgid "{n} del er koblet til dette nettet."
+msgid_plural "{n} deler er koblet til dette nettet."
+msgstr[0] "{n} part is connected to this net."
+msgstr[1] "{n} parts are connected to this net."
+
+#: crates/rigg/src/pages/kretskort.rs:1242
+msgid "Jord er den felles returveien. Nesten alle delene er koblet til den gjennom hele kobberlag i kortet."
+msgstr "Ground is the shared return path. Almost every part connects to it through whole copper layers in the card."
+
+#: crates/rigg/src/pages/kretskort.rs:1266
+msgid "Forrige"
+msgstr "Previous"
+
+#: crates/rigg/src/pages/kretskort.rs:1268
+msgid "Neste"
+msgstr "Next"
+
+#: crates/rigg/src/pages/kretskort.rs:1279
+msgid "Steg {nr} av {antall}"
+msgstr "Step {nr} of {antall}"

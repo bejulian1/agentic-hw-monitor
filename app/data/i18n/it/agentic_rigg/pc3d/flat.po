@@ -1,0 +1,17 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/flat.rs:970
+msgid "PC-en i 2D, sett fra siden"
+msgstr "Il PC in 2D, visto di lato"
+
+#: crates/rigg/src/pc3d/flat.rs:971
+msgid "2D-visning"
+msgstr "Vista 2D"

@@ -128,7 +128,7 @@ impl Hwmon {
                 d.last = now_ms;
                 for s in &mut d.sensors {
                     if let Some(f) = s.file.as_mut() {
-                        match f.read(64) {
+                        match f.read_once() {
                             Ok(t) => {
                                 s.meta.value = t.trim().parse::<f64>().ok().map(|v| v / s.scale);
                                 s.meta.err = None;

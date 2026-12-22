@@ -85,6 +85,21 @@ pub fn bind(path: &Path) -> Bind {
     }
 }
 
+/// Skriver det som går nå og gir antall byte, eller `None` ved feil.
+fn write_ready(stream: &mut UnixStream, bytes: &[u8]) -> Option<usize> {
+    let mut sent = 0;
+    while sent < bytes.len() {
+        match stream.write(&bytes[sent..]) {
+            Ok(0) => return None,
+            Ok(n) => sent += n,
+            Err(e) if e.kind() == ErrorKind::WouldBlock => break,
+            Err(e) if e.kind() == ErrorKind::Interrupted => continue,
+            Err(_) => return None,
+        }
+    }
+    Some(sent)
+}
+
 impl Server {
     pub fn new(path: PathBuf, listener: UnixListener) -> Server {
         Server { path, listener, listen_watch: None, clients: BTreeMap::new(), next_id: 1 }
@@ -138,10 +153,16 @@ impl Server {
     /// klienten må kobles fra (feil, eller for mye i kø).
     pub fn queue(&mut self, id: u64, bytes: &[u8]) -> bool {
         let Some(c) = self.clients.get_mut(&id) else { return false };
-        c.out.extend_from_slice(bytes);
-        if c.out.len() > MAX_QUEUE {
+        if c.out.len() + bytes.len() > MAX_QUEUE {
             return false;
         }
+        // Uten noe i kø skrives svaret rett ut; bare resten kopieres til køen.
+        if c.out.is_empty() {
+            let Some(sent) = write_ready(&mut c.stream, bytes) else { return false };
+            c.out.extend_from_slice(&bytes[sent..]);
+            return true;
+        }
+        c.out.extend_from_slice(bytes);
         Self::flush_client(c)
     }
 
@@ -153,17 +174,8 @@ impl Server {
     }
 
     fn flush_client(c: &mut Client) -> bool {
-        while !c.out.is_empty() {
-            match c.stream.write(&c.out) {
-                Ok(0) => return false,
-                Ok(n) => {
-                    c.out.drain(..n);
-                }
-                Err(e) if e.kind() == ErrorKind::WouldBlock => return true,
-                Err(e) if e.kind() == ErrorKind::Interrupted => continue,
-                Err(_) => return false,
-            }
-        }
+        let Some(sent) = write_ready(&mut c.stream, &c.out) else { return false };
+        c.out.drain(..sent);
         true
     }
 

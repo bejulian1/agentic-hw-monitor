@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/board/sheet.rs:241
+msgid "Kjernespenning: åtte faser"
+msgstr "コア電圧: 8 フェーズ"
+
+#: crates/rigg/src/board/sheet.rs:253
+msgid "Minnespenning: to faser"
+msgstr "メモリ電圧: 2 フェーズ"
+
+#: crates/rigg/src/board/sheet.rs:270
+msgid "Strøm inn"
+msgstr "電源入力"
+
+#: crates/rigg/src/board/sheet.rs:324
+msgid "PCIe x16"
+msgstr "PCIe x16"
+
+#: crates/rigg/src/board/sheet.rs:342
+msgid "GPU"
+msgstr "GPU"
+
+#: crates/rigg/src/board/sheet.rs:367
+msgid "GDDR6-minne: 8 GB"
+msgstr "GDDR6 メモリ: 8 GB"
+
+#: crates/rigg/src/board/sheet.rs:382
+msgid "Skjermutganger"
+msgstr "映像出力"
+
+#: crates/rigg/src/board/sheet.rs:403
+msgid "Hjelpespenninger"
+msgstr "補助電源"
+
+#: crates/rigg/src/board/sheet.rs:419
+msgid "BIOS og klokke"
+msgstr "BIOS とクロック"
+
+#: crates/rigg/src/board/sheet.rs:434
+msgid "Lys og viftekontakt"
+msgstr "ライトとファン端子"
+
+#: crates/rigg/src/board/sheet.rs:450
+msgid "Viftemotor"
+msgstr "ファンモーター"

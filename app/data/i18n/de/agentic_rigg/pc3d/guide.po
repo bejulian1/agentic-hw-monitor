@@ -1,0 +1,401 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/guide.rs:399
+msgid "M.2-deksler"
+msgstr "M.2-Abdeckungen"
+
+#: crates/rigg/src/pc3d/guide.rs:402
+msgid "Hovedkortet i kabinettet"
+msgstr "Mainboard ins Gehäuse"
+
+#: crates/rigg/src/pc3d/guide.rs:407
+msgid "Radiator og vifter"
+msgstr "Radiator und Lüfter"
+
+#: crates/rigg/src/pc3d/guide.rs:408
+msgid "Pumpe og slanger"
+msgstr "Pumpe und Schläuche"
+
+#: crates/rigg/src/pc3d/guide.rs:413
+msgid "Bakplate"
+msgstr "Rückwand"
+
+#: crates/rigg/src/pc3d/guide.rs:414
+msgid "Topp og front"
+msgstr "Oben und vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:423
+msgid "Hovedkortet med delene på"
+msgstr "Das Mainboard mit seinen Teilen"
+
+#: crates/rigg/src/pc3d/guide.rs:431
+msgid "Flatt på et rent og fast underlag"
+msgstr "Flach auf einer sauberen, festen Unterlage"
+
+#: crates/rigg/src/pc3d/guide.rs:432
+msgid "Sokkelen på hovedkortet"
+msgstr "Der Sockel auf dem Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:433
+msgid "M.2-sporet på hovedkortet"
+msgstr "Der M.2-Steckplatz auf dem Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:434
+msgid "Over M.2-sporene"
+msgstr "Über den M.2-Steckplätzen"
+
+#: crates/rigg/src/pc3d/guide.rs:435
+msgid "Minnesporene ved siden av sokkelen"
+msgstr "Die Speichersteckplätze neben dem Sockel"
+
+#: crates/rigg/src/pc3d/guide.rs:436
+msgid "Åpent, uten sideglass, front og topp"
+msgstr "Offen, ohne Seitenglas, Front und Deckel"
+
+#: crates/rigg/src/pc3d/guide.rs:437
+msgid "På avstandsskruene i kabinettet"
+msgstr "Auf den Abstandshaltern im Gehäuse"
+
+#: crates/rigg/src/pc3d/guide.rs:438
+msgid "Nederst bak"
+msgstr "Hinten unten"
+
+#: crates/rigg/src/pc3d/guide.rs:439
+msgid "Diskburet nederst foran"
+msgstr "Der Laufwerkskäfig vorn unten"
+
+#: crates/rigg/src/pc3d/guide.rs:440
+msgid "På platen ved siden av hovedkortet"
+msgstr "Auf der Platte neben dem Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:441 crates/rigg/src/pc3d/guide.rs:446
+msgid "Foran i kabinettet"
+msgstr "Vorn im Gehäuse"
+
+#: crates/rigg/src/pc3d/guide.rs:442
+msgid "Bak og foran"
+msgstr "Hinten und vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:443 crates/rigg/src/pc3d/guide.rs:445
+msgid "Bak"
+msgstr "Hinten"
+
+#: crates/rigg/src/pc3d/guide.rs:444
+msgid "I toppen av kabinettet"
+msgstr "Oben im Gehäuse"
+
+#: crates/rigg/src/pc3d/guide.rs:447
+msgid "Oppå prosessoren"
+msgstr "Auf dem Prozessor"
+
+#: crates/rigg/src/pc3d/guide.rs:448
+msgid "Det øverste PCIe-sporet"
+msgstr "Der oberste PCIe-Steckplatz"
+
+#: crates/rigg/src/pc3d/guide.rs:449
+msgid "Hovedkortet og skjermkortet"
+msgstr "Das Mainboard und die Grafikkarte"
+
+#: crates/rigg/src/pc3d/guide.rs:450
+msgid "Hovedkortet"
+msgstr "Das Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:451
+msgid "Over strømforsyningen og diskburet"
+msgstr "Über dem Netzteil und dem Laufwerkskäfig"
+
+#: crates/rigg/src/pc3d/guide.rs:452
+msgid "Bak hovedkortplaten"
+msgstr "Hinter dem Mainboard-Träger"
+
+#: crates/rigg/src/pc3d/guide.rs:453
+msgid "Oppå og foran"
+msgstr "Oben und vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:454
+msgid "Siden mot hovedkortet"
+msgstr "Die Seite zum Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:461
+msgid "Står klart"
+msgstr "Steht bereit"
+
+#: crates/rigg/src/pc3d/guide.rs:462
+msgid "Rett ned mot hovedkortet"
+msgstr "Gerade nach unten auf das Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:463
+msgid "Inn i sporet, så ned mot kortet"
+msgstr "In den Steckplatz, dann hinunter auf das Mainboard"
+
+#: crates/rigg/src/pc3d/guide.rs:464 crates/rigg/src/pc3d/guide.rs:468
+msgid "Inn fra glassiden"
+msgstr "Von der Glasseite hinein"
+
+#: crates/rigg/src/pc3d/guide.rs:465 crates/rigg/src/pc3d/guide.rs:470
+msgid "Inn bakfra"
+msgstr "Von hinten hinein"
+
+#: crates/rigg/src/pc3d/guide.rs:466 crates/rigg/src/pc3d/guide.rs:471
+msgid "Inn forfra"
+msgstr "Von vorn hinein"
+
+#: crates/rigg/src/pc3d/guide.rs:467
+msgid "Fra glassiden bak, forfra foran"
+msgstr "Hinten von der Glasseite, vorn von vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:469
+msgid "Ned ovenfra"
+msgstr "Von oben nach unten"
+
+#: crates/rigg/src/pc3d/guide.rs:472
+msgid "Gjennom platen og inn i kontaktene"
+msgstr "Durch die Platte und in die Anschlüsse"
+
+#: crates/rigg/src/pc3d/guide.rs:473
+msgid "Fra baksiden"
+msgstr "Von der Rückseite"
+
+#: crates/rigg/src/pc3d/guide.rs:474
+msgid "Ovenfra og forfra"
+msgstr "Von oben und von vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:481
+msgid "Står igjen"
+msgstr "Bleibt stehen"
+
+#: crates/rigg/src/pc3d/guide.rs:482
+msgid "Settes til side"
+msgstr "Wird zur Seite gestellt"
+
+#: crates/rigg/src/pc3d/guide.rs:483
+msgid "Rett ut fra hovedkortet"
+msgstr "Gerade vom Mainboard weg"
+
+#: crates/rigg/src/pc3d/guide.rs:484
+msgid "Opp fra kortet, så ut av sporet"
+msgstr "Hoch vom Mainboard, dann aus dem Steckplatz"
+
+#: crates/rigg/src/pc3d/guide.rs:485 crates/rigg/src/pc3d/guide.rs:489
+msgid "Ut mot glassiden"
+msgstr "Zur Glasseite hinaus"
+
+#: crates/rigg/src/pc3d/guide.rs:486 crates/rigg/src/pc3d/guide.rs:491
+msgid "Ut bakover"
+msgstr "Nach hinten hinaus"
+
+#: crates/rigg/src/pc3d/guide.rs:487 crates/rigg/src/pc3d/guide.rs:492
+msgid "Ut forover"
+msgstr "Nach vorn hinaus"
+
+#: crates/rigg/src/pc3d/guide.rs:488
+msgid "Mot glassiden bak, forover foran"
+msgstr "Hinten zur Glasseite, vorn nach vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:490
+msgid "Rett opp"
+msgstr "Gerade nach oben"
+
+#: crates/rigg/src/pc3d/guide.rs:493
+msgid "Ut av kontaktene og gjennom platen"
+msgstr "Aus den Anschlüssen und durch die Platte"
+
+#: crates/rigg/src/pc3d/guide.rs:494
+msgid "Ut mot baksiden"
+msgstr "Zur Rückseite hinaus"
+
+#: crates/rigg/src/pc3d/guide.rs:495
+msgid "Opp og forover"
+msgstr "Nach oben und nach vorn"
+
+#: crates/rigg/src/pc3d/guide.rs:502
+msgid "Prosessoren, minnet og M.2-diskene er enklest å sette i før hovedkortet står i kabinettet."
+msgstr "Prozessor, Arbeitsspeicher und M.2-Laufwerke lassen sich am leichtesten einsetzen, bevor das Mainboard im Gehäuse sitzt."
+
+#: crates/rigg/src/pc3d/guide.rs:503
+msgid "Merket i hjørnet på prosessoren skal stå mot merket på sokkelen. Den legges rett ned, uten trykk."
+msgstr "Die Markierung in der Ecke des Prozessors muss zur Markierung am Sockel zeigen. Er wird gerade und ohne Druck aufgelegt."
+
+#: crates/rigg/src/pc3d/guide.rs:504
+msgid "Kontaktkanten går inn i sporet først. Så legges disken ned og festes i enden."
+msgstr "Die Kontaktkante kommt zuerst in den Steckplatz. Dann wird das Laufwerk hinuntergelegt und am Ende befestigt."
+
+#: crates/rigg/src/pc3d/guide.rs:505
+msgid "Dekslene leder varmen bort fra diskene. Beskyttelsesfilmen på varmeputen må av først."
+msgstr "Die Abdeckungen leiten die Wärme von den Laufwerken ab. Die Schutzfolie auf dem Wärmeleitpad muss vorher ab."
+
+#: crates/rigg/src/pc3d/guide.rs:506
+msgid "Dekslene dekker M.2-sporene, som står tomme her."
+msgstr "Die Abdeckungen liegen über den M.2-Steckplätzen, die hier leer sind."
+
+#: crates/rigg/src/pc3d/guide.rs:507
+msgid "Hakket i kanten passer bare én vei. Brikken trykkes rett ned til låsen klikker."
+msgstr "Die Kerbe in der Kante passt nur in einer Richtung. Der Riegel wird gerade hinuntergedrückt, bis die Verriegelung klickt."
+
+#: crates/rigg/src/pc3d/guide.rs:508
+msgid "Kabinettet står åpent, så delene kan settes inn fra siden, toppen og fronten."
+msgstr "Das Gehäuse ist offen, damit die Teile von der Seite, von oben und von vorn hineinkommen."
+
+#: crates/rigg/src/pc3d/guide.rs:509
+msgid "Portene skal stå i åpningen bak, og skruehullene rett over avstandsskruene."
+msgstr "Die Anschlüsse müssen in der Öffnung hinten sitzen und die Schraubenlöcher genau über den Abstandshaltern."
+
+#: crates/rigg/src/pc3d/guide.rs:510
+msgid "Strømforsyningen settes inn som en hel enhet og skrus fast bak. Den skal aldri åpnes."
+msgstr "Das Netzteil wird als komplette Einheit eingesetzt und hinten verschraubt. Es darf nie geöffnet werden."
+
+#: crates/rigg/src/pc3d/guide.rs:511
+msgid "Hver disk skyves inn i sin egen hylle i buret."
+msgstr "Jedes Laufwerk wird in sein eigenes Fach im Käfig geschoben."
+
+#: crates/rigg/src/pc3d/guide.rs:512
+msgid "Diskene festes på platen. Er det flere, står de lag på lag."
+msgstr "Die Laufwerke werden an der Platte befestigt. Bei mehreren liegen sie in Lagen übereinander."
+
+#: crates/rigg/src/pc3d/guide.rs:513
+msgid "Pilen på vifterammen viser luftretningen: inn foran og ut bak."
+msgstr "Der Pfeil auf dem Lüfterrahmen zeigt den Luftstrom: vorn hinein und hinten hinaus."
+
+#: crates/rigg/src/pc3d/guide.rs:514
+msgid "Pilen på vifterammen viser luftretningen. Viften bak blåser luften ut."
+msgstr "Der Pfeil auf dem Lüfterrahmen zeigt den Luftstrom. Der hintere Lüfter bläst die Luft hinaus."
+
+#: crates/rigg/src/pc3d/guide.rs:515
+msgid "Begge viftene blåser bakover. Den innerste skyver luften gjennom radiatoren, og den ytterste trekker den ut av kabinettet."
+msgstr "Beide Lüfter blasen nach hinten. Der innere drückt die Luft durch den Radiator, der äußere zieht sie aus dem Gehäuse."
+
+#: crates/rigg/src/pc3d/guide.rs:516
+msgid "Viften blåser luften gjennom radiatoren og ut bak."
+msgstr "Der Lüfter bläst die Luft durch den Radiator nach hinten aus dem Gehäuse."
+
+#: crates/rigg/src/pc3d/guide.rs:517
+msgid "Radiatoren ligger mellom to vifterader. Den ene skyver luften inn i ribbene, den andre trekker den ut."
+msgstr "Der Radiator sitzt zwischen zwei Lüfterreihen. Die eine drückt die Luft in die Lamellen, die andere zieht sie heraus."
+
+#: crates/rigg/src/pc3d/guide.rs:518
+msgid "Viftene skrus fast på radiatoren og skyver luften gjennom ribbene."
+msgstr "Die Lüfter werden am Radiator verschraubt und drücken die Luft durch die Lamellen."
+
+#: crates/rigg/src/pc3d/guide.rs:519
+msgid "Kjøleplaten ligger mot prosessoren med kjølepasta mellom. Slangene henger fast i radiatoren hele tiden, men tegnes først her."
+msgstr "Die Kühlplatte liegt mit Wärmeleitpaste auf dem Prozessor. Die Schläuche hängen die ganze Zeit am Radiator, werden aber erst hier gezeichnet."
+
+#: crates/rigg/src/pc3d/guide.rs:520
+msgid "Kjøleren ligger mot prosessoren med kjølepasta mellom. Viften skyver luften mot bakviften."
+msgstr "Der Kühler liegt mit Wärmeleitpaste auf dem Prozessor. Der Lüfter drückt die Luft zum hinteren Lüfter."
+
+#: crates/rigg/src/pc3d/guide.rs:521
+msgid "Kantkontakten trykkes inn i sporet til låsen klikker. Braketten skrus fast bak."
+msgstr "Der Kantenstecker wird in den Steckplatz gedrückt, bis die Verriegelung klickt. Das Slotblech wird hinten verschraubt."
+
+#: crates/rigg/src/pc3d/guide.rs:522
+msgid "24-pins og EPS går til hovedkortet, og PCIe-kabelen til skjermkortet. Pluggene passer bare én vei."
+msgstr "24-Pin und EPS gehen zum Mainboard, das PCIe-Kabel zur Grafikkarte. Die Stecker passen nur in einer Richtung."
+
+#: crates/rigg/src/pc3d/guide.rs:523
+msgid "24-pins og EPS går til hovedkortet. Pluggene passer bare én vei."
+msgstr "24-Pin und EPS gehen zum Mainboard. Die Stecker passen nur in einer Richtung."
+
+#: crates/rigg/src/pc3d/guide.rs:524
+msgid "Dekselet skjuler strømforsyningen og kablene. I mange kabinetter er det en fast del av rammen."
+msgstr "Die Abdeckung verbirgt das Netzteil und die Kabel. In vielen Gehäusen ist sie ein fester Teil des Rahmens."
+
+#: crates/rigg/src/pc3d/guide.rs:525
+msgid "Platen lukker rommet der kablene går."
+msgstr "Die Wand schließt den Raum, in dem die Kabel verlaufen."
+
+#: crates/rigg/src/pc3d/guide.rs:526
+msgid "Toppfilteret legges oppå, og frontpanelet klikkes på foran. Luften går gjennom begge."
+msgstr "Der obere Filter kommt obenauf, und die Frontblende rastet vorn ein. Die Luft strömt durch beide."
+
+#: crates/rigg/src/pc3d/guide.rs:527
+msgid "Glasset festes i hjørnene. Da er PC-en ferdig satt sammen."
+msgstr "Das Glas wird an den Ecken befestigt. Damit ist der PC fertig zusammengebaut."
+
+#: crates/rigg/src/pc3d/guide.rs:534
+msgid "Hovedkortet ligger igjen alene. Alle delene er tatt av."
+msgstr "Nur das Mainboard ist noch da. Alle Teile sind abgenommen."
+
+#: crates/rigg/src/pc3d/guide.rs:535
+msgid "Låsen på sokkelen åpnes, og prosessoren løftes rett opp."
+msgstr "Die Verriegelung am Sockel wird geöffnet und der Prozessor gerade nach oben abgehoben."
+
+#: crates/rigg/src/pc3d/guide.rs:536
+msgid "Festet i enden løsnes. Disken løftes litt og trekkes ut av sporet."
+msgstr "Die Befestigung am Ende wird gelöst. Das Laufwerk wird leicht angehoben und aus dem Steckplatz gezogen."
+
+#: crates/rigg/src/pc3d/guide.rs:537
+msgid "Dekslene løftes rett av, så M.2-sporene blir synlige."
+msgstr "Die Abdeckungen werden gerade abgehoben, sodass die M.2-Steckplätze sichtbar werden."
+
+#: crates/rigg/src/pc3d/guide.rs:538
+msgid "Låsen i enden av sporet åpnes, og brikken trekkes rett ut."
+msgstr "Die Verriegelung am Ende des Steckplatzes wird geöffnet und der Riegel gerade herausgezogen."
+
+#: crates/rigg/src/pc3d/guide.rs:539
+msgid "Det tomme kabinettet settes til side."
+msgstr "Das leere Gehäuse wird zur Seite gestellt."
+
+#: crates/rigg/src/pc3d/guide.rs:540
+msgid "Skruene tas ut, og hovedkortet løftes ut med delene på."
+msgstr "Die Schrauben werden entfernt, und das Mainboard wird mit seinen Teilen herausgehoben."
+
+#: crates/rigg/src/pc3d/guide.rs:541
+msgid "Skruene bak løsnes, og hele enheten skyves ut. Den skal aldri åpnes."
+msgstr "Die Schrauben hinten werden gelöst, und die ganze Einheit wird herausgeschoben. Sie darf nie geöffnet werden."
+
+#: crates/rigg/src/pc3d/guide.rs:542
+msgid "Diskene trekkes ut av buret, én om gangen."
+msgstr "Die Laufwerke werden einzeln aus dem Käfig gezogen."
+
+#: crates/rigg/src/pc3d/guide.rs:543
+msgid "Diskene løsnes fra platen, den ytterste først."
+msgstr "Die Laufwerke werden von der Platte gelöst, das äußerste zuerst."
+
+#: crates/rigg/src/pc3d/guide.rs:544
+msgid "Viftene skrus løs og tas ut."
+msgstr "Die Lüfter werden abgeschraubt und herausgenommen."
+
+#: crates/rigg/src/pc3d/guide.rs:545
+msgid "Radiatoren tas ut sammen med viftene."
+msgstr "Der Radiator wird zusammen mit den Lüftern herausgenommen."
+
+#: crates/rigg/src/pc3d/guide.rs:546
+msgid "Pumpen løsnes og løftes rett av. Slangene henger fast i radiatoren."
+msgstr "Die Pumpe wird gelöst und gerade abgehoben. Die Schläuche bleiben am Radiator."
+
+#: crates/rigg/src/pc3d/guide.rs:547
+msgid "Kjøleren løsnes og løftes rett av."
+msgstr "Der Kühler wird gelöst und gerade abgehoben."
+
+#: crates/rigg/src/pc3d/guide.rs:548
+msgid "Skruen i braketten og låsen på sporet løsnes før kortet trekkes rett ut."
+msgstr "Die Schraube am Slotblech und die Verriegelung am Steckplatz werden gelöst, bevor die Karte gerade herausgezogen wird."
+
+#: crates/rigg/src/pc3d/guide.rs:549
+msgid "Klemmen på hver plugg trykkes inn før pluggen trekkes rett ut."
+msgstr "Die Klammer an jedem Stecker wird gedrückt, bevor der Stecker gerade herausgezogen wird."
+
+#: crates/rigg/src/pc3d/guide.rs:550
+msgid "Dekselet tas av, så strømforsyningen og diskene synes."
+msgstr "Die Abdeckung wird abgenommen, sodass Netzteil und Laufwerke sichtbar werden."
+
+#: crates/rigg/src/pc3d/guide.rs:551
+msgid "Platen tas av, så kablene bak hovedkortet synes."
+msgstr "Die Wand wird abgenommen, sodass die Kabel hinter dem Mainboard sichtbar werden."
+
+#: crates/rigg/src/pc3d/guide.rs:552
+msgid "Toppfilteret løftes av, og frontpanelet trekkes rett ut."
+msgstr "Der obere Filter wird abgehoben und die Frontblende gerade abgezogen."
+
+#: crates/rigg/src/pc3d/guide.rs:553
+msgid "Glasset tas av først. Da er alt inni synlig."
+msgstr "Das Glas kommt zuerst ab. Dann ist alles im Inneren sichtbar."

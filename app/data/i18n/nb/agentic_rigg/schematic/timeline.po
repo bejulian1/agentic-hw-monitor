@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/rigg/src/schematic/timeline.rs:130
+msgid "Tidspunkt i historikken"
+msgstr "Tidspunkt i historikken"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Kilde for skjemaet"
+msgstr "Kilde for skjemaet"
+
+#: crates/rigg/src/schematic/timeline.rs:418
+msgid "Tidsvindu i historikken"
+msgstr "Tidsvindu i historikken"
+
+#: crates/rigg/src/schematic/timeline.rs:429
+msgid "Avspillingsfart"
+msgstr "Avspillingsfart"
+
+#: crates/rigg/src/schematic/timeline.rs:430
+msgid "1× spiller av hele vinduet på 4 minutter"
+msgstr "1× spiller av hele vinduet på 4 minutter"
+
+#: crates/rigg/src/schematic/timeline.rs:598
+msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
+msgstr "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
+
+#: crates/rigg/src/schematic/timeline.rs:683
+msgid "Pause"
+msgstr "Pause"
+
+#: crates/rigg/src/schematic/timeline.rs:683
+msgid "Spill av"
+msgstr "Spill av"
+
+#: crates/rigg/src/schematic/timeline.rs:684
+msgctxt "tast"
+msgid "Mellomrom"
+msgstr "Mellomrom"
+
+#: crates/rigg/src/schematic/timeline.rs:696
+msgid "Sanntid"
+msgstr "Sanntid"
+
+#: crates/rigg/src/schematic/timeline.rs:700
+msgid "Historikk"
+msgstr "Historikk"

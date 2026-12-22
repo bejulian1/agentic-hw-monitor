@@ -13,6 +13,7 @@ use crate::sidebar::Sidebar;
 use crate::state::App;
 use crate::toast::Toasts;
 use crate::topbar::Topbar;
+use crate::widgets::palette::Palette;
 use gtk::prelude::*;
 use gtk::subclass::prelude::*;
 use gtk::{gdk, glib};
@@ -98,6 +99,9 @@ pub struct Shell {
     app: std::rc::Weak<App>,
     pub window: gtk::ApplicationWindow,
     outer: gtk::Stack,
+    overlay: gtk::Overlay,
+    /// Hurtigsøket, bygd første gang det åpnes.
+    palette: std::cell::OnceCell<Rc<Palette>>,
     pub sidebar: Rc<Sidebar>,
     pub topbar: Topbar,
     pub infobar: Rc<crate::infobar::Infobar>,
@@ -175,6 +179,8 @@ impl Shell {
             app: Rc::downgrade(app),
             window,
             outer,
+            overlay,
+            palette: std::cell::OnceCell::new(),
             sidebar,
             topbar,
             infobar,
@@ -214,6 +220,20 @@ impl Shell {
                 }
             });
         }
+        let me = Rc::downgrade(self);
+        self.topbar.search.connect_clicked(move |_| {
+            if let Some(s) = me.upgrade() {
+                s.toggle_palette();
+            }
+        });
+        let me = Rc::downgrade(self);
+        app.on_settings.connect(move |keys| {
+            if let Some(s) = me.upgrade()
+                && keys.iter().any(|k| k == "fontScale" || k == "sideCollapsed")
+            {
+                s.fit_width();
+            }
+        });
         // Lukk: lagre vindusstørrelsen og innstillingene (noen byte), så avslutt.
         let a = app.clone();
         self.window.connect_close_request(move |w| {
@@ -265,12 +285,21 @@ impl Shell {
 
     fn on_size(&self, w: i32, h: i32) {
         self.width.set(w);
-        self.sidebar.set_narrow(w < 860);
+        self.fit_width();
         crate::logg_ui::set_compact(w < 900);
         self.sidebar.set_height(h);
         if let Some(s) = self.settings.borrow().as_ref() {
             s.set_width(w);
         }
+    }
+
+    /// Det som følger av bredden og skriften: ikonlist i et smalt vindu, og i et
+    /// trangt toppfelt går sidetittelen foran søkeknappen (Ctrl+K virker uansett).
+    fn fit_width(&self) {
+        self.sidebar.set_narrow(self.width.get() < crate::sidebar::rail_below());
+        let side = if self.sidebar.is_rail() { crate::sidebar::RAIL_W } else { crate::sidebar::side_w() };
+        let need = 700.0 * crate::theme::font_scale().max(1.0);
+        self.topbar.search.set_visible(f64::from(self.width.get() - side) >= need);
     }
 
     /// Sier til tjenesten hvilke sider som synes (`[]` når vinduet er minimert).
@@ -359,6 +388,21 @@ impl Shell {
 
     pub fn in_settings(&self) -> bool {
         self.outer.visible_child_name().as_deref() == Some("innstillinger")
+    }
+
+    /// Hurtigsøket når det er åpent.
+    pub fn open_palette(&self) -> Option<&Rc<Palette>> {
+        self.palette.get().filter(|p| p.is_open())
+    }
+
+    /// Ctrl+K og knappen i toppfeltet: åpner eller lukker hurtigsøket.
+    pub fn toggle_palette(&self) {
+        let p = self.palette.get_or_init(|| {
+            let p = Palette::new(&self.app());
+            self.overlay.add_overlay(&p.root);
+            p
+        });
+        p.toggle();
     }
 
     /// Åpner Innstillinger (hele vinduet). `section`: delen som vises.

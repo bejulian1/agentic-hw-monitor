@@ -104,7 +104,11 @@ def run(folder):
     minimize = x11()
     socket_path = str(folder / "socket")
     env = os.environ | {
+        # Vindustittelen i check() er på bokmål, uavhengig av vertens språk.
+        "LANGUAGE": "nb",
+        "HOME": str(folder),
         "GDK_BACKEND": "x11",
+        "GSK_RENDERER": "cairo",
         "GTK_A11Y": "none",
         "XDG_RUNTIME_DIR": str(folder / "run"),
         "RIGG_PROFIL": "dev",

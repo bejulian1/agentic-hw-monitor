@@ -9,7 +9,7 @@
 //! enn `--backend sim`. Med sim er det bekreftelsesflyten i minnet.
 
 use crate::daemon::Daemon;
-use rigg_core::history::{MAX_KEYS, MAX_POINTS, MIN_POINTS, WINDOWS};
+use rigg_core::history::{MAX_KEYS, MAX_POINTS, MIN_POINTS, QueryResult, WINDOWS};
 use rigg_core::proto::{self, ErrorCode, OpResult, ProtoError, Request};
 use rigg_core::settings::merge_service;
 use serde_json::{Value, json};
@@ -40,7 +40,20 @@ fn keys_arg(args: &Value, max: usize) -> Result<Option<Vec<String>>, ProtoError>
 }
 
 impl Daemon {
-    pub fn handle(&mut self, sid: u64, req: &Request) -> OpResult {
+    /// Svaret som én linje. De store svarene skrives rett fra sin egen type.
+    pub fn reply(&mut self, sid: u64, req: &Request) -> Vec<u8> {
+        if !self.stopping && self.sessions.get(&sid).is_some_and(|s| s.hello) {
+            match req.op.as_str() {
+                "get_history" => return proto::reply_line(&req.id, &self.op_get_history(&req.args)),
+                "get_tasks" => return proto::reply_line(&req.id, &self.op_get_tasks(sid, &req.args)),
+                _ => {}
+            }
+        }
+        proto::response_line(&req.id, &self.handle(sid, req))
+    }
+
+    /// Alle operasjonene unntatt de som [`Daemon::reply`] svarer på selv.
+    fn handle(&mut self, sid: u64, req: &Request) -> OpResult {
         let hello = self.sessions.get(&sid).is_some_and(|s| s.hello);
         if req.op != "hello" && !hello {
             return Err(ProtoError::new(ErrorCode::HelloRequired));
@@ -61,11 +74,9 @@ impl Daemon {
             "subscribe" => self.op_subscribe(sid, a, true),
             "unsubscribe" => self.op_subscribe(sid, a, false),
             "set_focus" => self.op_set_focus(sid, a),
-            "get_history" => self.op_get_history(a),
             "get_stats" => Ok(self.stats.to_json(keys_arg(a, 4096)?.as_deref())),
             "reset_stats" => self.op_reset_stats(a),
             "get_processes" => self.op_get_processes(a),
-            "get_tasks" => self.op_get_tasks(sid, a),
             "get_task_detail" => self.op_get_task_detail(a),
             "terminate_task" => self.op_terminate_task(a),
             "get_disks" => Ok(self.op_get_disks()),
@@ -349,7 +360,7 @@ impl Daemon {
         Ok(json!({"pages": list, "effectiveMs": self.interval_ms}))
     }
 
-    fn op_get_history(&self, a: &Value) -> OpResult {
+    fn op_get_history(&self, a: &Value) -> Result<QueryResult, ProtoError> {
         let window = a.get("window").and_then(Value::as_i64).filter(|w| WINDOWS.contains(w)).ok_or_else(|| {
             invalid(format!("window må være en av {} s", WINDOWS.map(|w| w.to_string()).join(", ")))
         })?;
@@ -358,8 +369,7 @@ impl Daemon {
             None => 1000,
             Some(p) => p.as_u64().map(|p| p as usize).filter(|p| (MIN_POINTS..=MAX_POINTS).contains(p)).ok_or_else(|| invalid(format!("points må være {MIN_POINTS}–{MAX_POINTS}")))?,
         };
-        let r = self.history.query(rigg_core::now_ms(), window, &keys, points);
-        Ok(serde_json::to_value(&r).unwrap_or(Value::Null))
+        Ok(self.history.query(rigg_core::now_ms(), window, &keys, points))
     }
 
     fn op_reset_stats(&mut self, a: &Value) -> OpResult {

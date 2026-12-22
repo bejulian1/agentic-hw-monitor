@@ -33,6 +33,8 @@ fn src(name: &str) -> String {
         "floor.frag" => include_str!("../../../../data/lys3d/floor.frag"),
         "quad.vert" => include_str!("../../../../data/lys3d/quad.vert"),
         "ambient.frag" => include_str!("../../../../data/lys3d/ambient.frag"),
+        "overlay.vert" => include_str!("../../../../data/lys3d/overlay.vert"),
+        "overlay.frag" => include_str!("../../../../data/lys3d/overlay.frag"),
         "glow.vert" => include_str!("../../../../data/lys3d/glow.vert"),
         _ => include_str!("../../../../data/lys3d/glow.frag"),
     };
@@ -115,7 +117,21 @@ pub struct PartDraw {
     pub depth: f32,
     pub pick_id: u32,
     pub cast: bool,
+    /// Kan deler av dette være en merket komponent?
+    pub selectable: bool,
 }
+
+/// En merking over kortet: rammer (uv.x < 0) eller baner med piler.
+pub struct OverlayMesh {
+    pub data: MeshData,
+    /// sRGB.
+    pub color: [f32; 3],
+    /// Avstanden mellom pilene, mm.
+    pub period: f32,
+}
+
+/// Flest komponenter som kan merkes i skyggeleggeren samtidig.
+pub const MAX_MARKED: usize = 32;
 
 pub struct Frame {
     pub parts: Vec<PartDraw>,
@@ -135,6 +151,13 @@ pub struct Frame {
     pub scene_center: [f32; 3],
     pub scene_radius: f32,
     pub shadow_dirty: bool,
+    /// Loddemaske, flate, leder, metall og silketrykk (lineære farger).
+    pub pcb: [f32; 15],
+    /// Merkede komponenter: minste og største hjørne.
+    pub marked: Vec<[[f32; 3]; 2]>,
+    pub dim: f32,
+    pub overlay_model: Mat4,
+    pub overlay_reveal: f32,
 }
 
 struct Msaa {
@@ -159,6 +182,8 @@ pub struct Renderer {
     floor: Prog,
     ambient: Prog,
     glowp: Prog,
+    overlayp: Prog,
+    overlay: Vec<(GpuMesh, [f32; 3], f32)>,
     shadow_tex: glow::NativeTexture,
     shadow_fbo: glow::NativeFramebuffer,
     pick_fbo: glow::NativeFramebuffer,
@@ -171,7 +196,7 @@ pub struct Renderer {
     samples: i32,
     lvp: Mat4,
     pub meshes: Vec<GpuMesh>,
-    textures: HashMap<Tex, glow::NativeTexture>,
+    textures: HashMap<Tex, (glow::NativeTexture, [f32; 2])>,
     pub stats: Stats,
 }
 
@@ -220,6 +245,7 @@ impl Renderer {
             let floor = compile(&gl, "floor.vert", "floor.frag")?;
             let ambient = compile(&gl, "quad.vert", "ambient.frag")?;
             let glowp = compile(&gl, "glow.vert", "glow.frag")?;
+            let overlayp = compile(&gl, "overlay.vert", "overlay.frag")?;
             // Skyggekart: dybdetekstur med sammenligning (maskinvare-PCF).
             let shadow_tex = gl.create_texture()?;
             gl.bind_texture(glow::TEXTURE_2D, Some(shadow_tex));
@@ -283,6 +309,8 @@ impl Renderer {
                 floor,
                 ambient,
                 glowp,
+                overlayp,
+                overlay: Vec::new(),
                 shadow_tex,
                 shadow_fbo,
                 pick_fbo,
@@ -302,6 +330,34 @@ impl Renderer {
     }
 
     pub fn add_mesh(&mut self, d: &MeshData) -> Result<usize, String> {
+        let mesh = self.make_mesh(d)?;
+        self.meshes.push(mesh);
+        Ok(self.meshes.len() - 1)
+    }
+
+    /// Bytter ut merkingen (rammer og baner).
+    pub fn set_overlay(&mut self, meshes: &[OverlayMesh]) -> Result<(), String> {
+        for (mesh, _, _) in std::mem::take(&mut self.overlay) {
+            self.free_mesh(mesh);
+        }
+        for m in meshes {
+            let mesh = self.make_mesh(&m.data)?;
+            self.overlay.push((mesh, m.color, m.period));
+        }
+        Ok(())
+    }
+
+    fn free_mesh(&self, m: GpuMesh) {
+        // SAFETY: GL-kall med gjeldende kontekst; meshen brukes ikke etterpå.
+        unsafe {
+            self.gl.delete_vertex_array(m.vao);
+            for b in m.bufs {
+                self.gl.delete_buffer(b);
+            }
+        }
+    }
+
+    fn make_mesh(&self, d: &MeshData) -> Result<GpuMesh, String> {
         let gl = &self.gl;
         // SAFETY: GL-kall med gjeldende kontekst.
         unsafe {
@@ -321,8 +377,7 @@ impl Renderer {
             gl.buffer_data_u8_slice(glow::ELEMENT_ARRAY_BUFFER, bytes(&d.idx), glow::STATIC_DRAW);
             bufs.push(ib);
             gl.bind_vertex_array(None);
-            self.meshes.push(GpuMesh { vao, bufs, count: d.idx.len() as i32 });
-            Ok(self.meshes.len() - 1)
+            Ok(GpuMesh { vao, bufs, count: d.idx.len() as i32 })
         }
     }
 
@@ -345,7 +400,7 @@ impl Renderer {
                 let max = gl.get_parameter_f32(glow::MAX_TEXTURE_MAX_ANISOTROPY_EXT);
                 gl.tex_parameter_f32(glow::TEXTURE_2D, glow::TEXTURE_MAX_ANISOTROPY_EXT, max.min(8.0));
             }
-            self.textures.insert(img.tex, t);
+            self.textures.insert(img.tex, (t, [img.w as f32, img.h as f32]));
             Ok(())
         }
     }
@@ -402,6 +457,15 @@ impl Renderer {
             if let Some(u) = prog.u("u_rough") {
                 gl.uniform_1_f32(Some(u), m.rough);
             }
+            if let Some(location) = prog.u("u_finish") {
+                let finish = match m.map {
+                    Some(Tex::PcbFront | Tex::PcbBack | Tex::Motor) => 1,
+                    Some(Tex::Backplate) => 2,
+                    Some(Tex::FinStripe) => 3,
+                    _ => 0,
+                };
+                gl.uniform_1_i32(Some(location), finish);
+            }
             if let Some(u) = prog.u("u_metal") {
                 gl.uniform_1_f32(Some(u), m.metal);
             }
@@ -415,9 +479,12 @@ impl Renderer {
             if let Some(u) = prog.u("u_alphaTest") {
                 gl.uniform_1_f32(Some(u), m.alpha_test);
             }
-            if let Some(t) = tex {
+            if let Some((t, size)) = tex {
                 gl.active_texture(glow::TEXTURE0);
                 gl.bind_texture(glow::TEXTURE_2D, Some(*t));
+                if let Some(u) = prog.u("u_mapSize") {
+                    gl.uniform_2_f32_slice(Some(u), size);
+                }
             }
             if let Some(u) = prog.u("u_ledDiffuse") {
                 gl.uniform_1_f32(Some(u), if m.led { 1.0 } else { 0.0 });
@@ -432,6 +499,8 @@ impl Renderer {
         let gl = &self.gl;
         // SAFETY: kalleren har gjort konteksten gjeldende.
         unsafe {
+            let radius = (super::layout::RING_R0 + super::layout::RING_R1) * 0.5;
+            gl.uniform_1_f32(prog.u("u_ringRadius"), radius as f32);
             for (n, v) in [("u_barA", l.bar_a), ("u_barB", l.bar_b), ("u_barCol", l.bar_col), ("u_f1Pos", l.f1_pos), ("u_f1Col", l.f1_col), ("u_f2Pos", l.f2_pos), ("u_f2Col", l.f2_col)] {
                 if let Some(u) = prog.u(n) {
                     gl.uniform_3_f32_slice(Some(u), &v);
@@ -530,6 +599,14 @@ impl Renderer {
             }
             gl.uniform_1_f32(p.u("u_exposure"), l.exposure);
             gl.uniform_1_f32(p.u("u_env"), l.env);
+            gl.uniform_3_f32_slice(p.u("u_pcb"), &f.pcb);
+            let count = f.marked.len().min(MAX_MARKED);
+            if count > 0 {
+                let corner = |k: usize| f.marked[..count].iter().flat_map(|b| b[k]).collect::<Vec<f32>>();
+                gl.uniform_3_f32_slice(p.u("u_selA"), &corner(0));
+                gl.uniform_3_f32_slice(p.u("u_selB"), &corner(1));
+            }
+            gl.uniform_1_f32(p.u("u_dim"), f.dim);
             gl.uniform_3_f32_slice(p.u("u_led"), &f.leds.colors);
             gl.uniform_3_f32_slice(p.u("u_zoneGain"), &f.leds.zone_gain);
             self.set_led_lights(p, &f.leds);
@@ -545,6 +622,7 @@ impl Renderer {
                 gl.uniform_matrix_3_f32_slice(p.u("u_nmat"), false, &part.nmat.to_cols_array());
                 gl.uniform_1_f32(p.u("u_alpha"), part.alpha);
                 gl.uniform_1_f32(p.u("u_highlight"), part.highlight);
+                gl.uniform_1_i32(p.u("u_selCount"), if part.selectable { count as i32 } else { 0 });
                 self.set_material(p, &part.mat);
                 let m = &self.meshes[part.mesh];
                 gl.bind_vertex_array(Some(m.vao));
@@ -596,6 +674,31 @@ impl Renderer {
                 gl.disable(glow::BLEND);
             }
 
+            // Merkingen: svakt gjennom det som dekker den, og tydelig der den synes.
+            if !self.overlay.is_empty() {
+                let op = &self.overlayp;
+                gl.use_program(Some(op.p));
+                gl.enable(glow::BLEND);
+                gl.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
+                gl.depth_mask(false);
+                gl.uniform_matrix_4_f32_slice(op.u("u_vp"), false, &f.view_proj.to_cols_array());
+                gl.uniform_matrix_4_f32_slice(op.u("u_model"), false, &f.overlay_model.to_cols_array());
+                gl.uniform_1_f32(op.u("u_reveal"), f.overlay_reveal);
+                for (func, alpha) in [(glow::GREATER, 0.22), (glow::LEQUAL, 0.95)] {
+                    gl.depth_func(func);
+                    gl.uniform_1_f32(op.u("u_alpha"), alpha);
+                    for (m, color, period) in &self.overlay {
+                        gl.uniform_3_f32_slice(op.u("u_color"), color);
+                        gl.uniform_1_f32(op.u("u_period"), *period);
+                        gl.bind_vertex_array(Some(m.vao));
+                        gl.draw_elements(glow::TRIANGLES, m.count, glow::UNSIGNED_INT, 0);
+                    }
+                }
+                gl.depth_func(glow::LEQUAL);
+                gl.depth_mask(true);
+                gl.disable(glow::BLEND);
+            }
+
             // 6. Glorier
             if f.glow_count > 0 {
                 let gp = &self.glowp;
@@ -605,8 +708,8 @@ impl Renderer {
                 gl.depth_mask(false);
                 gl.uniform_matrix_4_f32_slice(gp.u("u_view"), false, &f.view.to_cols_array());
                 gl.uniform_matrix_4_f32_slice(gp.u("u_proj"), false, &f.proj.to_cols_array());
-                gl.uniform_1_f32(gp.u("u_size"), 5.2);
-                gl.uniform_1_f32(gp.u("u_gain"), 2.2);
+                gl.uniform_1_f32(gp.u("u_size"), 9.0);
+                gl.uniform_1_f32(gp.u("u_gain"), 0.92);
                 gl.bind_buffer(glow::ARRAY_BUFFER, Some(self.glow_buf));
                 gl.buffer_sub_data_u8_slice(glow::ARRAY_BUFFER, 0, bytes(&f.glow[..f.glow_count as usize * 6]));
                 gl.bind_vertex_array(Some(self.glow_vao));
@@ -641,6 +744,9 @@ impl Renderer {
         // SAFETY: GL-kall med gjeldende kontekst.
         unsafe {
             gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.pick_fbo));
+            gl.disable(glow::BLEND);
+            gl.disable(glow::SCISSOR_TEST);
+            gl.disable(glow::CULL_FACE);
             gl.viewport(0, 0, 1, 1);
             gl.color_mask(true, true, true, true);
             gl.depth_mask(true);
@@ -665,12 +771,14 @@ impl Renderer {
             gl.read_pixels(0, 0, 1, 1, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(&mut px4)));
             gl.bind_vertex_array(None);
             gl.bind_framebuffer(glow::FRAMEBUFFER, target);
+            gl.viewport(0, 0, w, h);
         }
         if px4[3] > 0 { px4[0] as u32 + ((px4[1] as u32) << 8) } else { 0 }
     }
 
     /// Frigjør alt (kalles med konteksten gjeldende, i `unrealize`).
     pub fn destroy(mut self) {
+        let _ = self.set_overlay(&[]);
         let gl = &self.gl;
         // SAFETY: GL-kall med gjeldende kontekst; ingenting brukes etterpå.
         unsafe {
@@ -680,7 +788,7 @@ impl Renderer {
                     gl.delete_buffer(b);
                 }
             }
-            for (_, t) in self.textures.drain() {
+            for (_, (t, _)) in self.textures.drain() {
                 gl.delete_texture(t);
             }
             if let Some(m) = self.msaa.take() {
@@ -688,7 +796,7 @@ impl Renderer {
                 gl.delete_renderbuffer(m.color);
                 gl.delete_renderbuffer(m.depth);
             }
-            for p in [&self.main, &self.depth, &self.floor, &self.ambient, &self.glowp] {
+            for p in [&self.main, &self.depth, &self.floor, &self.ambient, &self.glowp, &self.overlayp] {
                 gl.delete_program(p.p);
             }
             gl.delete_texture(self.shadow_tex);

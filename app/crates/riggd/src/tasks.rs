@@ -3,7 +3,7 @@
 
 use rigg_core::{tr, trf};
 use crate::daemon::Daemon;
-use rigg_core::process::{MAX_EXPANDED, MAX_GROUP_KEY, MAX_PAGE_ROWS, ProcessIdentity, ProcessQuery, ProcessSnapshot};
+use rigg_core::process::{MAX_EXPANDED, MAX_GROUP_KEY, MAX_PAGE_ROWS, ProcessIdentity, ProcessQuery, ProcessSnapshot, TaskPage};
 use rigg_core::proto::{ErrorCode, OpResult, ProtoError};
 use serde_json::{Value, json};
 use std::rc::Rc;
@@ -131,7 +131,7 @@ fn invalid(message: &str) -> ProtoError {
 }
 
 impl Daemon {
-    pub(crate) fn op_get_tasks(&mut self, sid: u64, args: &Value) -> OpResult {
+    pub(crate) fn op_get_tasks(&mut self, sid: u64, args: &Value) -> Result<TaskPage, ProtoError> {
         let mut query: ProcessQuery = serde_json::from_value(args.clone()).map_err(|_| invalid(tr!("Ugyldig søk eller sortering av oppgaver.")))?;
         if query.filter.chars().count() > 128 || query.limit == 0 || query.limit > MAX_PAGE_ROWS || query.offset > 1_000_000 {
             return Err(invalid(tr!("Høyst 128 tegn i søket og 1–100 oppgaver per side.")));
@@ -216,17 +216,18 @@ impl Daemon {
             }
         }
         let age = snapshot.map(|s| now.saturating_duration_since(s.collected_at).as_millis() as u64);
-        let mut value = serde_json::to_value(page).map_err(|_| ProtoError::new(ErrorCode::Internal))?;
-        value["snapshotId"] = json!(snapshot_id);
-        value["snapshotChanged"] = json!(snapshot_changed);
-        value["ageMs"] = json!(age);
-        value["loading"] = json!(snapshot.is_none());
-        value["stale"] = json!(age.is_none_or(|age| age > 5_000));
-        value["intervalMs"] = json!(TASK_INTERVAL_MS);
-        value["gpuSampledAtMs"] = json!(snapshot.and_then(|s| s.gpu_sampled_at_ms));
-        value["gpuSource"] = json!(snapshot.map_or("unavailable", |s| s.gpu_source));
-        value["gpuNote"] = json!(snapshot.map_or(tr!("GPU-bruk per prosess er ikke tilgjengelig."), |s| s.gpu_note.as_str()));
-        Ok(value)
+        Ok(TaskPage {
+            page,
+            snapshot_id,
+            snapshot_changed,
+            age_ms: age,
+            loading: snapshot.is_none(),
+            stale: age.is_none_or(|age| age > 5_000),
+            interval_ms: TASK_INTERVAL_MS,
+            gpu_sampled_at_ms: snapshot.and_then(|s| s.gpu_sampled_at_ms),
+            gpu_source: snapshot.map_or("unavailable", |s| s.gpu_source),
+            gpu_note: snapshot.map_or(tr!("GPU-bruk per prosess er ikke tilgjengelig."), |s| s.gpu_note.as_str()).into(),
+        })
     }
 
     /// Mer om én prosess (kommando, minne, I/O, start og enhet). Leses bare på

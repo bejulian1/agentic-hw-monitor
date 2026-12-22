@@ -1062,3 +1062,202 @@ Kontroller: clippy og `cargo test --workspace` grønne, `test-i18n.py` OK, `i18n
 ## 2026-12-05 · Repoet heter agentic-hw-monitor, nye README-bilder (Claude Code, Opus 5.5)
 
 Etter brukerens beslutning 5. desember 2026 heter GitHub-repoet `bejulian1/agentic-hw-monitor`. `system-hent.py` bruker det nye navnet (`REPO`), fordi API-oppslaget ikke følger videresendinger; testene i `system_install.rs` og `test-system-hent.py` sjekker det. README, issue-malene, SECURITY, CODE_OF_CONDUCT, AGENTS, `app/README.md` og REGLER (#navn) peker til det nye repoet. App-ID, binærer, crate-navn, stier og arkivnavn er uendret. README-planen tar nå også Wattmåler (`power-meter.png`, 5 min-vindu med målt og stiplet vegganslag). Alle åtte README-bildene er tatt på nytt med 1.7.2 i engelsk brukerflate mot simulerte data og komprimert til 256 farger (55–81 KiB). De ubrukte norske 1.3.3-bildene `disker.png`, `oversikt.png` og `prosessor.png` er fjernet. Kontroller: clippy og `cargo test --workspace` grønne, Python-testene for i18n, systeminstallasjon, systemhenting og RGB-av-prøven grønne. Ingen skriving til maskinvare, ingen sudo.
+
+## 2026-12-22 · PC-visning: hele PC-en i 3D og 2D (Claude Code, Opus 5.6)
+
+Ny side sist under Maskinvare, **PC-visning** (`--side pcvisning`); hurtigtastene 1–9 og 0 er uendret. En hel stasjonær PC tegnes i `GtkGLArea` (egne moduler i `app/crates/rigg/src/pc3d/`, egne skyggeleggere i `app/data/pc3d/`, siden i `pages/pcvisning.rs`, stilen i `theme/pcvisning.css`): kabinett med glass, front, filter og PSU-deksel, hovedkort med kobberbaner og silketrykk i svart eller grønn loddemaske, prosessor, minne, skjermkort, AIO med push og pull eller luftkjøler, strømforsyning med kabler, disker og vifter. Glideren skiller delene 0–100 %. Hver del kan klikkes i modellen eller velges i listen, og dobbeltklikk zoomer inn mens det som står i veien, løses opp. `lys3d/*` og `pages/lys*` er ikke endret; bare `lys3d::mesh` og kontekstlasteren gjenbrukes.
+
+Detaljene er gruppert som Målt, Systeminfo, Beregnet og Brukeroppsett, så det alltid er synlig hva appen har lest og hva brukeren har satt. Strømforsyningen har ingen sensor: navn og effekt er brukeroppsett (standard Corsair CS650M, 650 W, fritt redigerbart), og belastningen kommer fra beregningen på Wattmåler. Farten på kabinettviftene er bare en illustrasjon og merket slik. Oppsettet ligger i `ui.json › pcView` og leses felt for felt; ukjente verdier faller tilbake til standard.
+
+2D-visningen har de samme delene, glideren og klikkene. Den tar over når GL ikke starter, når modellen ikke kan lastes opp, eller når 3D tegnes for tregt. 3D virker også med `GSK_RENDERER=cairo`, som er standard i appen, og velges derfor ikke bort bare av den grunn. Uten animasjoner kunne siste endring av kamera eller lag bli liggende uten å bli tegnet; det er rettet og dekket av en test.
+
+Kontroller: clippy og `cargo test --workspace` grønne (803 tester, 4 hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av siden ga 0 funn på bokmål, tysk og polsk (tysk og polsk til slutt ved 640 og 1024 px, skrift 100/116 %). Planen `pc-ui` er sett gjennom i mørkt og lyst tema fra 640 til 1920 px. CPU-bruken til vinduet i et uoptimalisert bygg på en travel maskin: 43 % av én kjerne med viftene i gang, 2 % uten animasjoner, 1,6 % i 2D og 1,1 % på en annen side. Alt mot simulert skjermkort. Ingen skriving til maskinvare, ingen sudo.
+
+## 2026-12-22 · PC-visning: innsiden av delene og alle diskene (Claude Code, Opus 5.6)
+
+**Innsiden.** Strømforsyningen, hovedkortet, prosessoren, minnebrikkene, skjermkortet, pumpen, radiatoren, luftkjøleren og hver disk kan åpnes med «Åpne innsiden», dobbeltklikk eller Enter. Resten av PC-en tones ut, kameraet går inn, og glideren skiller smådelene i det som er åpnet. Stien øverst i scenen («← Hele PC-en › Hovedkort › Prosessor») og Esc går ett nivå tilbake, og det som var valgt, er valgt igjen. Hver smådel kan klikkes i 3D og 2D eller velges i listen, og har en egen forklaring merket «Forklaring». Tall og modellnavn i samme panel er fortsatt merket Målt, Systeminfo, Beregnet eller Brukeroppsett. Innmaten er en skjematisk modell, ikke en tegning av akkurat brukerens del, og det står under detaljene.
+
+- Strømforsyningen: deksel og vifte løftes av over bulk-kondensatorer, trafoer, kjøleribber, spoler, EMI-filter, DC-DC-kort, styrebrikker og modulkort.
+- Hovedkortet: VRM-kjølere, brikkesettkjøler (karbon) og M.2-skjold løftes av. Under ligger spoler, kondensatorer, MOSFET-trinn og brikkene. Prosessoren og minnet kan åpnes videre derfra.
+- Prosessoren: brikkene følger navnet. Ryzen-modeller med egne kjernebrikker får CCD og I/O-brikke, X3D-modeller også V-Cache, og andre én brikke.
+- Diskene: harddisken har plater, spindel, lesearm og styrekort; SSD og NVMe har kontroller, NAND, DRAM og strømkrets.
+
+**Alle diskene.** Automatisk oppsett tegner alle interne disker tjenesten melder om: inntil 4 NVMe, 6 SATA SSD og 6 harddisker, med færre plasser i små kabinetter. Hver disk har egen merkelapp med modell og størrelse, og viser sin egen temperatur, helse og lese- og skrivefart. Disker modellen ikke har plass til, står i listen med merket «Ikke i modellen».
+
+**Teknisk.** Innsiden ligger i `pc3d/inside/` (`mod.rs` plan og løft, `shape.rs` 3D, `paint.rs` 2D), smådelene i `pc3d/sub.rs`, merkelappene i `pc3d/tags.rs`. En innside bygges først når delen åpnes, og frigjøres når den lukkes; en lukket del koster ingenting ekstra. 3D og 2D bruker den samme planen, så de kan ikke vise ulike deler.
+
+**Rettet underveis.** Med animasjoner av kunne 3D-scenen stå tom rett etter at den ble laget (også i forrige commit): `Renderer::new` bandt framebuffer 0, så det første bildet havnet utenfor GTKs mål. Målet settes nå tilbake. Prøvd ved å tvinge fram nøyaktig ett bilde, der scenen var tom uten rettingen og riktig med den. `lys3d/renderer.rs` leser målet på samme måte og bør sjekkes i et eget arbeid. «Vis hele PC-en» over scenen er nå lesbar i lyst tema.
+
+**Bygg i flere arbeidsmapper.** GResource-fila i den felles byggebufferen kan komme fra en annen arbeidsmappe. Da får binæren feil CSS uten at bygget feiler. `touch` både `crates/rigg-core/build.rs` og `crates/rigg/build.rs` før bygg, og sjekk binæren før bildene brukes. Et sett bilder og en revisjon tatt med en slik binær er forkastet og kjørt på nytt.
+
+Kontroller: clippy og `cargo test --workspace` grønne (819 tester, 4 hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av siden ga 0 funn på bokmål, tysk og polsk ved 640, 1024 og 1280 px og skrift 100/116 %; den dekker siden slik den åpner. Innsidene er sett gjennom i `pc-ui` (73 bilder: åpnet strømforsyning, hovedkort med VRM-kondensatorene valgt, harddisk med plater og lesearm, fullt diskbur, 2D, lyst tema ved 640 og 1000 px) og på tysk i `pc-inne`. Nye tester sjekker at hver smådel har geometri og kan treffes i 2D, at løftene ikke går inn i hverandre, og at diskene ikke kolliderer når maskinen eksploderes. Alt mot simulerte data. Tegnefarten med innsidene åpne er ikke målt. Ingen skriving til maskinvare, ingen sudo.
+## 2026-12-22 · Skjema: blokkskjema og 48-timers avspilling (Claude Code, Opus 5.6)
+
+Ny side **Skjema** nederst under Maskinvare (`--side skjema`, ikon `circuit-board`, sist i `PAGES`, så hurtigtastene 1–9 og 0 er uendret). Siden tegner PC-en som et blokkskjema i Cairo med fire lag: Alt, Strømvei, Databusser og Termisk. Skjemaet kan dras og zoomes. Hver blokk og buss kan velges med mus eller piltaster og åpner et detaljpanel med verdier, forklaring og snarvei til fagsiden. Koden ligger i `rigg/src/schematic/`: `topology` (blokker, busser, treff og visning), `model` (maskinen og verdiene i ett øyeblikk), `text`, `thermal`, `replay`, `canvas` og `timeline`.
+
+Med **Historikk** henter siden 1, 6, 24 eller 48 t fra tjenestens `get_history`. Hele skjemaet, varmekartet, bussene og detaljene viser da bøtta ved markøren, og merket «Historikk · HH:MM» står i verktøylinja. Avspilling går i 1×, 4× og 16× og stopper når siden eller vinduet skjules. Varmeste CPU, varmeste GPU, høyeste CPU-last og høyeste GPU-effekt kan hoppes rett til. Hull i historikken vises som hull og fylles aldri.
+
+Skillet mellom målt og anslått følger Wattmåler: beregnede watt har «≈». Deler uten temperatursensor er stiplet og grå. Vifter for CPU-kjøler, inntak og utløp står som «Ikke målt». Trafikken på minnebussen og PCIe til skjermkortet måles ikke og sies å ikke være målt. PCIe-bredde og CPU-klokke lagres ikke i historikken og vises der som «–». Kontakttypene (8-pin EPS, PCIe 8+6-pin, 24-pin ATX), minnekanalene og ×4-lenkene er typiske verdier, ikke avlest.
+
+Kontroller: clippy grønn, `cargo test --workspace` 802 bestått og 4 utelatt (29 av dem gjelder skjemaet), `test-i18n.py` 16 OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen (`RIGG_REVISJON_SIDER=skjema`) ga 0 funn i mørkt og lyst tema med simulert skjermkort og i mørkt uten, ved 640, 1024, 1280 og 1920 px i fire tettheter/skrifter. Bildene fra `--plan skjema-ui` (ny, 25 bilder) er sett gjennom og slettet. De bruker simulert skjermkort, simulerte disker og syntetisk 48 t-historikk; siden er ikke prøvd mot brukerens egen tjeneste. Ingen skriving til maskinvare, ingen sudo. Ingen ny appversjon i denne grenen.
+
+## 2026-12-12 · RGB-lys og kortmodellene (Codex)
+
+Tilpasset scenen og fargekontrollene til smale vinduer, lagt til festbar komponentinfo og forbedret overgangen til 2D uten GL. Detaljert viftene, kjøleren og lysene i begge modeller. 3D-kortet har nå tydeligere signalpar, strømplan, komponenter og silketrykk på et illustrativt kretskort, ikke en verifisert kopi. Clippy, arbeidsområdetestene og i18n-kontrollene er grønne. Kontrollert simulert prøveflyt, lagvisning, programvare-GL og Cairo i isolerte økter samt layout i begge temaer ved 640–1920 px og 100/116 % skrift. Ingen skriving til maskinvare.
+
+## 2026-12-22 · Hurtigsøk (Ctrl+K), klikkbare fliser og sidefelt ved stor skrift (Claude Code, Opus 5.6)
+
+**Hurtigsøket** (`rigg/src/widgets/palette.rs`) åpnes med Ctrl+K eller søkeknappen i toppfeltet og lukkes med Esc, Ctrl+K eller klikk utenfor. Det finner sidene (med hurtigtast), innstillingsdelene, sensorene med levende verdi og hurtighandlinger: lyst, mørkt og systemets tema, kompakt sidefelt, logg til fil, rapport, eksport av innstillinger og tastatursnarveiene. Søket er delstreng med rangering (hele navnet, starten, et ord, søkeord). Bokstaver i rekkefølge («grfkrt») prøves bare når ingenting annet treffer. Søkeordene finnes på bokmål og på språket som er valgt. Tomt felt viser sider, handlinger og innstillinger i grupper, uten sensorene. Enter på en sensor åpner raden på Sensorer; totaler, tråder og RAPL åpner Nettverk, Disker, Prosessor eller Wattmåler. Grafer har ingen lenke til én måling og brukes derfor ikke. Eksport åpner delen Data; ingenting skrives uten et valg til. Hurtigsøket styrer ikke skjermkortet. Det bygges første gang det åpnes. I et trangt toppfelt (under 700 px innhold ved vanlig skrift) er knappen skjult, så sidetittelen får plass; Ctrl+K virker fortsatt.
+
+**Oversikt:** Minne-flisa åpner nå Oppgaver og Nettverk-flisa Nettverk (før: System og Sensorer). Flisene har håndpeker, strek under og tydeligere navn når musa er over.
+
+**Sidefeltet ved stor skrift:** «Simulert kort» og driverlinja ble kuttet over 100 % skrift, fordi bredden var fast (236 px). Bredden følger nå skriften (274 px ved 116 %). Grensa for ikonlist flyttes like mye (860 → 898 px). Uten det var minstebredden på Nettverk på tysk 863 px, og vinduet kunne ikke gjøres smalere. Innholdet mister 38 px ved 116 %, så noen lange navn på Sensorer, System og Prosessor får ellipse i 1280 px. Flisene på Nettverk har fått smalere marg ved største skrift, så farten fortsatt får plass.
+
+Kontroller: clippy og `cargo test --workspace` grønne (786 tester, 4 maskinvaretester hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn (alle 11 språk). Layoutrevisjonen (alle sider og innstillingsdeler, 640, 1024, 1280 og 1920 px, skrift 100, 108 og 116 %, mørkt tema) ga 0 funn på bokmål og ingen kuttet tekst i sidefeltet på bokmål eller tysk. På tysk står et eldre funn: Disker krever 663 px ved 116 %, likt før endringen. Hurtigsøket er sett i lyst og mørkt tema, ved 116 % og i 640 px med simulerte data. Ingen skriving til maskinvare, ingen sudo, og ingen versjonsøkning.
+
+## 2026-12-22 · Samlet utgave 1.8.0 og historikk i Skjema (Codex)
+
+Samordnet PR #53–56 i #57. PC-visning og Skjema har hver sin plass i samme sideregister. Ressurser, hjelpetekst, språkfiler og navigasjonstester dekker begge. Den samlede appen ved `38c5ea7` var identisk med den isolerte testkopien som besto 864 tester, med fire maskinvaretester utelatt.
+
+Skjema flytter historikksvar uten å kopiere hele JSON-treet. Svar fra et skjult vindu brukes ikke. Tidslinja flytter markøren mens verdiene oppdateres ved bytte av måleintervall. Maskinbeskrivelsen kan gjenbrukes mellom oppdateringene. Ved hull i tidsaksen beholder hver verdi sin plass.
+
+En lokal Rust-mikrotest sammenlignet den opprinnelige og den nye behandlingen av ferdig dekodede svar, inkludert fletting og frigjøring. Tre svar med 16 serier hver, 2880 minuttpunkter per serie og snitt, min og maks ga samme tidsakse, snitt og maksimum. Medianen av 21 målinger per variant etter to oppvarmingsrunder med vekslende rekkefølge var 19,17 ms før og 6,06 ms etter. Målingen omfatter bare denne operasjonen, uten IPC, JSON-dekoding og tegning. Testen brukte syntetiske data og `rustc -C opt-level=3 -C codegen-units=1`.
+
+## 2026-12-22 · Ytelse i tjenesten, Grafer, Sensorer og Oppgaver (Claude Code, Opus 5.6)
+
+Ingen ny appversjon og ingen endret oppførsel. Målt med de samme prøvene mot 1.7.3 · bygg 36 og denne grenen, begge i release, vekselvis på samme maskin (last 20–40 fra andre jobber; medianer, så enkelttall svinger). UI-prøvene gikk i den private økta med cairo-tegneren.
+
+| Måling | Før | Etter |
+|---|---|---|
+| Prosessprøve, 450 faste prosesser | 26,8 ms, 21 178 allokeringer | 12,0 ms, 4 513 |
+| Prosessprøve, ekte `/proc` | 76,5 ms, 33 469 allokeringer | 43,8 ms, 7 171 |
+| Prosesside (`page`), gruppert | 5,70 ms | 0,35 ms |
+| `get_tasks` i tjenesten, 100 rader / gruppert | 6,7 / 7,2 ms CPU | 0,8 / 1,1 ms |
+| `get_history` 48 t, 14 serier | 6,8 ms CPU | 3,9 ms |
+| Telemetri- / statistikklinje | 129 / 292 µs | 11 / 29 µs |
+| Tjenesten, 1 Hz telemetri og Oppgaver åpen | 3,6 % CPU | 1,8 % |
+| Markør i Grafer, 48 t / 5 min (CPU per bilde) | 24,8 / 10,1 ms | 8,0 / 6,8 ms |
+| Sensorer, alle verdier nye (CPU per bilde) | 20,2 ms | 12,1 ms |
+| `Oppgaver.apply`, like rader / 20 av 100 endret | 2,98 / 3,06 ms | 0,17 / 0,38 ms |
+| Oppgaver, hele bildet (CPU per bilde) | 13,8 ms | 11,6 ms |
+
+Der gevinsten uteble: Grafer, Sensorer og Oppgaver i ro (0,7–4,5 % CPU) og tjenesten med bare telemetri (0,2 %) er uendret innenfor støyen. Der er det GTKs layout og cairo som koster, ikke koden vår. `history.query` for 16 serier over 48 t bruker like lang tid (minnebundet), men allokerer 767 kB i stedet for 2,1 MB.
+
+Det som er gjort: `/proc/<pid>` leses gjennom én mappe-fd bundet til prosessen, med gjenbrukt buffer; sysfs-verdier leses med ett `pread`. Sidestørrelsen regnes ut rad for rad i stedet for å serialisere hele siden på nytt. Svar og hendelser serialiseres rett fra typene, uten `Value` imellom, og skrives rett på sokkelen når køen er tom. `LineBuffer` leter bare i nye byte. Grafen beholder bildet uten markør som én node, og mens markøren vises med cairo i hel skala, som ferdige piksler; nøkkelen (`FrameKey`) har alt som bestemmer utseendet. Avviket mot vektorbildet er høyst 1 av 255 i noen hundre piksler per seks grafer. Sensorer og Oppgaver husker hva som står i radene og rører bare widgetene som får noe nytt.
+
+Kontroller: `cargo clippy --workspace --all-targets -- -D warnings` uten funn, `cargo test --workspace` 783 bestått og 0 feil (4 ignorert); i en senere kjøring på den ferdige koden feilet `feil_uid_avvises` i `rigg-helper` én gang med «Broken pipe». Det er et kappløp testen hadde fra før: hjelperen svarer og lukker før klienten har skrevet. Gjentatt 250 ganger hver, vekselvis: 3 feil med koden før endringen, 0 etter. Hjelperen er ikke rørt. `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Skjermbilder av de tre sidene ved 1280 og 640 px før og etter har samme oppsett. Ingen eksisterende test er endret. Ingen skriving til maskinvare, ingen sudo.
+
+## 2026-12-22 · Samordnet ytelse og kontrollert historikk ved oppgradering (Codex)
+
+Integrerte #58 i #57. Begrenset lesingen til forespurt antall byte også med gjenbrukt buffer. Testen av feil UID leser avslaget som sendes ved tilkobling før den kontrollerer at forbindelsen er lukket. Den besto 250 kjøringer på rad mot en privat simulert hjelper. Ingen endring i hjelperens tilgangskontroll.
+
+En isolert prøve lot 1.7.3, 1.8.0 og deretter 1.7.3 overta samme simulerte historikk etter hverandre. Alle lagrede GPU-temperaturer var like etter begge byttene. De tre kjøringene ga identiske rader og summer for liste, gruppe, tre, åpen gruppe og søk med ni rader per side og 69 simulerte prosesser. Alle 76 Python-testene besto. Språkrevisjonen fant ingen uavklarte tekster, avvik i sidenavn eller katalogfeil.
+
+Skjema forkaster forrige korts tidslinje og toppmarkører ved kortbytte, også når nye svar uteblir. Den private bildeplanen `skjema-kortbytte` kontrollerer byttet med to simulerte kort.
+
+Samlet testkjøring med privat hjelper og egne binærer for bygg 37 ga 875 beståtte Rust-tester, ingen feil og fire ignorerte maskinvaretester. Bildeplanen for kortbytte besto. Layoutkontrollen av Skjema, Grafer, Oppgaver og Sensorer ved 640 og 1280 px med skrift på 100 og 116 % ga ingen registrerte overlapp eller utstikk. Noen lange tekster i Oppgaver og Sensorer forkortes som før. Testen av et forsinket svar ved oppstart av Oppgaver søkte etter norsk vindustittel i en engelsk økt. Med eksplisitt bokmål i den isolerte testen besto både minimering og gjenvisning.
+
+## 2026-12-22 · Ny GitHub-forside og README-bilder (Claude Code, Opus 5.6)
+
+`README.md` er skrevet om til en kortere forside på engelsk: intro, fire hovedbilder (Oversikt, PC-visning med delene fra hverandre, skjermkortet åpnet, Skjema med historikk), tabell over de øvrige sidene, installasjon, systemkrav, sikkerhet, personvern og kjente begrensninger. Hovedbildene finnes i lyst og mørkt og følger leserens GitHub-tema. Seks bilder til ligger i et sammenfoldet galleri. `network.png` er fjernet fordi det ikke lenger brukes. Grensene står i teksten: modellene er illustrasjoner, vegguttak og tap er beregnet, bare NVIDIA støttes, og RGB gjelder ett Palit-kort. Ingen påstander om fart.
+
+README-planene i `bilder.sh` (`readme`, ny `readme-pc`, `readme-oppgaver`) leser nå alle en simulert maskin fra `readme-prosesser.py`, også prosessorlast, temperatur, klokker og et oppdiktet hovedkort. Den ligger i `/tmp`, for på en travel disk stoppet tellerne opp og prosessorlasten falt til 0 i grafen. Tidligere kom prosessorlasten på Oversikt fra maskinen bildet ble tatt på. Bildene har engelsk brukerflate og desimalpunktum (`LANG=C.UTF-8`), simulert skjermkort, disker og nett, og syntetisk 48-timers historikk.
+
+**Bygg i felles buffer:** `touch` før `cargo build` er ikke nok når en annen arbeidsmappe bygger mens du venter på låsen; da blir GResource-fila deres stående. Sett tiden litt fram (`touch -d '+30 min'`) og tilbake etterpå, og sjekk at CSS-en din finnes i binæren.
+
+**Funn i appen, ikke rettet her:** I PC-visning ved 1440 × 900 px blir nederste rad med knapper (vinkler og kretskortfarge) kuttet når skjermkortet er valgt, fordi detaljpanelet gjør siden høyere enn vinduet. Bildene er derfor tatt ved 1440 × 1000 px.
+
+Kontroller: clippy for hele arbeidsområdet er grønn, `cargo test -p rigg` ga 272 bestått (etter samordning med ytelsesarbeidet i #58; bildene er tatt med appen på `38c5ea7`), `test-i18n.py` 16 OK og `i18n-revisjon.py --check` 0 funn. Bare skjermbildeplanene og skriptene deres er endret i `app/`. Alle 14 bildene er sett gjennom: engelsk brukerflate, begge nye sider og søkeknappen i toppfeltet, merket «Simulated GPU» og ingen data fra maskinen. Lokale lenker, ankere og nettadresser i README er sjekket. 3D-bildene og RGB-lys er lagret tapsfritt, resten med 255 farger. Ingen skriving til maskinvare, ingen sudo, ingen ny appversjon.
+
+## 2026-12-22 · PC-visning ved lav vindushøyde og kontroll av README (Codex)
+
+Flettet #59 inn i #57. Kontrollert de 14 bildefilene og lokale README-lenkene. Rettet opplysningene om beregnet strømforbruk, hjelperbygg og brukerinstallasjon. Den simulerte maskinen til bildene krever nå en ny mappe. Verifisert at både en eksisterende mappe og en symbolsk lenke avvises uten å endre innholdet.
+
+Ved 1440 × 900 med skjermkortet valgt havnet bunnen av verktøylinja 19 px utenfor PC-visningen med standard skrift og 34 px utenfor ved 116 %. I to spalter kan detaljene nå rulles for seg mens handlingene står fast. Andre sider beholder sin tidligere høydeberegning. I bildeplanen `pc-hoyde` er verktøylinja innenfor med begge skriftstørrelser, også ved 1280 × 780 og 1440 × 1000 med standard skrift. Ved 640 × 900 er detaljene fortsatt under modellen. Testet øverst og nederst i visningen.
+
+Den isolerte RGB-prøven på cb9f71d brukte en simulert arbeider med byggnummer 34. Prøven med fast farge, effekter, Av gjennom simulert omstart, tilbakerulling og avvisning av gammel bekreftelse besto. Ingen fysisk styring ble utført.
+
+Etter samordning besto 875 Rust-tester og fire maskinvaretester ble hoppet over. Clippy med advarsler som feil, språkrevisjonen og 16 språktester besto. Bildeplanen `readme-oppgaver` produserte begge temaene med den nye simulerte maskinen.
+
+## 2026-12-22 · PC-visning: byggeveiledning og én del alene (Claude Code, Opus 5.6)
+
+**Bygg PC-en.** Knappen over scenen starter en frivillig, trinnvis veiledning. Den frie eksploderte visningen er som før, og lag, glider og kamera står der de sto når veiledningen lukkes. Hvert trinn viser nummer, deler og antall, plass og retning. Delene fra tidligere trinn er montert, delen det gjelder er fremhevet og går på plass langs stiplede linjer og en pil, og det som kommer senere, er skjult. «Ta fra hverandre» går samme vei baklengs med egne tekster. Stripen over scenen og listen hopper til et trinn, og PgUp og PgDn blar.
+
+Rekkefølgen følger oppsettet: minne, disker, skjermkort eller ikke, AIO eller luftkjøler, plassen til radiatoren og PSU-dekselet. Trinn uten deler finnes ikke. Veiledningen er en illustrert modell og sier selv at håndbøkene til delene gjelder. Strømforsyningen settes inn som én enhet; ingenting forklarer hvordan en fysisk strømforsyning åpnes.
+
+**Se delen alene · 360°.** En valgt del, også en smådel inni en komponent, kan vises uten noe rundt. I 3D vris den fritt rundt sitt eget sentrum, også bak og under, med zoom, seks faste sider og tilbakestilling. Tilbake er trinnet, valget og vinkelen de samme. Dobbeltklikk på en del uten innside viser den alene i stedet for å zoome inn.
+
+**2D** har de samme trinnene, klikkene og hoppene uten GL. Den viser en del alene fra én side.
+
+**Teknisk.** `pc3d/guide.rs` er ren logikk (plan, bevegelse, tekster), `guide3d.rs` og `guide2d.rs` tegner ledetrådene, `solo.rs` viser delen alene, og siden ligger i `pages/pcvisning/guide.rs`. `pc3d/mod.rs`, `flat.rs`, `model.rs` og `pages/pcvisning.rs` har bare koblingene. Termikk, viftekode, materialer, RGB-lys og GPU-styring er ikke endret. Ny bildeplan `pc-bygg`, og layoutrevisjonen har fått sidene `pcvisning-bygg` og `pcvisning-alene`.
+
+Kontroller: clippy og `cargo test --workspace` grønne (838 tester, 4 hoppet over; 19 nye), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av de tre tilstandene ga 0 funn på bokmål ved 640, 1024, 1280 og 1920 px, og på tysk, fransk, polsk og japansk ved 640 og 1280 px, skrift 100/116 %. De 68 bildene i `pc-bygg` er tatt mot simulert skjermkort. CPU-bruken i veiledningen er ikke målt, og den er ikke prøvd på en vanlig skrivebordsøkt. Sidenavnene i «Se fra» følger kabinettet, så «Under» på en prosessor viser kanten. Ingen skriving til maskinvare, ingen sudo.
+
+### 22. desember 2026 · Codex · Byggeveiledning i samlegrenen
+
+- Flettet #60 med beholdt rulling for detaljene. Flyttet trinnnummer og navn fra selve modellen til navigasjonen, og ga detaljene minst 100 px over knappene i tospaltet visning.
+- Prøvde radiatortrinnet og skjermkortet alene i privat GTK-økt ved 640, 1280 og 1440 px med 100 og 116 % skrift. Ingen layoutfunn. Høydeprøven med skjermkortet valgt besto. Utvidet bildeplanen for README med montering og enkeltvisning.
+
+## 2026-12-22 · PC-visning: termisk visning, luftstrøm, målte vifter og ytelse (Claude Code, Opus 5.6)
+
+**Termisk.** Bryteren Normal / Termisk under scenen farger prosessoren, skjermkortet og hver disk etter sin egen målte temperatur, i 3D og 2D, også i det som er åpnet. Skalaen går fra blå (25 °C) over grønn (45 °C) og gul/oransje (65 °C) til rød (80 °C og over), og står i hjørnet av scenen med verdiene. Alt uten måling er grått, og skalaen sier det.
+
+**Luftstrøm.** Egen bryter. Linjer og piler går inn foran, over skjermkortet og prosessoren og ut bak og gjennom toppen. De følger valgt kjøler og plassering (AIO i toppen eller fronten, luftkjøler). Pilene går bare med full bevegelse og står ellers. Forklaringen sier «Skjematisk, ikke målt».
+
+**Vifter.** En vifte i modellen går bare når det finnes en måling som hører til den. Skjermkortviftene følger hver sitt turtall, og 0 o/min står stille selv om prosenten er over 0. Finnes bare prosent, brukes den som illustrasjon uten at noe turtall oppgis. Vifter på hovedkortet må ha et navn som sier hva de er; «fan3» og like navn brukes ikke. Farten er en femtidel av den virkelige. Vifter uten måling (som regel strømforsyningen og kabinettet) sto før og snurret; nå står de.
+
+**Ytelse.** Bitene i 3D ligger i felles buffere og tegnes samlet, skyggekartet tegnes bare når lys eller deler er flyttet, og bare den delen av bildet som er endret, leses tilbake til GTK. 2D beholder det ferdige bildet og tegner bare markering, vifter og piler over det. Vifter som ligger skjult bak kassen sin, holder ikke tegningen i gang (kontrollert piksel for piksel fra 20 vinkler: 0 skjulte piksler endret i 19, 5 i den siste). Teksturer males på flere tråder. Mens glideren går i 2D, brukes kretskortet i halv størrelse; 0,15 s etter siste endring tegnes det ferdige bildet, som er likt det gamle.
+
+CPU for vinduet i releasebygg, i prosent av én kjerne og ms per bilde. To til tre runder hver, om hverandre, på en travel maskin (last 7–29):
+
+| | Før | Etter |
+|---|---|---|
+| 3D, animasjon på | 33–41 %, 11,0–13,2 ms | 0,5–1,5 % (bare skjulte vifter er målt her) |
+| 3D, alle viftene tvunget til å gå | som over | 19–20 %, 7,0–7,6 ms |
+| 3D, kamera og glider i bevegelse | 35–39 %, 11,9–13,3 ms | 25–29 %, 8,6–9,8 ms |
+| 3D, åpnet strømforsyning, animasjon på | 32–33 %, 10,9–11,6 ms | 12–13 %, 4,3–4,7 ms |
+| 3D, animasjon av | 1,2–2,0 % | 0,6–1,3 % |
+| 2D, glideren i bevegelse | 69–80 %, 26,6–36,3 ms | 47–50 %, 17,6–19,1 ms |
+| 3D, termisk og luftstrøm | – | 23–31 %, 8,2–10,1 ms |
+
+Enkeltdeler (laveste tid, to runder om hverandre): tegnekall og tilstandskall for hele PC-en 160 / 787 → 20 / 83 med skygge og 83 / 551 → 12 / 68 uten. Alle teksturene 105 → 45 ms, slanger og kabler 0,54 → 0,28 ms, hovedmodellen 4,4 → 2,6 ms. Full tegning i 2D: hele PC-en 21,0 → 8,0 ms, åpnet hovedkort 16,6 → 3,4 ms. 3D-rammen på skjermkortet: zoom 0,97 → 0,60 ms, eksplodering 1,72 → 1,18 ms, plukking 0,10 → 0,07 ms.
+
+**Ikke dobbelt så raskt.** Bygging av innsidene er omtrent som før (alle 9,0 → 7,1 ms, 6,4 → 7,1 ms i en annen runde). Full tegning av åpnet strømforsyning og skjermkort i 2D er litt tregere (3,7 → 3,9 og 2,0 → 3,0 ms), men skjer nå bare når noe er endret. Når kameraet dreies rundt PC-en, er GL-tiden nesten lik (1,01 → 0,94 ms), fordi lyset følger kameraet og skyggen må tegnes på nytt.
+
+Bildene er sammenlignet med forrige commit piksel for piksel (1000–1024 × 640). Største forskjell er vanligvis 1–2 av 255. I noen kjøringer avviker inntil 30 piksler per bilde mer (høyst 31), ved bokstavkanter på etiketter, fordi teksten nå males på flere tråder.
+
+Kontroller: clippy og `cargo test --workspace` grønne (852 tester, 8 hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av siden ga 0 funn på bokmål og tysk ved 640–1920 px og skrift 100/116 %. Planen `pc-inne` har fått tolv bilder av termisk, luftstrøm og vifter; strømforsyning, hovedkort og disker er sett gjennom i 3D og 2D. Målingene og pikselkontrollen ligger i `pc3d/tests/bench.rs` og kjøres bare med `--ignored`. Etter målingene er bare en metode omdøpt. Alt mot simulert skjermkort; viftene er ikke prøvd mot brukerens egne sensorer. Ingen skriving til maskinvare, ingen sudo.
+
+### 22. desember 2026 – PC-visning med bakre utblås i 1.8.0
+
+Flettet termisk visning og tegneoptimaliseringene i #61 med byggeveiledningen i #60. Bakfestet erstatter den vanlige bakviften med en 120 mm radiator og én eller to vifter. Begge viftene i push-pull blåser ut bak. Kontrollerte plasseringen i 2D og 3D og rettet svingen i luftbanen for 120 mm i taket. Under og Over følger nå kontaktfelt og lokk på prosessoren når den vises alene.
+
+Clippy med advarsler som feil var grønn. 929 Rust-tester besto, fire maskinvareprøver og fire målinger ble hoppet over. De 76 Python-testene og språkrevisjonen var grønne. Kontrollerte knappene med skjermkortet valgt ved 1440 × 900, trinn og enkeltdeler på tysk ved 640–1920 piksler og endringen i viftebladene mellom to bilder med simulert turtall. Oppdaterte fire hovedbilder og la fire nye bilder av den simulerte PC-en i galleriet. Kontrollerte 18 bilder og 39 lokale lenker og ankere. Luftbaner og kontaktmønster er illustrasjoner. Ingen fysisk styring ble prøvd.
+
+### 22. desember 2026 – Peking bak temperaturforklaringen
+
+I den eksploderte sidevisningen kan bakradiatoren havne delvis bak temperaturforklaringen. På hele PC-en går pekerhendelsene nå gjennom forklaringen til modellen. Forklaringen tones ned når pekeren treffer en del bak den. GTK-prøven sjekket trefflaten, nedtoningen og at forklaringen kom tilbake. Clippy og begge kjøringer av de 15 termiske skjermbildene var grønne.
+
+## 2026-12-22 · Kretskortet: komponenter, prinsippskjema og ekte viftefart (Claude Code, Opus 5.6)
+
+Ny side **Kretskort** under Maskinvare (`--side kretskort`, ikon `microchip`). Kortet og viftemotoren vises i 2D og 3D ved siden av et prinsippskjema med IEC-symboler, referanser, nett og elleve blokker. Alle delene (`rigg/src/board/parts.rs`) er én liste som både modellen og skjemaet leser, så et valg følger med begge veier. Hver del har forklaring, kjennetegn, typisk verdi og nett. Fire turer følger strømmen til kjernen og minnet, bildet til skjermen og viften. Alt er merket som illustrert modell, ikke målt på brukerens kort. 3D-kortet har nytt kobber, viaer, loddinger og silketrykk i egne kart (`lys3d/pcbtex.rs`), sort eller grønn loddemaske og en egen motormodell med stator og viklinger.
+
+Viftehjulene følger lest turtall per vifte (`lys3d/fans.rs`), 48 ganger saktere enn de ekte. Målt 0 står stille uansett prosent. Uten turtall følger de prosenten, merket «illustrert fart», og uten data står de. Når bare viftene går, tegnes høyst rundt 30 bilder/s, og færre på en travel maskin, uten at hjulene kan se ut til å gå baklengs. Viftene alene sender ikke lenger 3D til 2D på grunn av kortvarig last fra andre programmer.
+
+Rettet underveis: appen krasjet én gang (SIGSEGV i cairo/FreeType) når en arbeidertråd tegnet tekst i teksturene samtidig med vinduet. Tekst i teksturene bruker nå omriss laget i hovedtråden (`textures::prepare_text`). Samme svakhet lå i 3D-kortet på RGB-lys.
+
+Målt i isolert økt med simulerte data: 1800 og 900 o/min dreide 4,16 og 2,08 radianer på like lang tid (forhold 2,0), og 0 o/min, ingen data og redusert bevegelse ga ingen dreining og ingen nye bilder. Kretskort i ro (2D, 3D og tur) tegnet 0 bilder på 3 s. GPU-, RGB- og hjelperstyringen er ikke rørt, og ingenting er skrevet til maskinvare.
+
+### 22. desember 2026 – Kretskort i den samlede utgaven
+
+Flettet #62 med 1.8.0. Alle 16 sidene har felles registrering, og de ti første beholder talltastene. Samme løsning med bokstavomriss som for skjermkortet brukes nå når flere tråder tegner hovedkort, disker og andre etiketter i PC-visning. Ekstra tegn i modellnavn og brukerens egne etiketter klargjøres i hovedtråden. Testet at «Strøm 650» får riktig bredde på en annen tråd.
+
+Clippy med advarsler som feil og 964 Rust-tester besto. Fire maskinvareprøver og fire ytelsesmålinger ble hoppet over. 76 Python-tester besto. Uttrekk og revisjon av 11 språk ga ingen manglende strenger eller katalogfeil. Testen med forsinket tjenestesvar besto. I en privat økt med simulert kort og hjelper besto RGB-flyten, inkludert av etter omstart og avvisning av utdatert bekreftelse. Prøven med to kort besto også. Ingen fysisk skriving.
+
+Kontrollerte Kretskort, PC-visning, RGB-lys og Skjema ved 640, 1280 og 1440 piksler med skrift 100 og 116 %. Ingen funn i layoutkontrollen. I RGB-modellen dreide 1800 og 900 o/min i forholdet 2,0. Ved null, manglende målinger og redusert bevegelse sto viftene. Kretskort i ro tegnet ingen nye bilder i tre intervaller på tre sekunder (2D, 3D og tur). Fornyet alle de engelske README-bildene med simulert maskin og nytt sidefelt. Kontrollerte 22 PNG-er og 43 lokale lenker og ankere.
+
+### 22. desember 2026 – Produksjonsbygg 37
+
+Alle tre produksjonsbinærene oppga 1.8.0 · bygg 37. En isolert oppgradering 1.7.3 → 1.8.0 → 1.7.3 beholdt temperaturhistorikken og ga like rader og summer i fem visninger av 69 simulerte prosesser.
+
+I en egen GNOME-økt med Cairo var median tid til første bilde 213,2 ms over fem starter (190,9–220,9 ms). Etter 10 sekunder på Oversikt var vinduets RSS 68 MiB og PSS 33 MiB. Over 15 sekunder brukte vinduet 1,40 % og tjenesten 2,27 % av én kjerne. Tjenesten brukte 1,00 % etter lukking. En tidligere runde med 1.7.3 ga 323,7 ms, 66 og 31 MiB, 2,47 % og 2,93 %, og 1,00 % etter lukking. Annen last varierte mellom rundene, så forskjellen kan ikke tilskrives utgaven alene.

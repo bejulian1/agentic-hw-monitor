@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/lys3d/fans.rs:46
+msgid "{turtall} o/min"
+msgstr "{turtall} RPM"
+
+#: crates/rigg/src/lys3d/fans.rs:72
+msgid "Vifter: ingen data"
+msgstr "风扇：无数据"
+
+#: crates/rigg/src/lys3d/fans.rs:74
+msgid "Vifte 1: {a} · Vifte 2: {b}"
+msgstr "风扇 1：{a} · 风扇 2：{b}"
+
+#: crates/rigg/src/lys3d/fans.rs:75
+msgid "(illustrert fart)"
+msgstr "（示意速度）"

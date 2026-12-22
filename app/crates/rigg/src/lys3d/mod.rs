@@ -10,26 +10,45 @@
 //!
 //! **Eies av 2C (Styring og Lys).**
 
+pub mod fans;
 pub mod flat;
 pub mod layout;
 pub mod mesh;
 pub mod model;
+pub mod pcbtex;
 pub mod renderer;
 pub mod textures;
 
+use crate::board::parts::{self, Comp, Kind};
 use crate::motion::Level;
 use glam::{Mat3, Mat4, Vec3, Vec4};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use model::{GROUPS, LAYERS, Mat};
-use renderer::{Frame, Leds, Lights, PartDraw, Renderer};
+use pcbtex::Mask;
+pub use renderer::OverlayMesh;
+use renderer::{Frame, Leds, Lights, MAX_MARKED, PartDraw, Renderer};
 use rigg_core::{fmt, tr, trf};
 use std::cell::{Cell, RefCell};
 use std::f32::consts::PI;
+use std::sync::OnceLock;
 use std::rc::Rc;
 
 const DEG: f32 = PI / 180.0;
 const FOV: f32 = 26.0 * DEG;
+/// Zoomen går fra litt utenfor kortet til noen få millimeter i bildet.
+const ZOOM: (f32, f32) = (0.6, 18.0);
+/// Hvor sterkt kortets lys farger det bare kretskortet når dekselet er av.
+const WASH: f32 = 0.6;
+
+/// Hva visningen bygges av.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Subject {
+    #[default]
+    Card,
+    /// Viftemotoren.
+    Motor,
+}
 
 pub type ViewDef = (&'static str, fn() -> &'static str, f32, f32);
 
@@ -46,12 +65,23 @@ pub const STEPS: [fn() -> &'static str; 4] = [
     || tr!("Uten kjøler"),
     || tr!("Bare kretskort"),
 ];
-const STEP_TEXT: [fn() -> &'static str; 4] = [
+pub const STEP_TEXT: [fn() -> &'static str; 4] = [
     || tr!("Alle deler er på: deksel med vifter og lys, kjøler, kretskort, brakett og bakplate."),
     || tr!("Dekselet og viftene er tatt av, så kjøleribben og varmerørene synes."),
     || tr!("Kjøleren er også tatt av. Kretskortet synes med brakett og bakplate."),
     || tr!("Bare kretskortet: GPU-brikken, åtte minnebrikker, strømfaser, kontakter og utganger."),
 ];
+
+/// Steget der et lag tas av. I viftemotoren går rotoren først og magnetringen
+/// så; resten blir stående.
+fn layer_step(i: usize, motor: bool) -> usize {
+    match LAYERS[i].id {
+        "deksel" if motor => 1,
+        "vifter" if motor => 2,
+        _ if motor => 99,
+        _ => LAYERS[i].step,
+    }
+}
 
 fn clamp(v: f32, a: f32, b: f32) -> f32 {
     v.clamp(a, b)
@@ -123,16 +153,28 @@ struct View {
     step: usize,
     explode: f32,
     explode_goal: f32,
-    fan_pct: f32,
-    fan_rate: f32,
-    fan_angle: [f32; 2],
+    fans: [fans::Fan; 2],
+    spin: fans::Spin,
     led_lin: [f32; 168],
     layer_k: f32,
     dim_zone: usize,
     ambient_on: bool,
     ambient: ([f32; 3], f32),
     hover: Option<usize>,
+    hover_comp: Option<usize>,
     focus: Option<usize>,
+    /// Valgt komponent, og de som er med i en bane eller et nett.
+    selected: Option<usize>,
+    marked: Vec<usize>,
+    dim: f32,
+    /// Lengden av banen som er tegnet til nå, og hele lengden (mm).
+    reveal: (f32, f32),
+    mask: Mask,
+    wash: bool,
+    spread: f32,
+    motor: bool,
+    /// Brukeren (eller et valg) har flyttet blikket: `fit` lar midtpunktet stå.
+    held: bool,
     layers: [LayerState; 7],
     layer_bounds: [(Vec3, Vec3); 7],
     parts: Vec<PartMeta>,
@@ -157,6 +199,9 @@ struct View {
     slow: bool,
     slow_ema: f64,
     slow_n: u32,
+    /// Forrige tikk tegnet et bilde, og hva et bilde koster (ms, glidende snitt).
+    drew: bool,
+    cost: f64,
     adapt_after: f64,
 }
 
@@ -186,16 +231,25 @@ impl View {
             step: 0,
             explode: 0.0,
             explode_goal: 0.0,
-            fan_pct: 35.0,
-            fan_rate: 0.0,
-            fan_angle: [0.3, 1.9],
+            fans: [fans::Fan::Unknown; 2],
+            spin: fans::Spin::default(),
             led_lin: [0.0; 168],
             layer_k: 1.0,
             dim_zone: 0,
             ambient_on: false,
             ambient: ([0.0; 3], 0.0),
             hover: None,
+            hover_comp: None,
             focus: None,
+            selected: None,
+            marked: Vec::new(),
+            dim: 0.0,
+            reveal: (0.0, 0.0),
+            mask: Mask::Black,
+            wash: true,
+            spread: card.spread,
+            motor: card.motor,
+            held: false,
             layers: [LayerState::default(); 7],
             layer_bounds,
             parts,
@@ -219,6 +273,8 @@ impl View {
             slow: false,
             slow_ema: 0.0,
             slow_n: 0,
+            drew: false,
+            cost: 0.0,
             adapt_after: f64::INFINITY,
         }
     }
@@ -234,9 +290,14 @@ impl View {
         }
         let up = n > self.step;
         self.step = n;
+        self.shadow_dirty = true;
+        self.hover = None;
+        self.hover_comp = None;
         let m = self.motion;
-        let changing: Vec<usize> = (0..7).filter(|i| (self.layers[*i].goal == 1.0) != (n >= LAYERS[*i].step)).collect();
-        let mut order: Vec<usize> = changing.iter().map(|i| LAYERS[*i].step).collect();
+        let motor = self.motor;
+        let step = |i: usize| layer_step(i, motor);
+        let changing: Vec<usize> = (0..7).filter(|i| (self.layers[*i].goal == 1.0) != (n >= step(*i))).collect();
+        let mut order: Vec<usize> = changing.iter().map(|i| step(*i)).collect();
         order.sort();
         order.dedup();
         if !up {
@@ -244,8 +305,8 @@ impl View {
         }
         for i in changing {
             let s = &mut self.layers[i];
-            s.goal = if n >= LAYERS[i].step { 1.0 } else { 0.0 };
-            s.delay = if m == Level::Full { order.iter().position(|x| *x == LAYERS[i].step).unwrap_or(0) as f32 * 0.14 } else { 0.0 };
+            s.goal = if n >= step(i) { 1.0 } else { 0.0 };
+            s.delay = if m == Level::Full { order.iter().position(|x| *x == step(i)).unwrap_or(0) as f32 * 0.14 } else { 0.0 };
             if m == Level::Off {
                 s.out = s.goal;
             }
@@ -276,6 +337,7 @@ impl View {
         self.goal.yaw = self.cam.yaw + wrap(v.2 - self.cam.yaw);
         self.goal.pitch = v.3;
         self.goal.zoom = 1.0;
+        self.held = false;
         self.vel = 0.0;
         self.fit(false, Some((self.goal.yaw, v.3)));
         self.jump_if_still();
@@ -291,16 +353,76 @@ impl View {
     }
 
     fn zoom_by(&mut self, f: f32) {
-        self.goal.zoom = clamp(self.goal.zoom * f, 0.6, 3.2);
+        self.zoom_at(f, [0.0, 0.0]);
+    }
+
+    /// Zoomer slik at punktet under pekeren blir stående. `at` går fra −1 til
+    /// 1 over visningen, med y opp.
+    fn zoom_at(&mut self, f: f32, at: [f32; 2]) {
+        let before = self.goal.dist / self.goal.zoom;
+        self.goal.zoom = clamp(self.goal.zoom * f, ZOOM.0, ZOOM.1);
+        if self.goal.zoom <= 1.0 && f < 1.0 {
+            self.held = false;
+            self.fit(false, None);
+        } else {
+            let (right, up, _) = axes(self.goal.yaw, self.goal.pitch);
+            let ty = (FOV / 2.0).tan();
+            let shift = before - self.goal.dist / self.goal.zoom;
+            self.look_at(self.goal.target + (right * at[0] * ty * self.aspect + up * at[1] * ty) * shift);
+        }
         self.jump_if_still();
         self.dirty = true;
+    }
+
+    /// Flytter blikket, innenfor modellen.
+    fn look_at(&mut self, target: Vec3) {
+        let (min, max) = self.visible_bounds(true);
+        self.goal.target = target.clamp(min, max);
+        self.held = true;
+        self.dirty = true;
+    }
+
+    /// Flytter bildet `dx`, `dy` piksler av en visning som er `h` piksler høy.
+    fn pan(&mut self, dx: f32, dy: f32, h: f32) {
+        let mm = 2.0 * self.goal.dist / self.goal.zoom * (FOV / 2.0).tan() / h.max(1.0);
+        let (right, up, _) = axes(self.goal.yaw, self.goal.pitch);
+        self.look_at(self.goal.target + (up * dy - right * dx) * mm);
+        self.cam.target = self.goal.target;
+    }
+
+    /// Flyr til en boks i lagets koordinater og viser den fra riktig side.
+    fn fly_to(&mut self, min: Vec3, max: Vec3, layer: usize, back: bool) {
+        let l = &LAYERS[layer];
+        let off = Vec3::from(l.dir) * l.spread.abs() * self.spread * self.explode_goal;
+        let behind = wrap(self.goal.yaw).abs() > 90.0;
+        if behind != back && !self.motor {
+            self.goal.yaw = self.cam.yaw + wrap(if back { 162.0 } else { -14.0 } - self.cam.yaw);
+        }
+        if !self.motor {
+            self.goal.pitch = clamp(self.goal.pitch, 12.0, 46.0);
+        }
+        self.vel = 0.0;
+        let radius = ((max - min).length() * 1.15).max(6.5);
+        self.goal.zoom = clamp(self.goal.dist * (FOV / 2.0).tan() / radius, 1.0, 12.0);
+        self.look_at((min + max) / 2.0 + off - self.center);
+        self.jump_if_still();
+    }
+
+    /// Komponenten er en del av laget (og modellen) som vises.
+    fn comp_layer(&self, c: &Comp) -> Option<usize> {
+        if c.motor != self.motor {
+            return None;
+        }
+        let group = model::group_index(parts::group(c));
+        self.parts.iter().find(|p| p.group == group).map(|p| p.layer)
     }
 
     fn layer_offset(&self, i: usize) -> Vec3 {
         let l = &LAYERS[i];
         let out = self.layers[i].out;
-        let spread = l.spread.abs() * self.explode;
+        let spread = l.spread.abs() * self.spread * self.explode;
         let lift = if self.motion == Level::Full { ease_in_out(clamp(out, 0.0, 1.0)) } else { 0.0 };
+        let lift = lift * if self.motor { 0.35 } else { 1.0 };
         let d = spread + lift * 150.0;
         Vec3::new(l.dir[0] * d, l.dir[1] * d + lift * 40.0, l.dir[2] * d)
     }
@@ -323,7 +445,7 @@ impl View {
             if !bmin.is_finite() {
                 continue;
             }
-            let spread = l.spread.abs() * if goal { self.explode_goal } else { self.explode };
+            let spread = l.spread.abs() * self.spread * if goal { self.explode_goal } else { self.explode };
             let off = Vec3::from(l.dir) * spread;
             min = min.min(bmin + off - self.center);
             max = max.max(bmax + off - self.center);
@@ -339,13 +461,10 @@ impl View {
         let (min, max) = self.visible_bounds(true);
         let target = (min + max) / 2.0;
         let (yaw, pitch) = at.unwrap_or((self.goal.yaw, self.goal.pitch));
-        let (yaw, pitch) = (yaw * DEG, pitch * DEG);
         let ty = (FOV / 2.0).tan();
         let tx = ty * self.aspect;
-        let fwd = Vec3::new(pitch.cos() * yaw.sin(), pitch.sin(), pitch.cos() * yaw.cos());
-        let right = Vec3::new(yaw.cos(), 0.0, -yaw.sin());
-        let up = Vec3::new(-pitch.sin() * yaw.sin(), pitch.cos(), -pitch.sin() * yaw.cos());
-        let margin = 0.86;
+        let (right, up, fwd) = axes(yaw, pitch);
+        let margin = 0.92;
         let mut dist = 0.0f32;
         for i in 0..8 {
             let p = Vec3::new(if i & 1 != 0 { max.x } else { min.x }, if i & 2 != 0 { max.y } else { min.y }, if i & 4 != 0 { max.z } else { min.z });
@@ -355,7 +474,19 @@ impl View {
             let z = d.dot(fwd);
             dist = dist.max(x.abs() / (tx * margin) + z).max(y.abs() / (ty * margin) + z);
         }
+        let old = self.goal.dist;
         self.goal.dist = dist;
+        if self.held {
+            // Behold utsnittet: avstanden til det brukeren ser på er den samme.
+            self.goal.zoom = clamp(self.goal.zoom * dist / old.max(1.0), ZOOM.0, ZOOM.1);
+            if jump || self.motion != Level::Full {
+                self.cam = self.goal;
+            } else {
+                self.cam.zoom *= dist / self.cam.dist.max(1.0);
+                self.cam.dist = dist;
+            }
+            return;
+        }
         self.goal.target = target;
         if jump || self.motion != Level::Full {
             self.cam.dist = dist;
@@ -404,6 +535,11 @@ impl View {
             self.fit_soon = false;
             self.fit(false, None);
         }
+        if self.reveal.0 < self.reveal.1 {
+            self.reveal.0 = if m == Level::Full { (self.reveal.0 + dt_real * self.reveal.1 / 1.5).min(self.reveal.1) } else { self.reveal.1 };
+            self.dirty = true;
+            busy = true;
+        }
         if layers_moving {
             busy = true;
             self.shadow_dirty = true;
@@ -428,7 +564,9 @@ impl View {
                 self.cam.pitch = smooth_to(c.pitch, g.pitch, dt_real, 0.11);
                 self.cam.zoom = smooth_to(c.zoom, g.zoom, dt_real, 0.09);
                 self.cam.dist = smooth_to(c.dist, g.dist, dt_real, 0.16);
-                self.cam.target = Vec3::new(smooth_to(c.target.x, g.target.x, dt_real, 0.16), smooth_to(c.target.y, g.target.y, dt_real, 0.16), smooth_to(c.target.z, g.target.z, dt_real, 0.16));
+                // Samme tempo som zoomen når blikket er flyttet, så punktet under pekeren står.
+                let tau = if self.held { 0.09 } else { 0.16 };
+                self.cam.target = c.target + (g.target - c.target) * (1.0 - (-dt_real / tau).exp());
                 if (self.cam.yaw - before).abs() > 1e-3 {
                     self.shadow_dirty = true;
                 }
@@ -441,43 +579,50 @@ impl View {
             busy = true;
         }
         // Vifter: farten glir, og de står stille ved redusert eller ingen bevegelse.
-        let fans_shown = self.layers[1].out < 1.0;
-        let target_rate = if m == Level::Full && self.fan_pct > 0.0 { (60.0 + self.fan_pct / 100.0 * 520.0) / 360.0 } else { 0.0 };
-        self.fan_rate = if m == Level::Full { smooth_to(self.fan_rate, target_rate, dt, 0.7) } else { 0.0 };
-        if (self.fan_rate - target_rate).abs() < if target_rate > 0.0 { 0.002 } else { 0.03 } {
-            self.fan_rate = target_rate;
-        }
-        if self.fan_rate > 0.0 && fans_shown {
-            for i in 0..2 {
-                self.fan_angle[i] -= self.fan_rate * PI * 2.0 * dt * if i == 1 { 0.985 } else { 1.0 };
-            }
-            busy = true;
+        // Uten synlige hjul (dekselet er av) er det ingenting å tegne.
+        let shown = self.layers[if self.motor { 0 } else { 1 }].out < 1.0;
+        let other = busy || self.dirty;
+        let turning = self.spin.advance(dt_real, m == Level::Full && shown);
+        busy |= turning;
+        // Tiden fra et tegnet bilde til neste tikk er det bildet kostet.
+        let drew = std::mem::take(&mut self.drew);
+        if drew {
+            self.cost = if self.cost > 0.0 { self.cost + (interval - self.cost) * 0.25 } else { interval };
         }
         // Tegn: alltid ved endring fra input, ellers høyst ~60 bilder i sekundet.
         // 14 ms: tåler at frame clock på 60 Hz går litt ujevnt, og gir 60 bilder/s også på 240 Hz (hvert 4. tikk).
-        let due = (now - self.last_draw) * 1000.0 >= 14.0;
+        // Når bare viftene går, holder 30 bilder/s og alltid litt pust mellom bildene.
+        let every = if other { 14.0 } else { fan_interval(self.cost, self.spin.fastest()) };
+        let due = (now - self.last_draw) * 1000.0 >= every;
         let draw = self.dirty || (busy && due);
         if draw {
             self.last_draw = now;
+            self.drew = true;
         }
-        self.watch_speed(now, interval, busy && !self.drag && !layers_moving && !cam_moving);
+        if other {
+            self.watch_speed(now, interval, busy && !self.drag && !layers_moving && !cam_moving, 50.0);
+        } else if drew {
+            // Travel maskin gir færre viftebilder. Først når ett bilde tar så lang tid
+            // at resten av vinduet hakker, er 2D riktigere.
+            self.watch_speed(now, interval, true, 120.0);
+        }
         if !(busy || self.dirty) {
             self.last_now = 0.0;
         }
         (busy, draw)
     }
 
-    fn watch_speed(&mut self, now: f64, interval: f64, steady: bool) {
+    fn watch_speed(&mut self, now: f64, interval: f64, steady: bool, limit: f64) {
         if self.slow || !steady || now < self.adapt_after {
             self.slow_n = 0;
             self.slow_ema = 0.0;
             return;
         }
         self.slow_ema = if self.slow_ema > 0.0 { self.slow_ema + (interval - self.slow_ema) * 0.25 } else { interval };
-        // Tolv bilder på rad med snitt over 50 ms: ett enkelt hikk (en stor
+        // Tolv bilder på rad med snitt over grensen (50 ms): ett enkelt hikk (en stor
         // jobb på hovedtråden) skal ikke sende kortet til 2D. Med cairo går
         // løkka med ca. 33 ms (30 bilder/s), så marginen er mindre (runde 3C).
-        if self.slow_ema >= 50.0 {
+        if self.slow_ema >= limit {
             self.slow_n += 1;
         } else {
             self.slow_n = 0;
@@ -492,10 +637,9 @@ impl View {
         self.aspect = w as f32 / h.max(1) as f32;
         let c = self.cam;
         let yaw = c.yaw * DEG;
-        let pitch = c.pitch * DEG;
         let dist = c.dist / c.zoom;
         let t = c.target;
-        let eye = t + Vec3::new(dist * pitch.cos() * yaw.sin(), dist * pitch.sin(), dist * pitch.cos() * yaw.cos());
+        let eye = t + axes(c.yaw, c.pitch).2 * dist;
         let view = Mat4::look_at_rh(eye, t, Vec3::Y);
         let r = 190.0;
         let proj = Mat4::perspective_rh_gl(FOV, self.aspect, (dist - r * 1.6).max(4.0), dist + r * 2.4);
@@ -507,11 +651,11 @@ impl View {
         };
         let lights = Lights {
             key: rot(Vec3::new(-0.45, 0.78, 0.68)),
-            key_col: [2.0, 1.96, 1.88],
+            key_col: [1.75, 1.73, 1.68],
             fill: rot(Vec3::new(0.8, 0.22, 0.55)),
-            fill_col: [0.5, 0.52, 0.57],
+            fill_col: [0.45, 0.50, 0.58],
             rim: rot(Vec3::new(0.2, 0.55, -0.85)),
-            rim_col: [0.75, 0.8, 0.9],
+            rim_col: [0.95, 1.05, 1.2],
             sky: [0.1, 0.105, 0.12],
             ground: [0.028, 0.029, 0.033],
             exposure: 1.0,
@@ -519,7 +663,22 @@ impl View {
         };
         let offsets: Vec<Vec3> = (0..7).map(|i| self.layer_offset(i)).collect();
         let alphas: Vec<f32> = (0..7).map(|i| self.layer_alpha(i)).collect();
-        let hl = self.hover.or(self.focus);
+        // En komponent lyses opp for seg selv. Bare deler uten egne bokser lyses opp som gruppe.
+        let whole = |i: usize| matches!(parts::all()[i].kind, Kind::Rotor | Kind::Magnet | Kind::Bearing);
+        let hl = match self.hover_comp {
+            Some(i) if !whole(i) => None,
+            _ => self.hover.or(self.focus),
+        }
+        .or(self.selected.filter(|i| whole(*i)).map(|i| model::group_index(parts::group(&parts::all()[i]))));
+        let mut marked: Vec<usize> = self.hover_comp.into_iter().chain(self.selected).chain(self.marked.iter().copied()).filter(|i| !whole(*i)).collect();
+        marked.dedup();
+        let fits = marked.len() <= MAX_MARKED;
+        marked.truncate(MAX_MARKED);
+        let marked_layers: Vec<usize> = marked.iter().filter_map(|i| self.comp_layer(&parts::all()[*i])).collect();
+        let boxes = marked.iter().map(|i| parts::all()[*i].bounds()).map(|(a, b)| [a, b]).collect();
+        let dim = if fits { self.dim } else { 0.0 };
+        let substrate = model::group_index("pcb");
+        let stator = model::group_index("m-stator");
         // Nivådetaljer for lamellene: detaljert først når de ikke gir moaré (≈ 9 px per periode).
         let px_per_mm = h as f32 / (2.0 * dist * (FOV / 2.0).tan());
         let pitch_px = layout::FINS.pitch as f32 * px_per_mm;
@@ -534,7 +693,7 @@ impl View {
             let base = Mat4::from_translation(off - self.center);
             let model = if p.rotor >= 0 {
                 let fc = self.fan_centers[p.rotor as usize];
-                base * Mat4::from_translation(Vec3::new(fc[0], fc[1], 0.0)) * Mat4::from_rotation_z(self.fan_angle[p.rotor as usize])
+                base * Mat4::from_translation(Vec3::new(fc[0], fc[1], 0.0)) * Mat4::from_rotation_z(-self.spin.angle[p.rotor as usize])
             } else {
                 base
             };
@@ -548,15 +707,21 @@ impl View {
                 nmat: Mat3::from_mat4(model).inverse().transpose(),
                 alpha,
                 visible: alpha > 0.004 && p.lod.is_none_or(|l| (l == "near") == near),
-                highlight: if hl == Some(p.group) { 1.0 } else { 0.0 },
+                highlight: if hl != Some(p.group) { 0.0 } else if p.group == substrate { 0.26 } else { 1.0 },
                 depth: cz.distance(eye),
                 pick_id: p.group as u32 + 1,
                 cast: p.cast,
+                // Statoren er ingen egen komponent. Boksen rundt en skrå vikling når bort i den.
+                selectable: p.group != stator && (dim > 0.0 || marked_layers.contains(&p.layer)),
             });
         }
         // LED-ene: farge (lineær), sonedemping, pust og lagets synlighet.
-        let d_a = alphas[0];
-        let d_off = offsets[0];
+        let d_a = if self.motor { 0.0 } else { alphas[0] };
+        // Uten dekselet lyser de samme fargene ned på kretskortet fra lav høyde,
+        // så loddemasken og komponentene kan ses i kortets lys.
+        let bare = if self.wash && !self.motor { (1.0 - alphas[0]) * WASH } else { 0.0 };
+        let gain = d_a.max(bare);
+        let d_off = if bare > d_a { Vec3::new(0.0, 0.0, -22.0) } else { offsets[0] };
         let zone_gain = [0, 1, 2].map(|z| (if self.dim_zone == 0 || self.dim_zone == z + 1 { 1.0 } else { 0.3 }) * self.layer_k);
         let to_world = |p: [f32; 3]| -> [f32; 3] { (Vec3::from(p) + d_off - self.center).to_array() };
         let avg = |a: usize, b: usize, gain: f32| -> [f32; 3] {
@@ -573,11 +738,11 @@ impl View {
             zone_gain,
             bar_a: to_world(self.bar_a),
             bar_b: to_world(self.bar_b),
-            bar_col: avg(0, 20, zone_gain[0] * d_a * 3.2),
+            bar_col: avg(0, 20, zone_gain[0] * gain * 3.2),
             f1_pos: to_world(self.fan_light[0]),
-            f1_col: avg(20, 38, zone_gain[1] * d_a * 1.8),
+            f1_col: avg(20, 38, zone_gain[1] * gain * 1.8),
             f2_pos: to_world(self.fan_light[1]),
-            f2_col: avg(38, 56, zone_gain[2] * d_a * 1.8),
+            f2_col: avg(38, 56, zone_gain[2] * gain * 1.8),
         };
         let mut glow = [0.0f32; 56 * 6];
         for i in 0..56 {
@@ -591,9 +756,9 @@ impl View {
         // Scenens kule (skyggekartet) og gulvet under kortet.
         let (vmin, vmax) = self.visible_bounds(false);
         let sc = (vmin + vmax) / 2.0;
-        let sr = ((vmax - vmin).length() / 2.0).max(60.0) * 1.02;
+        let sr = ((vmax - vmin).length() / 2.0).max(if self.motor { 30.0 } else { 60.0 }) * 1.02;
         let floor_y = -self.center.y - 26.0;
-        let floor_alpha = smoothstep(4.0, 70.0, eye.y - floor_y);
+        let floor_alpha = if self.motor { 0.0 } else { smoothstep(4.0, 70.0, eye.y - floor_y) };
         let cp = view_proj * Vec4::new(t.x, t.y, t.z, 1.0);
         let cpw = if cp.w != 0.0 { cp.w } else { 1.0 };
         let ambient = if self.ambient_on && self.ambient.1 > 0.0 { Some(([cp.x / cpw * 0.5 + 0.5, cp.y / cpw * 0.5 + 0.5], self.ambient.0, self.ambient.1 * 0.42)) } else { None };
@@ -615,10 +780,60 @@ impl View {
             scene_center: sc.to_array(),
             scene_radius: sr,
             shadow_dirty: self.shadow_dirty,
+            pcb: {
+                let p = self.mask.palette();
+                let mut out = [0.0; 15];
+                for (c, v) in [p.mask, p.pour, p.trace, p.metal, p.silk].into_iter().zip(out.chunks_exact_mut(3)) {
+                    v.copy_from_slice(&[16, 8, 0].map(|k| srgb_lin(((c >> k) & 255) as f32 / 255.0)));
+                }
+                out
+            },
+            marked: boxes,
+            dim,
+            overlay_model: Mat4::from_translation(-self.center + offsets[model::layer_index("kretskort")]),
+            overlay_reveal: self.reveal.0,
         }
     }
 
+    /// Komponenten i gruppen (eller tett ved pekeren på kretskortet) som
+    /// strålen gjennom `ndc` treffer først.
+    fn pick_comp(&self, f: &Frame, group: usize, ndc: [f32; 2], height: f32) -> Option<usize> {
+        let inv = f.view_proj.inverse();
+        let (a, b) = (inv.project_point3(Vec3::new(ndc[0], ndc[1], -1.0)), inv.project_point3(Vec3::new(ndc[0], ndc[1], 0.9)));
+        let dir = (b - a).normalize_or_zero();
+        let eye = Vec3::from(f.cam_pos);
+        let hit = |i: usize, grow: f32| {
+            let c = &parts::all()[i];
+            let layer = self.comp_layer(c)?;
+            let from = eye - self.layer_offset(layer) + self.center;
+            let (min, max) = c.bounds();
+            ray_box(from, dir, Vec3::from(min) - grow, Vec3::from(max) + grow).map(|d| {
+                // Ved likt treff vinner den nærmeste midten.
+                let mid = (Vec3::from(min) + Vec3::from(max)) / 2.0 - from;
+                (d, mid.reject_from(dir).length(), i)
+            })
+        };
+        let nearest = |list: &[usize], grow: f32, by_center: bool| {
+            list.iter().filter_map(|i| hit(*i, grow)).min_by(|a, b| if by_center { a.1.total_cmp(&b.1) } else { a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)) }).map(|h| h.2)
+        };
+        let pcb = model::group_index("pcb");
+        if group != pcb && group != model::group_index("smd") {
+            return nearest(comps_in(group), 0.12, false).or_else(|| nearest(comps_in(group), 1.2, true));
+        }
+        // Små deler: noen piksler slingringsmonn rundt pekeren.
+        let mm = 2.0 * self.cam.dist / self.cam.zoom * (FOV / 2.0).tan() / height.max(1.0);
+        let grow = (mm * 5.0).min(0.9);
+        if mm > 0.55 {
+            return None;
+        }
+        let small = if dir.z > 0.0 { "backcaps" } else { "smd" };
+        nearest(comps_in(model::group_index(small)), grow, true).or_else(|| nearest(comps_in(pcb), 0.4, true))
+    }
+
     fn describe(&self) -> String {
+        if self.motor {
+            return tr!("Viftemotor i 3D: rotor, magnetring, stator med viklinger og driverkort.").into();
+        }
         let y = wrap(self.goal.yaw);
         let p = self.goal.pitch;
         let side = if y < 0.0 { tr!("fra venstre") } else { tr!("fra høyre") };
@@ -642,17 +857,15 @@ impl View {
         } else {
             tr!("rett bakfra, mot bakplaten").to_string()
         };
-        let ex = if self.explode_goal > 0.05 {
+        let ex = if self.step < 3 && self.explode_goal > 0.05 {
             format!(" {}", trf!("Lagene er skilt fra hverandre ({prosent}).", prosent = fmt::pct(Some(f64::from(self.explode_goal) * 100.0), 0)))
         } else {
             String::new()
         };
         let fans = if self.layers[1].goal >= 0.5 {
             String::new()
-        } else if self.fan_pct > 0.0 {
-            format!(" {}", trf!("Viftene går på {fart}.", fart = fmt::pct(Some(f64::from(self.fan_pct)), 0)))
         } else {
-            format!(" {}", tr!("Viftene står stille."))
+            format!(" {}", fans::summary(self.fans))
         };
         format!("{}{ex}{fans}", trf!("Skjermkort i 3D, sett {vinkel}. {lag}", vinkel = angle, lag = STEP_TEXT[self.step]()))
     }
@@ -677,6 +890,33 @@ impl View {
     }
 }
 
+/// Kameraets høyre, opp og retningen fra målet mot kameraet (grader inn).
+fn axes(yaw: f32, pitch: f32) -> (Vec3, Vec3, Vec3) {
+    let ((sy, cy), (sp, cp)) = ((yaw * DEG).sin_cos(), (pitch * DEG).sin_cos());
+    (Vec3::new(cy, 0.0, -sy), Vec3::new(-sp * sy, cp, -sp * cy), Vec3::new(cp * sy, sp, cp * cy))
+}
+
+/// Komponentene i hver gruppe, for peking.
+fn comps_in(group: usize) -> &'static [usize] {
+    static BY_GROUP: OnceLock<Vec<Vec<usize>>> = OnceLock::new();
+    &BY_GROUP.get_or_init(|| {
+        let mut v = vec![Vec::new(); GROUPS.len()];
+        for (i, c) in parts::all().iter().enumerate() {
+            v[model::group_index(parts::group(c))].push(i);
+        }
+        v
+    })[group]
+}
+
+/// Avstanden langs strålen til boksen, hvis den treffer.
+fn ray_box(from: Vec3, dir: Vec3, min: Vec3, max: Vec3) -> Option<f32> {
+    let inv = dir.recip();
+    let (a, b) = ((min - from) * inv, (max - from) * inv);
+    let near = a.min(b).max_element();
+    let far = a.max(b).min_element();
+    (near <= far && far > 0.0).then_some(near.max(0.0))
+}
+
 fn rigg_led_zone(i: usize) -> usize {
     crate::rgb::led_zone(i)
 }
@@ -690,11 +930,33 @@ pub struct PartInfo {
     pub name: &'static str,
     pub desc: &'static str,
     pub zone: Option<&'static str>,
+    /// Enkeltkomponenten under pekeren (indeks i `board::parts::all`).
+    pub comp: Option<usize>,
+}
+
+impl PartInfo {
+    pub fn title(&self) -> String {
+        if let Some(i) = self.comp {
+            let c = &parts::all()[i];
+            return format!("{} · {}", c.id, crate::board::text::name(c));
+        }
+        let reference = match self.id {
+            "gpu" => "U1",
+            "memory" => "M1–M8",
+            "chokes" => "L1–L10",
+            "caps" => "C1–C15",
+            "stages" => "Q1–Q10",
+            "power" => "J2 / J3",
+            "headers" => "J5 / J6",
+            _ => return self.name.to_owned(),
+        };
+        format!("{} · {reference}", self.name)
+    }
 }
 
 pub fn group_info(i: usize) -> PartInfo {
     let g = GROUPS[i.min(GROUPS.len() - 1)];
-    PartInfo { id: g.0, name: (g.1)(), desc: (g.2)(), zone: g.3 }
+    PartInfo { id: g.0, name: (g.1)(), desc: (g.2)(), zone: g.3, comp: None }
 }
 
 type Built = (model::Card, Vec<textures::Image>);
@@ -710,8 +972,18 @@ pub struct Timing {
     pub draw_ms_max: f64,
 }
 
+/// Millisekunder mellom bildene når bare viftene dreier. Aldri så lenge at
+/// et hjul går mer enn 0,4 bladdeling per bilde, for da kan det se ut til å gå baklengs.
+fn fan_interval(cost_ms: f64, rate: f32) -> f64 {
+    let strobe = 400.0 / (f64::from(rate) * layout::FAN.blades as f64).max(0.1);
+    (cost_ms * 1.4).min(strobe).max(30.0)
+}
+
 pub struct CardView {
     pub area: gtk::GLArea,
+    subject: Subject,
+    /// Ny merking som venter på neste bilde (krever GL-konteksten).
+    overlay: RefCell<Option<Vec<OverlayMesh>>>,
     view: RefCell<Option<View>>,
     gpu: RefCell<Option<Renderer>>,
     built: RefCell<Option<Built>>,
@@ -724,9 +996,10 @@ pub struct CardView {
     started: std::time::Instant,
     pub timing: Cell<Timing>,
     pending_pick: Cell<Option<(f32, f32)>>,
+    pointer: Cell<(f32, f32)>,
     pick_idle: Cell<bool>,
     pub on_hover: crate::widgets::Slot<dyn Fn(Option<PartInfo>, f32, f32)>,
-    pub on_part: crate::widgets::Slot<dyn Fn(PartInfo)>,
+    pub on_part: crate::widgets::Slot<dyn Fn(Option<PartInfo>)>,
     pub on_change: RefCell<Option<Box<dyn Fn()>>>,
     pub on_wake: RefCell<Option<Box<dyn Fn()>>>,
     pub on_fail: crate::widgets::Slot<dyn Fn(String)>,
@@ -734,11 +1007,16 @@ pub struct CardView {
     pending_saved: Cell<Option<Saved>>,
     drag_last: Cell<(f64, f64)>,
     drag_moved: Cell<bool>,
+    drag_pan: Cell<bool>,
     drag_vel: Cell<(f32, f64)>,
 }
 
 impl CardView {
     pub fn new() -> Rc<CardView> {
+        Self::with_subject(Subject::Card)
+    }
+
+    pub fn with_subject(subject: Subject) -> Rc<CardView> {
         let area = gtk::GLArea::new();
         area.set_allowed_apis(gdk::GLAPI::GLES);
         area.set_required_version(3, 0);
@@ -752,11 +1030,13 @@ impl CardView {
         area.add_css_class("rgb-view");
         area.set_accessible_role(gtk::AccessibleRole::Application);
         area.update_property(&[
-            gtk::accessible::Property::Label(tr!("Skjermkortet i 3D")),
+            gtk::accessible::Property::Label(if subject == Subject::Card { tr!("Skjermkortet i 3D") } else { tr!("Viftemotoren i 3D") }),
             gtk::accessible::Property::RoleDescription(tr!("3D-visning")),
         ]);
         let v = Rc::new(CardView {
             area,
+            subject,
+            overlay: RefCell::new(None),
             view: RefCell::new(None),
             gpu: RefCell::new(None),
             built: RefCell::new(None),
@@ -768,6 +1048,7 @@ impl CardView {
             started: std::time::Instant::now(),
             timing: Cell::new(Timing::default()),
             pending_pick: Cell::new(None),
+            pointer: Cell::new((0.0, 0.0)),
             pick_idle: Cell::new(false),
             on_hover: RefCell::new(None),
             on_part: RefCell::new(None),
@@ -778,6 +1059,7 @@ impl CardView {
             pending_saved: Cell::new(None),
             drag_last: Cell::new((0.0, 0.0)),
             drag_moved: Cell::new(false),
+            drag_pan: Cell::new(false),
             drag_vel: Cell::new((0.0, 0.0)),
         });
         v.wire();
@@ -789,7 +1071,12 @@ impl CardView {
     fn start_build(self: &Rc<Self>) {
         let w = Rc::downgrade(self);
         let t0 = std::time::Instant::now();
-        let handle = gtk::gio::spawn_blocking(move || (model::build(), textures::all()));
+        let subject = self.subject;
+        textures::prepare_text();
+        let handle = gtk::gio::spawn_blocking(move || match subject {
+            Subject::Card => (model::build(), textures::all()),
+            Subject::Motor => (model::build_motor(), textures::motor()),
+        });
         glib::spawn_future_local(async move {
             let Ok(built) = handle.await else { return };
             let Some(v) = w.upgrade() else { return };
@@ -813,7 +1100,7 @@ impl CardView {
     fn apply_saved(view: &mut View, s: Saved) {
         view.goal.yaw = s.yaw;
         view.goal.pitch = clamp(s.pitch, -60.0, 85.0);
-        view.goal.zoom = clamp(s.zoom, 0.6, 3.2);
+        view.goal.zoom = clamp(s.zoom, ZOOM.0, 3.2);
         view.cam = view.goal;
         view.step = s.step.min(3);
         for (i, l) in LAYERS.iter().enumerate() {
@@ -945,6 +1232,11 @@ impl CardView {
             f
         };
         if let Some(r) = self.gpu.borrow_mut().as_mut() {
+            if let Some(meshes) = self.overlay.borrow_mut().take()
+                && let Err(e) = r.set_overlay(&meshes)
+            {
+                eprintln!("Kretskort: {e}");
+            }
             r.render(&frame, w, h);
         }
         let ms = t0.elapsed().as_secs_f64() * 1000.0;
@@ -1052,9 +1344,81 @@ impl CardView {
         self.wake();
     }
 
-    pub fn show_fan_speed(&self, pct: f64) {
-        self.with(|v| v.fan_pct = clamp(pct as f32, 0.0, 100.0));
+    /// Lest turtall (eller prosent) for hver vifte. Hjulene går i takt med det.
+    pub fn spin_like(&self, fans: [fans::Fan; 2]) {
+        let mut changed = false;
+        self.with(|v| {
+            changed = v.fans != fans;
+            v.fans = fans;
+            v.spin.set(fans);
+        });
+        if changed {
+            self.change();
+        }
+    }
+
+    /// Vinkelen til viftehjulene (radianer), til målinger.
+    pub fn spin_angle(&self) -> [f32; 2] {
+        self.view.borrow().as_ref().map_or([0.0; 2], |v| v.spin.angle)
+    }
+
+    pub fn set_mask(&self, mask: Mask) {
+        self.with(|v| {
+            v.dirty = v.dirty || v.mask != mask;
+            v.mask = mask;
+        });
         self.wake();
+    }
+
+    /// Skal kortets lys farge kretskortet når dekselet er av?
+    pub fn set_wash(&self, on: bool) {
+        self.with(|v| {
+            v.dirty = v.dirty || v.wash != on;
+            v.wash = on;
+        });
+        self.wake();
+    }
+
+    /// Merker komponenter og baner. `marked` er de andre delene i banen eller
+    /// nettet, og `dim` hvor mye resten av kortet dempes.
+    pub fn set_marks(&self, selected: Option<usize>, marked: Vec<usize>, dim: f32, overlay: Vec<OverlayMesh>) {
+        let length = overlay.iter().flat_map(|m| m.data.uv.chunks_exact(2)).map(|uv| uv[0]).fold(0.0, f32::max);
+        self.with(|v| {
+            v.selected = selected;
+            v.marked = marked;
+            v.dim = dim;
+            v.reveal = (if v.motion == Level::Full { 0.0 } else { length }, length);
+            v.dirty = true;
+        });
+        *self.overlay.borrow_mut() = Some(overlay);
+        self.wake();
+    }
+
+    /// Flyr til en komponent.
+    pub fn fly_to(&self, comp: usize) {
+        self.with(|v| {
+            let c = &parts::all()[comp];
+            if let Some(layer) = v.comp_layer(c) {
+                let (min, max) = c.bounds();
+                v.fly_to(min.into(), max.into(), layer, c.back);
+            }
+        });
+        self.change();
+    }
+
+    /// Viser et område på kortet: punktene i millimeter.
+    pub fn fly_over(&self, points: &[[f64; 2]]) {
+        let mut min = Vec3::splat(f32::INFINITY);
+        let mut max = Vec3::splat(f32::NEG_INFINITY);
+        for p in points {
+            let p = Vec3::new(p[0] as f32, p[1] as f32, 0.0);
+            min = min.min(p);
+            max = max.max(p + Vec3::Z);
+        }
+        if min.is_finite() {
+            self.with(|v| v.fly_to(min, max, model::layer_index("kretskort"), false));
+            self.change();
+        }
     }
 
     pub fn set_motion(&self, m: Level) {
@@ -1063,6 +1427,11 @@ impl CardView {
             v.dirty = true;
         });
         self.wake();
+    }
+
+    /// Hva ett bilde koster hovedtråden nå, i millisekunder.
+    pub fn frame_cost(&self) -> f64 {
+        self.view.borrow().as_ref().map_or(0.0, |v| v.cost)
     }
 
     pub fn slow(&self) -> bool {
@@ -1161,7 +1530,9 @@ impl CardView {
     fn bind_input(self: &Rc<Self>) {
         let a = &self.area;
         // Dra for å vri. Et klikk uten bevegelse velger sonen eller delen.
+        // Høyre eller midtre knapp (eller Shift) flytter bildet.
         let drag = gtk::GestureDrag::new();
+        drag.set_button(0);
         let w = Rc::downgrade(self);
         drag.connect_drag_begin(move |g, _, _| {
             let Some(v) = w.upgrade() else { return };
@@ -1170,7 +1541,8 @@ impl CardView {
             v.drag_moved.set(false);
             v.drag_vel.set((0.0, v.now()));
             v.with(|s| s.vel = 0.0);
-            let _ = g;
+            let shift = g.current_event_state().contains(gdk::ModifierType::SHIFT_MASK);
+            v.drag_pan.set(g.current_button() != gdk::BUTTON_PRIMARY || shift);
         });
         let w = Rc::downgrade(self);
         drag.connect_drag_update(move |_, dx, dy| {
@@ -1183,6 +1555,7 @@ impl CardView {
                 v.with(|s| {
                     s.drag = true;
                     s.hover = None;
+                    s.hover_comp = None;
                 });
                 v.area.add_css_class("dragging");
                 if let Some(f) = v.on_hover.borrow().as_ref() {
@@ -1192,7 +1565,13 @@ impl CardView {
             let (lx, ly) = v.drag_last.get();
             let (ddx, ddy) = ((dx - lx) as f32, (dy - ly) as f32);
             v.drag_last.set((dx, dy));
-            let k = 0.36;
+            if v.drag_pan.get() {
+                let h = v.area.height() as f32;
+                v.with(|s| s.pan(ddx, ddy, h));
+                v.change();
+                return;
+            }
+            let k = 0.36 / v.view.borrow().as_ref().map_or(1.0, |s| s.cam.zoom.max(1.0).powf(0.4));
             let now = v.now();
             let (pv, pt) = v.drag_vel.get();
             let dtm = ((now - pt) * 1000.0).max(1.0) as f32;
@@ -1214,14 +1593,14 @@ impl CardView {
             let moved = v.drag_moved.get();
             let (vel, t) = v.drag_vel.get();
             let full = v.view.borrow().as_ref().is_some_and(|s| s.motion == Level::Full);
-            let recent = (v.now() - t) * 1000.0 < 80.0;
+            let recent = (v.now() - t) * 1000.0 < 80.0 && !v.drag_pan.get();
             v.with(|s| {
                 s.drag = false;
                 if moved && full && recent {
                     s.vel = clamp(vel, -400.0, 400.0);
                 }
             });
-            if !moved && let Some((x, y)) = g.start_point() {
+            if !moved && !v.drag_pan.get() && let Some((x, y)) = g.start_point() {
                 v.click(x as f32, y as f32);
             }
             v.wake();
@@ -1243,6 +1622,7 @@ impl CardView {
         let w = Rc::downgrade(self);
         motion.connect_motion(move |_, x, y| {
             let Some(v) = w.upgrade() else { return };
+            v.pointer.set((x as f32, y as f32));
             if v.view.borrow().as_ref().is_some_and(|s| s.drag) {
                 return;
             }
@@ -1263,7 +1643,7 @@ impl CardView {
             v.pending_pick.set(None);
             let mut changed = false;
             v.with(|s| {
-                if s.hover.take().is_some() {
+                if s.hover_comp.take().is_some() | s.hover.take().is_some() {
                     s.dirty = true;
                     changed = true;
                 }
@@ -1281,13 +1661,9 @@ impl CardView {
         let w = Rc::downgrade(self);
         scroll.connect_scroll(move |_, _, dy| {
             let Some(v) = w.upgrade() else { return glib::Propagation::Proceed };
-            v.with(|s| {
-                s.goal.zoom = clamp(s.goal.zoom * (-dy as f32 * 0.16).exp(), 0.6, 3.2);
-                if s.motion != Level::Full {
-                    s.cam.zoom = s.goal.zoom;
-                }
-                s.dirty = true;
-            });
+            let (x, y) = v.pointer.get();
+            let at = [x / v.area.width().max(1) as f32 * 2.0 - 1.0, 1.0 - y / v.area.height().max(1) as f32 * 2.0];
+            v.with(|s| s.zoom_at((-dy as f32 * 0.16).exp(), at));
             v.change();
             glib::Propagation::Stop
         });
@@ -1342,8 +1718,10 @@ impl CardView {
         a.add_controller(keys);
     }
 
-    /// Delen under et punkt i GLArea-ens koordinater (logiske piksler).
-    fn pick_at(&self, x: f32, y: f32) -> Option<usize> {
+    /// Delen under et punkt i GLArea-ens koordinater (logiske piksler):
+    /// gruppen fra GPU-en (den vet hva som dekker hva), og komponenten fra
+    /// strålen gjennom punktet.
+    fn pick_at(&self, x: f32, y: f32) -> Option<PartInfo> {
         let last = self.last.borrow();
         let f = last.as_ref()?;
         let gpu = self.gpu.borrow();
@@ -1355,16 +1733,25 @@ impl CardView {
         let (w, h) = self.size.get();
         let s = self.area.scale_factor() as f32;
         let id = r.pick(f, (x * s).round() as i32, (y * s).round() as i32, w, h);
-        (id > 0).then(|| id as usize - 1)
+        let group = (1..=GROUPS.len() as u32).contains(&id).then(|| id as usize - 1)?;
+        let comp = self.view.borrow().as_ref().and_then(|v| v.pick_comp(f, group, [x * s / w as f32 * 2.0 - 1.0, 1.0 - y * s / h as f32 * 2.0], h as f32 / s));
+        // En komponent som ligger tett ved pekeren på selve kortet, hører til sin egen gruppe.
+        let group = comp.map_or(group, |i| model::group_index(parts::group(&parts::all()[i])));
+        Some(PartInfo { comp, ..group_info(group) })
     }
 
     fn do_hover(&self) {
         let Some((x, y)) = self.pending_pick.take() else { return };
-        let g = self.pick_at(x, y);
+        if self.view.borrow().as_ref().is_some_and(|view| view.drag) {
+            return;
+        }
+        let part = self.pick_at(x, y);
+        let (g, comp) = (part.as_ref().map(|p| model::group_index(p.id)), part.as_ref().and_then(|p| p.comp));
         let mut changed = false;
         self.with(|s| {
-            if s.hover != g {
+            if (s.hover, s.hover_comp) != (g, comp) {
                 s.hover = g;
+                s.hover_comp = comp;
                 s.dirty = true;
                 changed = true;
             }
@@ -1373,15 +1760,127 @@ impl CardView {
             self.wake();
         }
         if let Some(f) = self.on_hover.borrow().as_ref() {
-            f(g.map(group_info), x, y);
+            f(part, x, y);
         }
     }
 
     fn click(&self, x: f32, y: f32) {
-        let Some(g) = self.pick_at(x, y) else { return };
-        let info = group_info(g);
         if let Some(f) = self.on_part.borrow().as_ref() {
-            f(info);
+            f(self.pick_at(x, y));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn viftene_tegnes_sjeldnere_paa_en_travel_maskin_uten_aa_gaa_baklengs() {
+        assert_eq!(fan_interval(4.0, 0.6), 30.0);
+        assert_eq!(fan_interval(30.0, 0.3), 42.0);
+        for rate in [0.1, 0.5, fans::MAX_RATE] {
+            let ms = fan_interval(500.0, rate);
+            let step = f64::from(rate) * layout::FAN.blades as f64 * ms / 1000.0;
+            assert!(step < 0.5, "{rate}: {step}");
+        }
+    }
+
+    #[test]
+    fn kretskort_uten_animasjon_fjerner_skygger_og_peking_fra_skjulte_lag() {
+        let mut view = View::new(&model::build());
+        view.motion = Level::Off;
+        view.shadow_dirty = false;
+        view.hover = Some(model::group_index("fan1"));
+        view.set_step(3);
+        assert!(view.shadow_dirty);
+        assert!(view.hover.is_none());
+        let visible = view.visible_groups();
+        assert!(visible.contains(&model::group_index("gpu")));
+        assert!(!visible.contains(&model::group_index("fan1")));
+        let bounds = view.visible_bounds(false);
+        view.set_explode(1.0, true);
+        assert_eq!(bounds, view.visible_bounds(false));
+        view.set_step(0);
+        assert!(view.visible_groups().contains(&model::group_index("fan1")));
+        assert_ne!(bounds, view.visible_bounds(false));
+    }
+
+    fn still(card: &model::Card, step: usize) -> View {
+        let mut view = View::new(card);
+        view.motion = Level::Off;
+        view.aspect = 1.6;
+        view.set_step(step);
+        view.set_view("forfra");
+        view
+    }
+
+    #[test]
+    fn hver_komponent_kan_pekes_paa_naar_blikket_er_paa_den() {
+        for (card, motor) in [(model::build(), false), (model::build_motor(), true)] {
+            let mut view = still(&card, if motor { 0 } else { 3 });
+            view.set_explode(1.0, true);
+            for (i, c) in parts::all().iter().enumerate().filter(|(_, c)| c.motor == motor) {
+                let layer = view.comp_layer(c).unwrap();
+                let (min, max) = c.bounds();
+                view.fly_to(min.into(), max.into(), layer, c.back);
+                assert!((ZOOM.0..=ZOOM.1).contains(&view.cam.zoom));
+                let frame = view.frame_data(1280, 800);
+                let group = model::group_index(parts::group(c));
+                let hit = view.pick_comp(&frame, group, [0.0, 0.0], 800.0);
+                assert_eq!(hit, Some(i), "{} ble {:?}", c.id, hit.map(|h| &parts::all()[h].id));
+            }
+        }
+    }
+
+    #[test]
+    fn zoom_mot_pekeren_holder_punktet_i_ro() {
+        let mut view = still(&model::build(), 3);
+        let point = Vec3::new(40.0, 20.0, 0.0);
+        let place = |v: &mut View| {
+            let f = v.frame_data(1280, 800);
+            let p = f.view_proj.project_point3(point);
+            [p.x, p.y]
+        };
+        // Punktet ligger i planet gjennom målet når kortet ses rett forfra.
+        view.goal.pitch = 0.0;
+        view.goal.target = Vec3::ZERO;
+        view.cam = view.goal;
+        let before = place(&mut view);
+        view.zoom_at(3.0, before);
+        let after = place(&mut view);
+        assert!((before[0] - after[0]).abs() < 0.02 && (before[1] - after[1]).abs() < 0.02, "{before:?} {after:?}");
+        view.zoom_at(0.01, [0.0, 0.0]);
+        assert!(!view.held);
+    }
+
+    #[test]
+    fn viftene_foelger_turtallet_og_hviler_uten_data() {
+        let mut view = still(&model::build(), 0);
+        view.motion = Level::Full;
+        view.cam = view.goal;
+        view.dirty = false;
+        view.spin.set([fans::Fan::Unknown; 2]);
+        for i in 0..200 {
+            view.advance(1.0 + f64::from(i) / 60.0);
+        }
+        view.dirty = false;
+        assert_eq!(view.advance(6.0), (false, false));
+        view.spin.set([fans::Fan::Rpm(1200.0), fans::Fan::Rpm(0.0)]);
+        let start = view.spin.angle;
+        for i in 0..60 {
+            assert!(view.advance(7.0 + f64::from(i) / 60.0).0);
+        }
+        assert_ne!(view.spin.angle[0], start[0]);
+        assert_eq!(view.spin.angle[1], start[1]);
+        // Uten synlige vifter er det ingenting å gjøre, selv om turtallet er lest.
+        view.motion = Level::Off;
+        view.set_step(3);
+        view.motion = Level::Full;
+        for i in 0..200 {
+            view.advance(9.0 + f64::from(i) / 60.0);
+        }
+        view.dirty = false;
+        assert_eq!(view.advance(20.0), (false, false));
     }
 }

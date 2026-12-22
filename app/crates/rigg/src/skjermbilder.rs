@@ -30,8 +30,17 @@ mod oppgaver;
 #[path = "skjermbilder_revisjon.rs"]
 mod revisjon;
 
+#[path = "skjermbilder_kretskort.rs"]
+mod kretskort;
 #[path = "skjermbilder_nettverk.rs"]
 mod nettverk;
+
+#[path = "skjermbilder_bygg.rs"]
+mod bygg;
+#[path = "skjermbilder_pc.rs"]
+mod pc;
+#[path = "skjermbilder_skjema.rs"]
+mod skjema;
 
 #[path = "skjermbilder_readme.rs"]
 mod readme;
@@ -87,6 +96,10 @@ fn plan() -> Vec<Step> {
         Ok("innstillinger-sok") => plan_innstillinger_sok(),
         Ok("adaptive-akser") => plan_adaptive_akser(),
         Ok("sprak") => plan_sprak(),
+        Ok("pc-bygg") => bygg::plan(),
+        Ok("pc-ui") => pc::plan(),
+        Ok("pc-inne") => pc::inside(),
+        Ok("pc-hoyde") => pc::height(),
         Ok("1.4.0-ui") => ui140::plan(),
         Ok("rgb-ui") => plan_rgb(),
         Ok("forste-mote") => plan_forste_mote(),
@@ -94,6 +107,10 @@ fn plan() -> Vec<Step> {
         Ok("rgb-flow") => plan_rgb_flow(),
         Ok("oppgaver") => oppgaver::plan(),
         Ok("nettverk") => nettverk::plan(),
+        Ok("skjema-ui") => skjema::plan(),
+        Ok("skjema-kortbytte") => skjema::kortbytte(),
+        Ok("kretskort") => kretskort::plan(),
+        Ok("vifter") => kretskort::fans_plan(),
         Ok("readme") => readme::plan(),
         Ok("revisjon") => revisjon::plan(),
         _ => plan_grunnmur(),
@@ -228,12 +245,21 @@ fn plan_rgb() -> Vec<Step> {
         Set(json!({"theme":"light"})), Wait(800), Shot("rgb-3d-lys-sim"),
         Eval(|_| crate::pages::lys::debug_explode(0.6)), Wait(700), Shot("rgb-3d-skill-lagene-lys-sim"),
         Eval(|_| crate::pages::lys::debug_explode(0.0)),
+        Eval(|_| crate::pages::lys::debug_layer(1, "skraatt")), Wait(500), Shot("rgb-3d-kjoler-sim"),
+        Eval(|_| crate::pages::lys::debug_layer(3, "forfra")), Wait(500), Shot("rgb-3d-pcb-lys-sim"),
+        Set(json!({"theme":"dark","fontScale":116})), Size(1920,1080), Wait(700), Shot("rgb-3d-pcb-mork-sim"),
+        Eval(|_| crate::pages::lys::debug_layer(3, "bakfra")), Wait(500), Shot("rgb-3d-pcb-bak-sim"),
+        Eval(|_| crate::pages::lys::debug_layer(0, "bakfra")), Wait(500), Shot("rgb-3d-bakplate-sim"),
+        Eval(|_| crate::pages::lys::debug_layer(0, "skraatt")), Size(1280, 820), Wait(600), Shot("rgb-3d-1280-sim"),
+        Size(640, 900), Wait(500), Size(640, 900), Wait(600), Shot("rgb-3d-640-sim"),
+        Set(base()), Size(1024, 700), Wait(700), Shot("rgb-3d-1024-sim"),
         Eval(|_| crate::pages::lys::debug_mode("2d")), Wait(400),
         Size(1920, 1080),
         Eval(|_| crate::pages::lys_kort::debug_fixture("off")), Wait(400), Shot("rgb-1920-av-sim"),
         Eval(|_| crate::pages::lys_kort::debug_fixture("stored")), Wait(400), Shot("rgb-1920-lagret-sim"),
         Eval(|_| crate::pages::lys_kort::debug_fixture("pending")), Wait(400), Shot("rgb-1920-pending-sim"),
         Size(640, 900), Wait(500), Size(640, 900), Eval(|_| crate::pages::lys_kort::debug_fixture("pending")), Wait(500), Shot("rgb-640-pending-sim"),
+        Size(640, 620), Wait(400), Scroll(1.0), Wait(400), Shot("rgb-640-pending-bunn-sim"), Scroll(0.0), Size(640, 900),
         Set(json!({"theme":"dark"})), Eval(|_| crate::pages::lys_kort::debug_fixture("recovery")), Wait(500), Shot("rgb-640-recovery-sim"),
         Set(json!({"fontScale":116,"highContrast":true})), Eval(|_| crate::pages::lys_kort::debug_fixture("confirmed")), Wait(500), Shot("rgb-640-brukerbekreftet-sim"),
         Set(base()), Size(1920,1080), Eval(|_| crate::pages::lys_kort::debug_fixture("error")), Wait(500), Shot("rgb-1920-uavklart-sim"),
@@ -687,7 +713,7 @@ fn plan_3a_borte() -> Vec<Step> {
 }
 
 /// Alle ti sidene i rekkefølgen i sidefeltet (tastene 1–9 og 0).
-const PAGES: [&str; 13] = ["oversikt", "sensorer", "grafer", "grafikkort", "prosessor", "disker", "system", "kontroller", "viftekurve", "lys", "oppgaver", "nettverk", "wattmaler"];
+const PAGES: [&str; 16] = ["oversikt", "sensorer", "grafer", "grafikkort", "prosessor", "disker", "system", "kontroller", "viftekurve", "lys", "oppgaver", "nettverk", "wattmaler", "pcvisning", "skjema", "kretskort"];
 
 /// Navn til et bilde som lages i løkka (planen kjører én gang per prosess).
 fn name(s: String) -> &'static str {

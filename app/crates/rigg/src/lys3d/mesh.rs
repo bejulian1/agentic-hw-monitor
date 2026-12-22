@@ -430,6 +430,53 @@ impl MeshBuilder {
         self
     }
 
+    /// Loddefuge: en skråflate fra en ende av en komponent ned på puten.
+    /// `c` er foten av komponenten, `dir` retningen utover (±x eller ±y), og
+    /// `sz` er 1 på forsiden og −1 på baksiden av kortet.
+    pub fn fillet(&mut self, c: [f64; 3], dir: [f64; 2], width: f64, run: f64, height: f64, sz: f64) -> &mut Self {
+        let (dx, dy) = (dir[0], dir[1]);
+        let (sx, sy) = (-dy * width / 2.0, dx * width / 2.0);
+        let l = run.hypot(height);
+        let n = [dx * height / l, dy * height / l, sz * run / l];
+        let top = c[2] + sz * height;
+        let (a, b) = ([c[0] - sx, c[1] - sy], [c[0] + sx, c[1] + sy]);
+        self.quad([a[0], a[1], top], [b[0], b[1], top], [b[0] + dx * run, b[1] + dy * run, c[2]], [a[0] + dx * run, a[1] + dy * run, c[2]], n, None);
+        for (p, sign) in [(a, -1.0), (b, 1.0)] {
+            let side = [sign * -dy, sign * dx, 0.0];
+            let i = self.vert([p[0], p[1], c[2]], side, None);
+            self.vert([p[0], p[1], top], side, None);
+            self.vert([p[0] + dx * run, p[1] + dy * run, c[2]], side, None);
+            self.idx.extend_from_slice(&[i, i + 1, i + 2]);
+        }
+        self
+    }
+
+    /// Rør langs en plan bane. `axis` står vinkelrett på baneplanet.
+    pub fn tube_path(&mut self, pts: &[[f64; 3]], axis: [f64; 3], r: f64, sides: usize, closed: bool) -> &mut Self {
+        let v3 = |p: [f64; 3]| glam::DVec3::from_array(p);
+        let axis = v3(axis).normalize();
+        let n = pts.len();
+        let base = self.count();
+        for i in 0..n {
+            let (before, after) = if closed { (pts[(i + n - 1) % n], pts[(i + 1) % n]) } else { (pts[i.saturating_sub(1)], pts[(i + 1).min(n - 1)]) };
+            let t = (v3(after) - v3(before)).normalize_or_zero();
+            let side = t.cross(axis);
+            for j in 0..=sides {
+                let a = j as f64 / sides as f64 * TAU;
+                let normal = axis * a.cos() + side * a.sin();
+                self.vert((v3(pts[i]) + normal * r).to_array(), normal.to_array(), None);
+            }
+        }
+        let w = sides as u32 + 1;
+        for i in 0..if closed { n } else { n - 1 } as u32 {
+            let next = (i + 1) % n as u32;
+            for j in 0..sides as u32 {
+                self.add_quad_oriented(base + i * w + j, base + next * w + j, base + next * w + j + 1, base + i * w + j + 1);
+            }
+        }
+        self
+    }
+
     pub fn build(self) -> MeshData {
         let mut min = [f32::INFINITY; 3];
         let mut max = [f32::NEG_INFINITY; 3];

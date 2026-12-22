@@ -12,7 +12,8 @@
 //!
 //! - `RIGG_REVISJON_BREDDER`: `640x760,1024x700,1280x820,1920x1080` (standard)
 //! - `RIGG_REVISJON_VARIANTER`: `standard:100,compact:100,comfortable:100,standard:116`
-//! - `RIGG_REVISJON_SIDER`: kommaliste med sider og `innstillinger-<del>` (standard: alle)
+//! - `RIGG_REVISJON_SIDER`: kommaliste med sider, `innstillinger-<del>`, `pcvisning-bygg` og
+//!   `pcvisning-alene` (standard: alle)
 //! - `RIGG_REVISJON_TEMA`: `dark` (standard) eller `light`
 
 use super::*;
@@ -46,6 +47,16 @@ pub fn plan() -> Vec<Step> {
                 v.push(Wait(if first { if p == "lys" { 2500 } else { 1500 } } else { 500 }));
                 v.push(Shot(name(format!("{p}-{tag}"))));
                 v.extend([Scroll(1.0), Wait(250), ShotScrolled(name(format!("{p}-{tag}-bunn"))), Scroll(0.0)]);
+            }
+            // Tilstandene av PC-visning som har egne kontroller.
+            for (id, f) in super::bygg::STATES {
+                if !wanted(id) {
+                    continue;
+                }
+                v.extend([Go("pcvisning"), Eval(|_| crate::pc3d::debug_keep_3d()), Wait(if first { 5000 } else { 500 }), Eval(f), Wait(900)]);
+                v.push(Shot(name(format!("{id}-{tag}"))));
+                v.extend([Scroll(1.0), Wait(250), ShotScrolled(name(format!("{id}-{tag}-bunn"))), Scroll(0.0), Eval(super::bygg::close)]);
+                first = false;
             }
             first = false;
             let mut open = false;

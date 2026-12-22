@@ -32,6 +32,23 @@ pub struct Stats {
     pub dirty: bool,
 }
 
+/// Statistikken slik den sendes (feltene i samme rekkefølge som i en `Value`).
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StatsView<'a> {
+    avg_since: i64,
+    since: i64,
+    stats: BTreeMap<&'a str, StatRow>,
+}
+
+#[derive(Serialize)]
+struct StatRow {
+    avg: Option<f64>,
+    max: f64,
+    min: f64,
+    n: u64,
+}
+
 impl Stats {
     pub fn new(now: i64) -> Stats {
         Stats { since: now, avg_since: now, rows: BTreeMap::new(), dirty: false }
@@ -84,26 +101,19 @@ impl Stats {
 
     /// Svaret på `get_stats`: `{since, avgSince, stats: {key: {min, max, avg, n}}}`.
     pub fn to_json(&self, keys: Option<&[String]>) -> Value {
-        let mut out = serde_json::Map::new();
-        let mut put = |k: &str, s: &Stat| {
-            let avg = if s.n > 0 { Some(s.sum / s.n as f64) } else { None };
-            out.insert(k.to_string(), json!({"min": s.min, "max": s.max, "avg": avg, "n": s.n}));
-        };
-        match keys {
-            Some(ks) => {
-                for k in ks {
-                    if let Some(s) = self.rows.get(k) {
-                        put(k, s);
-                    }
-                }
-            }
-            None => {
-                for (k, s) in &self.rows {
-                    put(k, s);
-                }
-            }
+        serde_json::to_value(self.view(keys)).unwrap_or(Value::Null)
+    }
+
+    /// Det samme som [`Stats::to_json`], til å skrive rett til en linje.
+    pub fn view(&self, keys: Option<&[String]>) -> StatsView<'_> {
+        fn row<'a>((k, s): (&'a String, &Stat)) -> (&'a str, StatRow) {
+            (k, StatRow { avg: (s.n > 0).then(|| s.sum / s.n as f64), max: s.max, min: s.min, n: s.n })
         }
-        json!({"since": self.since, "avgSince": self.avg_since, "stats": out})
+        let stats = match keys {
+            Some(ks) => ks.iter().filter_map(|k| self.rows.get_key_value(k)).map(row).collect(),
+            None => self.rows.iter().map(row).collect(),
+        };
+        StatsView { avg_since: self.avg_since, since: self.since, stats }
     }
 
     /// Skriver min og maks (ikke snitt) til `minmaks.json`.

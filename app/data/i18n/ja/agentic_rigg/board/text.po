@@ -1,0 +1,385 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/board/text.rs:9
+msgid "GPU-brikke"
+msgstr "GPU チップ"
+
+#: crates/rigg/src/board/text.rs:10
+msgid "Minnebrikke"
+msgstr "メモリチップ"
+
+#: crates/rigg/src/board/text.rs:11
+msgid "Spole"
+msgstr "チョーク"
+
+#: crates/rigg/src/board/text.rs:12
+msgid "MOSFET-trinn"
+msgstr "MOSFET 段"
+
+#: crates/rigg/src/board/text.rs:13
+msgid "Polymerkondensator"
+msgstr "ポリマーコンデンサー"
+
+#: crates/rigg/src/board/text.rs:14
+msgid "Keramisk kondensator"
+msgstr "セラミックコンデンサー"
+
+#: crates/rigg/src/board/text.rs:15
+msgid "Motstand"
+msgstr "抵抗"
+
+#: crates/rigg/src/board/text.rs:16
+msgid "Målemotstand"
+msgstr "シャント抵抗"
+
+#: crates/rigg/src/board/text.rs:17
+msgid "Sikring"
+msgstr "ヒューズ"
+
+#: crates/rigg/src/board/text.rs:18
+msgid "Fasestyring"
+msgstr "フェーズコントローラー"
+
+#: crates/rigg/src/board/text.rs:19
+msgid "BIOS-brikke"
+msgstr "BIOS チップ"
+
+#: crates/rigg/src/board/text.rs:20
+msgid "Krystall"
+msgstr "水晶振動子"
+
+#: crates/rigg/src/board/text.rs:21
+msgid "Spenningsomformer"
+msgstr "電圧コンバーター"
+
+#: crates/rigg/src/board/text.rs:22
+msgid "Effektmåler"
+msgstr "電力モニター"
+
+#: crates/rigg/src/board/text.rs:23
+msgid "Lysdriver"
+msgstr "LED ドライバー"
+
+#: crates/rigg/src/board/text.rs:24
+msgid "USB-C-styring"
+msgstr "USB-C コントローラー"
+
+#: crates/rigg/src/board/text.rs:25
+msgid "Strømkontakt"
+msgstr "電源コネクタ"
+
+#: crates/rigg/src/board/text.rs:26
+msgid "PCIe-kontakt"
+msgstr "PCIe コネクタ"
+
+#: crates/rigg/src/board/text.rs:27
+msgid "Skjermutgang"
+msgstr "映像出力"
+
+#: crates/rigg/src/board/text.rs:28
+msgid "Pinnekontakt"
+msgstr "ピンヘッダー"
+
+#: crates/rigg/src/board/text.rs:29
+msgid "Målepunkt"
+msgstr "テストポイント"
+
+#: crates/rigg/src/board/text.rs:30
+msgid "Motordriver"
+msgstr "モータードライバー"
+
+#: crates/rigg/src/board/text.rs:31
+msgid "Hall-sensor"
+msgstr "ホールセンサー"
+
+#: crates/rigg/src/board/text.rs:32
+msgid "Motorvikling"
+msgstr "モーター巻線"
+
+#: crates/rigg/src/board/text.rs:33
+msgid "Magnetring"
+msgstr "マグネットリング"
+
+#: crates/rigg/src/board/text.rs:34
+msgid "Lager og aksel"
+msgstr "軸受けと軸"
+
+#: crates/rigg/src/board/text.rs:35
+msgid "Rotor med blader"
+msgstr "羽根付きローター"
+
+#: crates/rigg/src/board/text.rs:50
+msgid "Regner ut bildet. Brikken bruker over hundre ampere ved rundt én volt, og derfor sitter strømfasene tett inntil den."
+msgstr "画像を計算します。約 1 ボルトで 100 アンペア以上を使うため、電源フェーズがすぐ近くにあります。"
+
+#: crates/rigg/src/board/text.rs:51
+msgid "Holder teksturer og bilder. Lederne inn til GPU-en er like lange, så signalene kommer fram samtidig."
+msgstr "テクスチャと画像を保持します。GPU への配線は同じ長さで、信号が同時に届きます。"
+
+#: crates/rigg/src/board/text.rs:52
+msgid "Lagrer energi i den lille omformeren som lager hjelpespenningene."
+msgstr "補助電圧を作る小さなコンバーターで、エネルギーを蓄えます。"
+
+#: crates/rigg/src/board/text.rs:53
+msgid "Gjør pulsene fra MOSFET-trinnet om til jevn strøm. Strømmen kan ikke endre seg brått gjennom spolen."
+msgstr "MOSFET 段のパルスをなめらかな電流にします。チョークを流れる電流は急には変われません。"
+
+#: crates/rigg/src/board/text.rs:54
+msgid "Jevner ut strømmen til minnet, på samme måte som spolene for GPU-kjernen."
+msgstr "GPU コア用のチョークと同じように、メモリへの電流をなめらかにします。"
+
+#: crates/rigg/src/board/text.rs:55
+msgid "To transistorer som slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor lenge de er på, bestemmer spenningen ut."
+msgstr "12 V を毎秒数十万回オン・オフする 2 つのトランジスタです。オンの長さで出力電圧が決まります。"
+
+#: crates/rigg/src/board/text.rs:56
+msgid "Lager et forråd av 12 V tett ved fasene, så strømtoppene ikke når kabelen."
+msgstr "フェーズの近くに 12 V を蓄え、電流のピークがケーブルに届かないようにします。"
+
+#: crates/rigg/src/board/text.rs:57
+msgid "Holder kjernespenningen jevn når GPU-en plutselig trenger mer strøm."
+msgstr "GPU が急に多くの電流を必要としても、コア電圧を安定させます。"
+
+#: crates/rigg/src/board/text.rs:58
+msgid "Holder minnespenningen jevn."
+msgstr "メモリ電圧を安定させます。"
+
+#: crates/rigg/src/board/text.rs:59
+msgid "Slipper all strømmen gjennom en svært liten, kjent motstand. Spenningen over den viser hvor mye strøm kortet trekker."
+msgstr "すべての電流を、値のわかっている非常に小さな抵抗に通します。その両端の電圧で、カードが使う電流がわかります。"
+
+#: crates/rigg/src/board/text.rs:60
+msgid "Bryter kretsen hvis noe kortslutter, før kabelen eller kortet tar skade."
+msgstr "どこかがショートすると、ケーブルやカードが傷む前に回路を切ります。"
+
+#: crates/rigg/src/board/text.rs:61
+msgid "Bestemmer når hvert MOSFET-trinn skal slå på. Fasene går i tur og orden, så strømmen blir jevnere."
+msgstr "各 MOSFET 段をオンにする時を決めます。フェーズが順番に動くので、電流がなめらかになります。"
+
+#: crates/rigg/src/board/text.rs:62
+msgid "Lagrer oppstartskoden og grensene for effekt, klokke og vifte."
+msgstr "起動コードと、電力・クロック・ファンの上限を保存します。"
+
+#: crates/rigg/src/board/text.rs:63
+msgid "Svinger 27 millioner ganger i sekundet. Alle klokkene på kortet utledes fra den."
+msgstr "毎秒 2700 万回振動します。カードのすべてのクロックはここから作られます。"
+
+#: crates/rigg/src/board/text.rs:64
+msgid "Lager de små spenningene som BIOS, lys og styring trenger."
+msgstr "BIOS、ライト、制御に必要な低い電圧を作ります。"
+
+#: crates/rigg/src/board/text.rs:65
+msgid "Leser målemotstandene og regner ut effekten som driveren viser."
+msgstr "シャント抵抗を読み、ドライバーが表示する電力を計算します。"
+
+#: crates/rigg/src/board/text.rs:66
+msgid "Styrer strømmen til de røde, grønne og blå lysdiodene."
+msgstr "赤、緑、青の LED に流す電流を制御します。"
+
+#: crates/rigg/src/board/text.rs:67
+msgid "Avtaler retning og strøm med det som kobles til USB-C."
+msgstr "USB-C につないだ機器と、向きと電流を取り決めます。"
+
+#: crates/rigg/src/board/text.rs:68
+msgid "Tar imot 12 V fra strømforsyningen. Her starter strømveien til GPU-en."
+msgstr "電源ユニットから 12 V を受け取ります。GPU への電力経路はここから始まります。"
+
+#: crates/rigg/src/board/text.rs:69
+msgid "Kobler kortet til hovedkortet: 16 datalinjer, og 12 V som her mater minnet."
+msgstr "カードとマザーボードをつなぎます。データ 16 レーンと、ここではメモリに給電する 12 V です。"
+
+#: crates/rigg/src/board/text.rs:70
+msgid "Sender bildet til skjermen."
+msgstr "画像をディスプレイに送ります。"
+
+#: crates/rigg/src/board/text.rs:71
+msgid "Fire ledninger: jord, 12 V, turtall tilbake og fartssignalet inn."
+msgstr "4 本の線: グランド、12 V、回転数の出力、速度信号の入力。"
+
+#: crates/rigg/src/board/text.rs:72
+msgid "Gir viftene 12 V og fartssignal, og leser turtallet tilbake."
+msgstr "ファンに 12 V と速度信号を送り、回転数を読み取ります。"
+
+#: crates/rigg/src/board/text.rs:73
+msgid "Fører strøm og farge til lysene i dekselet."
+msgstr "シュラウドのライトに電力と色を送ります。"
+
+#: crates/rigg/src/board/text.rs:74
+msgid "Bart metall der {nett} kan måles med et instrument."
+msgstr "測定器で {nett} を測れる、むき出しの金属部分です。"
+
+#: crates/rigg/src/board/text.rs:75
+msgid "Sender strøm gjennom to faser om gangen og flytter magnetfeltet rundt."
+msgstr "一度に 2 つの相に電流を流し、磁界を回します。"
+
+#: crates/rigg/src/board/text.rs:76
+msgid "Merker når en magnetpol passerer. Slik vet driveren hvor rotoren er, og hvor fort den går."
+msgstr "磁極が通るのを検知します。これでドライバーはローターの位置と速さを知ります。"
+
+#: crates/rigg/src/board/text.rs:77
+msgid "Kobbertråd rundt en stålpol. Med strøm i blir den en magnet som drar rotoren videre."
+msgstr "鋼の極に巻いた銅線です。電流が流れると磁石になり、ローターを引っ張って回します。"
+
+#: crates/rigg/src/board/text.rs:78
+msgid "Permanentmagneter med vekslende poler. De følger feltet fra viklingene."
+msgstr "極が交互に並ぶ永久磁石です。巻線の磁界についていきます。"
+
+#: crates/rigg/src/board/text.rs:79
+msgid "Holder akselen på plass med lite friksjon."
+msgstr "軸を少ない摩擦で支えます。"
+
+#: crates/rigg/src/board/text.rs:80
+msgid "Delen som går rundt. Stålkoppen leder magnetfeltet, og bladene flytter luften."
+msgstr "回る部分です。鋼のカップが磁界を通し、羽根が空気を動かします。"
+
+#: crates/rigg/src/board/text.rs:81
+msgid "Filtrerer raske forstyrrelser tett ved driveren."
+msgstr "ドライバーのすぐ近くで速いノイズを取り除きます。"
+
+#: crates/rigg/src/board/text.rs:88
+msgid "Setter et fast nivå på et styresignal ved GPU-en."
+msgstr "GPU の制御信号を一定のレベルに固定します。"
+
+#: crates/rigg/src/board/text.rs:89
+msgid "Et lite forråd av strøm rett ved GPU-en. Den svarer på nanosekunder, lenge før fasene rekker det."
+msgstr "GPU のすぐ横にある小さな電流の蓄えです。フェーズよりずっと早く、ナノ秒で応えます。"
+
+#: crates/rigg/src/board/text.rs:90
+msgid "Holder spenningen ren for minnebrikke M{nr}."
+msgstr "メモリチップ M{nr} の電圧をきれいに保ちます。"
+
+#: crates/rigg/src/board/text.rs:91
+msgid "Tar strømpulsene på inngangen til fase {nr}."
+msgstr "フェーズ {nr} の入力で電流パルスを受け止めます。"
+
+#: crates/rigg/src/board/text.rs:92
+msgid "Fjerner den siste rippelen etter spolen i fase {nr}."
+msgstr "フェーズ {nr} のチョークの後に残るリップルを取り除きます。"
+
+#: crates/rigg/src/board/text.rs:93
+msgid "Hjelper transistorene i fase {nr} å slå raskt og rent på og av."
+msgstr "フェーズ {nr} のトランジスタが速くきれいに切り替わるのを助けます。"
+
+#: crates/rigg/src/board/text.rs:94
+msgid "Sitter i serie med PCIe-linje {nr}. Den slipper data gjennom, men stopper likespenning."
+msgstr "PCIe レーン {nr} と直列です。データは通し、直流は止めます。"
+
+#: crates/rigg/src/board/text.rs:95
+msgid "Sitter i serie med signalet til skjermutgang J{nr}. Den stopper likespenning."
+msgstr "映像出力 J{nr} への信号と直列です。直流を止めます。"
+
+#: crates/rigg/src/board/text.rs:96
+msgid "Støtter {krets} med filtrering og faste nivåer."
+msgstr "フィルターと固定レベルで {krets} を支えます。"
+
+#: crates/rigg/src/board/text.rs:97
+msgid "Finjusterer frekvensen til krystallen."
+msgstr "水晶振動子の周波数を微調整します。"
+
+#: crates/rigg/src/board/text.rs:98
+msgid "Demper støy på 12 V før den når fasene."
+msgstr "12 V のノイズを、フェーズに届く前に抑えます。"
+
+#: crates/rigg/src/board/text.rs:105
+msgid "Den største brikken, midt på kortet, med en blank silisiumflate."
+msgstr "カードの中央にある一番大きなチップで、シリコンの面が光っています。"
+
+#: crates/rigg/src/board/text.rs:106
+msgid "Like, matte brikker i en ring rundt GPU-en."
+msgstr "GPU を囲むように並ぶ、同じ形のつや消しチップです。"
+
+#: crates/rigg/src/board/text.rs:107
+msgid "Grå, firkantet blokk merket med verdien, for eksempel R22 for 0,22 µH."
+msgstr "値が書かれた灰色の四角いブロックです。例: R22 は 0.22 µH。"
+
+#: crates/rigg/src/board/text.rs:108
+msgid "Liten, flat, sort brikke med loddede bein langs kantene og en prikk ved pinne 1."
+msgstr "小さく平たい黒いチップです。縁にはんだ付けされた足があり、1 番ピンに点があります。"
+
+#: crates/rigg/src/board/text.rs:109
+msgid "Sort brikke med fire bøyde bein på hver side."
+msgstr "両側に曲がった足が 4 本ずつある黒いチップです。"
+
+#: crates/rigg/src/board/text.rs:110
+msgid "Rund metallboks. Det mørke feltet på toppen viser minussiden."
+msgstr "丸い金属缶です。上面の暗い部分がマイナス側を示します。"
+
+#: crates/rigg/src/board/text.rs:111
+msgid "Lite, brunt korn med metall i begge ender, nesten alltid uten merking."
+msgstr "両端が金属の小さな茶色の粒で、ほとんど何も書かれていません。"
+
+#: crates/rigg/src/board/text.rs:112
+msgid "Lite, sort korn med metall i begge ender."
+msgstr "両端が金属の小さな黒い粒です。"
+
+#: crates/rigg/src/board/text.rs:113
+msgid "Bred, sort motstand merket R005, som betyr 5 mΩ."
+msgstr "R005 と書かれた幅の広い黒い抵抗です。5 mΩ を意味します。"
+
+#: crates/rigg/src/board/text.rs:114
+msgid "Lys brikke i serie med strømkontakten, ofte merket med ampere."
+msgstr "電源コネクタと直列の明るい色の部品で、アンペア数が書かれていることが多いです。"
+
+#: crates/rigg/src/board/text.rs:115
+msgid "Liten metallboks nær GPU-en, merket med frekvensen."
+msgstr "GPU の近くにある小さな金属ケースで、周波数が書かれています。"
+
+#: crates/rigg/src/board/text.rs:116
+msgid "Sitter ved kanten eller åpent på kortet, med blottlagt metall."
+msgstr "カードの縁や開けた場所にあり、金属がむき出しです。"
+
+#: crates/rigg/src/board/text.rs:117
+msgid "Liten brikke med tre bein, rett under magnetringen."
+msgstr "3 本足の小さなチップで、マグネットリングのすぐ下にあります。"
+
+#: crates/rigg/src/board/text.rs:118
+msgid "Tettviklet, blank kobbertråd rundt hver pol."
+msgstr "各極にすき間なく巻かれた、光る銅線です。"
+
+#: crates/rigg/src/board/text.rs:119
+msgid "Mørk ring på innsiden av rotoren."
+msgstr "ローターの内側にある暗い色のリングです。"
+
+#: crates/rigg/src/board/text.rs:120
+msgid "Rør og kuleringer i midten av motoren."
+msgstr "モーター中央の筒とボールベアリングです。"
+
+#: crates/rigg/src/board/text.rs:121
+msgid "Nav og blader i ett stykke."
+msgstr "ハブと羽根が一体です。"
+
+#: crates/rigg/src/board/text.rs:127
+msgid "12 V inn"
+msgstr "12 V 入力"
+
+#: crates/rigg/src/board/text.rs:128
+msgid "Kjernespenning"
+msgstr "コア電圧"
+
+#: crates/rigg/src/board/text.rs:129
+msgid "Minnespenning"
+msgstr "メモリ電圧"
+
+#: crates/rigg/src/board/text.rs:130
+msgid "Hjelpespenning"
+msgstr "補助電圧"
+
+#: crates/rigg/src/board/text.rs:131
+msgid "Data"
+msgstr "データ"
+
+#: crates/rigg/src/board/text.rs:132
+msgid "Styring"
+msgstr "制御"
+
+#: crates/rigg/src/board/text.rs:133
+msgid "Jord"
+msgstr "グランド"

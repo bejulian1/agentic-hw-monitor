@@ -10,12 +10,20 @@ pub struct Mem {
 }
 
 pub fn parse(text: &str) -> MemSample {
-    let get = |k: &str| -> Option<f64> {
-        text.lines().find_map(|l| {
-            let (key, rest) = l.split_once(':')?;
-            (key == k).then(|| rest.split_whitespace().next()?.parse().ok()).flatten()
-        })
-    };
+    // Ett gjennomløp: den første lesbare verdien for hver nøkkel gjelder.
+    const KEYS: [&str; 15] = [
+        "MemTotal", "MemFree", "MemAvailable", "Buffers", "Cached", "SwapTotal", "SwapFree", "AnonPages", "Shmem",
+        "SReclaimable", "SUnreclaim", "KernelStack", "PageTables", "SecPageTables", "Percpu",
+    ];
+    let mut values = [None::<f64>; KEYS.len()];
+    for (key, rest) in text.lines().filter_map(|l| l.split_once(':')) {
+        if let Some(i) = KEYS.iter().position(|k| *k == key)
+            && values[i].is_none()
+        {
+            values[i] = rest.split_whitespace().next().and_then(|v| v.parse().ok());
+        }
+    }
+    let get = |k: &str| KEYS.iter().position(|key| *key == k).and_then(|i| values[i]);
     let total = get("MemTotal");
     let avail = get("MemAvailable");
     let swap_t = get("SwapTotal");
@@ -44,6 +52,6 @@ impl Mem {
     }
 
     pub fn sample(&mut self) -> MemSample {
-        self.file.as_mut().and_then(|f| f.read(1 << 14).ok().map(parse)).unwrap_or_default()
+        self.file.as_mut().and_then(|f| f.read_once().ok().map(parse)).unwrap_or_default()
     }
 }
