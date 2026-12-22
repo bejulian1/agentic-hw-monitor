@@ -481,8 +481,8 @@ msgid "Skjermkortvifter"
 msgstr "Graphics card fans"
 
 #: crates/rigg/src/pc3d/sub.rs:117
-msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
-msgstr "Push air through the heatsink. In the model they spin according to the measured fan speed."
+msgid "Presser luft gjennom kjøleribben."
+msgstr "Push air through the heatsink."
 
 #: crates/rigg/src/pc3d/sub.rs:118
 msgid "Bakplate"

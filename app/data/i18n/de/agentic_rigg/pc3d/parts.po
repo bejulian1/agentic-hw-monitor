@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "Führt die Anweisungen aller Programme aus. Der Heatspreader aus vernickeltem Kupfer leitet die Wärme vom Chip zum Kühler. In der Explosionsansicht wird der Kühler angehoben, damit er sichtbar wird."
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "Steckt im obersten PCIe-x16-Steckplatz und hat einen eigenen Grafikprozessor, eigenen Speicher und eigene Lüfter. Die Lüfter im Modell folgen der gemessenen Lüfterdrehzahl."
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "Steckt im obersten PCIe-x16-Steckplatz und hat einen eigenen Grafikprozessor, eigenen Speicher und eigene Lüfter."
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Die Heatpipes leiten die Wärme vom Boden in die Lamellen, und der Lüfter bläst sie zum hinteren Lüfter."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "Saugen vorn kühle Luft an und blasen hinten warme Luft aus. Im Modell drehen sie sich nur, wenn der Sensor angibt, welchen Lüfter er misst."
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "Saugen vorn kühle Luft an und blasen hinten warme Luft aus."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

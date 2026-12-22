@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "Executa as instruções de todos os programas. O dissipador integrado de cobre niquelado leva o calor do chip ao cooler. Na vista explodida, o cooler se levanta para que ele apareça."
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "Fica no slot PCIe x16 superior e tem processador gráfico, memória e ventoinhas próprios. As ventoinhas do modelo seguem a velocidade medida."
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "Fica no slot PCIe x16 superior e tem processador gráfico, memória e ventoinhas próprios."
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Os tubos de calor levam o calor da base até as aletas, e a ventoinha o sopra em direção à ventoinha traseira."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "Puxam ar frio pela frente e expelem ar quente por trás. No modelo, só giram quando o sensor informa qual ventoinha ele mede."
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "Puxam ar frio pela frente e expelem ar quente por trás."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

@@ -481,8 +481,8 @@ msgid "Skjermkortvifter"
 msgstr "Wentylatory karty graficznej"
 
 #: crates/rigg/src/pc3d/sub.rs:117
-msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
-msgstr "Tłoczą powietrze przez radiator. W modelu obracają się zgodnie ze zmierzoną prędkością."
+msgid "Presser luft gjennom kjøleribben."
+msgstr "Tłoczą powietrze przez radiator."
 
 #: crates/rigg/src/pc3d/sub.rs:118
 msgid "Bakplate"

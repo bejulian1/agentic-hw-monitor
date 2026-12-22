@@ -1,4 +1,12 @@
 
+### 22. desember 2026 – README etter 1.8.0 (Claude Code, Opus 5.6)
+
+Bare dokumentasjon. README har fått ny innledning, egen meny for funksjonene og korte avsnitt med ett hovedbilde hver. PC-visning og Kretskort har bilderuter med forklaring, og resten av bildene ligger i to grupper som kan åpnes. Forbehold om illustrerte modeller, anslag, NVIDIA og Palit er beholdt.
+
+Ni nye bilder: hele PC-en og strømveien til GPU-kjernen (begge temaer), kondensatoren C120 i kort og koblingsskjema (begge temaer), byggetrinn og termisk visning i lyst tema, og Sensorer. De kommer fra de isolerte engelske README-øktene som ble kjørt før utgivelsen av 1.8.0, med simulert maskin, prosesser og historikk. PNG-ene er bare komprimert tapsfritt; pikslene er kontrollert like. Ingen nye økter og ingen kode, versjon eller maskinvare er rørt.
+
+Kontrollerte lokale lenker, ankere, alternativ tekst, at alle 31 bildene er i bruk, og visningen i lyst, mørkt og smalt vindu.
+
 ## 2026-11-07 · Appikon og varianter (ikonagenten)
 
 - Nytt appikon «Vifte i måler»: skjermkortvifte i en måleskala med PCIe-kontakt, på samme flis som Klipp. Valgt blant fire skisser (vifte, skjermkort, vifte i måler, brikke) og en runde til med antall blad. Håndtegnede utgaver for 16, 24, 32 og 48 px, og symbolsk ikon. Filer i `app/data/icons/`, valg og mål i `ikon.md`.
@@ -1261,3 +1269,13 @@ Kontrollerte Kretskort, PC-visning, RGB-lys og Skjema ved 640, 1280 og 1440 piks
 Alle tre produksjonsbinærene oppga 1.8.0 · bygg 37. En isolert oppgradering 1.7.3 → 1.8.0 → 1.7.3 beholdt temperaturhistorikken og ga like rader og summer i fem visninger av 69 simulerte prosesser.
 
 I en egen GNOME-økt med Cairo var median tid til første bilde 213,2 ms over fem starter (190,9–220,9 ms). Etter 10 sekunder på Oversikt var vinduets RSS 68 MiB og PSS 33 MiB. Over 15 sekunder brukte vinduet 1,40 % og tjenesten 2,27 % av én kjerne. Tjenesten brukte 1,00 % etter lukking. En tidligere runde med 1.7.3 ga 323,7 ms, 66 og 31 MiB, 2,47 % og 2,93 %, og 1,00 % etter lukking. Annen last varierte mellom rundene, så forskjellen kan ikke tilskrives utgaven alene.
+
+### 22. desember 2026 – Pekertips og vifter i PC-visning, utkast i #63
+
+Gjenskapte hoppet over «Sideglass» ved gjentatte treff på samme punkt. GTK tok med forrige plassering i målet på navneboksen. PC-visningen trekker nå fra de to margene før den velger side. Prøven med sideglass og skjermkort i 2D og 3D kontrollerer både plassering og kanter.
+
+Når både turtall og prosent mangler, anslår 3D-modellen farten ut fra temperaturen. Radiatoren og luftkjøleren følger prosessoren, skjermkortet følger sin egen temperatur, og kabinettet og strømforsyningen følger den høyeste av de to. Uten temperatur brukes rolig grunnfart. Anslagene går bare til tegningen. Ved målt null overtar stillstand. Ved redusert eller avslått bevegelse hviler viftene. Når bare viftene går, venter tegningen minst 32 ms mellom ordinære bilder.
+
+I privat økt med simulert skjermkort besto prøven ved 1280 og 1440 piksler, også med 116 % skrift ved 1440. Sammenlignet to bilder av en bakmontert 120 mm radiator med push-pull. Begge viftehjulene dreide, og rammene sto stille. Ingen fysisk viftestyring eller endringer i RGB.
+
+Clippy med advarsler som feil besto. I siste kjøring av hele arbeidsområdet besto 968 Rust-tester, og fire målinger og fire maskinvareprøver ble hoppet over. Første kjøring fikk én feil i hjelpertesten med simulert kort, der `get_state` svarte `unknown_gpu`. Testen besto ved ny kjøring uten endringer i hjelperen eller tjenesten. 16 språktester besto, og uttrekk og revisjon av alle 11 språk ga ingen mangler.

@@ -114,7 +114,7 @@ subs! {
     GpuPorts, "gpu-ports", "gpu", tr!("Skjermutganger"), tr!("DisplayPort og HDMI, festet i braketten som skrus i kabinettet.");
     GpuPcb, "gpu-pcb", "gpu", tr!("Kretskortet i skjermkortet"), tr!("Mange kobberlag som bærer både stor strøm til GPU-en og raske signaler til minnet.");
     GpuShroud, "gpu-shroud", "gpu", tr!("Viftedeksel"), tr!("Styrer luften ned i kjøleribben, så den ikke slipper ut på sidene.");
-    GpuFans, "gpu-fans", "fan", tr!("Skjermkortvifter"), tr!("Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten.");
+    GpuFans, "gpu-fans", "fan", tr!("Skjermkortvifter"), tr!("Presser luft gjennom kjøleribben.");
     GpuBack, "gpu-back", "gpu", tr!("Bakplate"), tr!("Stiver av kortet og beskytter loddepunktene på baksiden. På noen kort kjøler den også minnet.");
     Fins, "fins", "fan", tr!("Kjøleribbe"), tr!("Tynne aluminiumslameller med stor samlet overflate. Luften som går mellom dem, tar med seg varmen.");
     Pipes, "pipes", "droplet", tr!("Varmerør og kobberplate"), tr!("Rørene er lukkede og inneholder litt væske. Den fordamper over brikken, kondenserer ute i lamellene og trekkes tilbake langs rørveggen.");

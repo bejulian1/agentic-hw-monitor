@@ -605,6 +605,28 @@ pub(crate) fn debug_custom(on: bool) {
     }
 }
 
+/// Samme treff skal gi samme plassering uansett hvor tipset sto sist.
+pub(crate) fn debug_tip() {
+    let p = current().unwrap();
+    let t = &p.ui.tip_box;
+    let (w, h) = (p.ui.stage.width(), p.ui.stage.height());
+    for c in [Comp::Glass, Comp::Gpu] {
+        for (x, y) in [(0.68, 0.68), (0.99, 0.99), (0.01, 0.01)] {
+            let place = || {
+                p.hovered(Some(c.into()), x * w as f32, y * h as f32);
+                (t.margin_start(), t.margin_top())
+            };
+            let first = place();
+            for _ in 0..4 {
+                assert_eq!(place(), first, "Ustabil plassering ved samme treff ({c:?})");
+            }
+            let width = t.measure(gtk::Orientation::Horizontal, -1).1;
+            assert!(width <= w && t.measure(gtk::Orientation::Vertical, width).1 <= h);
+        }
+    }
+    p.hovered(None, 0.0, 0.0);
+}
+
 /// Sjekk at tegneflaten fremdeles får musehendelsene under forklaringen.
 pub(crate) fn debug_legend() {
     let p = current().unwrap();
@@ -641,7 +663,7 @@ fn span(temps: impl Iterator<Item = f64>) -> Option<String> {
 }
 
 /// Hvorfor viftene i en del går eller står i modellen.
-fn fan_hint(c: Comp, fans: &Fans, cfg: &Config) -> Option<&'static str> {
+fn fan_hint(c: Comp, fans: &Fans, cfg: &Config, three: bool) -> Option<&'static str> {
     let slots = pc3d::spin::slots_of(c, cfg.mount);
     let n = if c == Comp::Gpu { usize::from(cfg.gpu_fans) } else { slots.len() };
     let mine: Vec<Fan> = slots.iter().take(n).map(|i| fans[*i]).collect();
@@ -649,15 +671,21 @@ fn fan_hint(c: Comp, fans: &Fans, cfg: &Config) -> Option<&'static str> {
         return None;
     }
     let any = |f: fn(&Fan) -> bool| mine.iter().any(f);
-    Some(if any(|f| matches!(f, Fan::Percent(p) if *p > 0.0)) {
+    Some(if three && mine.contains(&Fan::Unknown) {
+        estimate_hint()
+    } else if any(|f| matches!(f, Fan::Percent(p) if *p > 0.0)) {
         tr!("Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasjon.")
     } else if any(|f| matches!(f, Fan::Rpm(v) if *v > 0.0)) {
-        tr!("Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille.")
+        tr!("Viftene følger målt turtall, langsommere enn i virkeligheten.")
     } else if any(|f| *f != Fan::Unknown) {
         tr!("Viftene er målt til å stå stille.")
     } else {
         tr!("Appen vet ikke farten på disse viftene, så de står stille i modellen.")
     })
+}
+
+fn estimate_hint() -> &'static str {
+    tr!("Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent.")
 }
 
 struct Wrap(Rc<Pc>);
@@ -1805,7 +1833,6 @@ impl Pc {
         if let Some(h) = self.heat.borrow().as_ref() {
             v.set_heat(h);
         }
-        v.show_fans(&self.fans.get());
         self.described.borrow_mut().clear();
         let w = Rc::downgrade(self);
         *v.on_change.borrow_mut() = Some(Box::new(move || {
@@ -1898,6 +1925,7 @@ impl Pc {
             self.ui.loading.set_visible(false);
         }
         self.sync_view_state();
+        self.render_hint();
     }
 
     /// Knappene og bildeteksten etter kameraet og lagene.
@@ -2304,8 +2332,11 @@ impl Pc {
         self.ui.tip_value.set_visible(!v.is_empty());
         let t = &self.ui.tip_box;
         t.set_visible(true);
-        let (_, w, _, _) = t.measure(gtk::Orientation::Horizontal, -1);
-        let (_, h, _, _) = t.measure(gtk::Orientation::Vertical, -1);
+        // GTK tar med margene fra forrige treff. Uten fratrekk kan tipset
+        // bytte side for hvert musevarsel, selv på nøyaktig samme sted.
+        let measured = t.measure(gtk::Orientation::Horizontal, -1).1;
+        let w = measured - t.margin_start();
+        let h = t.measure(gtk::Orientation::Vertical, measured).1 - t.margin_top();
         let (sw, sh) = (self.ui.stage.width(), self.ui.stage.height());
         let mut px = x as i32 + 16;
         if px + w > sw - 6 {
@@ -2445,18 +2476,19 @@ impl Pc {
         }
         self.render_facts();
         self.sync_heat();
-        let (temp, fans) = {
+        let (cpu_temp, gpu_temp, fans) = {
             let d = self.app.data.borrow();
-            let sys = sys_of(&d);
-            (sys.and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 0)), pc3d::spin::read(gpu_of(&d), sys.map_or(&[], |s| &s.hwmon)))
+            let (sys, gpu) = (sys_of(&d), gpu_of(&d));
+            (sys.and_then(|s| s.cpu.temp), gpu.and_then(|g| g.temp), pc3d::spin::read(gpu, sys.map_or(&[], |s| &s.hwmon)))
         };
+        let temp = cpu_temp.map(|t| F::temp(Some(t), 0));
         self.flat.show_fans(&fans);
         if self.fans.replace(fans) != fans {
             self.render_hint();
         }
         if let Some(v) = self.view.borrow().clone() {
             v.set_lcd(temp.clone());
-            v.show_fans(&fans);
+            v.show_fans(&pc3d::spin::for_3d(fans, cpu_temp, gpu_temp));
         }
         self.flat.set_lcd(temp);
     }
@@ -2893,12 +2925,15 @@ impl Pc {
     fn render_hint(&self) {
         let sel = self.selected.get();
         let fan = sel.filter(|t| t.sub.is_none() || matches!(t.sub, Some(Sub::GpuFans | Sub::PsuFan | Sub::AirFan | Sub::RadPush | Sub::RadPull)));
-        let fan = fan.filter(|_| self.motion() == Level::Full && (self.three().is_some() || self.opened().is_some())).and_then(|t| fan_hint(t.comp, &self.fans.get(), &self.cfg.borrow()));
+        let three = self.three().is_some();
+        let full = self.motion() == Level::Full;
+        let fan = fan.filter(|_| full && (three || self.opened().is_some())).and_then(|t| fan_hint(t.comp, &self.fans.get(), &self.cfg.borrow(), three));
         let t = match sel {
             Some(t) if t.sub.is_some() && fan.is_some() => fan,
             _ if self.opened().is_some() => Some(tr!("Innmaten er en skjematisk modell. Antall, plassering og utforming varierer fra modell til modell.")),
             Some(t) if !self.in_model(t) => Some(tr!("Modellen har ikke plass til flere disker av denne typen, så denne står bare i listen. Den kan likevel åpnes.")),
             Some(t) if self.covered(t.comp) => Some(tr!("Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram.")),
+            None if full && three => Some(estimate_hint()),
             _ => fan,
         };
         self.ui.d_hint.set_visible(t.is_some());

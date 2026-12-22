@@ -4,80 +4,119 @@
 
 # Agentic HW Monitor
 
-**A native hardware monitor for the Linux desktop, written in Rust and GTK 4.**
+**See what your Linux PC is doing, and how its parts fit together.**
 
-[Download](https://github.com/bejulian1/agentic-hw-monitor/releases/latest) · [Features](#features) · [Install](#install) · [Requirements](#requirements) · [Safety](#gpu-control-and-safety) · [Changelog](CHANGELOG.md)
+A native desktop hardware monitor, written in Rust and GTK 4.<br>Ubuntu 26.04 · NVIDIA GPU support · 11 languages · MIT license
+
+**[Download the latest release](https://github.com/bejulian1/agentic-hw-monitor/releases/latest)**
+
+[Features](#features) · [Install](#install) · [Requirements](#requirements) · [Safety](#gpu-control-and-safety) · [Privacy](#privacy) · [Changelog](CHANGELOG.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview.png" alt="Overview page with the sidebar, tiles for processor, graphics card, memory, video memory, drives and network, and one-minute graphs (simulated data)" width="880">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-assembled-dark.png">
+  <img src="docs/images/pc-view-assembled.png" alt="PC view showing an open desktop case in 3D, with the processor temperature on the cooler, the graphics card, fans and power supply, and readings for the whole PC beside it (simulated data)" width="880">
 </picture>
 
 </div>
 
-Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and network in one window. Select a component to inspect it, follow its connections or replay a temperature spike from an overnight workload.
+Temperatures, clocks, power draw, processes, drives and network share one window. Start with live graphs, open the PC to see where a reading comes from, or rewind to find out what got hot while you were away.
 
-- **Native and light.** A plain GTK 4 window and a small background service. No Electron or web view, and nothing starts at login unless you ask for it.
-- **Honest numbers.** Missing readings are shown as missing. Estimates are labeled and kept apart from measured values.
-- **Safe by default.** Monitoring needs no root. GPU tuning is optional, tied to one card, and rolls back unless you confirm it.
-- **Private.** No telemetry, no account. Your data stays on your machine.
+- **Native.** A GTK 4 window and a small background service, with no Electron or web view. Nothing starts at login unless you ask for it.
+- **Clear about its numbers.** Missing readings are shown as missing. Estimates are labeled and kept apart from measured values.
+- **Read-only until you decide otherwise.** Monitoring needs no root. GPU tuning is optional, tied to one card, and rolls back unless you confirm it.
+- **Private.** No telemetry and no account. Your data stays on your machine.
 
 > [!NOTE]
-> All screenshots show the real app in isolated test sessions with **simulated hardware, processes and history**. They are not measurements from a real PC.
+> Every screenshot shows the real app running in an isolated test session with **simulated hardware, processes and history**. The values are not measurements from a real PC.
 
 ## Features
 
-### See the whole PC
+[Live overview](#start-with-the-overview) · [PC view](#open-up-the-pc) · [Circuit board](#follow-a-circuit) · [Schematic and history](#trace-power-data-and-heat) · [GPU tuning](#tune-an-nvidia-card) · [All pages](#every-page) · [More screenshots](#more-screenshots)
 
-**PC view** draws a complete desktop PC in 3D or 2D. Pull the parts apart with a slider, click one to see its readings, and set up the case, cooling and power supply to resemble your own. Select an internal drive to see its model, temperature and health when those readings are available.
+### Start with the overview
 
-Choose **Build the PC** to fit the parts one step at a time or take them out in reverse order. Use <kbd>PgUp</kbd> and <kbd>PgDn</kbd> to move between steps. Select a part and press <kbd>F</kbd> to inspect it on its own. Drag to turn it through 360° in 3D, then press <kbd>Esc</kbd> to return to the same step. The 2D view shows one side.
-
-Switch to **Thermal** to see measured temperatures on the CPU, graphics card and drives. Grey parts have no reading. **Airflow** draws illustrative paths through the chosen cooling setup. For a rear exhaust, choose **Customize** → **AIO, push-pull** → **Rear**. A pair of fans moves air through the 120 mm radiator in the same direction.
+Tiles show the current state of each main component and point out warnings. Click one to go deeper. The graphs below cover anything from the last minute to the last 48 hours.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png">
-  <img src="docs/images/pc-view.png" alt="PC view with the case, radiator, fans, power supply and drives pulled apart in 3D, the graphics card selected, and its measured values in the details panel (simulated data)" width="880">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
+  <img src="docs/images/overview.png" alt="Overview page with tiles for processor, graphics card, memory, video memory, drives and network, a drive warning, and six one-minute graphs (simulated data)" width="880">
 </picture>
 
-### Look inside the parts
+### Open up the PC
 
-Open the graphics card, motherboard, processor, power supply, cooler or a drive to see what is in there and what each piece does. The details panel labels where each value comes from: measured, system info, calculated or your own setup.
+**PC view** is a 3D or 2D model you can set up to resemble your own case, cooling and power supply. Click a part to see its readings and what it does. The details panel separates measured values, system info, calculations and your own setup.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/pc-view-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png"><img src="docs/images/pc-view.png" alt="The case, radiator, fans, power supply and drives pulled apart in 3D, with the graphics card selected (simulated data)"></picture></a>
+      <br><b>Pull it apart.</b> Drag the <b>Explode</b> slider to separate the parts.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/gpu-inside-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/gpu-inside-dark.png"><img src="docs/images/gpu-inside.png" alt="Fans, shroud, heatsink, circuit board and backplate of the graphics card separated, with the GPU die selected (simulated data)"></picture></a>
+      <br><b>Look inside.</b> Open the graphics card, motherboard, processor, power supply, cooler or a drive.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/pc-build-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-build-dark.png"><img src="docs/images/pc-build.png" alt="Step 14 of 19 in the assembly guide, with the graphics card lined up with its PCIe slot (simulated data)"></picture></a>
+      <br><b>Build it.</b> Fit the parts one step at a time, or take them out in reverse order.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/pc-thermal-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-thermal-dark.png"><img src="docs/images/pc-thermal.png" alt="Processor, graphics card and drives colored by temperature, with airflow arrows through the case and a rear radiator (simulated data)"></picture></a>
+      <br><b>Find the heat.</b> Switch to <b>Thermal</b> to color parts by measured temperature. Gray parts have no reading.
+    </td>
+  </tr>
+</table>
+
+While building, <kbd>PgUp</kbd> and <kbd>PgDn</kbd> change step. Select a part and press <kbd>F</kbd> to turn it through 360° in 3D, then <kbd>Esc</kbd> to go back.
+
+<sub>The models and airflow paths illustrate typical layouts, not your exact parts. Fan motion follows measured speed, slowed down so you can see it. If the GPU reports only a percentage, the speed is marked as illustrative. A reported zero keeps the fan still. In the 3D PC view, fans without readings spin at an estimated speed that varies with temperature when available. This animation never changes the speed of your hardware.</sub>
+
+### Follow a circuit
+
+**Circuit board** puts a graphics card next to its circuit diagram. Select a part in either one and the other finds it too. Four guided tours follow power to the GPU, power to the memory, a frame on its way to the display, and the fan motor.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gpu-inside-dark.png">
-  <img src="docs/images/gpu-inside.png" alt="The graphics card opened in PC view: fans, shroud, heatsink, circuit board and backplate separated, with the GPU die selected (simulated data)" width="880">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/power-path-dark.png">
+  <img src="docs/images/power-path.png" alt="Last step of the Power to the GPU core tour: the path from the power connector to the GPU is highlighted on a green 3D circuit board and in the circuit diagram, with all nine steps listed (simulated data)" width="880">
 </picture>
 
-<sub>The models illustrate typical layouts. Fan motion is slowed down for visibility. A measured zero stops the fan. If the GPU reports only a percentage, the panel labels the animation as illustrative. Fans with no usable reading stay still.</sub>
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/circuit-board-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/circuit-board-dark.png"><img src="docs/images/circuit-board.png" alt="MOSFET stage Q4 selected on the 3D circuit board and highlighted between its input and output parts in the diagram (simulated data)"></picture></a>
+      <br><b>Search for <code>Q4</code></b> to see the transistors that switch 12 V for one phase of the GPU supply.
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/capacitor-dark.png"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/capacitor-dark.png"><img src="docs/images/capacitor.png" alt="Ceramic capacitor C120 selected on a 2D circuit board, with the matching PCIe lane highlighted in the diagram (simulated data)"></picture></a>
+      <br><b>Search for <code>C120</code></b> to find a small capacitor on a PCIe lane, what it does and how to recognize it.
+    </td>
+  </tr>
+</table>
 
-### Trace a circuit on the graphics card
+<sub>This is an illustrated board with a principle schematic. Placement, traces and electrical values are typical, not read from your card.</sub>
 
-Open **Circuit board** and search for `Q4`. The model zooms in on a pair of transistors, the circuit diagram highlights the same stage, and the panel explains how it controls the voltage. You can also select a symbol in the diagram to find its location on the board.
+### Trace power, data and heat
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/circuit-board-dark.png">
-  <img src="docs/images/circuit-board.png" alt="The Q4 MOSFET stage selected on a green 3D graphics card and highlighted in its circuit diagram (simulated data)" width="880">
-</picture>
-
-Follow the four guided tours to trace power to the GPU or memory, follow a frame to the display, or inspect the windings in the fan motor. Component locations, traces and electrical values illustrate a typical design. For the **Light from the card** option, open RGB lighting first.
-
-### Follow power, data and heat, then rewind
-
-**Schematic** shows how the parts connect, with separate layers for the power path, data buses and temperatures. Switch to **History** to replay up to 48 hours of recorded data, or jump straight to the hottest or busiest moment.
+**Schematic** connects the parts of the PC and has separate layers for the power path, data buses and temperatures. Switch to **History** to replay up to 48 hours of recorded data, or jump straight to the hottest or busiest moment.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/schematic-dark.png">
   <img src="docs/images/schematic.png" alt="Schematic page in History mode: power supply, processor, memory, graphics card, chipset, drives and network as connected blocks, with a 24-hour timeline and shortcuts to the peaks (simulated history)" width="880">
 </picture>
 
-<sub>Values marked ≈ are estimates. The diagram calculates wall draw and power supply losses from component readings and estimates. Connector types and some links are typical values, and gaps in the history stay gaps.</sub>
+<sub>Values marked ≈ are estimates, including wall draw and power supply losses. Some connector types and links are typical values. Gaps in the history stay gaps.</sub>
 
-### Everything else
+### Tune an NVIDIA card
+
+Set a power limit, clock offsets, a temperature target or a fan curve, and save the combination as a profile. Supported Palit lighting has its own page. Everything starts as a draft, and a change you do not confirm is rolled back. Read [GPU control and safety](#gpu-control-and-safety) before you turn this on.
+
+### Every page
 
 | Page | What you get |
 |---|---|
-| **Overview** | Clickable tiles, warnings, and graphs from 1 minute to 48 hours |
+| **Overview** | Clickable tiles, warnings and graphs |
 | **Sensors** | Live table with min, max, average, sparklines and CSV logging |
 | **Charts** | Synchronized cursor, pause and CSV export |
 | **Tasks** | Processes by app, list or tree, with CPU, private memory, swap and GPU memory, details for each process, and confirmed termination |
@@ -85,49 +124,62 @@ Follow the four guided tours to trace power to the GPU or memory, follow a frame
 | **Graphics card** | Clocks, power, PCIe link, VBIOS, fans, limits and GPU processes |
 | **Processor** | Clock and load per thread, cache layout, instruction sets and known vulnerabilities |
 | **Drives** | SMART and NVMe health, temperature, wear, I/O and partitions |
-| **Network** | Traffic, routing, DNS, Wi-Fi details and listening ports |
 | **System** | Motherboard, BIOS, memory, operating system and controllers |
-| **Clocks and power**, **Fans** | Optional NVIDIA tuning: power limit, clock offsets, temperature target and fan curves, with drafts and profiles |
+| **Network** | Traffic, routing, DNS, Wi-Fi details and listening ports |
+| **PC view**, **Schematic**, **Circuit board** | The interactive models and diagrams shown above |
+| **Clocks and power**, **Fans** | Optional NVIDIA tuning with drafts and profiles |
 | **RGB lighting** | Color, effects and brightness for one supported Palit card, previewed on a 2D or 3D model |
 
-Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and actions from anywhere. The interface comes in 11 languages (English, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Norwegian Bokmål, Swedish, Simplified Chinese and Japanese) and follows your system language and light or dark theme.
+Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and actions from anywhere. The app follows your system language and light or dark theme. It is available in English, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Norwegian Bokmål, Swedish, Simplified Chinese and Japanese.
+
+### More screenshots
 
 <details>
-<summary><b>More screenshots</b> · Assembly, cooling, circuits, search, tuning and monitoring</summary>
+<summary><b>Monitoring and tuning</b> · Sensors, Tasks, Power meter, quick search, clocks, fans and lighting</summary>
 <br>
 
 <table>
-  <tr><th>Build the PC</th><th>Inspect a part</th></tr>
+  <tr><th>Sensors</th><th>Tasks</th></tr>
   <tr>
-    <td width="50%"><a href="docs/images/pc-build-dark.png"><img src="docs/images/pc-build-dark.png" alt="The graphics card lined up with its PCIe slot in the assembly guide (simulated data)"></a></td>
-    <td width="50%"><a href="docs/images/gpu-solo-dark.png"><img src="docs/images/gpu-solo-dark.png" alt="The underside of a three-fan graphics card in 3D (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/sensors.png"><img src="docs/images/sensors.png" alt="Sensors page with current, minimum, maximum and average values and one-minute sparklines for GPU, CPU, memory and drives (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/tasks.png"><img src="docs/images/tasks.png" alt="Tasks page with processes grouped by app, an expanded rustc group and details for one process (simulated data)"></a></td>
   </tr>
-  <tr><th>Rear exhaust</th><th>Thermal view</th></tr>
+  <tr><th>Power meter</th><th>Quick search</th></tr>
   <tr>
+    <td width="50%"><a href="docs/images/power-meter.png"><img src="docs/images/power-meter.png" alt="Power meter page with measured power, session energy, estimated wall draw and a five-minute chart (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/quick-search.png"><img src="docs/images/quick-search.png" alt="Quick search over the Overview page, listing temperature sensors with live values (simulated data)"></a></td>
+  </tr>
+  <tr><th>Clocks and power</th><th>Fans</th></tr>
+  <tr>
+    <td width="50%"><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and power page with a draft that raises the power limit and both clock offsets (simulated GPU)"></a></td>
+    <td width="50%"><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page with a draft fan curve, hysteresis band and control points (simulated GPU)"></a></td>
+  </tr>
+  <tr><th colspan="2">RGB lighting</th></tr>
+  <tr>
+    <td colspan="2" align="center"><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the card preview, color controls and a pending test with Roll back and Keep (simulated RGB controller)" width="440"></a></td>
+  </tr>
+</table>
+
+</details>
+
+<details>
+<summary><b>Models up close</b> · Single part, rear radiator, memory traces and fan motor</summary>
+<br>
+
+<table>
+  <tr><th>One part on its own</th><th>Rear exhaust with a 120 mm radiator</th></tr>
+  <tr>
+    <td width="50%"><a href="docs/images/gpu-solo-dark.png"><img src="docs/images/gpu-solo-dark.png" alt="The underside of a three-fan graphics card in 3D (simulated data)"></a></td>
     <td width="50%"><a href="docs/images/pc-rear-dark.png"><img src="docs/images/pc-rear-dark.png" alt="A 120 mm radiator between the push and pull fans at the rear of the case (simulated data)"></a></td>
-    <td width="50%"><a href="docs/images/pc-thermal-dark.png"><img src="docs/images/pc-thermal-dark.png" alt="CPU, graphics card and drive temperatures with illustrative airflow through the rear radiator (simulated data)"></a></td>
   </tr>
   <tr><th>Memory and traces</th><th>Fan motor</th></tr>
   <tr>
     <td width="50%"><a href="docs/images/gpu-memory-dark.png"><img src="docs/images/gpu-memory-dark.png" alt="A memory chip and the traces running to the GPU on the illustrated board (simulated data)"></a></td>
     <td width="50%"><a href="docs/images/fan-motor-dark.png"><img src="docs/images/fan-motor-dark.png" alt="Fan rotor removed to expose the copper windings and motor controller (simulated data)"></a></td>
   </tr>
-  <tr><th>Quick search</th><th>Clocks and power</th></tr>
-  <tr>
-    <td width="50%"><a href="docs/images/quick-search.png"><img src="docs/images/quick-search.png" alt="Quick search over the Overview page, listing temperature sensors with live values (simulated data)"></a></td>
-    <td width="50%"><a href="docs/images/clocks-power.png"><img src="docs/images/clocks-power.png" alt="Clocks and power page with a draft that raises the power limit and both clock offsets (simulated GPU)"></a></td>
-  </tr>
-  <tr><th>Tasks</th><th>Power meter</th></tr>
-  <tr>
-    <td width="50%"><a href="docs/images/tasks.png"><img src="docs/images/tasks.png" alt="Tasks page with processes grouped by app, an expanded rustc group and details for one process (simulated data)"></a></td>
-    <td width="50%"><a href="docs/images/power-meter.png"><img src="docs/images/power-meter.png" alt="Power meter page with measured power, session energy, estimated wall draw and a five-minute chart (simulated data)"></a></td>
-  </tr>
-  <tr><th>Fans</th><th>RGB lighting</th></tr>
-  <tr>
-    <td width="50%"><a href="docs/images/fans.png"><img src="docs/images/fans.png" alt="Fans page with a draft fan curve, hysteresis band and control points (simulated GPU)"></a></td>
-    <td width="50%"><a href="docs/images/rgb-lighting.png"><img src="docs/images/rgb-lighting.png" alt="RGB lighting page with the card preview, color controls and a pending test with Roll back and Keep (simulated RGB controller)"></a></td>
-  </tr>
 </table>
+
+For the rear radiator, choose **Customize** → **AIO, push-pull** → **Rear**.
 
 </details>
 
@@ -142,7 +194,7 @@ cd agentic-rigg-*/
 ./install.sh --bin-dir "$PWD/bin"
 ```
 
-Open **Agentic HW Monitor** from the application menu, or run `~/.local/bin/agentic-rigg`.
+Open **Agentic HW Monitor** from the application menu, or run `~/.local/bin/agentic-rigg`. The archive and commands keep the app's earlier name.
 
 The installer runs without `sudo`. It puts the app in `~/.local` and its user service in `~/.config/systemd/user` by default. The window starts its background service when needed. Background recording and autostart are off until you turn them on under **Settings › General**.
 

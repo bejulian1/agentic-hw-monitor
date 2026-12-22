@@ -237,8 +237,8 @@ msgid "Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasj
 msgstr "Il regime non è indicato. La ventola segue la percentuale, a scopo illustrativo."
 
 #: crates/rigg/src/pages/pcvisning.rs:639
-msgid "Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille."
-msgstr "Le ventole seguono il regime misurato, più lentamente che nella realtà. Quelle senza misura restano ferme."
+msgid "Viftene følger målt turtall, langsommere enn i virkeligheten."
+msgstr "Le ventole seguono il regime misurato, più lentamente che nella realtà."
 
 #: crates/rigg/src/pages/pcvisning.rs:641
 msgid "Viftene er målt til å stå stille."
@@ -247,6 +247,10 @@ msgstr "Secondo la misura, le ventole sono ferme."
 #: crates/rigg/src/pages/pcvisning.rs:643
 msgid "Appen vet ikke farten på disse viftene, så de står stille i modellen."
 msgstr "L’app non conosce la velocità di queste ventole, quindi nel modello restano ferme."
+
+#: crates/rigg/src/pages/pcvisning.rs:688
+msgid "Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent."
+msgstr "In 3D, le ventole senza misurazioni girano a una velocità stimata che varia in base alla temperatura, se disponibile."
 
 #: crates/rigg/src/pages/pcvisning.rs:712
 msgid "Målt temperatur"

@@ -40,6 +40,7 @@ pub(super) fn height() -> Vec<Step> {
     for (width, height, font) in [(1440, 900, 100), (1280, 780, 100), (1440, 900, 116), (1440, 1000, 100)] {
         v.extend([
             Set(json!({"fontScale": font})), Size(width, height), Wait(SETTLE),
+            Eval(|_| crate::pages::pcvisning::debug_tip()),
             Eval(|app| {
                 let window = app.window().unwrap();
                 let page = super::find_class(window.upcast_ref(), "pcvisning").unwrap();
@@ -234,13 +235,19 @@ fn thermal() -> Vec<Step> {
         Eval(|_| debug_scene("side", 1.0, Hide::None, Some("radiator"), false)),
         Wait(SETTLE), Shot("pc-b4-utblaas-bak-2d-eksplodert"),
         Eval(|_| crate::pages::pcvisning::debug_legend()),
+        Eval(|_| crate::pages::pcvisning::debug_tip()),
         Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)),
     ]);
     v.extend([on(json!({})), Eval(|_| debug_open("board", 1.0)), Wait(BUILD), Shot("pc-a5-termisk-hovedkort")]);
     v.extend([on(json!({"view": "2d"})), Eval(|_| debug_open("board", 1.0)), Wait(SETTLE), Shot("pc-a7-termisk-2d-hovedkort")]);
-    // Viftene går: skjermkortet etter målt turtall, resten står.
+    // Skjermkortet har målt turtall. I 3D får resten anslått fart.
     v.extend([Set(json!({"motion": "full"})), pc(json!({"disks": "auto"})), Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("gpu"), true)), Wait(BUILD), Shot("pc-a8-vifter-3d"), Wait(150), Shot("pc-a9-vifter-3d-litt-senere")]);
-    v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, Some("fans"), false)), Wait(OPEN), Shot("pc-b0-vifter-ukjent")]);
+    v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, Some("fans"), false)), Wait(OPEN), Shot("pc-b0-vifter-anslag")]);
+    v.extend([
+        pc(json!({"placement": "rear", "radiator": 120})), Wait(BUILD),
+        Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("radiator"), true)),
+        Wait(OPEN), Shot("pc-b5-bakvifter"), Wait(240), Shot("pc-b6-bakvifter-litt-senere"),
+    ]);
     v.extend([pc(json!({"disks": "auto", "view": "2d"})), Eval(|_| debug_open("gpu", 1.0)), Wait(OPEN), Eval(|_| debug_sub("gpu-fans", false)), Wait(SETTLE), Shot("pc-b1-vifter-2d-gpu")]);
     v.extend([Set(json!({"motion": "off"})), on(json!({}))]);
     v.extend([Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)), Set(json!({"theme": "light"})), Size(640, 900), Wait(BUILD), Shot("pc-a6-termisk-lys-640")]);

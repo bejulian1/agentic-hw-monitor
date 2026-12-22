@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "执行所有程序的指令。镀镍铜散热顶盖将热量从芯片传导至散热器。在分解视图中，散热器会抬起以露出处理器。"
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "位于最上方的 PCIe x16 插槽，拥有自己的图形处理器、显存和风扇。模型中的风扇会跟随实测的风扇转速。"
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "位于最上方的 PCIe x16 插槽，拥有自己的图形处理器、显存和风扇。"
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "热管将热量从底座传至鳍片，风扇再将其吹向后部风扇。"
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "从前方吸入冷空气，从后方排出热空气。在模型中，只有传感器标明所测的是哪个风扇时才会转动。"
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "从前方吸入冷空气，从后方排出热空气。"
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."
