@@ -11,7 +11,7 @@
 //! med delene på.
 
 use super::layout::{self, Layer};
-use super::{Comp, Config, model};
+use super::{Comp, Config, Mount, model};
 use rigg_core::tr;
 
 /// Trinnene i byggerekkefølgen. Rekkefølgen her er rekkefølgen de vises i.
@@ -90,7 +90,7 @@ pub fn plan(cfg: &Config) -> Vec<Step> {
                 Id::Psu => vec![(Comp::Psu, 1)],
                 Id::Hdd => vec![(Comp::Hdd, cfg.hdd.into())],
                 Id::Ssd => vec![(Comp::Ssd, cfg.ssd.into())],
-                Id::Fans => vec![(Comp::Fans, 1 + front)],
+                Id::Fans => vec![(Comp::Fans, usize::from(cfg.mount != Mount::Rear) + front)],
                 Id::Radiator if cfg.aio => vec![(Comp::Radiator, 1), (Comp::Push, rad.fans), (Comp::Pull, if cfg.push_pull { rad.fans } else { 0 })],
                 Id::Pump if cfg.aio => vec![(Comp::Pump, 1), (Comp::Hoses, 2)],
                 Id::Air if !cfg.aio => vec![(Comp::AirCooler, 1)],
@@ -110,7 +110,7 @@ pub fn plan(cfg: &Config) -> Vec<Step> {
 
 /// Viftene foran står der bare når radiatoren ikke gjør det.
 fn front_fans(cfg: &Config) -> bool {
-    !cfg.aio || cfg.top
+    cfg.mount != Mount::Front
 }
 
 /// Trinnet en bit i modellen kommer på plass i.
@@ -199,9 +199,12 @@ pub fn from(layer: Layer, cfg: &Config) -> [f64; 3] {
         Layer::FanRear => [0.0, 0.0, 170.0],
         Layer::FanFront => [120.0, 0.0, 0.0],
         // Den ytterste går lengst, så pakken lukkes utenfra.
-        Layer::Push => if cfg.top { [0.0, 120.0, 0.0] } else { [240.0, 0.0, 0.0] },
-        Layer::Rad => if cfg.top { [0.0, 172.0, 0.0] } else { [186.0, 0.0, 0.0] },
-        Layer::Pull => if cfg.top { [0.0, 224.0, 0.0] } else { [132.0, 0.0, 0.0] },
+        Layer::Push if cfg.mount == Mount::Rear => [-120.0, 0.0, 0.0],
+        Layer::Rad if cfg.mount == Mount::Rear => [-172.0, 0.0, 0.0],
+        Layer::Pull if cfg.mount == Mount::Rear => [-224.0, 0.0, 0.0],
+        Layer::Push => if cfg.mount == Mount::Top { [0.0, 120.0, 0.0] } else { [240.0, 0.0, 0.0] },
+        Layer::Rad => if cfg.mount == Mount::Top { [0.0, 172.0, 0.0] } else { [186.0, 0.0, 0.0] },
+        Layer::Pull => if cfg.mount == Mount::Top { [0.0, 224.0, 0.0] } else { [132.0, 0.0, 0.0] },
         Layer::Cooler => [0.0, 0.0, 180.0],
         Layer::Gpu => [0.0, 0.0, 200.0],
         Layer::Shroud => [0.0, 0.0, 240.0],
@@ -277,6 +280,7 @@ pub fn groups(id: Id, cfg: &Config) -> Vec<Vec<Layer>> {
         Id::Psu => vec![vec![Layer::Psu]],
         Id::Hdd => vec![(0..cfg.hdd).map(Layer::Hdd).collect()],
         Id::Ssd => vec![(0..cfg.ssd).map(Layer::Ssd).collect()],
+        Id::Fans if cfg.mount == Mount::Rear => vec![vec![Layer::FanFront]],
         Id::Fans if front_fans(cfg) => vec![vec![Layer::FanRear], vec![Layer::FanFront]],
         Id::Fans => vec![vec![Layer::FanRear]],
         Id::Radiator if cfg.push_pull => vec![vec![Layer::Push, Layer::Rad, Layer::Pull]],
@@ -434,9 +438,11 @@ pub fn place(id: Id, cfg: &Config) -> &'static str {
         Id::Psu => tr!("Nederst bak"),
         Id::Hdd => tr!("Diskburet nederst foran"),
         Id::Ssd => tr!("På platen ved siden av hovedkortet"),
+        Id::Fans if cfg.mount == Mount::Rear => tr!("Foran i kabinettet"),
         Id::Fans if front_fans(cfg) => tr!("Bak og foran"),
         Id::Fans => tr!("Bak"),
-        Id::Radiator if cfg.top => tr!("I toppen av kabinettet"),
+        Id::Radiator if cfg.mount == Mount::Top => tr!("I toppen av kabinettet"),
+        Id::Radiator if cfg.mount == Mount::Rear => tr!("Bak"),
         Id::Radiator => tr!("Foran i kabinettet"),
         Id::Pump | Id::Air => tr!("Oppå prosessoren"),
         Id::Gpu => tr!("Det øverste PCIe-sporet"),
@@ -457,9 +463,11 @@ pub fn way(id: Id, cfg: &Config) -> &'static str {
         Id::Nvme => tr!("Inn i sporet, så ned mot kortet"),
         Id::Mount | Id::Hdd | Id::Ssd | Id::Gpu | Id::Shroud | Id::Glass => tr!("Inn fra glassiden"),
         Id::Psu => tr!("Inn bakfra"),
+        Id::Fans if cfg.mount == Mount::Rear => tr!("Inn forfra"),
         Id::Fans if front_fans(cfg) => tr!("Fra glassiden bak, forfra foran"),
         Id::Fans => tr!("Inn fra glassiden"),
-        Id::Radiator if cfg.top => tr!("Ned ovenfra"),
+        Id::Radiator if cfg.mount == Mount::Top => tr!("Ned ovenfra"),
+        Id::Radiator if cfg.mount == Mount::Rear => tr!("Inn bakfra"),
         Id::Radiator => tr!("Inn forfra"),
         Id::Cables => tr!("Gjennom platen og inn i kontaktene"),
         Id::Back => tr!("Fra baksiden"),
@@ -476,9 +484,11 @@ pub fn way_out(id: Id, cfg: &Config) -> &'static str {
         Id::Nvme => tr!("Opp fra kortet, så ut av sporet"),
         Id::Mount | Id::Hdd | Id::Ssd | Id::Gpu | Id::Shroud | Id::Glass => tr!("Ut mot glassiden"),
         Id::Psu => tr!("Ut bakover"),
+        Id::Fans if cfg.mount == Mount::Rear => tr!("Ut forover"),
         Id::Fans if front_fans(cfg) => tr!("Mot glassiden bak, forover foran"),
         Id::Fans => tr!("Ut mot glassiden"),
-        Id::Radiator if cfg.top => tr!("Rett opp"),
+        Id::Radiator if cfg.mount == Mount::Top => tr!("Rett opp"),
+        Id::Radiator if cfg.mount == Mount::Rear => tr!("Ut bakover"),
         Id::Radiator => tr!("Ut forover"),
         Id::Cables => tr!("Ut av kontaktene og gjennom platen"),
         Id::Back => tr!("Ut mot baksiden"),
@@ -502,6 +512,8 @@ pub fn how(id: Id, cfg: &Config) -> &'static str {
         Id::Ssd => tr!("Diskene festes på platen. Er det flere, står de lag på lag."),
         Id::Fans if front_fans(cfg) => tr!("Pilen på vifterammen viser luftretningen: inn foran og ut bak."),
         Id::Fans => tr!("Pilen på vifterammen viser luftretningen. Viften bak blåser luften ut."),
+        Id::Radiator if cfg.mount == Mount::Rear && cfg.push_pull => tr!("Begge viftene blåser bakover. Den innerste skyver luften gjennom radiatoren, og den ytterste trekker den ut av kabinettet."),
+        Id::Radiator if cfg.mount == Mount::Rear => tr!("Viften blåser luften gjennom radiatoren og ut bak."),
         Id::Radiator if cfg.push_pull => tr!("Radiatoren ligger mellom to vifterader. Den ene skyver luften inn i ribbene, den andre trekker den ut."),
         Id::Radiator => tr!("Viftene skrus fast på radiatoren og skyver luften gjennom ribbene."),
         Id::Pump => tr!("Kjøleplaten ligger mot prosessoren med kjølepasta mellom. Slangene henger fast i radiatoren hele tiden, men tegnes først her."),

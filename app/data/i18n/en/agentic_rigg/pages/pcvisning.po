@@ -8,630 +8,634 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pages/pcvisning.rs:64
+#: crates/rigg/src/pages/pcvisning.rs:66
 msgid "Målt"
 msgstr "Measured"
 
-#: crates/rigg/src/pages/pcvisning.rs:65
+#: crates/rigg/src/pages/pcvisning.rs:67
 msgid "Systeminfo"
 msgstr "System info"
 
-#: crates/rigg/src/pages/pcvisning.rs:66
+#: crates/rigg/src/pages/pcvisning.rs:68
 msgid "Beregnet"
 msgstr "Calculated"
 
-#: crates/rigg/src/pages/pcvisning.rs:67
+#: crates/rigg/src/pages/pcvisning.rs:69
 msgid "Brukeroppsett"
 msgstr "User setup"
 
-#: crates/rigg/src/pages/pcvisning.rs:72
+#: crates/rigg/src/pages/pcvisning.rs:74
 msgid "Lest fra en sensor i siste prøve."
 msgstr "Read from a sensor in the latest sample."
 
-#: crates/rigg/src/pages/pcvisning.rs:73
+#: crates/rigg/src/pages/pcvisning.rs:75
 msgid "Lest fra operativsystemet på denne maskinen."
 msgstr "Read from the operating system on this machine."
 
-#: crates/rigg/src/pages/pcvisning.rs:74
+#: crates/rigg/src/pages/pcvisning.rs:76
 msgid "Regnet ut fra målingene og antakelsene på Wattmåler."
 msgstr "Calculated from the measurements and assumptions on Power meter."
 
-#: crates/rigg/src/pages/pcvisning.rs:75
+#: crates/rigg/src/pages/pcvisning.rs:77
 msgid "Satt av deg under Tilpass. Appen har ikke lest dette fra maskinen."
 msgstr "Set by you under Customize. The app has not read this from the machine."
 
-#: crates/rigg/src/pages/pcvisning.rs:138
+#: crates/rigg/src/pages/pcvisning.rs:140
 msgid "Luftkjøler"
 msgstr "Air cooler"
 
-#: crates/rigg/src/pages/pcvisning.rs:139
+#: crates/rigg/src/pages/pcvisning.rs:141
 msgid "AIO, én vifterad"
 msgstr "AIO, single row of fans"
 
-#: crates/rigg/src/pages/pcvisning.rs:140
+#: crates/rigg/src/pages/pcvisning.rs:142
 msgid "AIO, push-pull"
 msgstr "AIO, push-pull"
 
-#: crates/rigg/src/pages/pcvisning.rs:153
+#: crates/rigg/src/pages/pcvisning.rs:156
 msgid "Front"
 msgstr "Front"
 
-#: crates/rigg/src/pages/pcvisning.rs:153
+#: crates/rigg/src/pages/pcvisning.rs:157
+msgid "Bak"
+msgstr "Rear"
+
+#: crates/rigg/src/pages/pcvisning.rs:158
 msgid "Topp"
 msgstr "Top"
 
-#: crates/rigg/src/pages/pcvisning.rs:158 crates/rigg/src/pages/pcvisning.rs:174 crates/rigg/src/pages/pcvisning.rs:244 crates/rigg/src/pages/pcvisning.rs:245
+#: crates/rigg/src/pages/pcvisning.rs:164 crates/rigg/src/pages/pcvisning.rs:180 crates/rigg/src/pages/pcvisning.rs:250 crates/rigg/src/pages/pcvisning.rs:251
 msgid "Svart"
 msgstr "Black"
 
-#: crates/rigg/src/pages/pcvisning.rs:159 crates/rigg/src/pages/pcvisning.rs:169
+#: crates/rigg/src/pages/pcvisning.rs:165 crates/rigg/src/pages/pcvisning.rs:175
 msgid "Hvit"
 msgstr "White"
 
-#: crates/rigg/src/pages/pcvisning.rs:160
+#: crates/rigg/src/pages/pcvisning.rs:166
 msgid "Grafitt"
 msgstr "Graphite"
 
-#: crates/rigg/src/pages/pcvisning.rs:166
+#: crates/rigg/src/pages/pcvisning.rs:172
 msgid "Av"
 msgstr "Off"
 
-#: crates/rigg/src/pages/pcvisning.rs:167
+#: crates/rigg/src/pages/pcvisning.rs:173
 msgid "Følg RGB-lys"
 msgstr "Follow RGB lighting"
 
-#: crates/rigg/src/pages/pcvisning.rs:168
+#: crates/rigg/src/pages/pcvisning.rs:174
 msgid "Aksentfargen"
 msgstr "Accent color"
 
-#: crates/rigg/src/pages/pcvisning.rs:174 crates/rigg/src/pages/pcvisning.rs:244 crates/rigg/src/pages/pcvisning.rs:246
+#: crates/rigg/src/pages/pcvisning.rs:180 crates/rigg/src/pages/pcvisning.rs:250 crates/rigg/src/pages/pcvisning.rs:252
 msgid "Grønn"
 msgstr "Green"
 
-#: crates/rigg/src/pages/pcvisning.rs:179
+#: crates/rigg/src/pages/pcvisning.rs:185
 msgid "Luftkjølt tårn"
 msgstr "Air-cooled tower"
 
-#: crates/rigg/src/pages/pcvisning.rs:180
+#: crates/rigg/src/pages/pcvisning.rs:186
 msgid "Kompakt mATX"
 msgstr "Compact mATX"
 
-#: crates/rigg/src/pages/pcvisning.rs:181
+#: crates/rigg/src/pages/pcvisning.rs:187
 msgid "Auto fra denne PC-en"
 msgstr "Auto from this PC"
 
-#: crates/rigg/src/pages/pcvisning.rs:182
+#: crates/rigg/src/pages/pcvisning.rs:188
 msgid "ATX · AIO push-pull"
 msgstr "ATX · AIO push-pull"
 
-#: crates/rigg/src/pages/pcvisning.rs:244
+#: crates/rigg/src/pages/pcvisning.rs:250
 msgid "Farge på kretskortene"
 msgstr "Circuit board color"
 
-#: crates/rigg/src/pages/pcvisning.rs:317
+#: crates/rigg/src/pages/pcvisning.rs:323
 msgid "Profil"
 msgstr "Profile"
 
-#: crates/rigg/src/pages/pcvisning.rs:320
+#: crates/rigg/src/pages/pcvisning.rs:326
 msgid "Hovedkort og minne"
 msgstr "Motherboard and memory"
 
-#: crates/rigg/src/pages/pcvisning.rs:321 crates/rigg/src/pages/pcvisning.rs:322 crates/rigg/src/pages/pcvisning.rs:2359 crates/rigg/src/pages/pcvisning.rs:2422
+#: crates/rigg/src/pages/pcvisning.rs:327 crates/rigg/src/pages/pcvisning.rs:328 crates/rigg/src/pages/pcvisning.rs:2340 crates/rigg/src/pages/pcvisning.rs:2403
 msgid "Format"
 msgstr "Form factor"
 
-#: crates/rigg/src/pages/pcvisning.rs:323 crates/rigg/src/pages/pcvisning.rs:324
+#: crates/rigg/src/pages/pcvisning.rs:329 crates/rigg/src/pages/pcvisning.rs:330
 msgid "RAM-brikker"
 msgstr "RAM modules"
 
-#: crates/rigg/src/pages/pcvisning.rs:326 crates/rigg/src/pages/pcvisning.rs:2360
+#: crates/rigg/src/pages/pcvisning.rs:332 crates/rigg/src/pages/pcvisning.rs:2341
 msgid "Kretskort (PCB)"
 msgstr "Circuit board (PCB)"
 
-#: crates/rigg/src/pages/pcvisning.rs:328
+#: crates/rigg/src/pages/pcvisning.rs:334
 msgid "Kjøling"
 msgstr "Cooling"
 
-#: crates/rigg/src/pages/pcvisning.rs:329 crates/rigg/src/pages/pcvisning.rs:330
+#: crates/rigg/src/pages/pcvisning.rs:335 crates/rigg/src/pages/pcvisning.rs:336
 msgid "Prosessorkjøler"
 msgstr "Processor cooler"
 
-#: crates/rigg/src/pages/pcvisning.rs:331 crates/rigg/src/pages/pcvisning.rs:332
+#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:338
 msgid "Radiator (mm)"
 msgstr "Radiator (mm)"
 
-#: crates/rigg/src/pages/pcvisning.rs:333 crates/rigg/src/pages/pcvisning.rs:334 crates/rigg/src/pages/pcvisning.rs:2410
+#: crates/rigg/src/pages/pcvisning.rs:339 crates/rigg/src/pages/pcvisning.rs:340 crates/rigg/src/pages/pcvisning.rs:2391
 msgid "Plassering"
 msgstr "Placement"
 
-#: crates/rigg/src/pages/pcvisning.rs:336
+#: crates/rigg/src/pages/pcvisning.rs:342
 msgid "Skjermkort og strøm"
 msgstr "Graphics card and power"
 
-#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:365
+#: crates/rigg/src/pages/pcvisning.rs:343 crates/rigg/src/pages/pcvisning.rs:371
 msgid "Auto"
 msgstr "Auto"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "Ingen"
 msgstr "None"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "2 vifter"
 msgstr "2 fans"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "3 vifter"
 msgstr "3 fans"
 
-#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:338 crates/rigg/src/pages/pcvisning.rs:2322 crates/rigg/src/pages/pcvisning.rs:2571 crates/rigg/src/pages/pcvisning.rs:2574
+#: crates/rigg/src/pages/pcvisning.rs:343 crates/rigg/src/pages/pcvisning.rs:344 crates/rigg/src/pages/pcvisning.rs:2303 crates/rigg/src/pages/pcvisning.rs:2552 crates/rigg/src/pages/pcvisning.rs:2555
 msgid "Skjermkort"
 msgstr "Graphics card"
 
-#: crates/rigg/src/pages/pcvisning.rs:344
+#: crates/rigg/src/pages/pcvisning.rs:350
 msgid "Modellnavn"
 msgstr "Model name"
 
-#: crates/rigg/src/pages/pcvisning.rs:345
+#: crates/rigg/src/pages/pcvisning.rs:351
 msgid "Strømforsyning, modellnavn"
 msgstr "Power supply, model name"
 
-#: crates/rigg/src/pages/pcvisning.rs:347 crates/rigg/src/pages/pcvisning.rs:348
+#: crates/rigg/src/pages/pcvisning.rs:353 crates/rigg/src/pages/pcvisning.rs:354
 msgid "Velg en kjent modell"
 msgstr "Choose a known model"
 
-#: crates/rigg/src/pages/pcvisning.rs:353 crates/rigg/src/pages/pcvisning.rs:2577
+#: crates/rigg/src/pages/pcvisning.rs:359 crates/rigg/src/pages/pcvisning.rs:2558
 msgid "Strømforsyning"
 msgstr "Power supply"
 
-#: crates/rigg/src/pages/pcvisning.rs:354 crates/rigg/src/pages/pcvisning.rs:358 crates/rigg/src/pages/pcvisning.rs:2376
+#: crates/rigg/src/pages/pcvisning.rs:360 crates/rigg/src/pages/pcvisning.rs:364 crates/rigg/src/pages/pcvisning.rs:2357
 msgid "Nominell effekt"
 msgstr "Rated power"
 
-#: crates/rigg/src/pages/pcvisning.rs:361 crates/rigg/src/pages/pcvisning.rs:362
+#: crates/rigg/src/pages/pcvisning.rs:367 crates/rigg/src/pages/pcvisning.rs:368
 msgid "PSU-deksel"
 msgstr "PSU shroud"
 
-#: crates/rigg/src/pages/pcvisning.rs:364
+#: crates/rigg/src/pages/pcvisning.rs:370
 msgid "Lagring"
 msgstr "Storage"
 
-#: crates/rigg/src/pages/pcvisning.rs:365
+#: crates/rigg/src/pages/pcvisning.rs:371
 msgid "Manuelt"
 msgstr "Manual"
 
-#: crates/rigg/src/pages/pcvisning.rs:365 crates/rigg/src/pages/pcvisning.rs:366
+#: crates/rigg/src/pages/pcvisning.rs:371 crates/rigg/src/pages/pcvisning.rs:372
 msgid "Disker"
 msgstr "Drives"
 
-#: crates/rigg/src/pages/pcvisning.rs:367
+#: crates/rigg/src/pages/pcvisning.rs:373
 msgid "2,5\" SSD"
 msgstr "2.5\" SSD"
 
-#: crates/rigg/src/pages/pcvisning.rs:367
+#: crates/rigg/src/pages/pcvisning.rs:373
 msgid "3,5\" harddisk"
 msgstr "3.5\" hard drive"
 
-#: crates/rigg/src/pages/pcvisning.rs:371
+#: crates/rigg/src/pages/pcvisning.rs:377
 msgid "Utseende"
 msgstr "Appearance"
 
-#: crates/rigg/src/pages/pcvisning.rs:373 crates/rigg/src/pages/pcvisning.rs:374 crates/rigg/src/pages/pcvisning.rs:2423
+#: crates/rigg/src/pages/pcvisning.rs:379 crates/rigg/src/pages/pcvisning.rs:380 crates/rigg/src/pages/pcvisning.rs:2404
 msgid "Kabinettfarge"
 msgstr "Case color"
 
-#: crates/rigg/src/pages/pcvisning.rs:375 crates/rigg/src/pages/pcvisning.rs:376 crates/rigg/src/pages/pcvisning.rs:2424
+#: crates/rigg/src/pages/pcvisning.rs:381 crates/rigg/src/pages/pcvisning.rs:382 crates/rigg/src/pages/pcvisning.rs:2405
 msgid "Aksentlys"
 msgstr "Accent lighting"
 
-#: crates/rigg/src/pages/pcvisning.rs:381
+#: crates/rigg/src/pages/pcvisning.rs:387
 msgid "Tilbakestill til standard"
 msgstr "Restore defaults"
 
-#: crates/rigg/src/pages/pcvisning.rs:622 crates/rigg/src/pages/pcvisning.rs:1725 crates/rigg/src/pages/pcvisning.rs:1727 crates/rigg/src/pages/pcvisning.rs:2617
+#: crates/rigg/src/pages/pcvisning.rs:627 crates/rigg/src/pages/pcvisning.rs:1705 crates/rigg/src/pages/pcvisning.rs:1707 crates/rigg/src/pages/pcvisning.rs:2598
 msgid "Hele PC-en"
 msgstr "The whole PC"
 
-#: crates/rigg/src/pages/pcvisning.rs:627
+#: crates/rigg/src/pages/pcvisning.rs:632
 msgid "Visning"
 msgstr "View"
 
-#: crates/rigg/src/pages/pcvisning.rs:631
+#: crates/rigg/src/pages/pcvisning.rs:636
 msgid "Tilpass"
 msgstr "Customize"
 
-#: crates/rigg/src/pages/pcvisning.rs:634
+#: crates/rigg/src/pages/pcvisning.rs:639
 msgid "Velg kabinett, kjøling, minne, strømforsyning og disker"
 msgstr "Choose case, cooling, memory, power supply and drives"
 
-#: crates/rigg/src/pages/pcvisning.rs:656
+#: crates/rigg/src/pages/pcvisning.rs:661
 msgid "Bygger PC-en …"
 msgstr "Building the PC …"
 
-#: crates/rigg/src/pages/pcvisning.rs:723
+#: crates/rigg/src/pages/pcvisning.rs:727
 msgid "Lag"
 msgstr "Layers"
 
-#: crates/rigg/src/pages/pcvisning.rs:729 crates/rigg/src/pages/pcvisning.rs:738
+#: crates/rigg/src/pages/pcvisning.rs:733 crates/rigg/src/pages/pcvisning.rs:742
 msgid "Eksploder"
 msgstr "Explode"
 
-#: crates/rigg/src/pages/pcvisning.rs:733 crates/rigg/src/pages/pcvisning.rs:734
+#: crates/rigg/src/pages/pcvisning.rs:737 crates/rigg/src/pages/pcvisning.rs:738
 msgid "Tilbakestill visningen"
 msgstr "Reset view"
 
-#: crates/rigg/src/pages/pcvisning.rs:740
+#: crates/rigg/src/pages/pcvisning.rs:744
 msgid "Vinkel"
 msgstr "Angle"
 
-#: crates/rigg/src/pages/pcvisning.rs:747
+#: crates/rigg/src/pages/pcvisning.rs:751
 msgid "Detaljer"
 msgstr "Details"
 
-#: crates/rigg/src/pages/pcvisning.rs:749 crates/rigg/src/pages/pcvisning.rs:750
+#: crates/rigg/src/pages/pcvisning.rs:753 crates/rigg/src/pages/pcvisning.rs:754
 msgid "Fjern valget"
 msgstr "Clear selection"
 
-#: crates/rigg/src/pages/pcvisning.rs:803
+#: crates/rigg/src/pages/pcvisning.rs:807
 msgid "Forklaring"
 msgstr "Explanation"
 
-#: crates/rigg/src/pages/pcvisning.rs:804
+#: crates/rigg/src/pages/pcvisning.rs:808
 msgid "Allmenn forklaring av delen. Den er ikke lest fra maskinen."
 msgstr "General explanation of the part. It is not read from the machine."
 
-#: crates/rigg/src/pages/pcvisning.rs:821
+#: crates/rigg/src/pages/pcvisning.rs:824
 msgid "Deler"
 msgstr "Parts"
 
-#: crates/rigg/src/pages/pcvisning.rs:839
+#: crates/rigg/src/pages/pcvisning.rs:842
 msgid "Tilpass PC-en"
 msgstr "Customize the PC"
 
-#: crates/rigg/src/pages/pcvisning.rs:841 crates/rigg/src/pages/pcvisning.rs:842
+#: crates/rigg/src/pages/pcvisning.rs:844 crates/rigg/src/pages/pcvisning.rs:845
 msgid "Lukk"
 msgstr "Close"
 
-#: crates/rigg/src/pages/pcvisning.rs:1439
+#: crates/rigg/src/pages/pcvisning.rs:1419
 msgid "{format} har to minnespor, så to brikker vises."
 msgstr "{format} has two memory slots, so two modules are shown."
 
-#: crates/rigg/src/pages/pcvisning.rs:1442
+#: crates/rigg/src/pages/pcvisning.rs:1422
 msgid "{format} har plass til {mm} mm radiator, så den vises."
 msgstr "{format} has room for a {mm} mm radiator, so that is shown."
 
-#: crates/rigg/src/pages/pcvisning.rs:1448
+#: crates/rigg/src/pages/pcvisning.rs:1428
 msgid "Det er flere disker enn modellen har plass til. Alle står likevel i detaljene."
 msgstr "There are more drives than the model has room for. All of them are still listed in the details."
 
-#: crates/rigg/src/pages/pcvisning.rs:1451
+#: crates/rigg/src/pages/pcvisning.rs:1431
 msgid "Diskene er ikke lest ennå."
 msgstr "The drives have not been read yet."
 
-#: crates/rigg/src/pages/pcvisning.rs:1454
+#: crates/rigg/src/pages/pcvisning.rs:1434
 msgid "Fant ikke noe skjermkort, så det vises ikke. Velg antall vifter for å vise et likevel."
 msgstr "No graphics card was found, so none is shown. Choose a number of fans to show one anyway."
 
-#: crates/rigg/src/pages/pcvisning.rs:1457
+#: crates/rigg/src/pages/pcvisning.rs:1437
 msgid "Fargen på kortlyset er ikke lest, så aksentlyset er av."
 msgstr "The color of the card lighting has not been read, so the accent lighting is off."
 
-#: crates/rigg/src/pages/pcvisning.rs:1610 crates/rigg/src/pages/pcvisning.rs:2173
+#: crates/rigg/src/pages/pcvisning.rs:1590 crates/rigg/src/pages/pcvisning.rs:2154
 msgid "PC-en vises i 2D"
 msgstr "The PC is shown in 2D"
 
-#: crates/rigg/src/pages/pcvisning.rs:1610
+#: crates/rigg/src/pages/pcvisning.rs:1590
 msgid "3D-visningen kunne ikke tegnes med grafikken her. 2D-visningen har de samme delene og detaljene."
 msgstr "The graphics here could not render the 3D view. The 2D view has the same parts and details."
 
-#: crates/rigg/src/pages/pcvisning.rs:1644
+#: crates/rigg/src/pages/pcvisning.rs:1624
 msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
 msgstr "3D cannot be rendered here ({feil}). Click to try again."
 
-#: crates/rigg/src/pages/pcvisning.rs:1645
+#: crates/rigg/src/pages/pcvisning.rs:1625
 msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
 msgstr "Graphics rendered 3D too slowly. Click to try again."
 
-#: crates/rigg/src/pages/pcvisning.rs:1646
+#: crates/rigg/src/pages/pcvisning.rs:1626
 msgid "PC-en i 3D. Dra for å vri."
 msgstr "The PC in 3D. Drag to rotate."
 
-#: crates/rigg/src/pages/pcvisning.rs:1651
+#: crates/rigg/src/pages/pcvisning.rs:1631
 msgid "PC-en sett fra siden. Bruker minst ressurser."
 msgstr "The PC seen from the side. Uses the fewest resources."
 
-#: crates/rigg/src/pages/pcvisning.rs:1655
+#: crates/rigg/src/pages/pcvisning.rs:1635
 msgid "Animasjon av"
 msgstr "Animation off"
 
-#: crates/rigg/src/pages/pcvisning.rs:1703
+#: crates/rigg/src/pages/pcvisning.rs:1683
 msgid "Vis hele delen"
 msgstr "Show the whole part"
 
-#: crates/rigg/src/pages/pcvisning.rs:1703
+#: crates/rigg/src/pages/pcvisning.rs:1683
 msgid "Vis hele PC-en"
 msgstr "Show the whole PC"
 
-#: crates/rigg/src/pages/pcvisning.rs:1706
+#: crates/rigg/src/pages/pcvisning.rs:1686
 msgid "Zoom inn"
 msgstr "Zoom in"
 
-#: crates/rigg/src/pages/pcvisning.rs:1712
+#: crates/rigg/src/pages/pcvisning.rs:1692
 msgid "Dra for å vri · rull for zoom · dobbeltklikk for å åpne"
 msgstr "Drag to rotate · scroll to zoom · double-click to open"
 
-#: crates/rigg/src/pages/pcvisning.rs:1713
+#: crates/rigg/src/pages/pcvisning.rs:1693
 msgid "Dra for å flytte · rull for zoom · dobbeltklikk for å åpne"
 msgstr "Drag to move · scroll to zoom · double-click to open"
 
-#: crates/rigg/src/pages/pcvisning.rs:1873
+#: crates/rigg/src/pages/pcvisning.rs:1854
 msgid "Minnebrikke {nr}"
 msgstr "Memory module {nr}"
 
-#: crates/rigg/src/pages/pcvisning.rs:2173
+#: crates/rigg/src/pages/pcvisning.rs:2154
 msgid "Grafikken tegnet 3D for tregt. Velg 3D over scenen for å prøve igjen."
 msgstr "Graphics rendered 3D too slowly. Choose 3D above the scene to try again."
 
-#: crates/rigg/src/pages/pcvisning.rs:2288 crates/rigg/src/pages/pcvisning.rs:2305 crates/rigg/src/pages/pcvisning.rs:2440 crates/rigg/src/pages/pcvisning.rs:2504 crates/rigg/src/pages/pcvisning.rs:2528
+#: crates/rigg/src/pages/pcvisning.rs:2269 crates/rigg/src/pages/pcvisning.rs:2286 crates/rigg/src/pages/pcvisning.rs:2421 crates/rigg/src/pages/pcvisning.rs:2485 crates/rigg/src/pages/pcvisning.rs:2509
 msgid "Temperatur"
 msgstr "Temperature"
 
-#: crates/rigg/src/pages/pcvisning.rs:2289 crates/rigg/src/pages/pcvisning.rs:2306 crates/rigg/src/pages/pcvisning.rs:2505 crates/rigg/src/pages/pcvisning.rs:2529
+#: crates/rigg/src/pages/pcvisning.rs:2270 crates/rigg/src/pages/pcvisning.rs:2287 crates/rigg/src/pages/pcvisning.rs:2486 crates/rigg/src/pages/pcvisning.rs:2510
 msgid "Last"
 msgstr "Load"
 
-#: crates/rigg/src/pages/pcvisning.rs:2291 crates/rigg/src/pages/pcvisning.rs:2507
+#: crates/rigg/src/pages/pcvisning.rs:2272 crates/rigg/src/pages/pcvisning.rs:2488
 msgid "Raskeste kjerne"
 msgstr "Fastest core"
 
-#: crates/rigg/src/pages/pcvisning.rs:2293 crates/rigg/src/pages/pcvisning.rs:2307 crates/rigg/src/pages/pcvisning.rs:2338 crates/rigg/src/pages/pcvisning.rs:2533 crates/rigg/src/pages/pcvisning.rs:2544
+#: crates/rigg/src/pages/pcvisning.rs:2274 crates/rigg/src/pages/pcvisning.rs:2288 crates/rigg/src/pages/pcvisning.rs:2319 crates/rigg/src/pages/pcvisning.rs:2514 crates/rigg/src/pages/pcvisning.rs:2525
 msgid "Effekt"
 msgstr "Power"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "Kjerner og tråder"
 msgstr "Cores and threads"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "{antall} kjerne"
 msgid_plural "{antall} kjerner"
 msgstr[0] "{antall} core"
 msgstr[1] "{antall} cores"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "{antall} tråd"
 msgid_plural "{antall} tråder"
 msgstr[0] "{antall} thread"
 msgstr[1] "{antall} threads"
 
-#: crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2509
+#: crates/rigg/src/pages/pcvisning.rs:2277 crates/rigg/src/pages/pcvisning.rs:2490
 msgid "Kodenavn"
 msgstr "Codename"
 
-#: crates/rigg/src/pages/pcvisning.rs:2299
+#: crates/rigg/src/pages/pcvisning.rs:2280
 msgid "Sokkel"
 msgstr "Socket"
 
-#: crates/rigg/src/pages/pcvisning.rs:2300 crates/rigg/src/pages/pcvisning.rs:2570 crates/rigg/src/pages/pcvisning.rs:2573
+#: crates/rigg/src/pages/pcvisning.rs:2281 crates/rigg/src/pages/pcvisning.rs:2551 crates/rigg/src/pages/pcvisning.rs:2554
 msgid "Prosessor"
 msgstr "Processor"
 
-#: crates/rigg/src/pages/pcvisning.rs:2308 crates/rigg/src/pages/pcvisning.rs:2315 crates/rigg/src/pages/pcvisning.rs:2522 crates/rigg/src/pages/pcvisning.rs:2538
+#: crates/rigg/src/pages/pcvisning.rs:2289 crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2503 crates/rigg/src/pages/pcvisning.rs:2519
 msgid "{brukt} av {totalt}"
 msgstr "{brukt} of {totalt}"
 
-#: crates/rigg/src/pages/pcvisning.rs:2311 crates/rigg/src/pages/pcvisning.rs:2531
+#: crates/rigg/src/pages/pcvisning.rs:2292 crates/rigg/src/pages/pcvisning.rs:2512
 msgid "Kjerneklokke"
 msgstr "Core clock"
 
-#: crates/rigg/src/pages/pcvisning.rs:2312 crates/rigg/src/pages/pcvisning.rs:2539
+#: crates/rigg/src/pages/pcvisning.rs:2293 crates/rigg/src/pages/pcvisning.rs:2520
 msgid "Minneklokke"
 msgstr "Memory clock"
 
-#: crates/rigg/src/pages/pcvisning.rs:2314 crates/rigg/src/pages/pcvisning.rs:2406 crates/rigg/src/pages/pcvisning.rs:2550
+#: crates/rigg/src/pages/pcvisning.rs:2295 crates/rigg/src/pages/pcvisning.rs:2387 crates/rigg/src/pages/pcvisning.rs:2531
 msgid "Vifter"
 msgstr "Fans"
 
-#: crates/rigg/src/pages/pcvisning.rs:2315 crates/rigg/src/pages/pcvisning.rs:2538
+#: crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2519
 msgid "Videominne"
 msgstr "Video memory"
 
-#: crates/rigg/src/pages/pcvisning.rs:2317
+#: crates/rigg/src/pages/pcvisning.rs:2298
 msgid "PCIe-forbindelse nå"
 msgstr "PCIe link now"
 
-#: crates/rigg/src/pages/pcvisning.rs:2324
+#: crates/rigg/src/pages/pcvisning.rs:2305
 msgid "PCIe på det meste"
 msgstr "PCIe maximum"
 
-#: crates/rigg/src/pages/pcvisning.rs:2326
+#: crates/rigg/src/pages/pcvisning.rs:2307
 msgid "Vifter i modellen"
 msgstr "Fans in the model"
 
-#: crates/rigg/src/pages/pcvisning.rs:2326
+#: crates/rigg/src/pages/pcvisning.rs:2307
 msgid "Auto ({antall})"
 msgstr "Auto ({antall})"
 
-#: crates/rigg/src/pages/pcvisning.rs:2331
+#: crates/rigg/src/pages/pcvisning.rs:2312
 msgid "Brukt"
 msgstr "Used"
 
-#: crates/rigg/src/pages/pcvisning.rs:2332
+#: crates/rigg/src/pages/pcvisning.rs:2313
 msgid "Tilgjengelig"
 msgstr "Available"
 
-#: crates/rigg/src/pages/pcvisning.rs:2335
+#: crates/rigg/src/pages/pcvisning.rs:2316
 msgid "Totalt"
 msgstr "Total"
 
-#: crates/rigg/src/pages/pcvisning.rs:2336 crates/rigg/src/pages/pcvisning.rs:2525
+#: crates/rigg/src/pages/pcvisning.rs:2317 crates/rigg/src/pages/pcvisning.rs:2506
 msgid "Brikker funnet"
 msgstr "Modules found"
 
-#: crates/rigg/src/pages/pcvisning.rs:2340
+#: crates/rigg/src/pages/pcvisning.rs:2321
 msgid "Brikker i modellen"
 msgstr "Modules in the model"
 
-#: crates/rigg/src/pages/pcvisning.rs:2344
+#: crates/rigg/src/pages/pcvisning.rs:2325
 msgid "Produsent"
 msgstr "Manufacturer"
 
-#: crates/rigg/src/pages/pcvisning.rs:2345 crates/rigg/src/pages/pcvisning.rs:2375
+#: crates/rigg/src/pages/pcvisning.rs:2326 crates/rigg/src/pages/pcvisning.rs:2356
 msgid "Modell"
 msgstr "Model"
 
-#: crates/rigg/src/pages/pcvisning.rs:2348
+#: crates/rigg/src/pages/pcvisning.rs:2329
 msgid "Versjon"
 msgstr "Version"
 
-#: crates/rigg/src/pages/pcvisning.rs:2351
+#: crates/rigg/src/pages/pcvisning.rs:2332
 msgid "Brikkesett"
 msgstr "Chipset"
 
-#: crates/rigg/src/pages/pcvisning.rs:2355
+#: crates/rigg/src/pages/pcvisning.rs:2336
 msgid "BIOS-dato"
 msgstr "BIOS date"
 
-#: crates/rigg/src/pages/pcvisning.rs:2358
+#: crates/rigg/src/pages/pcvisning.rs:2339
 msgid "Hovedkort og vifter"
 msgstr "Motherboard and fans"
 
-#: crates/rigg/src/pages/pcvisning.rs:2363 crates/rigg/src/pages/pcvisning.rs:2401 crates/rigg/src/pages/pcvisning.rs:2514 crates/rigg/src/pages/pcvisning.rs:2518
+#: crates/rigg/src/pages/pcvisning.rs:2344 crates/rigg/src/pages/pcvisning.rs:2382 crates/rigg/src/pages/pcvisning.rs:2495 crates/rigg/src/pages/pcvisning.rs:2499
 msgid "Prosessoren trekker"
 msgstr "Processor draws"
 
-#: crates/rigg/src/pages/pcvisning.rs:2367
+#: crates/rigg/src/pages/pcvisning.rs:2348
 msgid "Målt effekt i komponentene"
 msgstr "Measured component power"
 
-#: crates/rigg/src/pages/pcvisning.rs:2368 crates/rigg/src/pages/pcvisning.rs:2557
+#: crates/rigg/src/pages/pcvisning.rs:2349 crates/rigg/src/pages/pcvisning.rs:2538
 msgid "Ut til komponentene"
 msgstr "Out to the components"
 
-#: crates/rigg/src/pages/pcvisning.rs:2370 crates/rigg/src/pages/pcvisning.rs:2554 crates/rigg/src/pages/pcvisning.rs:2576
+#: crates/rigg/src/pages/pcvisning.rs:2351 crates/rigg/src/pages/pcvisning.rs:2535 crates/rigg/src/pages/pcvisning.rs:2557
 msgid "Fra vegguttaket"
 msgstr "From the wall outlet"
 
-#: crates/rigg/src/pages/pcvisning.rs:2371
+#: crates/rigg/src/pages/pcvisning.rs:2352
 msgid "Belastning"
 msgstr "Load"
 
-#: crates/rigg/src/pages/pcvisning.rs:2384
+#: crates/rigg/src/pages/pcvisning.rs:2365
 msgid "Antall i modellen"
 msgstr "Number in the model"
 
-#: crates/rigg/src/pages/pcvisning.rs:2395
+#: crates/rigg/src/pages/pcvisning.rs:2376
 msgid "{prosent} aktiv"
 msgstr "{prosent} active"
 
-#: crates/rigg/src/pages/pcvisning.rs:2400 crates/rigg/src/pages/pcvisning.rs:2513 crates/rigg/src/pages/pcvisning.rs:2517
+#: crates/rigg/src/pages/pcvisning.rs:2381 crates/rigg/src/pages/pcvisning.rs:2494 crates/rigg/src/pages/pcvisning.rs:2498
 msgid "Prosessortemperatur"
 msgstr "Processor temperature"
 
-#: crates/rigg/src/pages/pcvisning.rs:2402
+#: crates/rigg/src/pages/pcvisning.rs:2383
 msgid "Kjøler"
 msgstr "Cooler"
 
-#: crates/rigg/src/pages/pcvisning.rs:2408
+#: crates/rigg/src/pages/pcvisning.rs:2389
 msgid "Radiator"
 msgstr "Radiator"
 
-#: crates/rigg/src/pages/pcvisning.rs:2441
+#: crates/rigg/src/pages/pcvisning.rs:2422
 msgid "Leser nå"
 msgstr "Reading now"
 
-#: crates/rigg/src/pages/pcvisning.rs:2442
+#: crates/rigg/src/pages/pcvisning.rs:2423
 msgid "Skriver nå"
 msgstr "Writing now"
 
-#: crates/rigg/src/pages/pcvisning.rs:2443
+#: crates/rigg/src/pages/pcvisning.rs:2424
 msgid "Aktiv"
 msgstr "Active"
 
-#: crates/rigg/src/pages/pcvisning.rs:2445
+#: crates/rigg/src/pages/pcvisning.rs:2426
 msgid "Enhet"
 msgstr "Device"
 
-#: crates/rigg/src/pages/pcvisning.rs:2446
+#: crates/rigg/src/pages/pcvisning.rs:2427
 msgid "Kapasitet"
 msgstr "Capacity"
 
-#: crates/rigg/src/pages/pcvisning.rs:2447
+#: crates/rigg/src/pages/pcvisning.rs:2428
 msgid "Grensesnitt"
 msgstr "Interface"
 
-#: crates/rigg/src/pages/pcvisning.rs:2448
+#: crates/rigg/src/pages/pcvisning.rs:2429
 msgid "Turtall"
 msgstr "Speed"
 
-#: crates/rigg/src/pages/pcvisning.rs:2449
+#: crates/rigg/src/pages/pcvisning.rs:2430
 msgid "Helse (SMART)"
 msgstr "Health (SMART)"
 
-#: crates/rigg/src/pages/pcvisning.rs:2450
+#: crates/rigg/src/pages/pcvisning.rs:2431
 msgid "Driftstid"
 msgstr "Power-on time"
 
-#: crates/rigg/src/pages/pcvisning.rs:2450
+#: crates/rigg/src/pages/pcvisning.rs:2431
 msgid "{antall} t"
 msgstr "{antall} h"
 
-#: crates/rigg/src/pages/pcvisning.rs:2451
+#: crates/rigg/src/pages/pcvisning.rs:2432
 msgid "Gjenværende levetid"
 msgstr "Remaining life"
 
-#: crates/rigg/src/pages/pcvisning.rs:2452
+#: crates/rigg/src/pages/pcvisning.rs:2433
 msgid "Skrevet totalt"
 msgstr "Total written"
 
-#: crates/rigg/src/pages/pcvisning.rs:2510
+#: crates/rigg/src/pages/pcvisning.rs:2491
 msgid "Grupper med felles L3"
 msgstr "Groups sharing L3"
 
-#: crates/rigg/src/pages/pcvisning.rs:2522
+#: crates/rigg/src/pages/pcvisning.rs:2503
 msgid "Brukt i alt"
 msgstr "Used in total"
 
-#: crates/rigg/src/pages/pcvisning.rs:2572
+#: crates/rigg/src/pages/pcvisning.rs:2553
 msgid "Hovedkort"
 msgstr "Motherboard"
 
-#: crates/rigg/src/pages/pcvisning.rs:2575
+#: crates/rigg/src/pages/pcvisning.rs:2556
 msgid "Minne"
 msgstr "Memory"
 
-#: crates/rigg/src/pages/pcvisning.rs:2588
+#: crates/rigg/src/pages/pcvisning.rs:2569
 msgid "Åpne innsiden"
 msgstr "Open the inside"
 
-#: crates/rigg/src/pages/pcvisning.rs:2588
+#: crates/rigg/src/pages/pcvisning.rs:2569
 msgid "Lukk innsiden"
 msgstr "Close the inside"
 
-#: crates/rigg/src/pages/pcvisning.rs:2608
+#: crates/rigg/src/pages/pcvisning.rs:2589
 msgid "{nr} av {antall}"
 msgstr "{nr} of {antall}"
 
-#: crates/rigg/src/pages/pcvisning.rs:2618
+#: crates/rigg/src/pages/pcvisning.rs:2599
 msgid "Ingen del valgt"
 msgstr "No part selected"
 
-#: crates/rigg/src/pages/pcvisning.rs:2619
+#: crates/rigg/src/pages/pcvisning.rs:2600
 msgid "Klikk på en del i visningen eller i listen for å se hva den gjør og hva appen vet om den. Dobbeltklikk for å åpne den og se delene inni."
 msgstr "Click a part in the view or the list to see what it does and what the app knows about it. Double-click to open it and see the parts inside."
 
-#: crates/rigg/src/pages/pcvisning.rs:2634
+#: crates/rigg/src/pages/pcvisning.rs:2614
 msgid "Innmaten er en skjematisk modell. Antall, plassering og utforming varierer fra modell til modell."
 msgstr "The interior is a schematic model. Number, placement and design vary from model to model."
 
-#: crates/rigg/src/pages/pcvisning.rs:2635
+#: crates/rigg/src/pages/pcvisning.rs:2615
 msgid "Modellen har ikke plass til flere disker av denne typen, så denne står bare i listen. Den kan likevel åpnes."
 msgstr "The model has no room for more drives of this type, so this one is only in the list. It can still be opened."
 
-#: crates/rigg/src/pages/pcvisning.rs:2636
+#: crates/rigg/src/pages/pcvisning.rs:2616
 msgid "Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram."
 msgstr "This part sits under the cooler. Zoom in, or drag the slider to the right, to reveal it."
 
-#: crates/rigg/src/pages/pcvisning.rs:2728
+#: crates/rigg/src/pages/pcvisning.rs:2708
 msgid "Ikke i modellen"
 msgstr "Not in the model"

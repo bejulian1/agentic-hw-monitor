@@ -13,8 +13,8 @@ use serde_json::{Value, json};
 pub const FORMS: [&str; 3] = ["atx", "matx", "itx"];
 pub const RAMS: [u8; 3] = [1, 2, 4];
 pub const COOLERS: [&str; 3] = ["aio-push-pull", "aio-single", "air"];
-pub const RADIATORS: [u16; 3] = [240, 280, 360];
-pub const PLACEMENTS: [&str; 2] = ["top", "front"];
+pub const RADIATORS: [u16; 4] = [120, 240, 280, 360];
+pub const PLACEMENTS: [&str; 3] = ["top", "front", "rear"];
 pub const GPUS: [&str; 4] = ["auto", "none", "2", "3"];
 pub const DISK_MODES: [&str; 2] = ["auto", "manual"];
 pub const COLORS: [&str; 3] = ["graphite", "black", "white"];
@@ -175,8 +175,11 @@ impl PcView {
 
     /// Radiatoren som får plass i kabinettet.
     pub fn radiator_fit(&self) -> u16 {
+        if self.placement == "rear" {
+            return 120;
+        }
         match self.form.as_str() {
-            "itx" => 240,
+            "itx" => self.radiator.min(240),
             "matx" => self.radiator.min(280),
             _ => self.radiator,
         }
@@ -284,6 +287,16 @@ mod tests {
         let unknown = own.preset("auto", &Found::default());
         assert_eq!((unknown.form.as_str(), unknown.ram), ("atx", 4), "det som ikke kan leses, står som før");
         assert_eq!(own.preset("air", &Found::default()).matching_preset(), Some("air"));
+    }
+
+    #[test]
+    fn bakfestet_har_en_viftebredde_og_husker_toppvalget() {
+        let rear = PcView::default().merge(&json!({"placement": "rear"})).unwrap();
+        assert_eq!(rear.radiator_fit(), 120);
+        assert_eq!(rear.merge(&json!({"placement": "top"})).unwrap().radiator_fit(), 360);
+        let small = rear.merge(&json!({"form": "itx", "radiator": 120, "placement": "front"})).unwrap();
+        assert_eq!(small.radiator_fit(), 120);
+        assert_eq!(PcView::default().merge(&small.to_value()).unwrap(), small);
     }
 
     #[test]

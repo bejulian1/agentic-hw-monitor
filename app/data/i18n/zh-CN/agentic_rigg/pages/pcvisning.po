@@ -8,628 +8,632 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pages/pcvisning.rs:64
+#: crates/rigg/src/pages/pcvisning.rs:66
 msgid "Målt"
 msgstr "实测"
 
-#: crates/rigg/src/pages/pcvisning.rs:65
+#: crates/rigg/src/pages/pcvisning.rs:67
 msgid "Systeminfo"
 msgstr "系统信息"
 
-#: crates/rigg/src/pages/pcvisning.rs:66
+#: crates/rigg/src/pages/pcvisning.rs:68
 msgid "Beregnet"
 msgstr "计算值"
 
-#: crates/rigg/src/pages/pcvisning.rs:67
+#: crates/rigg/src/pages/pcvisning.rs:69
 msgid "Brukeroppsett"
 msgstr "用户设置"
 
-#: crates/rigg/src/pages/pcvisning.rs:72
+#: crates/rigg/src/pages/pcvisning.rs:74
 msgid "Lest fra en sensor i siste prøve."
 msgstr "来自最近一次采样的传感器读数。"
 
-#: crates/rigg/src/pages/pcvisning.rs:73
+#: crates/rigg/src/pages/pcvisning.rs:75
 msgid "Lest fra operativsystemet på denne maskinen."
 msgstr "从本机操作系统读取。"
 
-#: crates/rigg/src/pages/pcvisning.rs:74
+#: crates/rigg/src/pages/pcvisning.rs:76
 msgid "Regnet ut fra målingene og antakelsene på Wattmåler."
 msgstr "根据“功率计”页面的测量值和假设计算。"
 
-#: crates/rigg/src/pages/pcvisning.rs:75
+#: crates/rigg/src/pages/pcvisning.rs:77
 msgid "Satt av deg under Tilpass. Appen har ikke lest dette fra maskinen."
 msgstr "由你在“自定义”中设置，并非应用从本机读取。"
 
-#: crates/rigg/src/pages/pcvisning.rs:138
+#: crates/rigg/src/pages/pcvisning.rs:140
 msgid "Luftkjøler"
 msgstr "风冷散热器"
 
-#: crates/rigg/src/pages/pcvisning.rs:139
+#: crates/rigg/src/pages/pcvisning.rs:141
 msgid "AIO, én vifterad"
 msgstr "一体式水冷，单排风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:140
+#: crates/rigg/src/pages/pcvisning.rs:142
 msgid "AIO, push-pull"
 msgstr "一体式水冷，推拉式"
 
-#: crates/rigg/src/pages/pcvisning.rs:153
+#: crates/rigg/src/pages/pcvisning.rs:156
 msgid "Front"
 msgstr "前部"
 
-#: crates/rigg/src/pages/pcvisning.rs:153
+#: crates/rigg/src/pages/pcvisning.rs:157
+msgid "Bak"
+msgstr "后部"
+
+#: crates/rigg/src/pages/pcvisning.rs:158
 msgid "Topp"
 msgstr "顶部"
 
-#: crates/rigg/src/pages/pcvisning.rs:158 crates/rigg/src/pages/pcvisning.rs:174 crates/rigg/src/pages/pcvisning.rs:244 crates/rigg/src/pages/pcvisning.rs:245
+#: crates/rigg/src/pages/pcvisning.rs:164 crates/rigg/src/pages/pcvisning.rs:180 crates/rigg/src/pages/pcvisning.rs:250 crates/rigg/src/pages/pcvisning.rs:251
 msgid "Svart"
 msgstr "黑色"
 
-#: crates/rigg/src/pages/pcvisning.rs:159 crates/rigg/src/pages/pcvisning.rs:169
+#: crates/rigg/src/pages/pcvisning.rs:165 crates/rigg/src/pages/pcvisning.rs:175
 msgid "Hvit"
 msgstr "白色"
 
-#: crates/rigg/src/pages/pcvisning.rs:160
+#: crates/rigg/src/pages/pcvisning.rs:166
 msgid "Grafitt"
 msgstr "石墨"
 
-#: crates/rigg/src/pages/pcvisning.rs:166
+#: crates/rigg/src/pages/pcvisning.rs:172
 msgid "Av"
 msgstr "关闭"
 
-#: crates/rigg/src/pages/pcvisning.rs:167
+#: crates/rigg/src/pages/pcvisning.rs:173
 msgid "Følg RGB-lys"
 msgstr "跟随 RGB 灯效"
 
-#: crates/rigg/src/pages/pcvisning.rs:168
+#: crates/rigg/src/pages/pcvisning.rs:174
 msgid "Aksentfargen"
 msgstr "强调色"
 
-#: crates/rigg/src/pages/pcvisning.rs:174 crates/rigg/src/pages/pcvisning.rs:244 crates/rigg/src/pages/pcvisning.rs:246
+#: crates/rigg/src/pages/pcvisning.rs:180 crates/rigg/src/pages/pcvisning.rs:250 crates/rigg/src/pages/pcvisning.rs:252
 msgid "Grønn"
 msgstr "绿色"
 
-#: crates/rigg/src/pages/pcvisning.rs:179
+#: crates/rigg/src/pages/pcvisning.rs:185
 msgid "Luftkjølt tårn"
 msgstr "风冷塔式机箱"
 
-#: crates/rigg/src/pages/pcvisning.rs:180
+#: crates/rigg/src/pages/pcvisning.rs:186
 msgid "Kompakt mATX"
 msgstr "紧凑型 mATX"
 
-#: crates/rigg/src/pages/pcvisning.rs:181
+#: crates/rigg/src/pages/pcvisning.rs:187
 msgid "Auto fra denne PC-en"
 msgstr "根据本机自动设置"
 
-#: crates/rigg/src/pages/pcvisning.rs:182
+#: crates/rigg/src/pages/pcvisning.rs:188
 msgid "ATX · AIO push-pull"
 msgstr "ATX · 推拉式一体水冷"
 
-#: crates/rigg/src/pages/pcvisning.rs:244
+#: crates/rigg/src/pages/pcvisning.rs:250
 msgid "Farge på kretskortene"
 msgstr "电路板颜色"
 
-#: crates/rigg/src/pages/pcvisning.rs:317
+#: crates/rigg/src/pages/pcvisning.rs:323
 msgid "Profil"
 msgstr "配置"
 
-#: crates/rigg/src/pages/pcvisning.rs:320
+#: crates/rigg/src/pages/pcvisning.rs:326
 msgid "Hovedkort og minne"
 msgstr "主板和内存"
 
-#: crates/rigg/src/pages/pcvisning.rs:321 crates/rigg/src/pages/pcvisning.rs:322 crates/rigg/src/pages/pcvisning.rs:2359 crates/rigg/src/pages/pcvisning.rs:2422
+#: crates/rigg/src/pages/pcvisning.rs:327 crates/rigg/src/pages/pcvisning.rs:328 crates/rigg/src/pages/pcvisning.rs:2340 crates/rigg/src/pages/pcvisning.rs:2403
 msgid "Format"
 msgstr "规格"
 
-#: crates/rigg/src/pages/pcvisning.rs:323 crates/rigg/src/pages/pcvisning.rs:324
+#: crates/rigg/src/pages/pcvisning.rs:329 crates/rigg/src/pages/pcvisning.rs:330
 msgid "RAM-brikker"
 msgstr "内存条"
 
-#: crates/rigg/src/pages/pcvisning.rs:326 crates/rigg/src/pages/pcvisning.rs:2360
+#: crates/rigg/src/pages/pcvisning.rs:332 crates/rigg/src/pages/pcvisning.rs:2341
 msgid "Kretskort (PCB)"
 msgstr "电路板 (PCB)"
 
-#: crates/rigg/src/pages/pcvisning.rs:328
+#: crates/rigg/src/pages/pcvisning.rs:334
 msgid "Kjøling"
 msgstr "散热"
 
-#: crates/rigg/src/pages/pcvisning.rs:329 crates/rigg/src/pages/pcvisning.rs:330
+#: crates/rigg/src/pages/pcvisning.rs:335 crates/rigg/src/pages/pcvisning.rs:336
 msgid "Prosessorkjøler"
 msgstr "处理器散热器"
 
-#: crates/rigg/src/pages/pcvisning.rs:331 crates/rigg/src/pages/pcvisning.rs:332
+#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:338
 msgid "Radiator (mm)"
 msgstr "冷排 (mm)"
 
-#: crates/rigg/src/pages/pcvisning.rs:333 crates/rigg/src/pages/pcvisning.rs:334 crates/rigg/src/pages/pcvisning.rs:2410
+#: crates/rigg/src/pages/pcvisning.rs:339 crates/rigg/src/pages/pcvisning.rs:340 crates/rigg/src/pages/pcvisning.rs:2391
 msgid "Plassering"
 msgstr "安装位置"
 
-#: crates/rigg/src/pages/pcvisning.rs:336
+#: crates/rigg/src/pages/pcvisning.rs:342
 msgid "Skjermkort og strøm"
 msgstr "显卡和电源"
 
-#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:365
+#: crates/rigg/src/pages/pcvisning.rs:343 crates/rigg/src/pages/pcvisning.rs:371
 msgid "Auto"
 msgstr "自动"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "Ingen"
 msgstr "无"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "2 vifter"
 msgstr "2 个风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:337
+#: crates/rigg/src/pages/pcvisning.rs:343
 msgid "3 vifter"
 msgstr "3 个风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:337 crates/rigg/src/pages/pcvisning.rs:338 crates/rigg/src/pages/pcvisning.rs:2322 crates/rigg/src/pages/pcvisning.rs:2571 crates/rigg/src/pages/pcvisning.rs:2574
+#: crates/rigg/src/pages/pcvisning.rs:343 crates/rigg/src/pages/pcvisning.rs:344 crates/rigg/src/pages/pcvisning.rs:2303 crates/rigg/src/pages/pcvisning.rs:2552 crates/rigg/src/pages/pcvisning.rs:2555
 msgid "Skjermkort"
 msgstr "显卡"
 
-#: crates/rigg/src/pages/pcvisning.rs:344
+#: crates/rigg/src/pages/pcvisning.rs:350
 msgid "Modellnavn"
 msgstr "型号名称"
 
-#: crates/rigg/src/pages/pcvisning.rs:345
+#: crates/rigg/src/pages/pcvisning.rs:351
 msgid "Strømforsyning, modellnavn"
 msgstr "电源型号名称"
 
-#: crates/rigg/src/pages/pcvisning.rs:347 crates/rigg/src/pages/pcvisning.rs:348
+#: crates/rigg/src/pages/pcvisning.rs:353 crates/rigg/src/pages/pcvisning.rs:354
 msgid "Velg en kjent modell"
 msgstr "选择已知型号"
 
-#: crates/rigg/src/pages/pcvisning.rs:353 crates/rigg/src/pages/pcvisning.rs:2577
+#: crates/rigg/src/pages/pcvisning.rs:359 crates/rigg/src/pages/pcvisning.rs:2558
 msgid "Strømforsyning"
 msgstr "电源"
 
-#: crates/rigg/src/pages/pcvisning.rs:354 crates/rigg/src/pages/pcvisning.rs:358 crates/rigg/src/pages/pcvisning.rs:2376
+#: crates/rigg/src/pages/pcvisning.rs:360 crates/rigg/src/pages/pcvisning.rs:364 crates/rigg/src/pages/pcvisning.rs:2357
 msgid "Nominell effekt"
 msgstr "额定功率"
 
-#: crates/rigg/src/pages/pcvisning.rs:361 crates/rigg/src/pages/pcvisning.rs:362
+#: crates/rigg/src/pages/pcvisning.rs:367 crates/rigg/src/pages/pcvisning.rs:368
 msgid "PSU-deksel"
 msgstr "电源仓盖板"
 
-#: crates/rigg/src/pages/pcvisning.rs:364
+#: crates/rigg/src/pages/pcvisning.rs:370
 msgid "Lagring"
 msgstr "存储"
 
-#: crates/rigg/src/pages/pcvisning.rs:365
+#: crates/rigg/src/pages/pcvisning.rs:371
 msgid "Manuelt"
 msgstr "手动"
 
-#: crates/rigg/src/pages/pcvisning.rs:365 crates/rigg/src/pages/pcvisning.rs:366
+#: crates/rigg/src/pages/pcvisning.rs:371 crates/rigg/src/pages/pcvisning.rs:372
 msgid "Disker"
 msgstr "磁盘"
 
-#: crates/rigg/src/pages/pcvisning.rs:367
+#: crates/rigg/src/pages/pcvisning.rs:373
 msgid "2,5\" SSD"
 msgstr "2.5\" SSD"
 
-#: crates/rigg/src/pages/pcvisning.rs:367
+#: crates/rigg/src/pages/pcvisning.rs:373
 msgid "3,5\" harddisk"
 msgstr "3.5\" 机械硬盘"
 
-#: crates/rigg/src/pages/pcvisning.rs:371
+#: crates/rigg/src/pages/pcvisning.rs:377
 msgid "Utseende"
 msgstr "外观"
 
-#: crates/rigg/src/pages/pcvisning.rs:373 crates/rigg/src/pages/pcvisning.rs:374 crates/rigg/src/pages/pcvisning.rs:2423
+#: crates/rigg/src/pages/pcvisning.rs:379 crates/rigg/src/pages/pcvisning.rs:380 crates/rigg/src/pages/pcvisning.rs:2404
 msgid "Kabinettfarge"
 msgstr "机箱颜色"
 
-#: crates/rigg/src/pages/pcvisning.rs:375 crates/rigg/src/pages/pcvisning.rs:376 crates/rigg/src/pages/pcvisning.rs:2424
+#: crates/rigg/src/pages/pcvisning.rs:381 crates/rigg/src/pages/pcvisning.rs:382 crates/rigg/src/pages/pcvisning.rs:2405
 msgid "Aksentlys"
 msgstr "氛围灯"
 
-#: crates/rigg/src/pages/pcvisning.rs:381
+#: crates/rigg/src/pages/pcvisning.rs:387
 msgid "Tilbakestill til standard"
 msgstr "恢复默认值"
 
-#: crates/rigg/src/pages/pcvisning.rs:622 crates/rigg/src/pages/pcvisning.rs:1725 crates/rigg/src/pages/pcvisning.rs:1727 crates/rigg/src/pages/pcvisning.rs:2617
+#: crates/rigg/src/pages/pcvisning.rs:627 crates/rigg/src/pages/pcvisning.rs:1705 crates/rigg/src/pages/pcvisning.rs:1707 crates/rigg/src/pages/pcvisning.rs:2598
 msgid "Hele PC-en"
 msgstr "整台电脑"
 
-#: crates/rigg/src/pages/pcvisning.rs:627
+#: crates/rigg/src/pages/pcvisning.rs:632
 msgid "Visning"
 msgstr "视图"
 
-#: crates/rigg/src/pages/pcvisning.rs:631
+#: crates/rigg/src/pages/pcvisning.rs:636
 msgid "Tilpass"
 msgstr "自定义"
 
-#: crates/rigg/src/pages/pcvisning.rs:634
+#: crates/rigg/src/pages/pcvisning.rs:639
 msgid "Velg kabinett, kjøling, minne, strømforsyning og disker"
 msgstr "选择机箱、散热、内存、电源和磁盘"
 
-#: crates/rigg/src/pages/pcvisning.rs:656
+#: crates/rigg/src/pages/pcvisning.rs:661
 msgid "Bygger PC-en …"
 msgstr "正在构建电脑 …"
 
-#: crates/rigg/src/pages/pcvisning.rs:723
+#: crates/rigg/src/pages/pcvisning.rs:727
 msgid "Lag"
 msgstr "层级"
 
-#: crates/rigg/src/pages/pcvisning.rs:729 crates/rigg/src/pages/pcvisning.rs:738
+#: crates/rigg/src/pages/pcvisning.rs:733 crates/rigg/src/pages/pcvisning.rs:742
 msgid "Eksploder"
 msgstr "分解"
 
-#: crates/rigg/src/pages/pcvisning.rs:733 crates/rigg/src/pages/pcvisning.rs:734
+#: crates/rigg/src/pages/pcvisning.rs:737 crates/rigg/src/pages/pcvisning.rs:738
 msgid "Tilbakestill visningen"
 msgstr "重置视图"
 
-#: crates/rigg/src/pages/pcvisning.rs:740
+#: crates/rigg/src/pages/pcvisning.rs:744
 msgid "Vinkel"
 msgstr "视角"
 
-#: crates/rigg/src/pages/pcvisning.rs:747
+#: crates/rigg/src/pages/pcvisning.rs:751
 msgid "Detaljer"
 msgstr "详细信息"
 
-#: crates/rigg/src/pages/pcvisning.rs:749 crates/rigg/src/pages/pcvisning.rs:750
+#: crates/rigg/src/pages/pcvisning.rs:753 crates/rigg/src/pages/pcvisning.rs:754
 msgid "Fjern valget"
 msgstr "清除选择"
 
-#: crates/rigg/src/pages/pcvisning.rs:803
+#: crates/rigg/src/pages/pcvisning.rs:807
 msgid "Forklaring"
 msgstr "说明"
 
-#: crates/rigg/src/pages/pcvisning.rs:804
+#: crates/rigg/src/pages/pcvisning.rs:808
 msgid "Allmenn forklaring av delen. Den er ikke lest fra maskinen."
 msgstr "部件的通用说明，并非从本机读取。"
 
-#: crates/rigg/src/pages/pcvisning.rs:821
+#: crates/rigg/src/pages/pcvisning.rs:824
 msgid "Deler"
 msgstr "部件"
 
-#: crates/rigg/src/pages/pcvisning.rs:839
+#: crates/rigg/src/pages/pcvisning.rs:842
 msgid "Tilpass PC-en"
 msgstr "自定义电脑"
 
-#: crates/rigg/src/pages/pcvisning.rs:841 crates/rigg/src/pages/pcvisning.rs:842
+#: crates/rigg/src/pages/pcvisning.rs:844 crates/rigg/src/pages/pcvisning.rs:845
 msgid "Lukk"
 msgstr "关闭"
 
-#: crates/rigg/src/pages/pcvisning.rs:1439
+#: crates/rigg/src/pages/pcvisning.rs:1419
 msgid "{format} har to minnespor, så to brikker vises."
 msgstr "{format} 有两个内存插槽，因此显示两条内存。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1442
+#: crates/rigg/src/pages/pcvisning.rs:1422
 msgid "{format} har plass til {mm} mm radiator, så den vises."
 msgstr "{format} 最多容纳 {mm} mm 冷排，因此按此显示。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1448
+#: crates/rigg/src/pages/pcvisning.rs:1428
 msgid "Det er flere disker enn modellen har plass til. Alle står likevel i detaljene."
 msgstr "磁盘数量超出模型的容纳上限。详细信息中仍会列出全部磁盘。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1451
+#: crates/rigg/src/pages/pcvisning.rs:1431
 msgid "Diskene er ikke lest ennå."
 msgstr "尚未读取磁盘。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1454
+#: crates/rigg/src/pages/pcvisning.rs:1434
 msgid "Fant ikke noe skjermkort, så det vises ikke. Velg antall vifter for å vise et likevel."
 msgstr "未找到显卡，因此未显示。选择风扇数量即可仍然显示一张。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1457
+#: crates/rigg/src/pages/pcvisning.rs:1437
 msgid "Fargen på kortlyset er ikke lest, så aksentlyset er av."
 msgstr "尚未读取显卡灯光颜色，因此氛围灯已关闭。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1610 crates/rigg/src/pages/pcvisning.rs:2173
+#: crates/rigg/src/pages/pcvisning.rs:1590 crates/rigg/src/pages/pcvisning.rs:2154
 msgid "PC-en vises i 2D"
 msgstr "电脑以 2D 显示"
 
-#: crates/rigg/src/pages/pcvisning.rs:1610
+#: crates/rigg/src/pages/pcvisning.rs:1590
 msgid "3D-visningen kunne ikke tegnes med grafikken her. 2D-visningen har de samme delene og detaljene."
 msgstr "此处的图形硬件无法渲染 3D 视图。2D 视图包含相同的部件和详细信息。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1644
+#: crates/rigg/src/pages/pcvisning.rs:1624
 msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
 msgstr "无法在此渲染 3D（{feil}）。点击重试。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1645
+#: crates/rigg/src/pages/pcvisning.rs:1625
 msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
 msgstr "3D 渲染速度过慢。点击重试。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1646
+#: crates/rigg/src/pages/pcvisning.rs:1626
 msgid "PC-en i 3D. Dra for å vri."
 msgstr "电脑的 3D 视图。拖动即可旋转。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1651
+#: crates/rigg/src/pages/pcvisning.rs:1631
 msgid "PC-en sett fra siden. Bruker minst ressurser."
 msgstr "电脑侧视图。占用资源最少。"
 
-#: crates/rigg/src/pages/pcvisning.rs:1655
+#: crates/rigg/src/pages/pcvisning.rs:1635
 msgid "Animasjon av"
 msgstr "动画已关闭"
 
-#: crates/rigg/src/pages/pcvisning.rs:1703
+#: crates/rigg/src/pages/pcvisning.rs:1683
 msgid "Vis hele delen"
 msgstr "显示整个部件"
 
-#: crates/rigg/src/pages/pcvisning.rs:1703
+#: crates/rigg/src/pages/pcvisning.rs:1683
 msgid "Vis hele PC-en"
 msgstr "显示整台电脑"
 
-#: crates/rigg/src/pages/pcvisning.rs:1706
+#: crates/rigg/src/pages/pcvisning.rs:1686
 msgid "Zoom inn"
 msgstr "放大"
 
-#: crates/rigg/src/pages/pcvisning.rs:1712
+#: crates/rigg/src/pages/pcvisning.rs:1692
 msgid "Dra for å vri · rull for zoom · dobbeltklikk for å åpne"
 msgstr "拖动旋转 · 滚动缩放 · 双击打开"
 
-#: crates/rigg/src/pages/pcvisning.rs:1713
+#: crates/rigg/src/pages/pcvisning.rs:1693
 msgid "Dra for å flytte · rull for zoom · dobbeltklikk for å åpne"
 msgstr "拖动平移 · 滚动缩放 · 双击打开"
 
-#: crates/rigg/src/pages/pcvisning.rs:1873
+#: crates/rigg/src/pages/pcvisning.rs:1854
 msgid "Minnebrikke {nr}"
 msgstr "内存条 {nr}"
 
-#: crates/rigg/src/pages/pcvisning.rs:2173
+#: crates/rigg/src/pages/pcvisning.rs:2154
 msgid "Grafikken tegnet 3D for tregt. Velg 3D over scenen for å prøve igjen."
 msgstr "3D 渲染速度过慢。请在场景上方选择 3D 重试。"
 
-#: crates/rigg/src/pages/pcvisning.rs:2288 crates/rigg/src/pages/pcvisning.rs:2305 crates/rigg/src/pages/pcvisning.rs:2440 crates/rigg/src/pages/pcvisning.rs:2504 crates/rigg/src/pages/pcvisning.rs:2528
+#: crates/rigg/src/pages/pcvisning.rs:2269 crates/rigg/src/pages/pcvisning.rs:2286 crates/rigg/src/pages/pcvisning.rs:2421 crates/rigg/src/pages/pcvisning.rs:2485 crates/rigg/src/pages/pcvisning.rs:2509
 msgid "Temperatur"
 msgstr "温度"
 
-#: crates/rigg/src/pages/pcvisning.rs:2289 crates/rigg/src/pages/pcvisning.rs:2306 crates/rigg/src/pages/pcvisning.rs:2505 crates/rigg/src/pages/pcvisning.rs:2529
+#: crates/rigg/src/pages/pcvisning.rs:2270 crates/rigg/src/pages/pcvisning.rs:2287 crates/rigg/src/pages/pcvisning.rs:2486 crates/rigg/src/pages/pcvisning.rs:2510
 msgid "Last"
 msgstr "负载"
 
-#: crates/rigg/src/pages/pcvisning.rs:2291 crates/rigg/src/pages/pcvisning.rs:2507
+#: crates/rigg/src/pages/pcvisning.rs:2272 crates/rigg/src/pages/pcvisning.rs:2488
 msgid "Raskeste kjerne"
 msgstr "最快核心"
 
-#: crates/rigg/src/pages/pcvisning.rs:2293 crates/rigg/src/pages/pcvisning.rs:2307 crates/rigg/src/pages/pcvisning.rs:2338 crates/rigg/src/pages/pcvisning.rs:2533 crates/rigg/src/pages/pcvisning.rs:2544
+#: crates/rigg/src/pages/pcvisning.rs:2274 crates/rigg/src/pages/pcvisning.rs:2288 crates/rigg/src/pages/pcvisning.rs:2319 crates/rigg/src/pages/pcvisning.rs:2514 crates/rigg/src/pages/pcvisning.rs:2525
 msgid "Effekt"
 msgstr "功率"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "Kjerner og tråder"
 msgstr "核心与线程"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "{antall} kjerne"
 msgid_plural "{antall} kjerner"
 msgstr[0] "{antall} 个核心"
 
-#: crates/rigg/src/pages/pcvisning.rs:2295
+#: crates/rigg/src/pages/pcvisning.rs:2276
 msgid "{antall} tråd"
 msgid_plural "{antall} tråder"
 msgstr[0] "{antall} 个线程"
 
-#: crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2509
+#: crates/rigg/src/pages/pcvisning.rs:2277 crates/rigg/src/pages/pcvisning.rs:2490
 msgid "Kodenavn"
 msgstr "代号"
 
-#: crates/rigg/src/pages/pcvisning.rs:2299
+#: crates/rigg/src/pages/pcvisning.rs:2280
 msgid "Sokkel"
 msgstr "插槽"
 
-#: crates/rigg/src/pages/pcvisning.rs:2300 crates/rigg/src/pages/pcvisning.rs:2570 crates/rigg/src/pages/pcvisning.rs:2573
+#: crates/rigg/src/pages/pcvisning.rs:2281 crates/rigg/src/pages/pcvisning.rs:2551 crates/rigg/src/pages/pcvisning.rs:2554
 msgid "Prosessor"
 msgstr "处理器"
 
-#: crates/rigg/src/pages/pcvisning.rs:2308 crates/rigg/src/pages/pcvisning.rs:2315 crates/rigg/src/pages/pcvisning.rs:2522 crates/rigg/src/pages/pcvisning.rs:2538
+#: crates/rigg/src/pages/pcvisning.rs:2289 crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2503 crates/rigg/src/pages/pcvisning.rs:2519
 msgid "{brukt} av {totalt}"
 msgstr "{brukt} / {totalt}"
 
-#: crates/rigg/src/pages/pcvisning.rs:2311 crates/rigg/src/pages/pcvisning.rs:2531
+#: crates/rigg/src/pages/pcvisning.rs:2292 crates/rigg/src/pages/pcvisning.rs:2512
 msgid "Kjerneklokke"
 msgstr "核心频率"
 
-#: crates/rigg/src/pages/pcvisning.rs:2312 crates/rigg/src/pages/pcvisning.rs:2539
+#: crates/rigg/src/pages/pcvisning.rs:2293 crates/rigg/src/pages/pcvisning.rs:2520
 msgid "Minneklokke"
 msgstr "显存频率"
 
-#: crates/rigg/src/pages/pcvisning.rs:2314 crates/rigg/src/pages/pcvisning.rs:2406 crates/rigg/src/pages/pcvisning.rs:2550
+#: crates/rigg/src/pages/pcvisning.rs:2295 crates/rigg/src/pages/pcvisning.rs:2387 crates/rigg/src/pages/pcvisning.rs:2531
 msgid "Vifter"
 msgstr "风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:2315 crates/rigg/src/pages/pcvisning.rs:2538
+#: crates/rigg/src/pages/pcvisning.rs:2296 crates/rigg/src/pages/pcvisning.rs:2519
 msgid "Videominne"
 msgstr "显存"
 
-#: crates/rigg/src/pages/pcvisning.rs:2317
+#: crates/rigg/src/pages/pcvisning.rs:2298
 msgid "PCIe-forbindelse nå"
 msgstr "当前 PCIe 链路"
 
-#: crates/rigg/src/pages/pcvisning.rs:2324
+#: crates/rigg/src/pages/pcvisning.rs:2305
 msgid "PCIe på det meste"
 msgstr "PCIe 最高规格"
 
-#: crates/rigg/src/pages/pcvisning.rs:2326
+#: crates/rigg/src/pages/pcvisning.rs:2307
 msgid "Vifter i modellen"
 msgstr "模型中的风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:2326
+#: crates/rigg/src/pages/pcvisning.rs:2307
 msgid "Auto ({antall})"
 msgstr "自动 ({antall})"
 
-#: crates/rigg/src/pages/pcvisning.rs:2331
+#: crates/rigg/src/pages/pcvisning.rs:2312
 msgid "Brukt"
 msgstr "已用"
 
-#: crates/rigg/src/pages/pcvisning.rs:2332
+#: crates/rigg/src/pages/pcvisning.rs:2313
 msgid "Tilgjengelig"
 msgstr "可用"
 
-#: crates/rigg/src/pages/pcvisning.rs:2335
+#: crates/rigg/src/pages/pcvisning.rs:2316
 msgid "Totalt"
 msgstr "总计"
 
-#: crates/rigg/src/pages/pcvisning.rs:2336 crates/rigg/src/pages/pcvisning.rs:2525
+#: crates/rigg/src/pages/pcvisning.rs:2317 crates/rigg/src/pages/pcvisning.rs:2506
 msgid "Brikker funnet"
 msgstr "检测到的内存条"
 
-#: crates/rigg/src/pages/pcvisning.rs:2340
+#: crates/rigg/src/pages/pcvisning.rs:2321
 msgid "Brikker i modellen"
 msgstr "模型中的内存条"
 
-#: crates/rigg/src/pages/pcvisning.rs:2344
+#: crates/rigg/src/pages/pcvisning.rs:2325
 msgid "Produsent"
 msgstr "制造商"
 
-#: crates/rigg/src/pages/pcvisning.rs:2345 crates/rigg/src/pages/pcvisning.rs:2375
+#: crates/rigg/src/pages/pcvisning.rs:2326 crates/rigg/src/pages/pcvisning.rs:2356
 msgid "Modell"
 msgstr "型号"
 
-#: crates/rigg/src/pages/pcvisning.rs:2348
+#: crates/rigg/src/pages/pcvisning.rs:2329
 msgid "Versjon"
 msgstr "版本"
 
-#: crates/rigg/src/pages/pcvisning.rs:2351
+#: crates/rigg/src/pages/pcvisning.rs:2332
 msgid "Brikkesett"
 msgstr "芯片组"
 
-#: crates/rigg/src/pages/pcvisning.rs:2355
+#: crates/rigg/src/pages/pcvisning.rs:2336
 msgid "BIOS-dato"
 msgstr "BIOS 日期"
 
-#: crates/rigg/src/pages/pcvisning.rs:2358
+#: crates/rigg/src/pages/pcvisning.rs:2339
 msgid "Hovedkort og vifter"
 msgstr "主板和风扇"
 
-#: crates/rigg/src/pages/pcvisning.rs:2363 crates/rigg/src/pages/pcvisning.rs:2401 crates/rigg/src/pages/pcvisning.rs:2514 crates/rigg/src/pages/pcvisning.rs:2518
+#: crates/rigg/src/pages/pcvisning.rs:2344 crates/rigg/src/pages/pcvisning.rs:2382 crates/rigg/src/pages/pcvisning.rs:2495 crates/rigg/src/pages/pcvisning.rs:2499
 msgid "Prosessoren trekker"
 msgstr "处理器功耗"
 
-#: crates/rigg/src/pages/pcvisning.rs:2367
+#: crates/rigg/src/pages/pcvisning.rs:2348
 msgid "Målt effekt i komponentene"
 msgstr "组件实测功率"
 
-#: crates/rigg/src/pages/pcvisning.rs:2368 crates/rigg/src/pages/pcvisning.rs:2557
+#: crates/rigg/src/pages/pcvisning.rs:2349 crates/rigg/src/pages/pcvisning.rs:2538
 msgid "Ut til komponentene"
 msgstr "输出至组件"
 
-#: crates/rigg/src/pages/pcvisning.rs:2370 crates/rigg/src/pages/pcvisning.rs:2554 crates/rigg/src/pages/pcvisning.rs:2576
+#: crates/rigg/src/pages/pcvisning.rs:2351 crates/rigg/src/pages/pcvisning.rs:2535 crates/rigg/src/pages/pcvisning.rs:2557
 msgid "Fra vegguttaket"
 msgstr "插座功耗"
 
-#: crates/rigg/src/pages/pcvisning.rs:2371
+#: crates/rigg/src/pages/pcvisning.rs:2352
 msgid "Belastning"
 msgstr "负载"
 
-#: crates/rigg/src/pages/pcvisning.rs:2384
+#: crates/rigg/src/pages/pcvisning.rs:2365
 msgid "Antall i modellen"
 msgstr "模型中的数量"
 
-#: crates/rigg/src/pages/pcvisning.rs:2395
+#: crates/rigg/src/pages/pcvisning.rs:2376
 msgid "{prosent} aktiv"
 msgstr "{prosent} 活动"
 
-#: crates/rigg/src/pages/pcvisning.rs:2400 crates/rigg/src/pages/pcvisning.rs:2513 crates/rigg/src/pages/pcvisning.rs:2517
+#: crates/rigg/src/pages/pcvisning.rs:2381 crates/rigg/src/pages/pcvisning.rs:2494 crates/rigg/src/pages/pcvisning.rs:2498
 msgid "Prosessortemperatur"
 msgstr "处理器温度"
 
-#: crates/rigg/src/pages/pcvisning.rs:2402
+#: crates/rigg/src/pages/pcvisning.rs:2383
 msgid "Kjøler"
 msgstr "散热器"
 
-#: crates/rigg/src/pages/pcvisning.rs:2408
+#: crates/rigg/src/pages/pcvisning.rs:2389
 msgid "Radiator"
 msgstr "冷排"
 
-#: crates/rigg/src/pages/pcvisning.rs:2441
+#: crates/rigg/src/pages/pcvisning.rs:2422
 msgid "Leser nå"
 msgstr "当前读取"
 
-#: crates/rigg/src/pages/pcvisning.rs:2442
+#: crates/rigg/src/pages/pcvisning.rs:2423
 msgid "Skriver nå"
 msgstr "当前写入"
 
-#: crates/rigg/src/pages/pcvisning.rs:2443
+#: crates/rigg/src/pages/pcvisning.rs:2424
 msgid "Aktiv"
 msgstr "活动时间"
 
-#: crates/rigg/src/pages/pcvisning.rs:2445
+#: crates/rigg/src/pages/pcvisning.rs:2426
 msgid "Enhet"
 msgstr "设备"
 
-#: crates/rigg/src/pages/pcvisning.rs:2446
+#: crates/rigg/src/pages/pcvisning.rs:2427
 msgid "Kapasitet"
 msgstr "容量"
 
-#: crates/rigg/src/pages/pcvisning.rs:2447
+#: crates/rigg/src/pages/pcvisning.rs:2428
 msgid "Grensesnitt"
 msgstr "接口"
 
-#: crates/rigg/src/pages/pcvisning.rs:2448
+#: crates/rigg/src/pages/pcvisning.rs:2429
 msgid "Turtall"
 msgstr "转速"
 
-#: crates/rigg/src/pages/pcvisning.rs:2449
+#: crates/rigg/src/pages/pcvisning.rs:2430
 msgid "Helse (SMART)"
 msgstr "健康状态 (SMART)"
 
-#: crates/rigg/src/pages/pcvisning.rs:2450
+#: crates/rigg/src/pages/pcvisning.rs:2431
 msgid "Driftstid"
 msgstr "通电时间"
 
-#: crates/rigg/src/pages/pcvisning.rs:2450
+#: crates/rigg/src/pages/pcvisning.rs:2431
 msgid "{antall} t"
 msgstr "{antall} 小时"
 
-#: crates/rigg/src/pages/pcvisning.rs:2451
+#: crates/rigg/src/pages/pcvisning.rs:2432
 msgid "Gjenværende levetid"
 msgstr "剩余寿命"
 
-#: crates/rigg/src/pages/pcvisning.rs:2452
+#: crates/rigg/src/pages/pcvisning.rs:2433
 msgid "Skrevet totalt"
 msgstr "总写入量"
 
-#: crates/rigg/src/pages/pcvisning.rs:2510
+#: crates/rigg/src/pages/pcvisning.rs:2491
 msgid "Grupper med felles L3"
 msgstr "共享 L3 的核心组"
 
-#: crates/rigg/src/pages/pcvisning.rs:2522
+#: crates/rigg/src/pages/pcvisning.rs:2503
 msgid "Brukt i alt"
 msgstr "总已用"
 
-#: crates/rigg/src/pages/pcvisning.rs:2572
+#: crates/rigg/src/pages/pcvisning.rs:2553
 msgid "Hovedkort"
 msgstr "主板"
 
-#: crates/rigg/src/pages/pcvisning.rs:2575
+#: crates/rigg/src/pages/pcvisning.rs:2556
 msgid "Minne"
 msgstr "内存"
 
-#: crates/rigg/src/pages/pcvisning.rs:2588
+#: crates/rigg/src/pages/pcvisning.rs:2569
 msgid "Åpne innsiden"
 msgstr "打开内部视图"
 
-#: crates/rigg/src/pages/pcvisning.rs:2588
+#: crates/rigg/src/pages/pcvisning.rs:2569
 msgid "Lukk innsiden"
 msgstr "关闭内部视图"
 
-#: crates/rigg/src/pages/pcvisning.rs:2608
+#: crates/rigg/src/pages/pcvisning.rs:2589
 msgid "{nr} av {antall}"
 msgstr "第 {nr} 个，共 {antall} 个"
 
-#: crates/rigg/src/pages/pcvisning.rs:2618
+#: crates/rigg/src/pages/pcvisning.rs:2599
 msgid "Ingen del valgt"
 msgstr "未选择部件"
 
-#: crates/rigg/src/pages/pcvisning.rs:2619
+#: crates/rigg/src/pages/pcvisning.rs:2600
 msgid "Klikk på en del i visningen eller i listen for å se hva den gjør og hva appen vet om den. Dobbeltklikk for å åpne den og se delene inni."
 msgstr "点击视图或列表中的部件，查看其作用以及应用掌握的信息。双击可打开部件，查看内部零件。"
 
-#: crates/rigg/src/pages/pcvisning.rs:2634
+#: crates/rigg/src/pages/pcvisning.rs:2614
 msgid "Innmaten er en skjematisk modell. Antall, plassering og utforming varierer fra modell til modell."
 msgstr "内部为示意模型。数量、位置和外形因型号而异。"
 
-#: crates/rigg/src/pages/pcvisning.rs:2635
+#: crates/rigg/src/pages/pcvisning.rs:2615
 msgid "Modellen har ikke plass til flere disker av denne typen, så denne står bare i listen. Den kan likevel åpnes."
 msgstr "模型中没有更多空间容纳此类磁盘，因此该磁盘仅显示在列表中，但仍可打开。"
 
-#: crates/rigg/src/pages/pcvisning.rs:2636
+#: crates/rigg/src/pages/pcvisning.rs:2616
 msgid "Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram."
 msgstr "该部件位于散热器下方。放大视图或向右拖动滑块即可看到。"
 
-#: crates/rigg/src/pages/pcvisning.rs:2728
+#: crates/rigg/src/pages/pcvisning.rs:2708
 msgid "Ikke i modellen"
 msgstr "未在模型中"

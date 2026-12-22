@@ -2,7 +2,7 @@
 //! fra de samme målene som 3D-modellen. Hver del er en flate med en tegning
 //! og en egen treffflate, så alt som kan velges i 3D, kan velges her.
 //!
-//! Eksploderingen går i planet: radiatoren og viftene opp (eller ut foran),
+//! Eksploderingen går i planet: radiatoren og viftene opp eller ut gjennom fronten eller bakveggen,
 //! strømforsyningen ut bak, skjermkortet ned og kjøleren til siden, så
 //! prosessoren synes. En komponent som er åpnet, vises som en plantegning
 //! (`inside::paint`).
@@ -11,7 +11,7 @@ use super::layout::{self, Case, FAN_T, Form, HDD, Layer, PSU, RAD_T, Rect, SSD, 
 use super::inside::{self, Inside};
 use super::guide::{Id, Play};
 use super::parts::Comp;
-use super::{guide2d, solo};
+use super::{Mount, guide2d, solo};
 use super::{Config, Found, Hide, Labels, Target, model, textures};
 use crate::motion::Level;
 use gtk::cairo::{Context, ImageSurface};
@@ -66,14 +66,18 @@ fn ssd_room(cfg: &Config) -> f64 {
 
 /// Hvor et lag flyttes i planet ved 100 % (x mot fronten, y nedover).
 fn travel(layer: Layer, cfg: &Config) -> (f64, f64) {
-    let front = cfg.aio && !cfg.top;
+    let front = cfg.mount == Mount::Front;
     let more = ssd_room(cfg);
     match layer {
         Layer::Front => (if front { 205.0 } else { 75.0 } + more, 0.0),
-        Layer::Top => (0.0, if cfg.aio && cfg.top { -160.0 } else { -45.0 }),
-        Layer::Push => if cfg.top { (0.0, -46.0) } else { (165.0 + more, 0.0) },
-        Layer::Rad => if cfg.top { (0.0, -83.0) } else { (122.0 + more, 0.0) },
-        Layer::Pull => if cfg.top { (0.0, -120.0) } else { (80.0 + more, 0.0) },
+        Layer::Top => (0.0, if cfg.aio && cfg.mount == Mount::Top { -160.0 } else { -45.0 }),
+        // Trekk pakken forbi pumpen i snittet, med pull-viften ytterst.
+        Layer::Push if cfg.mount == Mount::Rear => (-210.0, 0.0),
+        Layer::Rad if cfg.mount == Mount::Rear => (-254.0, 0.0),
+        Layer::Pull if cfg.mount == Mount::Rear => (-298.0, 0.0),
+        Layer::Push => if cfg.mount == Mount::Top { (0.0, -46.0) } else { (165.0 + more, 0.0) },
+        Layer::Rad => if cfg.mount == Mount::Top { (0.0, -83.0) } else { (122.0 + more, 0.0) },
+        Layer::Pull => if cfg.mount == Mount::Top { (0.0, -120.0) } else { (80.0 + more, 0.0) },
         Layer::FanFront => (38.0 + more, 0.0),
         Layer::FanRear => (-165.0, 0.0),
         Layer::Cooler => (if cfg.aio { -166.0 } else { -192.0 }, 0.0),
@@ -119,9 +123,11 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
     put(Comp::Glass.into(), Kind::Glass, Rect::new(-l, -h, c.l, c.h), Layer::Glass);
     put(Comp::Front.into(), Kind::Front, Rect::new(l + 1.0, -h, 14.0, c.h), Layer::Front);
     put(Comp::Top.into(), Kind::Top, Rect::new(-l + 18.0, -h - 6.0, c.l - 54.0, 5.0), Layer::Top);
-    let rf = c.rear_fan();
-    put(Comp::Fans.into(), Kind::Fan(true), around(rf[0], rf[1], FAN_T, 120.0), Layer::FanRear);
-    if !cfg.aio || cfg.top {
+    if cfg.mount != Mount::Rear {
+        let rf = c.rear_fan();
+        put(Comp::Fans.into(), Kind::Fan(true), around(rf[0], rf[1], FAN_T, 120.0), Layer::FanRear);
+    }
+    if cfg.mount != Mount::Front {
         for (y, size) in model::front_fans(c, cfg.form) {
             put(Comp::Fans.into(), Kind::Fan(true), around(l - WALL - FAN_T / 2.0, y, FAN_T, size), Layer::FanFront);
         }
@@ -206,11 +212,11 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
                     continue;
                 }
                 let (x, y) = at(start + r.fan * i as f64, z);
-                put(comp.into(), Kind::Fan(!cfg.top), if cfg.top { around(x, y, r.fan, FAN_T) } else { around(x, y, FAN_T, r.fan) }, layer);
+                put(comp.into(), Kind::Fan(cfg.mount != Mount::Top), if cfg.mount == Mount::Top { around(x, y, r.fan, FAN_T) } else { around(x, y, FAN_T, r.fan) }, layer);
             }
         }
         let (x, y) = at(0.0, 0.0);
-        put(Comp::Radiator.into(), Kind::Radiator(!cfg.top), if cfg.top { around(x, y, r.len, RAD_T) } else { around(x, y, RAD_T, r.len) }, Layer::Rad);
+        put(Comp::Radiator.into(), Kind::Radiator(cfg.mount != Mount::Top), if cfg.mount == Mount::Top { around(x, y, r.len, RAD_T) } else { around(x, y, RAD_T, r.len) }, Layer::Rad);
         let hose = hose_path(cfg, c, e);
         if !hide.hides(Comp::Hoses) {
             let (mut lo, mut hi) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
@@ -238,7 +244,11 @@ fn hose_path(cfg: &Config, c: &Case, e: f64) -> Vec<(f64, f64)> {
     let p = m.transform_point3(glam::Vec3::new((r.len / 2.0 - 9.4) as f32, 0.0, 0.0));
     let end = moved(around(f64::from(p.x), f64::from(p.y), 0.0, 0.0), Layer::Rad, cfg, e);
     let half = RAD_T / 2.0;
-    let (b, d) = if cfg.top { ((end.x, end.y + half), (0.0, 1.0)) } else { ((end.x - half, end.y), (-1.0, 0.0)) };
+    let (b, d) = match cfg.mount {
+        Mount::Top => ((end.x, end.y + half), (0.0, 1.0)),
+        Mount::Rear => ((end.x + half, end.y), (1.0, 0.0)),
+        Mount::Front => ((end.x - half, end.y), (-1.0, 0.0)),
+    };
     let a = (pump.x + pump.w - 3.0, pump.cy());
     let dist = (a.0 - b.0).hypot(a.1 - b.1);
     let (ka, kb) = (dist * 0.42, (dist * 0.34).max(46.0));

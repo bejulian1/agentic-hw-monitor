@@ -125,6 +125,14 @@ pub struct Found {
     pub disks: Option<[usize; 3]>,
 }
 
+/// Radiatoren erstatter kabinettviftene på festet den bruker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mount {
+    Top,
+    Front,
+    Rear,
+}
+
 /// Oppsettet slik det bygges: alle «auto» er avgjort og alt får plass.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Config {
@@ -133,8 +141,7 @@ pub struct Config {
     pub aio: bool,
     pub push_pull: bool,
     pub radiator: u16,
-    /// Radiatoren i toppen (ellers i fronten).
-    pub top: bool,
+    pub mount: Mount,
     /// 0 uten skjermkort, ellers 2 eller 3 vifter.
     pub gpu_fans: u8,
     pub shroud: bool,
@@ -176,7 +183,11 @@ impl Config {
             aio: s.aio(),
             push_pull: s.cooler == "aio-push-pull",
             radiator: s.radiator_fit(),
-            top: s.placement != "front",
+            mount: match s.placement.as_str() {
+                "rear" if s.aio() => Mount::Rear,
+                "front" if s.aio() => Mount::Front,
+                _ => Mount::Top,
+            },
             gpu_fans,
             shroud: s.shroud,
             nvme: n(0),
@@ -1127,8 +1138,10 @@ impl View {
                 add(Layer::Gpu, [g[0] - 40.0, g[1] - 20.0, g[2] + 66.0], 80.0);
                 add(Layer::Gpu, [g[0] + 70.0, g[1] - 20.0, g[2] + 66.0], 80.0);
             }
-            let r = c.rear_fan();
-            add(Layer::FanRear, [r[0] + 22.0, r[1], r[2]], 80.0);
+            if cfg.mount != Mount::Rear {
+                let r = c.rear_fan();
+                add(Layer::FanRear, [r[0] + 22.0, r[1], r[2]], 80.0);
+            }
         }
         out.truncate(renderer::MAX_LEDS);
         out

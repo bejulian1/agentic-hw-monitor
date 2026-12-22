@@ -6,7 +6,7 @@
 //! har sitt eget plan: x fra bakkanten (porter) mot fronten og y nedover fra
 //! toppkanten, som på en tegning av kortet.
 
-use super::Config;
+use super::{Config, Mount};
 use glam::{Mat4, Vec3};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -224,6 +224,12 @@ impl Case {
     pub fn rear_fan(&self) -> [f64; 3] {
         [-self.l / 2.0 + WALL + FAN_T / 2.0, self.by - 66.0, 34.0]
     }
+
+    /// Flytt gitteret med radiatoren. La det være klaring til pumpe og PCIe-spor.
+    pub fn rear_mount(&self, cfg: &Config) -> [f64; 3] {
+        let [x, y, z] = self.rear_fan();
+        if cfg.mount == Mount::Rear { [x, y + 22.0, z + 9.0] } else { [x, y, z] }
+    }
 }
 
 pub const PSU: [f64; 3] = [150.0, 86.0, 150.0];
@@ -280,6 +286,7 @@ pub struct Rad {
 
 pub fn radiator(size: u16) -> Rad {
     match size {
+        120 => Rad { fan: 120.0, fans: 1, len: 157.0, wid: 120.0 },
         240 => Rad { fan: 120.0, fans: 2, len: 277.0, wid: 120.0 },
         280 => Rad { fan: 140.0, fans: 2, len: 317.0, wid: 140.0 },
         _ => Rad { fan: 120.0, fans: 3, len: 397.0, wid: 120.0 },
@@ -300,20 +307,26 @@ pub fn rad_place(c: &Case, cfg: &Config) -> RadPlace {
     let gap = (RAD_T + FAN_T) / 2.0;
     // Avstanden fra veggen til radiatorens midte.
     let from_wall = WALL + 0.5;
-    if cfg.top {
+    if cfg.mount == Mount::Top {
         // Luften går opp og ut: push under, pull over.
         let y = c.h / 2.0 - from_wall - if pp { FAN_T } else { 0.0 } - RAD_T / 2.0;
         let x = c.l / 2.0 - WALL - 6.0 - r.len / 2.0;
         let m = Mat4::from_translation(Vec3::new(x as f32, y as f32, 18.0)) * Mat4::from_rotation_x(-std::f32::consts::FRAC_PI_2);
         RadPlace { m, push: -gap, pull: gap }
     } else {
-        // Luften går inn fra fronten: push ytterst, pull innerst. Lengden står.
-        let x = c.l / 2.0 - from_wall - FAN_T - RAD_T / 2.0;
-        let lo = c.shroud_y + 2.0;
-        let y = (lo + c.h / 2.0 - WALL) / 2.0;
+        // Begge stående fester blåser bakover. Ved utblås sitter
+        // pull-viften mot veggen, ved innsug sitter push-viften der.
+        let (x, y, z) = if cfg.mount == Mount::Rear {
+            let x = -c.l / 2.0 + from_wall + if pp { FAN_T } else { 0.0 } + RAD_T / 2.0;
+            let [_, y, z] = c.rear_mount(cfg);
+            (x, y, z)
+        } else {
+            let x = c.l / 2.0 - from_wall - FAN_T - RAD_T / 2.0;
+            (x, (c.shroud_y + 2.0 + c.h / 2.0 - WALL) / 2.0, 14.0)
+        };
         // Lokal x blir opp og luften (+z) går bakover i kabinettet.
         let turn = Mat4::from_cols(glam::Vec4::Y, glam::Vec4::NEG_Z, glam::Vec4::NEG_X, glam::Vec4::W);
-        let m = Mat4::from_translation(Vec3::new(x as f32, y as f32, 14.0)) * turn;
+        let m = Mat4::from_translation(Vec3::new(x as f32, y as f32, z as f32)) * turn;
         RadPlace { m, push: -gap, pull: gap }
     }
 }
@@ -365,14 +378,18 @@ pub struct Travel {
 pub fn travel(layer: Layer, cfg: &Config) -> Travel {
     let t = |x: f64, y: f64, z: f64, a: f64, b: f64| Travel { to: [x, y, z], tilt: 0.0, span: (a, b) };
     // Retningen radiatorpakken går, og hvor langt hver del.
-    let rad = |d: f64, a: f64, b: f64| if cfg.top { t(0.0, d, 0.0, a, b) } else { t(d, 0.0, 0.0, a, b) };
-    let top = cfg.top;
+    let rad = |d: f64, a: f64, b: f64| match cfg.mount {
+        Mount::Top => t(0.0, d, 0.0, a, b),
+        Mount::Rear => t(-d, 0.0, 0.0, a, b),
+        Mount::Front => t(d, 0.0, 0.0, a, b),
+    };
+    let exhaust = cfg.mount != Mount::Front;
     match layer {
         Layer::Frame | Layer::Lift(_) => t(0.0, 0.0, 0.0, 0.0, 1.0),
         Layer::Back => t(0.0, 0.0, -90.0, 0.1, 0.8),
         Layer::Glass => t(0.0, 0.0, 350.0, 0.0, 0.7),
-        Layer::Front => t(if cfg.aio && !top { 235.0 } else { 150.0 }, 0.0, 0.0, 0.0, 0.8),
-        Layer::Top => t(0.0, if cfg.aio && top { 222.0 } else { 70.0 }, 0.0, 0.0, 0.8),
+        Layer::Front => t(if cfg.mount == Mount::Front { 235.0 } else { 150.0 }, 0.0, 0.0, 0.0, 0.8),
+        Layer::Top => t(0.0, if cfg.aio && cfg.mount == Mount::Top { 222.0 } else { 70.0 }, 0.0, 0.0, 0.8),
         Layer::Shroud => t(0.0, -78.0, 290.0, 0.1, 0.85),
         Layer::Board => t(0.0, 0.0, 26.0, 0.2, 1.0),
         Layer::Nvme => t(0.0, 0.0, 50.0, 0.3, 1.0),
@@ -383,9 +400,9 @@ pub fn travel(layer: Layer, cfg: &Config) -> Travel {
         Layer::Cooler if cfg.aio => t(0.0, 0.0, 158.0, 0.15, 0.95),
         // På små kort står tårnet tett på skjermkortet og løftes litt.
         Layer::Cooler => t(0.0, if cfg.form == Form::Atx { 0.0 } else { 26.0 }, 150.0, 0.15, 0.95),
-        Layer::Push => rad(if top { 58.0 } else { 172.0 }, 0.1, 0.9),
-        Layer::Rad => rad(if top { 112.0 } else if cfg.push_pull { 115.0 } else { 100.0 }, 0.08, 0.9),
-        Layer::Pull => rad(if top { 166.0 } else { 58.0 }, 0.05, 0.9),
+        Layer::Push => rad(if exhaust { 58.0 } else { 172.0 }, 0.1, 0.9),
+        Layer::Rad => rad(if exhaust { 112.0 } else if cfg.push_pull { 115.0 } else { 100.0 }, 0.08, 0.9),
+        Layer::Pull => rad(if exhaust { 166.0 } else { 58.0 }, 0.05, 0.9),
         Layer::Gpu => Travel { to: if cfg.form == Form::Atx { [0.0, -34.0, 196.0] } else { [0.0, 2.0, 226.0] }, tilt: -62.0, span: (0.12, 0.95) },
         Layer::Psu => t(-190.0, 0.0, 0.0, 0.15, 0.9),
         Layer::Ssd(i) => t(18.0, 0.0, 66.0 + 46.0 * f64::from(i / 2) + 8.0 * f64::from(i % 2), 0.25, 0.95),

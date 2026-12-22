@@ -11,10 +11,10 @@ fn setups() -> Vec<Config> {
     let found = |disks| Found { gpu: Some("NVIDIA GeForce RTX 3080".into()), gpu_fans: Some(3), disks: Some(disks) };
     for form in ["atx", "matx", "itx"] {
         for cooler in ["aio-push-pull", "aio-single", "air"] {
-            for radiator in [240, 280, 360] {
-                for placement in ["top", "front"] {
+            for radiator in [120, 240, 280, 360] {
+                for placement in ["top", "front", "rear"] {
                     for ram in [1, 2, 4] {
-                        if (cooler == "air" && (radiator != 240 || placement == "front")) || (ram != 4 && radiator != 240) {
+                        if (placement == "rear" && radiator != 120) || (cooler == "air" && (radiator != 240 || placement == "front")) || (ram != 4 && radiator != 240) {
                             continue;
                         }
                         let s = Setup { form: form.into(), cooler: cooler.into(), radiator, placement: placement.into(), ram, ..Default::default() };
@@ -39,7 +39,7 @@ fn auto_avgjores_av_det_som_er_funnet() {
     let auto = Setup::default();
     let none = Config::resolve(&auto, &Found::default());
     assert_eq!((none.gpu_fans, none.nvme, none.ssd, none.hdd), (0, 0, 0, 0), "ingenting tegnes før det er funnet");
-    assert_eq!((none.ram, none.push_pull, none.radiator, none.top), (4, true, 360, true));
+    assert_eq!((none.ram, none.push_pull, none.radiator, none.mount == Mount::Top), (4, true, 360, true));
     let f = Found { gpu: Some("RTX 3080".into()), gpu_fans: Some(2), disks: Some([1, 2, 9]) };
     let c = Config::resolve(&auto, &f);
     assert_eq!((c.gpu_fans, c.nvme, c.ssd, c.hdd), (2, 1, 2, 6), "harddiskene stopper der buret er fullt");
@@ -127,7 +127,7 @@ fn eksploderte_lag_kolliderer_ikke() {
                 let Some(y) = layer_bounds(&m, &cfg, *b, 1.0) else { continue };
                 let gap = (x.0 - y.1).max(y.0 - x.1).max_element();
                 if gap < -1.0 {
-                    bad.insert(format!("{a:?} og {b:?} ({:?}, luft {}, topp {}, {} mm)", cfg.form, !cfg.aio, cfg.top, cfg.radiator), -gap);
+                    bad.insert(format!("{a:?} og {b:?} ({:?}, luft {}, topp {}, {} mm)", cfg.form, !cfg.aio, cfg.mount == Mount::Top, cfg.radiator), -gap);
                 }
             }
         }
@@ -137,18 +137,18 @@ fn eksploderte_lag_kolliderer_ikke() {
 
 #[test]
 fn push_radiator_og_pull_skilles_i_rekkefolge() {
-    for top in ["top", "front"] {
+    for top in ["top", "front", "rear"] {
         let cfg = Config::resolve(&Setup { placement: top.into(), ..Default::default() }, &Found::default());
         let m = model::build(&cfg);
-        let axis = if cfg.top { 1 } else { 0 };
+        let axis = if cfg.mount == Mount::Top { 1 } else { 0 };
         let mid = |l: Layer, e: f64| {
             let (a, b) = layer_bounds(&m, &cfg, l, e).unwrap();
             ((a + b) / 2.0)[axis]
         };
-        for e in [0.0, 1.0] {
-            // I toppen presses luften opp; i fronten kommer den utenfra.
+        for e in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            // Begge stående radiatorer blåser mot bakveggen.
             let (p, r, q) = (mid(Layer::Push, e), mid(Layer::Rad, e), mid(Layer::Pull, e));
-            assert!(if cfg.top { p < r && r < q } else { p > r && r > q }, "{top} {e}: {p} {r} {q}");
+            assert!(if cfg.mount == Mount::Top { p < r && r < q } else { p > r && r > q }, "{top} {e}: {p} {r} {q}");
         }
         let closed = (mid(Layer::Push, 0.0) - mid(Layer::Rad, 0.0)).abs();
         assert!((closed - 26.0).abs() < 6.0, "viftene ligger inntil radiatoren: {closed}");
@@ -291,7 +291,7 @@ fn eksplodert_2d_er_uten_overlapp_mellom_de_store_delene() {
             for b in &list[i + 1..] {
                 // Disker i samme stabel ligger med vilje litt over hverandre.
                 if a.target.comp != b.target.comp && a.r.overlaps(&b.r) {
-                    bad.insert(format!("{:?} og {:?} ({:?}, aio {}, topp {}, {} mm, {} vifter)", a.kind, b.kind, cfg.form, cfg.aio, cfg.top, cfg.radiator, cfg.gpu_fans), (a.r, b.r));
+                    bad.insert(format!("{:?} og {:?} ({:?}, aio {}, topp {}, {} mm, {} vifter)", a.kind, b.kind, cfg.form, cfg.aio, cfg.mount == Mount::Top, cfg.radiator, cfg.gpu_fans), (a.r, b.r));
                 }
             }
         }

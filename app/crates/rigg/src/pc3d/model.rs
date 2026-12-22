@@ -11,7 +11,7 @@ use super::layout::{self, Case, FAN_T, Form, HDD, Layer, PSU, RAD_T, Rect, SSD, 
 use super::sub::Sub;
 use super::tags;
 use super::textures::{board_uv, region_uv};
-use super::{Comp, Config};
+use super::{Comp, Config, Mount};
 use crate::lys3d::mesh::{MeshBuilder, MeshData, UvRect};
 use glam::{Mat4, Vec3};
 use std::f64::consts::{PI, TAU};
@@ -549,7 +549,7 @@ fn chassis(m: &mut Model, cfg: &Config) {
             b.cylinder(p[0], p[1], 3.0, tray, c.bz - layout::PCB_T, 6, (false, false), None, None);
         }
         // Bakveggen: portene, viften, sporene og strømforsyningen.
-        let rf = c.rear_fan();
+        let rf = c.rear_mount(cfg);
         let io = bd.io;
         // Lokalt: x = −z·sign. Utsiden peker mot −x, så lokal x = z.
         let slots = if cfg.form == Form::Atx { 7 } else if cfg.form == Form::Matx { 4 } else { 2 };
@@ -1338,7 +1338,7 @@ pub(super) fn pump_ports() -> [([f64; 3], [f64; 3]); 2] {
 fn radiator(m: &mut Model, cfg: &Config, frame: usize, rotor: usize) {
     let r = layout::radiator(cfg.radiator);
     let place = layout::rad_place(&m.case, cfg);
-    let dir = if cfg.top { -1.0 } else { 1.0 };
+    let dir = if cfg.mount == Mount::Front { 1.0 } else { -1.0 };
     let mesh = m.mesh(|b| {
         let (hl, hw, ht) = (r.len / 2.0, r.wid / 2.0, RAD_T / 2.0);
         let core = r.fan * r.fans as f64 / 2.0 - 1.0;
@@ -1685,7 +1685,7 @@ fn rope_list(c: &Case, cfg: &Config) -> Vec<Rope> {
     if cfg.aio {
         let rad = layout::rad_place(c, cfg);
         let r = layout::radiator(cfg.radiator);
-        let dir = if cfg.top { -1.0 } else { 1.0 };
+        let dir = if cfg.mount == Mount::Front { 1.0 } else { -1.0 };
         let s = c.socket();
         for ((o, d), (q, e)) in pump_ports().into_iter().zip(rad_ports(&r, dir)) {
             let start = [s[0] + o[0] + d[0] * 12.0, s[1] + o[1] + d[1] * 12.0, s[2] + COOLER_Z + o[2] + d[2] * 12.0];
@@ -1825,12 +1825,14 @@ pub fn build(cfg: &Config) -> Model {
         graphics(&mut m, cfg, rotor);
     }
     supply(&mut m, rotor);
-    // Kabinettviftene: bak alltid, foran når radiatoren ikke står der.
+    // Radiatoren erstatter viftene på samme feste.
     let c = m.case.clone();
-    let rf = c.rear_fan();
     let turn = Mat4::from_cols(glam::Vec4::Z, glam::Vec4::Y, glam::Vec4::NEG_X, glam::Vec4::W);
-    fan(&mut m, Comp::Fans, Layer::FanRear, f120, rotor, shift(rf[0], rf[1], rf[2]) * turn, 120.0);
-    if !cfg.aio || cfg.top {
+    if cfg.mount != Mount::Rear {
+        let rf = c.rear_fan();
+        fan(&mut m, Comp::Fans, Layer::FanRear, f120, rotor, shift(rf[0], rf[1], rf[2]) * turn, 120.0);
+    }
+    if cfg.mount != Mount::Front {
         for (y, size) in front_fans(&c, cfg.form) {
             let f = if size == 140.0 { m.mesh(|b| fan_frame(b, 140.0)) } else { f120 };
             fan(&mut m, Comp::Fans, Layer::FanFront, f, rotor, shift(c.l / 2.0 - WALL - FAN_T / 2.0, y, 10.0) * turn, size);

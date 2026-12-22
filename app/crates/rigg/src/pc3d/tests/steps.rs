@@ -4,7 +4,7 @@
 use super::super::guide::{self, Id, Play};
 use super::super::layout::{self, Layer};
 use super::super::*;
-use super::{inner_of, setups, whole};
+use super::{inner_of, layer_bounds, setups, whole};
 use glam::Vec2;
 use std::collections::BTreeMap;
 
@@ -487,4 +487,32 @@ fn det_tegnes_bare_mens_noe_beveger_seg() {
     v.set_guide(Some((Id::Gpu, false)));
     v.set_solo(Some(Comp::Nvme.into()));
     settle(&mut v, "viftene er ikke med");
+}
+
+#[test]
+fn bakradiator_erstatter_bakviften_og_blaser_ut() {
+    for form in ["atx", "matx", "itx"] {
+        let cfg = from(Setup { form: form.into(), placement: "rear".into(), ..Default::default() }, [1, 1, 1]);
+        let m = model::build(&cfg);
+        assert_eq!(cfg.radiator, 120);
+        let rad = layout::rad_place(&m.case, &cfg);
+        assert!(rad.m.z_axis.x < -0.99);
+        let parts = guide::plan(&cfg);
+        let step = |id| parts.iter().find(|s| s.id == id).unwrap();
+        assert_eq!(step(Id::Radiator).parts, [(Comp::Radiator, 1), (Comp::Push, 1), (Comp::Pull, 1)]);
+        assert_eq!(guide::groups(Id::Fans, &cfg), [vec![Layer::FanFront]]);
+        assert!(!m.pieces.iter().any(|p| p.layer == Layer::FanRear));
+        let flat = flat::items(&cfg, &m.case, 0.0, Hide::None);
+        assert!(!flat.iter().any(|p| p.layer == Layer::FanRear));
+        assert_eq!(flat.iter().filter(|p| p.layer == Layer::FanFront).count(), step(Id::Fans).parts[0].1);
+        let pull = layer_bounds(&m, &cfg, Layer::Pull, 0.0).unwrap();
+        assert!(pull.0.x >= -m.case.l as f32 / 2.0);
+        for layer in [Layer::Push, Layer::Rad, Layer::Pull] {
+            let (lo, hi) = layer_bounds(&m, &cfg, layer, 0.0).unwrap();
+            for other in [Layer::Cooler, Layer::Gpu] {
+                let (a, b) = layer_bounds(&m, &cfg, other, 0.0).unwrap();
+                assert!((lo - b).max(a - hi).max_element() >= 0.0, "{form}: {layer:?} og {other:?}");
+            }
+        }
+    }
 }

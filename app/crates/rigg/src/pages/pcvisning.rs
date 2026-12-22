@@ -152,7 +152,11 @@ fn form_name(id: &str) -> &'static str {
 }
 
 fn place_name(id: &str) -> &'static str {
-    if id == "front" { tr!("Front") } else { tr!("Topp") }
+    match id {
+        "front" => tr!("Front"),
+        "rear" => tr!("Bak"),
+        _ => tr!("Topp"),
+    }
 }
 
 fn color_name(id: &str) -> &'static str {
@@ -330,9 +334,9 @@ fn build_form() -> Form {
     heading(&root, tr!("Kjøling"));
     let cooler = Choice::new(&["aio-push-pull", "aio-single", "air"].map(|c| (c, cooler_name(c))), tr!("Prosessorkjøler"));
     field(&root, tr!("Prosessorkjøler"), &cooler.dd);
-    let radiator = Seg::new(&[("240", "240"), ("280", "280"), ("360", "360")], "360", tr!("Radiator (mm)")).small();
+    let radiator = Seg::new(&[("120", "120"), ("240", "240"), ("280", "280"), ("360", "360")], "360", tr!("Radiator (mm)")).small();
     let radiator_row = field(&root, tr!("Radiator (mm)"), &radiator.root);
-    let place = Seg::new(&[("top", place_name("top")), ("front", place_name("front"))], "top", tr!("Plassering")).small();
+    let place = Seg::new(&[("top", place_name("top")), ("front", place_name("front")), ("rear", place_name("rear"))], "top", tr!("Plassering")).small();
     let place_row = field(&root, tr!("Plassering"), &place.root);
 
     heading(&root, tr!("Skjermkort og strøm"));
@@ -1377,7 +1381,10 @@ impl Pc {
         f.form.set(&s.form);
         f.ram.set(&s.ram.to_string());
         f.cooler.set(&s.cooler);
-        f.radiator.set(&s.radiator.to_string());
+        // Bakfestet har én størrelse. Husk ønsket størrelse i topp/front.
+        let rear = s.placement == "rear";
+        f.radiator.set(&if rear { 120 } else { s.radiator }.to_string());
+        f.radiator.root.set_sensitive(!rear);
         f.radiator_row.set_visible(s.aio());
         f.place.set(&s.placement);
         f.place_row.set_visible(s.aio());
@@ -1411,7 +1418,7 @@ impl Pc {
         if s.ram_fit() < s.ram {
             v.push(trf!("{format} har to minnespor, så to brikker vises.", format = form));
         }
-        if s.aio() && s.radiator_fit() < s.radiator {
+        if s.aio() && s.placement != "rear" && s.radiator_fit() < s.radiator {
             v.push(trf!("{format} har plass til {mm}\u{202f}mm radiator, så den vises.", format = form, mm = s.radiator_fit()));
         }
         let found = self.found.borrow();

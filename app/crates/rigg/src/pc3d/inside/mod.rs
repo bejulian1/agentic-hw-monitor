@@ -588,7 +588,7 @@ fn radiator(t: Target, cfg: &Config) -> Inside {
     k.add(0, Sub::RadTanks, RadTank, [r.len - x0, 0.0, x0, r.wid], (-half, half));
     k.add(tubes, Sub::RadTubes, RadTubes, [x0, 4.0, core, r.wid - 8.0], (-half + 2.0, half - 2.0));
     // Stussene peker opp eller ned etter hvor radiatoren sitter.
-    let z = if cfg.top { (-half - 8.0, -half) } else { (half, half + 8.0) };
+    let z = if cfg.mount == super::Mount::Front { (half, half + 8.0) } else { (-half - 8.0, -half) };
     for y in [-21.0, 21.0] {
         k.add(0, Sub::RadPorts, RadPorts, [r.len - 9.4 - 8.0, r.wid / 2.0 + y - 8.0, 16.0, 16.0], z);
     }
