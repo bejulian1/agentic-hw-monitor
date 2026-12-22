@@ -12,7 +12,7 @@
 //! kortet. Merket skjules først når den autoritative skriveporten er klar.
 //!
 //! Ikonlista (rail): når brukeren har lagt sidefeltet sammen (Ctrl+B,
-//! `sideCollapsed`), og alltid under 860 px. Navnene står i verktøytipset.
+//! `sideCollapsed`), og alltid i et smalt vindu (under 860 px). Navnene står i verktøytipset.
 //! Statusblokken viser korte tall med enheten under og et kildemerke (GPU,
 //! CPU, RAM …) over hver gruppe. Ikonlista ruller aldri: får ikke alle
 //! verdiene plass, vises så mange som får plass.
@@ -38,6 +38,31 @@ use std::rc::Rc;
 
 pub const SIDE_W: i32 = 236;
 pub const RAIL_W: i32 = 56;
+
+/// Bredden på sidefeltet for skriften som er valgt. Ved større skrift vokser
+/// den like mye, så merket ved Styring og driverlinja får plass. Ikonlista er
+/// like bred uansett, og et smalt vindu ([`rail_below`]) har alltid ikonlist,
+/// så vinduets minste bredde er den samme.
+pub fn side_w() -> i32 {
+    side_w_at(crate::theme::font_scale())
+}
+
+/// Smalere vindu enn dette har alltid ikonlist. Grensa følger sidefeltet, så
+/// innholdet har samme plass når det skifter. Ellers kunne minstebredden med
+/// fullt sidefelt ligget over grensa, og vinduet kunne ikke gjøres smalere.
+pub fn rail_below() -> i32 {
+    860 + side_w() - SIDE_W
+}
+
+fn side_w_at(font_scale: f64) -> i32 {
+    (SIDE_W as f64 * font_scale.max(1.0)).round() as i32
+}
+
+/// Ruten som åpner Sensorer med raden for målingen valgt.
+pub fn sensor_route(id: &str) -> String {
+    format!("sensorer?vis={id}")
+}
+
 /// Lavere vindu enn dette: maskinhodet viser bare navnene.
 pub const COMPACT_H: i32 = 760;
 
@@ -720,7 +745,7 @@ impl Sidebar {
             if keys.iter().any(|k| k == "statusItems" || k == "statusSparks") {
                 s.build_status();
             }
-            if keys.iter().any(|k| k == "sideCollapsed") {
+            if keys.iter().any(|k| k == "sideCollapsed" || k == "fontScale") {
                 s.apply_side();
             }
             if keys.iter().any(|k| k == "surprises") {
@@ -1324,7 +1349,7 @@ impl Sidebar {
             b.set_tooltip_text(Some(&tiptext));
             b.update_property(&[gtk::accessible::Property::Label(&row.def.long)]);
             let app = self.app.clone();
-            let vis = format!("sensorer?vis={id}");
+            let vis = sensor_route(&id);
             b.connect_clicked(move |_| app.go(&vis));
             // Høyreklikk: flytt, løsne eller vis på Sensorer.
             let rc = gtk::GestureClick::new();
@@ -1381,7 +1406,7 @@ impl Sidebar {
         m.sep();
         {
             let app = self.app.clone();
-            let vis = format!("sensorer?vis={id}");
+            let vis = sensor_route(id);
             m.item(Some("arrow-right"), tr!("Vis på Sensorer"), None, move || app.go(&vis));
         }
         {
@@ -1461,7 +1486,7 @@ impl Sidebar {
         }
     }
 
-    /// Vinduet er smalere enn 860 px (alltid ikonlist).
+    /// Vinduet er smalere enn [`rail_below`] (alltid ikonlist).
     pub fn set_narrow(&self, narrow: bool) {
         if self.narrow.replace(narrow) != narrow {
             self.apply_side();
@@ -1486,7 +1511,7 @@ impl Sidebar {
         let collapsed = self.app.settings().side_collapsed;
         let rail = collapsed || self.narrow.get();
         let changed = self.rail.replace(rail) != rail;
-        self.column.set_width(if rail { RAIL_W } else { SIDE_W });
+        self.column.set_width(if rail { RAIL_W } else { side_w() });
         class(&self.body, "rail", rail);
         class(&self.head, "rail", rail);
         let label_text = if collapsed { tr!("Utvid sidefeltet") } else { tr!("Legg sammen sidefeltet") };
@@ -1655,6 +1680,14 @@ impl Sidebar {
 #[cfg(test)]
 mod tests {
     use super::status_label;
+
+    #[test]
+    fn sidefeltet_vokser_med_stor_skrift_men_krymper_ikke() {
+        use super::{SIDE_W, side_w_at};
+        assert_eq!(side_w_at(0.9), SIDE_W);
+        assert_eq!(side_w_at(1.0), SIDE_W);
+        assert_eq!(side_w_at(1.16), 274);
+    }
 
     #[test]
     fn prosessornavnet_blir_kort() {

@@ -1,5 +1,5 @@
 //! Innholdets toppfelt: sidetittelen, sidens knapper (fra `Page::actions`),
-//! låsemerket på Styring-sidene, og GNOMEs vinduskontroller.
+//! låsemerket på Styring-sidene, hurtigsøket (Ctrl+K) og GNOMEs vinduskontroller.
 //! Hele stripen kan dras i (`GtkWindowHandle`), og dobbeltklikk maksimerer.
 //!
 //! Vinduskontrollene følger `gtk-decoration-layout`: knappene til høyre står
@@ -23,6 +23,8 @@ pub struct Topbar {
     /// «Skjermkort ›» foran tittelen på Styring-sidene.
     crumb: gtk::Label,
     actions: gtk::Stack,
+    /// Hurtigsøket (Ctrl+K). Skallet kobler knappen.
+    pub search: gtk::Button,
     lock: gtk::Box,
     locked: RefCell<HashMap<String, bool>>,
     current: RefCell<String>,
@@ -67,10 +69,15 @@ impl Topbar {
         lock.set_valign(gtk::Align::Center);
         lock.set_visible(false);
         bar.append(&lock);
+        let search = crate::widgets::button(Some("search"), None, &["flat", "icon-only", "side-btn"]);
+        search.set_valign(gtk::Align::Center);
+        search.set_tooltip_text(Some(tr!("Hurtigsøk (Ctrl+K)")));
+        search.update_property(&[gtk::accessible::Property::Label(tr!("Hurtigsøk")), gtk::accessible::Property::KeyShortcuts("Control+K")]);
+        bar.append(&search);
         bar.append(&controls(gtk::PackType::End, std::rc::Rc::new(std::cell::Cell::new(true))));
         let handle = gtk::WindowHandle::new();
         handle.set_child(Some(&bar));
-        Topbar { handle, bar, title, crumb, actions, lock, locked: RefCell::new(HashMap::new()), current: RefCell::new(String::new()), start, start_here }
+        Topbar { handle, bar, title, crumb, actions, search, lock, locked: RefCell::new(HashMap::new()), current: RefCell::new(String::new()), start, start_here }
     }
 
     /// Knappene til venstre i layouten står her når sidefeltet er en ikonlist

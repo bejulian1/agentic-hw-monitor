@@ -8,334 +8,334 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/sidebar.rs:77
+#: crates/rigg/src/sidebar.rs:110
 msgid "Skjermkortets effektgrense, klokke-offset og temperaturmål"
 msgstr "Grafikkortets effektgräns, klock-offset och temperaturmål"
 
-#: crates/rigg/src/sidebar.rs:78
+#: crates/rigg/src/sidebar.rs:111
 msgid "Skjermkortets viftekurve og turtall"
 msgstr "Grafikkortets fläktkurva och varvtal"
 
-#: crates/rigg/src/sidebar.rs:79
+#: crates/rigg/src/sidebar.rs:112
 msgid "Effekter og farger på skjermkortet"
 msgstr "Effekter och färger på grafikkortet"
 
-#: crates/rigg/src/sidebar.rs:174
+#: crates/rigg/src/sidebar.rs:207
 msgid "Ukjent prosessor"
 msgstr "Okänd processor"
 
-#: crates/rigg/src/sidebar.rs:181
+#: crates/rigg/src/sidebar.rs:214
 msgid "{antall} kjerne"
 msgid_plural "{antall} kjerner"
 msgstr[0] "{antall} kärna"
 msgstr[1] "{antall} kärnor"
 
-#: crates/rigg/src/sidebar.rs:182
+#: crates/rigg/src/sidebar.rs:215
 msgid "{antall} tråd"
 msgid_plural "{antall} tråder"
 msgstr[0] "{antall} tråd"
 msgstr[1] "{antall} trådar"
 
-#: crates/rigg/src/sidebar.rs:237
+#: crates/rigg/src/sidebar.rs:270
 msgid "GPU-temp"
 msgstr "GPU-temp"
 
-#: crates/rigg/src/sidebar.rs:237
+#: crates/rigg/src/sidebar.rs:270
 msgid "GPU-temperatur"
 msgstr "GPU-temperatur"
 
-#: crates/rigg/src/sidebar.rs:238 crates/rigg/src/sidebar.rs:238
+#: crates/rigg/src/sidebar.rs:271 crates/rigg/src/sidebar.rs:271
 msgid "GPU-last"
 msgstr "GPU-belastning"
 
-#: crates/rigg/src/sidebar.rs:239
+#: crates/rigg/src/sidebar.rs:272
 msgid "Effekt"
 msgstr "Effekt"
 
-#: crates/rigg/src/sidebar.rs:239
+#: crates/rigg/src/sidebar.rs:272
 msgid "GPU-effekt"
 msgstr "GPU-effekt"
 
-#: crates/rigg/src/sidebar.rs:240
+#: crates/rigg/src/sidebar.rs:273
 msgid "Videominne brukt"
 msgstr "Använt videominne"
 
-#: crates/rigg/src/sidebar.rs:241
+#: crates/rigg/src/sidebar.rs:274
 msgid "Vifte"
 msgstr "Fläkt"
 
-#: crates/rigg/src/sidebar.rs:241
+#: crates/rigg/src/sidebar.rs:274
 msgid "GPU-vifte"
 msgstr "GPU-fläkt"
 
-#: crates/rigg/src/sidebar.rs:242
+#: crates/rigg/src/sidebar.rs:275
 msgid "CPU-temp"
 msgstr "CPU-temp"
 
-#: crates/rigg/src/sidebar.rs:242
+#: crates/rigg/src/sidebar.rs:275
 msgid "CPU-temperatur"
 msgstr "CPU-temperatur"
 
-#: crates/rigg/src/sidebar.rs:243 crates/rigg/src/sidebar.rs:243
+#: crates/rigg/src/sidebar.rs:276 crates/rigg/src/sidebar.rs:276
 msgid "CPU-last"
 msgstr "CPU-belastning"
 
-#: crates/rigg/src/sidebar.rs:244
+#: crates/rigg/src/sidebar.rs:277
 msgid "Minne"
 msgstr "Minne"
 
-#: crates/rigg/src/sidebar.rs:244
+#: crates/rigg/src/sidebar.rs:277
 msgid "Minne brukt"
 msgstr "Använt minne"
 
-#: crates/rigg/src/sidebar.rs:245
+#: crates/rigg/src/sidebar.rs:278
 msgid "Mottatt"
 msgstr "Mottaget"
 
-#: crates/rigg/src/sidebar.rs:245
+#: crates/rigg/src/sidebar.rs:278
 msgid "Nett mottatt"
 msgstr "Nätverk mottaget"
 
-#: crates/rigg/src/sidebar.rs:246
+#: crates/rigg/src/sidebar.rs:279
 msgid "Sendt"
 msgstr "Skickat"
 
-#: crates/rigg/src/sidebar.rs:246
+#: crates/rigg/src/sidebar.rs:279
 msgid "Nett sendt"
 msgstr "Nätverk skickat"
 
-#: crates/rigg/src/sidebar.rs:266
+#: crates/rigg/src/sidebar.rs:299
 msgid "Turtall {n}"
 msgstr "Varvtal {n}"
 
-#: crates/rigg/src/sidebar.rs:564 crates/rigg/src/sidebar.rs:1104 crates/rigg/src/sidebar.rs:1107
+#: crates/rigg/src/sidebar.rs:597 crates/rigg/src/sidebar.rs:1131 crates/rigg/src/sidebar.rs:1134
 msgid "Prosessor"
 msgstr "Processor"
 
-#: crates/rigg/src/sidebar.rs:571
+#: crates/rigg/src/sidebar.rs:604
 msgid "Sider"
 msgstr "Sidor"
 
-#: crates/rigg/src/sidebar.rs:576
+#: crates/rigg/src/sidebar.rs:609
 msgid "Status"
 msgstr "Status"
 
-#: crates/rigg/src/sidebar.rs:590 crates/rigg/src/sidebar.rs:593
+#: crates/rigg/src/sidebar.rs:623 crates/rigg/src/sidebar.rs:626
 msgid "Innstillinger"
 msgstr "Inställningar"
 
-#: crates/rigg/src/sidebar.rs:596 crates/rigg/src/sidebar.rs:597
+#: crates/rigg/src/sidebar.rs:629 crates/rigg/src/sidebar.rs:630
 msgid "Tastatursnarveier"
 msgstr "Kortkommandon"
 
-#: crates/rigg/src/sidebar.rs:856
+#: crates/rigg/src/sidebar.rs:883
 msgid "Detaljer og kortvalg"
 msgstr "Detaljer och kortval"
 
-#: crates/rigg/src/sidebar.rs:900
+#: crates/rigg/src/sidebar.rs:927
 msgid "Oppgavebehandling · CPU, minne og prosesser"
 msgstr "Aktivitetshantering · CPU, minne och processer"
 
-#: crates/rigg/src/sidebar.rs:966
+#: crates/rigg/src/sidebar.rs:993
 msgid "Kort {i} av {gpus}"
 msgstr "Kort {i} av {gpus}"
 
-#: crates/rigg/src/sidebar.rs:976
+#: crates/rigg/src/sidebar.rs:1003
 msgid "driver {d}"
 msgstr "drivare {d}"
 
-#: crates/rigg/src/sidebar.rs:981
+#: crates/rigg/src/sidebar.rs:1008
 msgid "Tjenesten svarer ikke"
 msgstr "Tjänsten svarar inte"
 
-#: crates/rigg/src/sidebar.rs:982
+#: crates/rigg/src/sidebar.rs:1009
 msgid "Kobler til …"
 msgstr "Ansluter…"
 
-#: crates/rigg/src/sidebar.rs:983
+#: crates/rigg/src/sidebar.rs:1010
 msgid "Leser …"
 msgstr "Läser…"
 
-#: crates/rigg/src/sidebar.rs:986
+#: crates/rigg/src/sidebar.rs:1013
 msgid "Ny driver · start på nytt"
 msgstr "Ny drivrutin · starta om"
 
-#: crates/rigg/src/sidebar.rs:987
+#: crates/rigg/src/sidebar.rs:1014
 msgid "Ingen NVIDIA-driver"
 msgstr "Ingen NVIDIA-drivrutin"
 
-#: crates/rigg/src/sidebar.rs:988
+#: crates/rigg/src/sidebar.rs:1015
 msgid "Svarer ikke"
 msgstr "Svarar inte"
 
-#: crates/rigg/src/sidebar.rs:989
+#: crates/rigg/src/sidebar.rs:1016
 msgid "Dvale"
 msgstr "Viloläge"
 
-#: crates/rigg/src/sidebar.rs:992
+#: crates/rigg/src/sidebar.rs:1019
 msgid "Ingen skjermkort"
 msgstr "Inget grafikkort"
 
-#: crates/rigg/src/sidebar.rs:992 crates/rigg/src/sidebar.rs:1138
+#: crates/rigg/src/sidebar.rs:1019 crates/rigg/src/sidebar.rs:1165
 msgid "Skjermkort"
 msgstr "Grafikkort"
 
-#: crates/rigg/src/sidebar.rs:1010
+#: crates/rigg/src/sidebar.rs:1037
 msgid "{t}\nVis Grafikkort"
 msgstr "{t}\nVisa Grafikkort"
 
-#: crates/rigg/src/sidebar.rs:1011
+#: crates/rigg/src/sidebar.rs:1038
 msgid "Vis Grafikkort"
 msgstr "Visa Grafikkort"
 
-#: crates/rigg/src/sidebar.rs:1032
+#: crates/rigg/src/sidebar.rs:1059
 msgid "Styring gjelder dette kortet: {long}{valg}\nDetaljer og kortvalg"
 msgstr "Styrningen gäller det här kortet: {long}{valg}\nDetaljer och kortval"
 
-#: crates/rigg/src/sidebar.rs:1036
+#: crates/rigg/src/sidebar.rs:1063
 msgid "Styring gjelder {text}"
 msgstr "Styrningen gäller {text}"
 
-#: crates/rigg/src/sidebar.rs:1108
+#: crates/rigg/src/sidebar.rs:1135
 msgid "{t}\nVis Prosessor"
 msgstr "{t}\nVisa Processor"
 
-#: crates/rigg/src/sidebar.rs:1109
+#: crates/rigg/src/sidebar.rs:1136
 msgid "Vis Prosessor"
 msgstr "Visa Processor"
 
-#: crates/rigg/src/sidebar.rs:1140 crates/rigg/src/sidebar.rs:1205
+#: crates/rigg/src/sidebar.rs:1167 crates/rigg/src/sidebar.rs:1232
 msgid "Valgt skjermkort"
 msgstr "Valt grafikkort"
 
-#: crates/rigg/src/sidebar.rs:1150
+#: crates/rigg/src/sidebar.rs:1177
 msgid "Tilkoblet"
 msgstr "Ansluten"
 
-#: crates/rigg/src/sidebar.rs:1151
+#: crates/rigg/src/sidebar.rs:1178
 msgid "Svarer ikke siden {verdi}"
 msgstr "Svarar inte sedan {verdi}"
 
-#: crates/rigg/src/sidebar.rs:1152
+#: crates/rigg/src/sidebar.rs:1179
 msgid "Fant ingen NVIDIA-driver"
 msgstr "Hittade ingen NVIDIA-drivrutin"
 
-#: crates/rigg/src/sidebar.rs:1153
+#: crates/rigg/src/sidebar.rs:1180
 msgid "Driveren er oppdatert. Start maskinen på nytt."
 msgstr "Drivrutinen har uppdaterats. Starta om datorn."
 
-#: crates/rigg/src/sidebar.rs:1154
+#: crates/rigg/src/sidebar.rs:1181
 msgid "I dvale siden {verdi}"
 msgstr "I viloläge sedan {verdi}"
 
-#: crates/rigg/src/sidebar.rs:1156 crates/rigg/src/sidebar.rs:1194
+#: crates/rigg/src/sidebar.rs:1183 crates/rigg/src/sidebar.rs:1221
 msgid "Ikke tilkoblet"
 msgstr "Inte ansluten"
 
-#: crates/rigg/src/sidebar.rs:1177
+#: crates/rigg/src/sidebar.rs:1204
 msgid "Driver"
 msgstr "Drivrutin"
 
-#: crates/rigg/src/sidebar.rs:1191
+#: crates/rigg/src/sidebar.rs:1218
 msgid "Oppdatering"
 msgstr "Uppdatering"
 
-#: crates/rigg/src/sidebar.rs:1193
+#: crates/rigg/src/sidebar.rs:1220
 msgid "{versjon} · bygg {bygg}"
 msgstr "{versjon} · bygge {bygg}"
 
-#: crates/rigg/src/sidebar.rs:1196
+#: crates/rigg/src/sidebar.rs:1223
 msgid "Tjeneste"
 msgstr "Tjänst"
 
-#: crates/rigg/src/sidebar.rs:1201
+#: crates/rigg/src/sidebar.rs:1228
 msgid "Kort"
 msgstr "Kort"
 
-#: crates/rigg/src/sidebar.rs:1205
+#: crates/rigg/src/sidebar.rs:1232
 msgid "Velg dette skjermkortet"
 msgstr "Välj det här grafikkortet"
 
-#: crates/rigg/src/sidebar.rs:1227
+#: crates/rigg/src/sidebar.rs:1254
 msgid "Mer om kortet"
 msgstr "Mer om kortet"
 
-#: crates/rigg/src/sidebar.rs:1249
+#: crates/rigg/src/sidebar.rs:1276
 msgid "Detaljer om {full_name}"
 msgstr "Detaljer om {full_name}"
 
-#: crates/rigg/src/sidebar.rs:1268
+#: crates/rigg/src/sidebar.rs:1295
 msgid "Fest sensorer fra Sensorer"
 msgstr "Fäst sensorer från Sensorer"
 
-#: crates/rigg/src/sidebar.rs:1270
+#: crates/rigg/src/sidebar.rs:1297
 msgid "Pek på en rad på Sensorer og trykk på nålen"
 msgstr "Peka på en rad på Sensorer och tryck på nålen"
 
-#: crates/rigg/src/sidebar.rs:1283
+#: crates/rigg/src/sidebar.rs:1310
 msgid "NETT"
 msgstr "NÄT"
 
-#: crates/rigg/src/sidebar.rs:1284
+#: crates/rigg/src/sidebar.rs:1311
 msgid "DISK"
 msgstr "DISK"
 
-#: crates/rigg/src/sidebar.rs:1285
+#: crates/rigg/src/sidebar.rs:1312
 msgid "ANDRE"
 msgstr "ÖVRIGT"
 
-#: crates/rigg/src/sidebar.rs:1321
+#: crates/rigg/src/sidebar.rs:1348
 msgid "{verdi} · vis på Sensorer"
 msgstr "{verdi} · visa på Sensorer"
 
-#: crates/rigg/src/sidebar.rs:1352
+#: crates/rigg/src/sidebar.rs:1379
 msgid "Valg for {verdi}"
 msgstr "Alternativ för {verdi}"
 
-#: crates/rigg/src/sidebar.rs:1367
+#: crates/rigg/src/sidebar.rs:1394
 msgid "Flytt opp"
 msgstr "Flytta upp"
 
-#: crates/rigg/src/sidebar.rs:1369
+#: crates/rigg/src/sidebar.rs:1396
 msgid "Flytt ned"
 msgstr "Flytta ned"
 
-#: crates/rigg/src/sidebar.rs:1374
+#: crates/rigg/src/sidebar.rs:1401
 msgid "Løsne"
 msgstr "Lossa"
 
-#: crates/rigg/src/sidebar.rs:1383
+#: crates/rigg/src/sidebar.rs:1410
 msgid "Vis på Sensorer"
 msgstr "Visa på Sensorer"
 
-#: crates/rigg/src/sidebar.rs:1387
+#: crates/rigg/src/sidebar.rs:1414
 msgid "Rekkefølge og utvalg …"
 msgstr "Ordning och urval…"
 
-#: crates/rigg/src/sidebar.rs:1425
+#: crates/rigg/src/sidebar.rs:1452
 msgid " · over gul varselgrense"
 msgstr " · över gul varningsgräns"
 
-#: crates/rigg/src/sidebar.rs:1426
+#: crates/rigg/src/sidebar.rs:1453
 msgid " · over rød varselgrense"
 msgstr " · över röd varningsgräns"
 
-#: crates/rigg/src/sidebar.rs:1429
+#: crates/rigg/src/sidebar.rs:1456
 msgid "{verdi} · vis på Sensorer{word}"
 msgstr "{verdi} · visa på Sensorer{word}"
 
-#: crates/rigg/src/sidebar.rs:1452
+#: crates/rigg/src/sidebar.rs:1479
 msgid "Sidefeltet er lagt sammen."
 msgstr "Sidofältet är hopfällt."
 
-#: crates/rigg/src/sidebar.rs:1452
+#: crates/rigg/src/sidebar.rs:1479
 msgid "Sidefeltet er utvidet."
 msgstr "Sidofältet är utfällt."
 
-#: crates/rigg/src/sidebar.rs:1490
+#: crates/rigg/src/sidebar.rs:1517
 msgid "Utvid sidefeltet"
 msgstr "Fäll ut sidofältet"
 
-#: crates/rigg/src/sidebar.rs:1490
+#: crates/rigg/src/sidebar.rs:1517
 msgid "Legg sammen sidefeltet"
 msgstr "Fäll ihop sidofältet"

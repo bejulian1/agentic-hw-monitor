@@ -7,10 +7,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: crates/rigg/src/window.rs:375
+#: crates/rigg/src/window.rs:424
 msgid "Oversikt"
 msgstr "Oversikt"
 
-#: crates/rigg/src/window.rs:380
+#: crates/rigg/src/window.rs:429
 msgid "Innstillinger · {verdi}"
 msgstr "Innstillinger · {verdi}"

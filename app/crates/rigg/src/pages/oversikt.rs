@@ -87,10 +87,10 @@ fn tiles() -> [TileDef; 6] {
     // (id, navn, ikon, serie, siden klikket åpner)
     ("cpu", tr!("Prosessor"), "cpu", "memctl", "prosessor"),
     ("gpu", tr!("Skjermkort"), "gpu", "load", "grafikkort"),
-    ("mem", tr!("Minne"), "memory-stick", "mem", "system"),
+    ("mem", tr!("Minne"), "memory-stick", "mem", "oppgaver"),
     ("vram", "VRAM", "memory-stick", "clock", "grafikkort"),
     ("disk", tr!("Disker"), "hard-drive", "load", "disker"),
-    ("net", tr!("Nettverk"), "network", "load", "sensorer?vis=net/rx"),
+    ("net", tr!("Nettverk"), "network", "load", "nettverk"),
     ]
 }
 
@@ -100,6 +100,8 @@ fn page_name(page: &str) -> &'static str {
         "grafikkort" => tr!("Grafikkort"),
         "system" => tr!("System"),
         "disker" => tr!("Disker"),
+        "nettverk" => tr!("Nettverk"),
+        "oppgaver" => tr!("Oppgaver"),
         "kontroller" => tr!("Klokker og effekt"),
         _ => tr!("Sensorer"),
     }
@@ -109,6 +111,7 @@ fn build_tile(app: &Rc<App>, (id, name, icon, serie, page): TileDef) -> Tile {
     let b = gtk::Button::new();
     b.add_css_class("tile");
     b.add_css_class("ov-tile");
+    b.set_cursor_from_name(Some("pointer"));
     let col = vbox(0, &[]);
     let head = hbox(6, &["ov-tile-head"]);
     let ic = Icon::new(icon, 14);
@@ -288,7 +291,7 @@ fn tile_views(app: &App, disks: Option<&DiskList>) -> Vec<(&'static str, TileVie
         v.level = math::level(pct, Some(MEM_WARN), Some(MEM_CRIT));
         v.sub[0] = (if total.is_some() { trf!("av {verdi}", verdi = F::kb(total, 1)) } else { String::new() }, "");
         v.sub[1] = (if pct.is_some() { F::pct(pct, 0) } else { String::new() }, "");
-        v.tip = tile_tip(tr!("Minne: det programmene bruker, av totalt. Buffer og cache er ikke med."), "system");
+        v.tip = tile_tip(tr!("Minne: det programmene bruker, av totalt. Buffer og cache er ikke med."), "oppgaver");
         out.push(("mem", v));
     }
 
@@ -366,7 +369,7 @@ fn tile_views(app: &App, disks: Option<&DiskList>) -> Vec<(&'static str, TileVie
             v.value = F::DASH.into();
         }
         v.sub[0] = (tx.map(|t| trf!("{verdi} opp", verdi = F::rate(Some(t), None))).unwrap_or_default(), "");
-        v.tip = tile_tip(tr!("Nettverk: mottatt og sendt over de fysiske nettverkskortene."), "sensorer?vis=net/rx");
+        v.tip = tile_tip(tr!("Nettverk: mottatt og sendt over de fysiske nettverkskortene."), "nettverk");
         out.push(("net", v));
     }
     out
@@ -1339,6 +1342,16 @@ mod tests {
         let none = state_items(&StateIn { gpu_state: Some(DeviceState::NoDriver), no_card: true, gpu_temp: None, throttle: None, ..input(&th) });
         assert_eq!(none.len(), 1);
         assert_eq!(none[0].level, "info");
+    }
+
+    #[test]
+    fn flisene_går_til_siden_for_delen() {
+        let to: Vec<(&str, &str)> = tiles().iter().map(|t| (t.0, t.4)).collect();
+        assert_eq!(to, [("cpu", "prosessor"), ("gpu", "grafikkort"), ("mem", "oppgaver"), ("vram", "grafikkort"), ("disk", "disker"), ("net", "nettverk")]);
+        for (_, page) in to {
+            // Navnet i verktøytipset er navnet på siden klikket åpner.
+            assert_eq!(super::super::def(page).map(|p| p.title()), Some(page_name(page)));
+        }
     }
 
     #[test]
