@@ -1,0 +1,277 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/widgets/palette.rs:50
+msgid "Sider"
+msgstr "页面"
+
+#: crates/rigg/src/widgets/palette.rs:51
+msgid "Hurtighandlinger"
+msgstr "快捷操作"
+
+#: crates/rigg/src/widgets/palette.rs:52
+msgid "Innstillinger"
+msgstr "设置"
+
+#: crates/rigg/src/widgets/palette.rs:53
+msgid "Sensorer"
+msgstr "传感器"
+
+#: crates/rigg/src/widgets/palette.rs:60
+msgid "Side"
+msgstr "页面"
+
+#: crates/rigg/src/widgets/palette.rs:61
+msgid "Handling"
+msgstr "操作"
+
+#: crates/rigg/src/widgets/palette.rs:62
+msgid "Innstilling"
+msgstr "设置"
+
+#: crates/rigg/src/widgets/palette.rs:63
+msgid "Sensor"
+msgstr "传感器"
+
+#: crates/rigg/src/widgets/palette.rs:165
+msgctxt "søkeord"
+msgid "oversikt hjem start sammendrag"
+msgstr "概览 主页 首页 摘要"
+
+#: crates/rigg/src/widgets/palette.rs:166
+msgctxt "søkeord"
+msgid "sensorer målinger verdier temperatur min maks"
+msgstr "传感器 读数 数值 温度 最小 最大"
+
+#: crates/rigg/src/widgets/palette.rs:167
+msgctxt "søkeord"
+msgid "grafer historikk kurver diagram"
+msgstr "图表 历史 曲线"
+
+#: crates/rigg/src/widgets/palette.rs:168
+msgctxt "søkeord"
+msgid "grafikkort skjermkort gpu driver vram"
+msgstr "显卡 gpu 驱动 显存"
+
+#: crates/rigg/src/widgets/palette.rs:169
+msgctxt "søkeord"
+msgid "prosessor cpu kjerner tråder"
+msgstr "处理器 cpu 核心 线程"
+
+#: crates/rigg/src/widgets/palette.rs:170
+msgctxt "søkeord"
+msgid "disker lagring ssd nvme smart helse"
+msgstr "磁盘 存储 ssd nvme smart 健康"
+
+#: crates/rigg/src/widgets/palette.rs:171
+msgctxt "søkeord"
+msgid "system hovedkort bios minne operativsystem"
+msgstr "系统 主板 bios 内存 操作系统"
+
+#: crates/rigg/src/widgets/palette.rs:172
+msgctxt "søkeord"
+msgid "klokker effekt effektgrense overklokking offset"
+msgstr "频率 功耗 功耗上限 超频 偏移"
+
+#: crates/rigg/src/widgets/palette.rs:173
+msgctxt "søkeord"
+msgid "vifter viftekurve turtall kjøling rpm"
+msgstr "风扇 风扇曲线 转速 散热 rpm"
+
+#: crates/rigg/src/widgets/palette.rs:174
+msgctxt "søkeord"
+msgid "rgb lys farger effekter led"
+msgstr "rgb 灯光 颜色 灯效 led"
+
+#: crates/rigg/src/widgets/palette.rs:175
+msgctxt "søkeord"
+msgid "oppgaver prosesser oppgavebehandling programmer minne ram"
+msgstr "任务 进程 任务管理器 程序 内存 ram"
+
+#: crates/rigg/src/widgets/palette.rs:176
+msgctxt "søkeord"
+msgid "nettverk internett wifi ip-adresse nedlasting"
+msgstr "网络 互联网 wifi ip 地址 下载"
+
+#: crates/rigg/src/widgets/palette.rs:177
+msgctxt "søkeord"
+msgid "wattmåler strømforbruk watt kostnad kwh"
+msgstr "功率计 用电量 瓦 电费 kwh"
+
+#: crates/rigg/src/widgets/palette.rs:220
+msgctxt "søkeord"
+msgid "bytt tema modus lys mørk utseende"
+msgstr "切换 主题 模式 浅色 深色 外观"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Lyst tema"
+msgstr "浅色主题"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Mørkt tema"
+msgstr "深色主题"
+
+#: crates/rigg/src/widgets/palette.rs:221
+msgid "Følg systemets tema"
+msgstr "跟随系统主题"
+
+#: crates/rigg/src/widgets/palette.rs:222
+msgid "valgt nå"
+msgstr "当前所选"
+
+#: crates/rigg/src/widgets/palette.rs:226
+msgid "Slå av kompakt sidefelt"
+msgstr "关闭紧凑侧边栏"
+
+#: crates/rigg/src/widgets/palette.rs:226
+msgid "Slå på kompakt sidefelt"
+msgstr "开启紧凑侧边栏"
+
+#: crates/rigg/src/widgets/palette.rs:227
+msgctxt "søkeord"
+msgid "kompakt sidefelt ikonlist legg sammen utvid"
+msgstr "紧凑 侧边栏 图标 折叠 展开"
+
+#: crates/rigg/src/widgets/palette.rs:230
+msgid "Stopp logg til fil"
+msgstr "停止记录到文件"
+
+#: crates/rigg/src/widgets/palette.rs:230
+msgid "Start logg til fil"
+msgstr "开始记录到文件"
+
+#: crates/rigg/src/widgets/palette.rs:231
+msgctxt "søkeord"
+msgid "logg csv fil opptak eksport"
+msgstr "日志 csv 文件 记录 导出"
+
+#: crates/rigg/src/widgets/palette.rs:233
+msgctxt "søkeord"
+msgid "rapport eksport lagre markdown"
+msgstr "报告 导出 保存 markdown"
+
+#: crates/rigg/src/widgets/palette.rs:234
+msgid "Lagre rapport …"
+msgstr "保存报告…"
+
+#: crates/rigg/src/widgets/palette.rs:235
+msgctxt "søkeord"
+msgid "eksport import innstillinger sikkerhetskopi"
+msgstr "导出 导入 设置 备份"
+
+#: crates/rigg/src/widgets/palette.rs:236
+msgid "Eksporter innstillinger …"
+msgstr "导出设置…"
+
+#: crates/rigg/src/widgets/palette.rs:237
+msgctxt "søkeord"
+msgid "tastatursnarveier hurtigtaster hjelp"
+msgstr "键盘 快捷键 帮助"
+
+#: crates/rigg/src/widgets/palette.rs:238
+msgid "Tastatursnarveier"
+msgstr "键盘快捷键"
+
+#: crates/rigg/src/widgets/palette.rs:261
+msgctxt "søkeord"
+msgid "temperatur varme grader"
+msgstr "温度 热量 度"
+
+#: crates/rigg/src/widgets/palette.rs:262
+msgctxt "søkeord"
+msgid "last belastning bruk prosent"
+msgstr "负载 使用率 百分比"
+
+#: crates/rigg/src/widgets/palette.rs:263
+msgctxt "søkeord"
+msgid "klokke frekvens mhz"
+msgstr "时钟 频率 mhz"
+
+#: crates/rigg/src/widgets/palette.rs:264
+msgctxt "søkeord"
+msgid "effekt strømforbruk watt"
+msgstr "功率 功耗 瓦"
+
+#: crates/rigg/src/widgets/palette.rs:265
+msgctxt "søkeord"
+msgid "vifte turtall rpm o/min"
+msgstr "风扇 转速 rpm"
+
+#: crates/rigg/src/widgets/palette.rs:266
+msgctxt "søkeord"
+msgid "minne brukt ledig"
+msgstr "内存 已用 可用"
+
+#: crates/rigg/src/widgets/palette.rs:267
+msgctxt "søkeord"
+msgid "spenning volt"
+msgstr "电压 伏"
+
+#: crates/rigg/src/widgets/palette.rs:268
+msgctxt "søkeord"
+msgid "strøm ampere"
+msgstr "电流 安"
+
+#: crates/rigg/src/widgets/palette.rs:269
+msgctxt "søkeord"
+msgid "nettverk trafikk mottatt sendt"
+msgstr "网络 流量 接收 发送"
+
+#: crates/rigg/src/widgets/palette.rs:270
+msgctxt "søkeord"
+msgid "disk lesing skriving hastighet"
+msgstr "磁盘 读取 写入 速度"
+
+#: crates/rigg/src/widgets/palette.rs:313
+msgctxt "søkeord"
+msgid "skjermkort grafikkort gpu"
+msgstr "显卡 gpu"
+
+#: crates/rigg/src/widgets/palette.rs:314
+msgctxt "søkeord"
+msgid "prosessor cpu"
+msgstr "处理器 cpu"
+
+#: crates/rigg/src/widgets/palette.rs:370
+msgid "Prosessoreffekt"
+msgstr "处理器功耗"
+
+#: crates/rigg/src/widgets/palette.rs:528 crates/rigg/src/widgets/palette.rs:536
+msgid "Hurtigsøk"
+msgstr "快速搜索"
+
+#: crates/rigg/src/widgets/palette.rs:535
+msgid "Søk etter side, sensor, innstilling eller handling"
+msgstr "搜索页面、传感器、设置或操作"
+
+#: crates/rigg/src/widgets/palette.rs:543
+msgid "Treff"
+msgstr "结果"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "flytt"
+msgstr "移动"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "åpne"
+msgstr "打开"
+
+#: crates/rigg/src/widgets/palette.rs:557
+msgid "lukk"
+msgstr "关闭"
+
+#: crates/rigg/src/widgets/palette.rs:779
+msgid "Ingen treff. Prøv et kortere ord, for eksempel temp, vifte eller tema."
+msgstr "无匹配项。请尝试更短的词，例如温度、风扇或主题。"
+
+#: crates/rigg/src/widgets/palette.rs:781
+msgid "{antall} treff"
+msgid_plural "{antall} treff"
+msgstr[0] "{antall} 个结果"

@@ -1,8 +1,8 @@
 //! Hurtigtastene (produktspesifikasjonen 3.4) og dialogen
 //! «Tastatursnarveier» (egen, fordi `GtkShortcutsWindow` er utfaset i 4.18).
 //!
-//! Rekkefølgen: dialoger først, så skallets taster (Ctrl+, Ctrl+? Ctrl+B
-//! Ctrl+L Ctrl+W Ctrl+Q Ctrl +/−/0), så siden som vises (Ctrl+F, Ctrl+R,
+//! Rekkefølgen: dialoger først, så hurtigsøket når det er åpent, så skallets
+//! taster (Ctrl+K Ctrl+, Ctrl+? Ctrl+B Ctrl+L Ctrl+W Ctrl+Q Ctrl +/−/0), så siden som vises (Ctrl+F, Ctrl+R,
 //! mellomrom, F5 …), og til slutt 1–9 og 0 for de ti sidene når fokus ikke
 //! står i et tekstfelt (0 er den tiende, som på et tastatur).
 
@@ -57,8 +57,14 @@ pub fn attach(app: &Rc<App>, window: &gtk::ApplicationWindow) {
         let alt = state.contains(ModifierType::ALT_MASK);
         let typing = typing(win.upcast_ref());
         let shell = a.shell().clone();
-        if !typing && !ctrl && !alt {
+        if !typing && !ctrl && !alt && shell.open_palette().is_none() {
             crate::easter::on_key(&a, key);
+        }
+        // ---- Hurtigsøket er åpent: det får tastene, og resten går til feltet ----
+        if let Some(p) = shell.open_palette()
+            && !(ctrl && matches!(key, K::q | K::Q | K::w | K::W))
+        {
+            return if p.on_key(key, ctrl, shift) { gtk::glib::Propagation::Stop } else { gtk::glib::Propagation::Proceed };
         }
         // ---- Tab: rundt til starten igjen ----
         // GTK slipper ikke fokus videre fra siste flate i de egne beholderne
@@ -98,6 +104,10 @@ pub fn attach(app: &Rc<App>, window: &gtk::ApplicationWindow) {
                 // Logg til fil: på alle sidene og i Innstillinger (logg_ui eier den).
                 K::l | K::L if !shift => {
                     crate::logg_ui::toggle(&a);
+                    return gtk::glib::Propagation::Stop;
+                }
+                K::k | K::K if !shift => {
+                    shell.toggle_palette();
                     return gtk::glib::Propagation::Stop;
                 }
                 K::b | K::B if !shift => {
@@ -178,6 +188,7 @@ fn keys() -> [KeyGroup; 4] {
     (
         tr!("Navigasjon"),
         vec![
+            ("Ctrl+K", tr!("Hurtigsøk etter sider, sensorer, innstillinger og handlinger")),
             ("1–9 0", tr!("Åpne de ti opprinnelige sidene; 0 åpner RGB-lys")),
             ("Ctrl+Shift+Esc", tr!("Åpne Oppgaver")),
             ("↑ ↓", tr!("Flytt i sidefeltet")),
@@ -411,6 +422,7 @@ mod tests {
         seen.sort();
         let keys = super::keys();
         assert_eq!(seen, (0..keys.len()).collect::<Vec<_>>());
+        assert!(keys[0].1.iter().any(|(k, _)| *k == "Ctrl+K"), "hurtigsøket står under Navigasjon");
         let styring = keys.iter().find(|(g, _)| g.starts_with("Skjermkortstyring")).expect("Styring-gruppa");
         for k in ["Ctrl+Z", "Ctrl+Shift+Z / Ctrl+Y", "← →", "[ ]"] {
             assert!(styring.1.iter().any(|(x, _)| *x == k), "{k} mangler");

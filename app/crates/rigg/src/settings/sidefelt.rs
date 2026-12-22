@@ -239,7 +239,7 @@ pub fn build(app: &Rc<App>) -> Vec<Group> {
             save(&a, json!({"sideCollapsed": v == "rail"}));
         });
     }
-    let narrow = app.shell.get().is_some_and(|sh| sh.window.width() < 860 && sh.window.width() > 0);
+    let narrow = app.shell.get().is_some_and(|sh| sh.window.width() < crate::sidebar::rail_below() && sh.window.width() > 0);
     let wsub = if narrow {
         tr!("Vinduet er smalt, så sidefeltet er en ikonlist nå. Valget gjelder i bredere vinduer.")
     } else {
