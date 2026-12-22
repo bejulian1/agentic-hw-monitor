@@ -15,7 +15,7 @@
 
 </div>
 
-Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and network in one window. It is made for people who game on, build or tune a desktop PC and want what MSI Afterburner, HWiNFO, GPU-Z and the Windows Task Manager offer on Windows.
+Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and network in one window. Select a component to inspect it, follow its connections or replay a temperature spike from an overnight workload.
 
 - **Native and light.** A plain GTK 4 window and a small background service. No Electron or web view, and nothing starts at login unless you ask for it.
 - **Honest numbers.** Missing readings are shown as missing. Estimates are labeled and kept apart from measured values.
@@ -29,7 +29,7 @@ Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and 
 
 ### See the whole PC
 
-**PC view** draws a complete desktop PC in 3D or 2D. Pull the parts apart with a slider, click one to see its readings, and set up the case, cooling and power supply to resemble your own. Your internal drives appear with their own name, temperature and health.
+**PC view** draws a complete desktop PC in 3D or 2D. Pull the parts apart with a slider, click one to see its readings, and set up the case, cooling and power supply to resemble your own. Select an internal drive to see its model, temperature and health when those readings are available.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png">
@@ -56,7 +56,7 @@ Open the graphics card, motherboard, processor, power supply, cooler or a drive 
   <img src="docs/images/schematic.png" alt="Schematic page in History mode: power supply, processor, memory, graphics card, chipset, drives and network as connected blocks, with a 24-hour timeline and shortcuts to the peaks (simulated history)" width="880">
 </picture>
 
-<sub>Values marked ≈ are estimates. Power supplies are not read by the app, so wall draw and losses are calculated. Connector types and some links are typical values, and gaps in the history stay gaps.</sub>
+<sub>Values marked ≈ are estimates. The diagram calculates wall draw and power supply losses from component readings and estimates. Connector types and some links are typical values, and gaps in the history stay gaps.</sub>
 
 ### Everything else
 
@@ -114,7 +114,7 @@ cd agentic-rigg-*/
 
 Open **Agentic HW Monitor** from the application menu, or run `~/.local/bin/agentic-rigg`.
 
-The install is per user, needs no `sudo` and puts all program files under `~/.local`. The window starts its background service when needed. Background recording and autostart are off until you turn them on under **Settings › General**.
+The installer runs without `sudo`. It puts the app in `~/.local` and its user service in `~/.config/systemd/user` by default. The window starts its background service when needed. Background recording and autostart are off until you turn them on under **Settings › General**.
 
 <details>
 <summary><b>Build from source</b></summary>
@@ -140,7 +140,7 @@ cd agentic-hw-monitor
 2. Download and verify the new release as above, then run `./install.sh --bin-dir "$PWD/bin"` from the new folder. From source: `git pull` and `./install.sh`.
 3. Start the app again. Settings, history, logs and profiles are kept.
 
-If the app says that the system components are out of date, open **Settings › GPU control** and choose **Update system components**. Helpers from 1.7.1 (build 34) and later keep working without a new administrator approval. When you upgrade from build 32 or 33, that same button authorizes the wider scope for the selected card and preserves saved lighting and the factory reference.
+If the app says that the system components are out of date, open **Settings › GPU control** and choose **Update system components**. Version 1.8.0 accepts compatible helpers from builds 34 through 37 without asking for administrator approval again. When you upgrade from build 32 or 33, that same button authorizes the wider scope for the selected card and preserves saved lighting and the factory reference.
 
 **Used it as *Agentic Rigg*?** That was the name up to and including 1.6.0. Binaries (`agentic-rigg*`), the app ID, archive names and all paths are unchanged, so your settings and history carry over.
 
@@ -166,7 +166,7 @@ To remove the system components as well, run `sudo /usr/local/libexec/agentic-ri
 | **RGB lighting** | Only the Palit GeForce RTX 2080 Super JetStream (Palit 100 controller). The app never scans or writes to unknown I2C devices. |
 | **3D models** | OpenGL ES 3.0. The app uses the 2D view when 3D is unavailable or too slow. |
 
-What the app can show depends on your hardware, drivers and permissions. For example, CPU package power needs a readable RAPL counter; without one, the Power meter shows a labeled estimate.
+What the app can show depends on your hardware, drivers and permissions. The Power meter looks for a readable RAPL counter or a supported CPU power sensor in `hwmon`. If neither is available, it labels estimated CPU power separately.
 
 ## GPU control and safety
 

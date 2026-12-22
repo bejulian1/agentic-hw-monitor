@@ -28,6 +28,39 @@ fn pc(patch: Value) -> Step {
     Set(json!({ "pcView": v }))
 }
 
+/// Den lange detaljlista for GPU-en skal ikke skyve verktøylinja ut av bildet.
+pub(super) fn height() -> Vec<Step> {
+    use gtk::prelude::*;
+    let mut v = vec![
+        Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), Size(1440, 900),
+        pc(json!({})), Go("pcvisning"), Wait(BUILD),
+        Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("gpu"), false)),
+    ];
+    for (width, height, font) in [(1440, 900, 100), (1280, 780, 100), (1440, 900, 116), (1440, 1000, 100)] {
+        v.extend([
+            Set(json!({"fontScale": font})), Size(width, height), Wait(SETTLE),
+            Eval(|app| {
+                let window = app.window().unwrap();
+                let page = super::find_class(window.upcast_ref(), "pcvisning").unwrap();
+                for name in ["pc-bar", "pc-actions"] {
+                    let widget = super::find_class(&page, name).unwrap();
+                    let rect = widget.compute_bounds(&page).unwrap();
+                    let bottom = rect.y() + rect.height();
+                    assert!(widget.is_mapped() && rect.y() >= 0.0 && bottom <= page.height() as f32,
+                        "{name} utenfor PC-visningen: {bottom} / {}", page.height());
+                }
+            }),
+            Shot(super::name(format!("pc-gpu-{width}-{height}-{font}"))),
+        ]);
+    }
+    // Smal visning stabler detaljene under modellen og ruller hele siden.
+    v.extend([
+        Size(640, 900), Wait(SETTLE), Size(640, 900), Wait(SETTLE),
+        Shot("pc-gpu-smal"), Step::Scroll(1.0), Wait(SETTLE), Shot("pc-gpu-smal-bunn"),
+    ]);
+    v
+}
+
 pub(super) fn plan() -> Vec<Step> {
     let theme = |t: &str| Set(json!({"theme": t, "palette": "grafitt"}));
     let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), theme("dark"), Size(1360, 860), pc(json!({})), Go("pcvisning"), Wait(BUILD)];

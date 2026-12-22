@@ -1168,3 +1168,13 @@ README-planene i `bilder.sh` (`readme`, ny `readme-pc`, `readme-oppgaver`) leser
 **Funn i appen, ikke rettet her:** I PC-visning ved 1440 × 900 px blir nederste rad med knapper (vinkler og kretskortfarge) kuttet når skjermkortet er valgt, fordi detaljpanelet gjør siden høyere enn vinduet. Bildene er derfor tatt ved 1440 × 1000 px.
 
 Kontroller: clippy for hele arbeidsområdet er grønn, `cargo test -p rigg` ga 272 bestått (etter samordning med ytelsesarbeidet i #58; bildene er tatt med appen på `38c5ea7`), `test-i18n.py` 16 OK og `i18n-revisjon.py --check` 0 funn. Bare skjermbildeplanene og skriptene deres er endret i `app/`. Alle 14 bildene er sett gjennom: engelsk brukerflate, begge nye sider og søkeknappen i toppfeltet, merket «Simulated GPU» og ingen data fra maskinen. Lokale lenker, ankere og nettadresser i README er sjekket. 3D-bildene og RGB-lys er lagret tapsfritt, resten med 255 farger. Ingen skriving til maskinvare, ingen sudo, ingen ny appversjon.
+
+## 2026-12-22 · PC-visning ved lav vindushøyde og kontroll av README (Codex)
+
+Flettet #59 inn i #57. Kontrollert de 14 bildefilene og lokale README-lenkene. Rettet opplysningene om beregnet strømforbruk, hjelperbygg og brukerinstallasjon. Den simulerte maskinen til bildene krever nå en ny mappe. Verifisert at både en eksisterende mappe og en symbolsk lenke avvises uten å endre innholdet.
+
+Ved 1440 × 900 med skjermkortet valgt havnet bunnen av verktøylinja 19 px utenfor PC-visningen med standard skrift og 34 px utenfor ved 116 %. I to spalter kan detaljene nå rulles for seg mens handlingene står fast. Andre sider beholder sin tidligere høydeberegning. I bildeplanen `pc-hoyde` er verktøylinja innenfor med begge skriftstørrelser, også ved 1280 × 780 og 1440 × 1000 med standard skrift. Ved 640 × 900 er detaljene fortsatt under modellen. Testet øverst og nederst i visningen.
+
+Den isolerte RGB-prøven på cb9f71d brukte en simulert arbeider med byggnummer 34. Prøven med fast farge, effekter, Av gjennom simulert omstart, tilbakerulling og avvisning av gammel bekreftelse besto. Ingen fysisk styring ble utført.
+
+Etter samordning besto 875 Rust-tester og fire maskinvaretester ble hoppet over. Clippy med advarsler som feil, språkrevisjonen og 16 språktester besto. Bildeplanen `readme-oppgaver` produserte begge temaene med den nye simulerte maskinen.

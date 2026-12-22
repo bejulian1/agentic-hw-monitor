@@ -9,7 +9,7 @@ stier fra verten kommer med. CPU-tidene øker hele tiden, så CPU-kolonnen
 har tall, og temperaturen og klokkene varierer litt. Hovedkortet er et
 oppdiktet kort som heter «Simulated». Kjører til den får SIGTERM.
 
-Bruk: scripts/readme-prosesser.py --root MAPPE
+Bruk: scripts/readme-prosesser.py --root NY_MAPPE
 """
 import argparse
 import math
@@ -120,8 +120,7 @@ def status_text(name, pid, ppid, uid, rss_mib, threads, kernel):
 
 
 def build(root: Path, fixture: Path):
-    if root.exists():
-        shutil.rmtree(root)
+    # copytree oppretter selv mappa og nekter å overskrive en eksisterende rot.
     shutil.copytree(fixture, root, symlinks=False)
     (root / "etc").mkdir(exist_ok=True)
     (root / "etc/passwd").write_text("".join(f"{n}:x:{u}:{u}::/nonexistent:/usr/sbin/nologin\n" for n, u in UIDS.items()))
@@ -205,9 +204,11 @@ def main():
     ap.add_argument("--root", required=True, type=Path)
     ap.add_argument("--fixture", type=Path, default=Path(__file__).resolve().parent.parent / "crates/rigg-hw/tests/fixtures/maskin")
     args = ap.parse_args()
-    root = args.root.resolve()
+    root = args.root.parent.resolve() / args.root.name
     if not any(root != base and root.is_relative_to(base) for base in (Path("/tmp"), Path.home() / ".cache")):
         sys.exit("Roten må ligge under /tmp eller ~/.cache")
+    if root.exists() or root.is_symlink():
+        sys.exit("Roten må være en ny mappe.")
     random.seed(7)
     procs, btime = build(root, args.fixture)
     cpu_total = [[100_000 + c * 500, 900_000] for c in range(THREADS)]

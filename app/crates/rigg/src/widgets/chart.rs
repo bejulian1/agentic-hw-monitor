@@ -2463,6 +2463,8 @@ mod cols_imp {
         pub max_cols: Cell<usize>,
         /// Minste høyde per rad.
         pub min_row: Cell<i32>,
+        /// Spalte med egen rulling som kan krympe når den står ved siden av andre.
+        pub scroll_col: Cell<Option<usize>>,
         /// Ledig høyde fordeles på radene (grafene fyller siden).
         pub fill: Cell<bool>,
         /// Bruddpunkter: (under bredde, spalter). Det minste antallet som
@@ -2491,6 +2493,7 @@ mod cols_imp {
                 stack_below: Cell::new(0),
                 max_cols: Cell::new(3),
                 min_row: Cell::new(0),
+                scroll_col: Cell::new(None),
                 fill: Cell::new(false),
                 breaks: RefCell::new(vec![]),
                 bleed: Cell::new(false),
@@ -2595,7 +2598,12 @@ mod cols_imp {
         pub fn rows(&self, kids: &[gtk::Widget], cols: &[(i32, i32)]) -> Vec<i32> {
             let n = cols.len();
             kids.chunks(n)
-                .map(|row| row.iter().enumerate().map(|(i, k)| k.measure(gtk::Orientation::Vertical, cols[i].1).1).max().unwrap_or(0).max(self.min_row.get()))
+                .map(|row| {
+                    row.iter().enumerate().map(|(i, k)| {
+                        let (min, natural, _, _) = k.measure(gtk::Orientation::Vertical, cols[i].1);
+                        if n > 1 && self.scroll_col.get() == Some(i) { min } else { natural }
+                    }).max().unwrap_or(0).max(self.min_row.get())
+                })
                 .collect()
         }
     }
@@ -2723,6 +2731,12 @@ impl Cols {
         self.imp().fill.set(true);
         self.imp().min_row.set(min_row);
         self.set_vexpand(true);
+        self.queue_resize();
+    }
+
+    /// La en rullbar spalte bruke ledig høyde uten å strekke naboene.
+    pub fn set_scroll_col(&self, column: usize) {
+        self.imp().scroll_col.set(Some(column));
         self.queue_resize();
     }
 }

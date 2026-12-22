@@ -40,6 +40,8 @@ use std::rc::Rc;
 const RELEASE_S: u32 = 30;
 /// Under denne bredden står detaljene under scenen.
 const STACK_BELOW: i32 = 900;
+/// Plass til gruppeoverskrift og tre–fire deler når detaljene er lange.
+const LIST_MIN: i32 = 140;
 
 // ---------------------------------------------------------------- tallene
 
@@ -431,6 +433,7 @@ struct Ui {
     custom_btn: gtk::ToggleButton,
     side: gtk::Stack,
     // Detaljer
+    d_scroll: gtk::ScrolledWindow,
     d_icon: Icon,
     d_name: gtk::Label,
     d_group: gtk::Label,
@@ -777,9 +780,17 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let why_tag = label(tr!("Forklaring"), &["tag", "quiet"]);
     why_tag.set_tooltip_text(Some(tr!("Allmenn forklaring av delen. Den er ikke lest fra maskinen.")));
     why.append(&why_tag);
-    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), why.upcast_ref(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref(), acts.upcast_ref()] {
-        detail.body.append(w);
+    // Når det er trangt, ruller bare teksten. Handlingene blir stående.
+    let content = vbox(0, &[]);
+    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), why.upcast_ref(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref()] {
+        content.append(w);
     }
+    let d_scroll = gtk::ScrolledWindow::new();
+    d_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
+    d_scroll.set_propagate_natural_height(true);
+    d_scroll.set_child(Some(&content));
+    detail.body.append(&d_scroll);
+    detail.body.append(&acts);
 
     // ---- Deler ----
     let parts = Panel::new(tr!("Deler"));
@@ -789,7 +800,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let list = vbox(0, &["pc-list"]);
     let list_scroll = gtk::ScrolledWindow::new();
     list_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
-    list_scroll.set_min_content_height(230);
+    list_scroll.set_min_content_height(LIST_MIN);
     list_scroll.set_vexpand(true);
     list_scroll.set_child(Some(&list));
     parts.body.append(&list_scroll);
@@ -823,6 +834,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
 
     let cols = Cols::new(&[2.35, 1.0], 8, STACK_BELOW);
     cols.set_fill(0);
+    cols.set_scroll_col(1);
     cols.append(&main.root);
     cols.append(&side);
     cols.set_vexpand(true);
@@ -859,6 +871,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
         tip_value,
         custom_btn,
         side,
+        d_scroll,
         d_icon,
         d_name,
         d_group,
@@ -1117,7 +1130,8 @@ impl Pc {
     fn set_narrow(&self, narrow: bool) {
         self.ui.stage.set_size_request(-1, if narrow { 340 } else { 400 });
         self.ui.form_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
-        self.ui.list_scroll.set_min_content_height(if narrow { 300 } else { 230 });
+        self.ui.d_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
+        self.ui.list_scroll.set_min_content_height(if narrow { 300 } else { LIST_MIN });
     }
 
     fn wire_form(self: &Rc<Self>) {
@@ -1726,6 +1740,7 @@ impl Pc {
     }
 
     fn after_open(self: &Rc<Self>) {
+        self.ui.d_scroll.vadjustment().set_value(0.0);
         self.rebuild_list();
         self.render_crumbs();
         self.sync_view_state();
@@ -1867,7 +1882,9 @@ impl Pc {
         {
             self.set_layer(self.explode.get(), Hide::None, false);
         }
-        self.selected.set(c);
+        if self.selected.replace(c) != c {
+            self.ui.d_scroll.vadjustment().set_value(0.0);
+        }
         self.flat.select(c);
         if let Some(v) = self.view.borrow().clone() {
             v.select(c);
