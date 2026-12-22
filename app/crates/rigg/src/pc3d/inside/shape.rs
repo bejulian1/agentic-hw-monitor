@@ -50,10 +50,21 @@ impl At {
 /// Innsiden som en egen modell. Bitene ligger i komponentens egne mål, og
 /// løftene er `Layer::Lift`.
 pub fn build(k: &Inside, cfg: &Config) -> Model {
-    let mut m = Model::new(cfg.form);
+    // Bare de store innsidene er verdt å dele på flere tråder.
+    let mut m = if matches!(k.target.comp, Comp::Board | Comp::Psu) {
+        Model::shared(cfg.form, |m| recipe(m, k, cfg))
+    } else {
+        let mut m = Model::new(cfg.form);
+        recipe(&mut m, k, cfg);
+        m
+    };
     m.lifts.clone_from(&k.lifts);
+    m
+}
+
+fn recipe(m: &mut Model, k: &Inside, cfg: &Config) {
     if k.target.comp == Comp::Board {
-        from_board(&mut m, k, cfg);
+        from_board(m, k, cfg);
     }
     let mut done: Vec<(Sub, u8)> = Vec::new();
     let mut rotor = None;
@@ -73,9 +84,9 @@ pub fn build(k: &Inside, cfg: &Config) -> Model {
                 }
                 let frame = m.mesh(|b| fan_frame(b, size));
                 let ro = *rotor.get_or_insert_with(|| m.mesh(fan_rotor));
-                part(&mut m, k, p, frame, at);
+                part(m, k, p, frame, at);
                 let s = (size / 120.0) as f32;
-                part(&mut m, k, p, ro, at * Mat4::from_scale(Vec3::new(s, s, 1.0))).spin = spin as f32;
+                part(m, k, p, ro, at * Mat4::from_scale(Vec3::new(s, s, 1.0))).spin = spin as f32;
                 continue;
             }
             Look::Rotor(spin) => {
@@ -83,7 +94,7 @@ pub fn build(k: &Inside, cfg: &Config) -> Model {
                 let ro = *rotor.get_or_insert_with(|| m.mesh(fan_rotor));
                 let s = (a.r() / 55.0) as f32;
                 let at = shift(a.cx(), a.cy(), (a.z0 + a.z1) / 2.0) * Mat4::from_rotation_x(std::f32::consts::PI) * Mat4::from_scale(Vec3::new(s, s, 0.72));
-                part(&mut m, k, p, ro, at).spin = spin as f32;
+                part(m, k, p, ro, at).spin = spin as f32;
                 continue;
             }
             _ => {}
@@ -97,9 +108,8 @@ pub fn build(k: &Inside, cfg: &Config) -> Model {
                 shape(b, q.look, &At::new(q, k.w, k.h), k, cfg);
             }
         });
-        part(&mut m, k, p, mesh, Mat4::IDENTITY);
+        part(m, k, p, mesh, Mat4::IDENTITY);
     }
-    m
 }
 
 fn part<'a>(m: &'a mut Model, k: &Inside, p: &Part, mesh: usize, at: Mat4) -> &'a mut model::Piece {

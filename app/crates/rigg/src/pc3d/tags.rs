@@ -1,7 +1,7 @@
 //! Det andre etikettatlaset: ett merke per disk, med modellnavnet og
 //! størrelsen maskinen oppgir, og påskriften på smådelene inni komponentene.
 
-use super::textures::{ATLAS, Image, Rng, SANS, Tex, fill_rect, finish, fit_text, hex, hexa, ring, surface, text};
+use super::textures::{ATLAS, Rng, SANS, fill_rect, fit_text, hex, hexa, ring, text};
 use super::{Comp, DiskLabel, Labels};
 use crate::lys3d::mesh::UvRect;
 use gtk::cairo::Context;
@@ -84,14 +84,13 @@ pub fn short_model(m: &str) -> String {
     }
 }
 
-pub fn atlas(l: &Labels) -> Option<Image> {
-    let (s, cr) = surface(ATLAS as i32, ATLAS as i32)?;
+pub fn atlas(cr: &Context, l: &Labels) {
     let at = |[x, y, w, h]: [f64; 4], f: &dyn Fn(&Context, f64, f64)| {
         let _ = cr.save();
         cr.rectangle(x, y, w, h);
         cr.clip();
         cr.translate(x, y);
-        f(&cr, w, h);
+        f(cr, w, h);
         let _ = cr.restore();
     };
     let none = DiskLabel::default();
@@ -132,7 +131,6 @@ pub fn atlas(l: &Labels) -> Option<Image> {
             }
         });
     }
-    finish(Tex::Tags, s, cr)
 }
 
 fn bg(cr: &Context, w: f64, h: f64, c: u32) {

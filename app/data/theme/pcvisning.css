@@ -16,6 +16,17 @@
   font-size: var(--fs-cap);
 }
 .pcvisning .stage-chip.stage-hint { color: var(--stage-dim); }
+/* Forklaringen til varmefargene og luften. */
+.pcvisning .pc-legend {
+  margin: var(--sp-2);
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-sm);
+  background-color: var(--stage-chip);
+  color: var(--stage-text);
+  font-size: var(--fs-cap);
+}
+.pcvisning .pc-legend .dim { color: var(--stage-dim); }
+.pcvisning .pc-legend .pc-scale { padding: 2px 0; }
 .pcvisning .stage-tip {
   padding: 5px var(--sp-2);
   border-radius: var(--r);

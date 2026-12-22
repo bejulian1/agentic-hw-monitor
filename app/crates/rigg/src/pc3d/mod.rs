@@ -3,8 +3,10 @@
 //!
 //! - [`layout`] er målene, og hvor delene glir (delt av 3D og 2D).
 //! - [`parts`] er navnene og forklaringene.
-//! - [`model`], [`textures`], [`renderer`] er geometri, kretskort og tegning.
+//! - [`model`], [`textures`], [`renderer`] er geometri, kretskort og tegning;
+//!   [`batch`] slår nettene sammen, og [`screen`] viser bildet.
 //! - [`flat`] er 2D-visningen.
+//! - [`heat`] er fargene for målte temperaturer, [`flow`] luftstrømmen.
 //! - [`sub`] og [`inside`] er smådelene inni en komponent som er åpnet.
 //! - [`tags`] er etikettene på diskene og smådelene.
 //!
@@ -13,20 +15,28 @@
 //! Modellen bygges i en egen tråd; et nytt oppsett byttes inn uten at
 //! kameraet flytter seg.
 
+pub mod batch;
 pub mod flat;
+pub mod flow;
+pub mod heat;
 pub mod inside;
 pub mod layout;
 pub mod model;
 pub mod parts;
 pub mod renderer;
+pub mod screen;
+pub mod spin;
 pub mod sub;
 pub mod tags;
 pub mod textures;
 
 use crate::motion::Level;
-use glam::{Mat3, Mat4, Vec3};
+use batch::Batch;
+use glam::{Mat4, Vec3};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
+pub use heat::Heat;
+pub use spin::{Fan, Fans, Wheels};
 use layout::{Case, Form, Layer};
 pub use layout::disk_room;
 pub use parts::Comp;
@@ -310,13 +320,19 @@ impl Default for Saved {
 
 struct PieceMeta {
     target: Target,
+    /// Delen temperaturen hører til (`heat::sensor`).
+    sensor: Target,
     layer: Layer,
     at: Mat4,
     spin: f32,
+    /// Hvilken vifte det er (`spin::slot`), når biten går rundt.
+    wheel: Option<usize>,
     pass: Pass,
     cast: bool,
     lo: Vec3,
     hi: Vec3,
+    /// Skiven en vifte går i: radius og utstrekning langs aksen.
+    disc: Option<[f32; 3]>,
 }
 
 /// Modellen uten nett: det kameraet og tegningen trenger.
@@ -327,13 +343,36 @@ struct Scene {
 }
 
 fn metas(m: &model::Model) -> Vec<PieceMeta> {
+    let mut gpu = 0;
     m.pieces
         .iter()
         .map(|p| {
+            let wheel = (p.spin != 0.0).then(|| {
+                let i = spin::slot(p.comp, Some(p.layer), gpu);
+                gpu += usize::from(p.comp == Comp::Gpu);
+                i
+            });
             let (lo, hi) = m.piece_bounds(p);
-            PieceMeta { target: Target::new(p.comp, p.unit), layer: p.layer, at: p.at, spin: p.spin, pass: p.pass, cast: p.cast, lo, hi }
+            let disc = (p.spin != 0.0).then(|| {
+                let d = &m.meshes[p.mesh];
+                [d.pos.as_chunks::<3>().0.iter().map(|v| v[0].hypot(v[1])).fold(0.0, f32::max), d.min[2], d.max[2]]
+            });
+            PieceMeta { target: Target::new(p.comp, p.unit), sensor: Target::new(p.comp, p.unit), layer: p.layer, at: p.at, spin: p.spin, wheel, pass: p.pass, cast: p.cast, lo, hi, disc }
         })
         .collect()
+}
+
+/// Alle bitene i en modell, klare for grafikkortet.
+fn batch_of(m: &model::Model, base: usize) -> Batch {
+    let pieces: Vec<(usize, bool)> = m.pieces.iter().map(|p| (p.mesh, p.pass != Pass::Solid)).collect();
+    Batch::new(&m.meshes, &pieces, base)
+}
+
+/// Slangene og kablene ved `e`: komponentene, og nettene til grafikkortet.
+fn ropes_of(s: &Scene, e: f64) -> (Vec<Comp>, Batch) {
+    let (comps, data): (Vec<_>, Vec<_>) = model::ropes(&s.case, &s.cfg, e).into_iter().unzip();
+    let pieces: Vec<(usize, bool)> = (0..data.len()).map(|i| (i, false)).collect();
+    (comps, Batch::new(&data, &pieces, batch::ROPES))
 }
 
 /// Hjørnene i rammen rundt en bit.
@@ -364,8 +403,11 @@ struct Inner {
 impl Inner {
     fn new(cfg: &Config, plan: inside::Inside, m: &model::Model) -> Inner {
         let mut pieces = metas(m);
+        let mut drives = 0;
         for (q, p) in pieces.iter_mut().zip(&m.pieces) {
             q.target.sub = p.sub;
+            q.sensor = heat::sensor(q.target, drives);
+            drives += usize::from(p.sub == Some(Sub::BrdNvme));
         }
         let home = inside::home(plan.target, cfg);
         Inner { plan, pieces, home }
@@ -394,11 +436,10 @@ impl Inner {
     fn corners(&self, pose: Mat4, e: f64, want: impl Fn(&PieceMeta) -> bool) -> Vec<Vec3> {
         self.pieces.iter().filter(|p| want(p)).flat_map(|p| box_corners(p, pose * self.lift(p, e))).collect()
     }
-
-    fn spins(&self) -> bool {
-        self.pieces.iter().any(|p| p.spin != 0.0)
-    }
 }
+
+/// Et bilde, og delene som kan plukkes i det.
+type Drawn = (Frame, Vec<Target>);
 
 /// Det som tegnes: maskinen, og komponenten som eventuelt er åpnet.
 #[derive(Clone, Copy)]
@@ -414,6 +455,19 @@ thread_local! {
 
 pub(crate) fn debug_keep_3d() {
     KEEP.with(|k| k.set(true));
+}
+
+thread_local! {
+    /// Bilder tegnet siden start, til målingen av prosessorbruk per bilde.
+    static DRAWN: Cell<u64> = const { Cell::new(0) };
+}
+
+fn debug_count() {
+    DRAWN.with(|n| n.set(n.get() + 1));
+}
+
+pub(crate) fn debug_drawn() -> u64 {
+    DRAWN.with(Cell::get)
 }
 
 /// Flest like deler med egen synlighet.
@@ -445,21 +499,26 @@ struct View {
     lids: Vec<f32>,
     /// Kameraet og nærbildet i maskinen mens en komponent er åpen.
     stash: Option<(Cam, Option<Target>)>,
-    fan_angle: f32,
-    gpu_angle: f32,
-    /// Målt viftefart på skjermkortet (prosent).
-    gpu_pct: f32,
-    gpu_rate: f32,
-    rate: f32,
+    wheels: Wheels,
     led: [f32; 3],
     accent: [f32; 3],
     bg: [f32; 3],
+    /// Deler med målt temperatur farges, og luften tegnes som linjer.
+    thermal: bool,
+    airflow: bool,
+    /// Hvor langt de to er tonet inn (0–1).
+    heat_in: f32,
+    flow_in: f32,
+    /// Hvor langt pilene har gått (mm).
+    phase: f32,
+    heat: Heat,
     motion: Level,
     dirty: bool,
-    shadow_dirty: bool,
     /// Noe er flyttet siden siste bilde, men det var for tidlig å tegne.
     pending: bool,
     ropes_dirty: bool,
+    /// Strømningslinjene må lages på nytt før de vises igjen.
+    flow_dirty: bool,
     fit_soon: bool,
     jump: bool,
     drag: bool,
@@ -494,19 +553,21 @@ impl View {
             inner_view: (VIEWS[0].2, VIEWS[0].3),
             lids: Vec::new(),
             stash: None,
-            fan_angle: 0.4,
-            gpu_angle: 1.1,
-            gpu_pct: 0.0,
-            gpu_rate: 0.0,
-            rate: 0.0,
+            wheels: Wheels::default(),
             led: [0.0; 3],
             accent: [0.09, 0.33, 0.93],
             bg: [0.086, 0.094, 0.106],
+            thermal: false,
+            airflow: false,
+            heat_in: 0.0,
+            flow_in: 0.0,
+            phase: 0.0,
+            heat: Heat::default(),
             motion: Level::Full,
             dirty: true,
-            shadow_dirty: true,
             pending: false,
             ropes_dirty: true,
+            flow_dirty: true,
             fit_soon: true,
             jump: true,
             drag: false,
@@ -564,11 +625,26 @@ impl View {
         }
     }
 
+    /// Hvor tydelig luftstrømmen er: den følger kabinettet, og er borte når
+    /// bare hovedkortet eller innsiden av en komponent vises.
+    fn flow_vis(&self) -> f32 {
+        smoothstep(0.0, 1.0, self.flow_in) * self.vis[1] * (1.0 - smoothstep(0.0, 1.0, self.into))
+    }
+
+    fn set_layers(&mut self, thermal: bool, airflow: bool) {
+        if (self.thermal, self.airflow) == (thermal, airflow) {
+            return;
+        }
+        // Linjene går utenfor kabinettet, så utsnittet må gi dem plass.
+        self.fit_soon |= self.airflow != airflow;
+        (self.thermal, self.airflow) = (thermal, airflow);
+        self.dirty = true;
+    }
+
     fn touch(&mut self) {
         self.dirty = true;
         if self.motion != Level::Full {
             self.cam = self.goal;
-            self.shadow_dirty = true;
         }
     }
 
@@ -587,7 +663,6 @@ impl View {
             }
             self.ropes_dirty = true;
         }
-        self.shadow_dirty = true;
         self.fit_soon = true;
         self.dirty = true;
     }
@@ -612,7 +687,6 @@ impl View {
             self.jump = true;
         }
         self.fit_soon = true;
-        self.shadow_dirty = true;
         self.touch();
     }
 
@@ -632,7 +706,6 @@ impl View {
         }
         self.vel = 0.0;
         self.fit_soon = true;
-        self.shadow_dirty = true;
         self.touch();
     }
 
@@ -644,7 +717,6 @@ impl View {
         if self.focus.is_some_and(|t| h.hides(t.comp)) {
             self.focus = None;
         }
-        self.shadow_dirty = true;
         self.fit_soon = true;
         self.dirty = true;
     }
@@ -746,7 +818,13 @@ impl View {
                     // Små deler skal ikke fylle hele bildet.
                     (d.max(150.0), t)
                 }
-                None => self.frame_points(&w.s.corners(e, |t| !self.hide.hides(t.comp)), 0.9),
+                None => {
+                    let mut pts = w.s.corners(e, |t| !self.hide.hides(t.comp));
+                    if self.airflow && self.hide != Hide::Rest {
+                        pts.extend(flow::lines(&w.s.case, &w.s.cfg, e).iter().flatten().map(|p| p.p));
+                    }
+                    self.frame_points(&pts, 0.9)
+                }
             }
         };
         self.goal.dist = dist;
@@ -813,6 +891,9 @@ impl View {
             }
             on
         };
+        let on = |b: bool| if b { 1.0 } else { 0.0 };
+        moving |= fade(&mut self.heat_in, on(self.thermal), 0.4);
+        moving |= fade(&mut self.flow_in, on(self.airflow), 0.4);
         for c in parts::COMPS {
             for u in 0..UNITS {
                 let g = self.clear_goal(c, u, w.s.cfg.hdd);
@@ -850,7 +931,6 @@ impl View {
             if self.vel.abs() < 2.0 {
                 self.vel = 0.0;
             }
-            self.shadow_dirty = true;
             busy = true;
         }
         let (c, g) = (self.cam, self.goal);
@@ -865,26 +945,14 @@ impl View {
             } else {
                 self.cam = g;
             }
-            if self.cam.yaw != c.yaw {
-                self.shadow_dirty = true;
-            }
             busy = true;
         }
-        if moving {
-            busy = true;
-            self.shadow_dirty = true;
-        }
-        // Viftene: kabinettet rolig, skjermkortet etter målt fart.
-        let shown = if self.into >= 1.0 { w.inner.is_some_and(Inner::spins) } else { self.vis[1] > 0.02 };
-        let glide = |cur: f32, target: f32| if full { smooth_to(cur, target, dt, 0.7) } else { 0.0 };
-        self.rate = glide(self.rate, 0.9);
-        self.gpu_rate = glide(self.gpu_rate, if self.gpu_pct > 0.0 { 0.25 + self.gpu_pct / 100.0 * 1.5 } else { 0.0 });
-        if self.gpu_rate < 0.01 {
-            self.gpu_rate = 0.0;
-        }
-        if full && shown {
-            self.fan_angle = (self.fan_angle + self.rate * 2.0 * PI * dt).rem_euclid(200.0 * PI);
-            self.gpu_angle = (self.gpu_angle + self.gpu_rate * 2.0 * PI * dt).rem_euclid(200.0 * PI);
+        busy |= moving;
+        // Viftene går etter målt fart, og bare de som synes, tegnes.
+        let shown = self.wheels_shown(w);
+        busy |= self.wheels.step(dt, full, &shown);
+        if full && self.flow_vis() > 0.0 {
+            self.phase = (self.phase + flow::SPEED * dt).rem_euclid(flow::SPACING);
             busy = true;
         }
         let due = (now - self.last_draw) * 1000.0 >= 14.0;
@@ -903,6 +971,40 @@ impl View {
         (busy || self.pending, draw)
     }
 
+    /// Øyet i scenen.
+    fn eye(&self) -> Vec3 {
+        let c = self.cam;
+        c.target + View::axes(c.yaw, c.pitch).0 * (c.dist / c.zoom)
+    }
+
+    /// Viften ses fra der kameraet står. På skjermkortet og strømforsyningen
+    /// ligger den bak kassen sin, sett fra alle andre sider enn sin egen.
+    fn faces(&self, s: &Scene, p: &PieceMeta) -> bool {
+        if !matches!(p.target.comp, Comp::Gpu | Comp::Psu) {
+            return true;
+        }
+        let m = layout::layer_matrix(p.layer, &s.cfg, &s.case, self.explode) * p.at;
+        m.transform_vector3(Vec3::NEG_Z).dot(self.eye() - m.transform_point3(Vec3::ZERO)) > 0.0
+    }
+
+    /// Viftene som er med i bildet nå.
+    fn wheels_shown(&self, w: World) -> [bool; spin::SLOTS] {
+        let mut out = [false; spin::SLOTS];
+        if self.into < 1.0 {
+            for p in &w.s.pieces {
+                if let Some(i) = p.wheel {
+                    out[i] |= self.vis_of(p.target) > 0.02 && self.faces(w.s, p);
+                }
+            }
+        }
+        for p in w.inner.iter().filter(|_| self.into > 0.0).flat_map(|k| &k.pieces) {
+            if let Some(i) = p.wheel {
+                out[i] = true;
+            }
+        }
+        out
+    }
+
     /// Vern mot treg grafikk: etter tolv trege bilder på rad stoppes de
     /// løpende animasjonene, og siden går til 2D.
     fn watch_speed(&mut self, now: f64, interval: f64, steady: bool) {
@@ -918,13 +1020,12 @@ impl View {
         }
     }
 
-    fn frame(&self, wo: World, ropes: &[Comp], w: i32, h: i32, scale: f32) -> (Frame, Vec<Target>) {
+    fn frame(&self, wo: World, ropes: &[Comp], w: i32, h: i32, scale: f32) -> Drawn {
         let s = wo.s;
         let aspect = w as f32 / h.max(1) as f32;
         let c = self.cam;
         let dist = c.dist / c.zoom;
-        let (fwd, ..) = View::axes(c.yaw, c.pitch);
-        let eye = c.target + fwd * dist;
+        let eye = self.eye();
         let up = if c.pitch.abs() > 89.0 { Vec3::Z } else { Vec3::Y };
         let view = Mat4::look_at_rh(eye, c.target, up);
         let e = self.explode;
@@ -965,7 +1066,14 @@ impl View {
         };
         let mut draws = Vec::with_capacity(s.pieces.len() + 2);
         let mut picks: Vec<Target> = Vec::new();
-        let mut push = |mesh: MeshRef, model: Mat4, t: Target, vis: f32, (pass, cast): (Pass, bool), center: Vec3| {
+        let warm = |t: Target| match self.heat.of(t).filter(|_| self.heat_in > 0.0) {
+            Some(v) => {
+                let [r, g, b] = heat::color(v).map(srgb_lin);
+                [r, g, b, 1.0]
+            }
+            None => [0.0; 4],
+        };
+        let mut push = |mesh: MeshRef, (still, model, disc): (Mat4, Mat4, Option<[f32; 3]>), (t, sensor): (Target, Target), vis: f32, (pass, cast): (Pass, bool), center: Vec3| {
             if vis < 0.02 {
                 return;
             }
@@ -989,7 +1097,9 @@ impl View {
             draws.push(Draw {
                 mesh,
                 model,
-                nmat: Mat3::from_mat4(model).inverse().transpose(),
+                still,
+                disc,
+                heat: warm(sensor),
                 pass: match pass {
                     Pass::Solid => 0,
                     Pass::Filter => 1,
@@ -1005,16 +1115,16 @@ impl View {
             });
         };
         let turn = |p: &PieceMeta, m: Mat4| {
-            let angle = if p.target.comp == Comp::Gpu { self.gpu_angle } else { self.fan_angle };
-            if p.spin == 0.0 { m * p.at } else { m * p.at * Mat4::from_rotation_z(angle * p.spin) }
+            let still = m * p.at;
+            (still, p.wheel.map_or(still, |i| still * Mat4::from_rotation_z(self.wheels.angle[i] * p.spin.signum())), p.disc)
         };
         if into < 1.0 {
             for (i, p) in s.pieces.iter().enumerate() {
                 let lm = layout::layer_matrix(p.layer, &s.cfg, &s.case, e);
-                push(MeshRef::Piece(i), turn(p, lm), p.target, vis_of(p.target), (p.pass, p.cast), lm.transform_point3((p.lo + p.hi) / 2.0));
+                push(MeshRef::Piece(i), turn(p, lm), (p.target, p.sensor), vis_of(p.target), (p.pass, p.cast), lm.transform_point3((p.lo + p.hi) / 2.0));
             }
             for (i, comp) in ropes.iter().enumerate() {
-                push(MeshRef::Rope(i), Mat4::IDENTITY, (*comp).into(), vis_of((*comp).into()), (Pass::Solid, true), Vec3::ZERO);
+                push(MeshRef::Rope(i), (Mat4::IDENTITY, Mat4::IDENTITY, None), ((*comp).into(), (*comp).into()), vis_of((*comp).into()), (Pass::Solid, true), Vec3::ZERO);
             }
         }
         if let (Some(k), Some(pose)) = (wo.inner, pose) {
@@ -1024,10 +1134,12 @@ impl View {
                     Layer::Lift(l) => self.lids.get(l as usize).copied().unwrap_or(1.0),
                     _ => 1.0,
                 };
-                push(MeshRef::Inner(i), turn(p, m), p.target, vis, (p.pass, p.cast), m.transform_point3((p.lo + p.hi) / 2.0));
+                push(MeshRef::Inner(i), turn(p, m), (p.target, p.sensor), vis, (p.pass, p.cast), m.transform_point3((p.lo + p.hi) / 2.0));
             }
         }
-        let leds = if into < 0.5 && self.led.iter().any(|v| *v > 0.004) { self.led_points(s) } else { Vec::new() };
+        // Aksentlyset ville farget deler som ikke er målt.
+        let led = self.led.map(|v| v * (1.0 - self.heat_in));
+        let leds = if into < 0.5 && led.iter().any(|v| *v > 0.004) { self.led_points(s) } else { Vec::new() };
         let floor_y = lo.y - 0.5;
         let floor_alpha = smoothstep(2.0, 60.0, eye.y - floor_y) * if self.vis[1] > 0.5 { 1.0 } else { 0.7 } * (1.0 - 2.0 * into).abs();
         let f = Frame {
@@ -1036,14 +1148,16 @@ impl View {
             cam: eye.to_array(),
             lights,
             accent: self.accent,
-            led: self.led,
+            led,
             leds,
             floor: ([center.x, floor_y, center.z], floor_alpha, radius * 2.3),
             bg: self.bg,
             center: center.to_array(),
             radius,
-            shadow_dirty: self.shadow_dirty,
             scale,
+            heat: smoothstep(0.0, 1.0, self.heat_in),
+            flow: self.flow_vis(),
+            phase: self.phase,
         };
         (f, picks)
     }
@@ -1093,10 +1207,10 @@ pub fn current_layer(explode: f64, hide: Hide) -> Option<&'static str> {
 // ================================================================ GLArea
 
 struct Built {
-    model: model::Model,
+    scene: Option<Scene>,
+    batch: Batch,
     images: Vec<textures::Image>,
     mats: Vec<MatDef>,
-    cfg: Config,
 }
 
 pub struct PcView {
@@ -1106,8 +1220,8 @@ pub struct PcView {
     /// Ferdig bygd, venter på opplasting i neste bilde.
     built: RefCell<Option<Built>>,
     inner: RefCell<Option<Inner>>,
-    /// Nettene til innsiden, på vei til grafikkortet. Tom liste: frigjør.
-    inner_built: RefCell<Option<(Vec<crate::lys3d::mesh::MeshData>, Vec<usize>)>>,
+    /// Nettene til innsiden, på vei til grafikkortet. Tomt: frigjør.
+    inner_built: RefCell<Option<Batch>>,
     inner_no: Cell<u32>,
     want: RefCell<(Config, Labels)>,
     gpu: RefCell<Option<Renderer>>,
@@ -1116,8 +1230,9 @@ pub struct PcView {
     lcd_dirty: Cell<bool>,
     lcd_accent: Cell<[f32; 3]>,
     /// Det siste bildet, og hva numrene i det betyr (plukking).
-    last: RefCell<Option<(Frame, Vec<Target>)>>,
+    last: RefCell<Option<Drawn>>,
     size: Cell<(i32, i32)>,
+    tiles: RefCell<screen::Tiles>,
     failed: Cell<bool>,
     running: Cell<bool>,
     building: Cell<bool>,
@@ -1140,7 +1255,9 @@ pub struct PcView {
 
 impl PcView {
     pub fn new(cfg: Config, labels: Labels) -> Rc<PcView> {
-        let area = gtk::GLArea::new();
+        let me: Rc<RefCell<std::rc::Weak<PcView>>> = Rc::default();
+        let w = me.clone();
+        let area: gtk::GLArea = screen::Screen::new(move |snap| w.borrow().upgrade().is_some_and(|v| v.present(snap))).upcast();
         area.set_allowed_apis(gdk::GLAPI::GLES);
         area.set_required_version(3, 0);
         area.set_has_depth_buffer(false);
@@ -1172,6 +1289,7 @@ impl PcView {
             lcd_accent: Cell::new([0.5; 3]),
             last: RefCell::new(None),
             size: Cell::new((1, 1)),
+            tiles: RefCell::default(),
             failed: Cell::new(false),
             running: Cell::new(false),
             building: Cell::new(false),
@@ -1190,6 +1308,7 @@ impl PcView {
             drag_vel: Cell::new((0.0, 0.0)),
             last_click: Cell::new((-1.0, None)),
         });
+        *me.borrow_mut() = Rc::downgrade(&v);
         v.wire();
         v.start_build();
         v
@@ -1215,26 +1334,28 @@ impl PcView {
         let (cfg, labels) = self.want.borrow().clone();
         let w = Rc::downgrade(self);
         let handle = gtk::gio::spawn_blocking(move || {
-            let model = model::build(&cfg);
-            let images = textures::all(&cfg, &model.case.board, &labels);
-            let mats = model::palette(&cfg);
-            Built { model, images, mats, cfg }
+            std::thread::scope(|s| {
+                let images = s.spawn(|| textures::all(&cfg, &layout::case(cfg.form).board, &labels));
+                let model = model::build(&cfg);
+                let (scene, batch, mats) = (Some(Scene::new(&cfg, &model)), batch_of(&model, 0), model::palette(&cfg));
+                drop(model);
+                Built { scene, batch, images: images.join().unwrap_or_else(|e| std::panic::resume_unwind(e)), mats }
+            })
         });
         glib::spawn_future_local(async move {
             let res = handle.await;
             let Some(v) = w.upgrade() else { return };
             v.building.set(false);
-            let Ok(built) = res else {
+            let Ok(mut built) = res else {
                 v.fail(tr!("Modellen kunne ikke bygges").into());
                 return;
             };
-            *v.scene.borrow_mut() = Some(Scene::new(&built.cfg, &built.model));
+            *v.scene.borrow_mut() = built.scene.take();
             *v.built.borrow_mut() = Some(built);
             {
                 let mut s = v.view.borrow_mut();
                 s.fit_soon = true;
                 s.ropes_dirty = true;
-                s.shadow_dirty = true;
                 s.dirty = true;
             }
             if v.generation.get() != gen_no {
@@ -1283,10 +1404,8 @@ impl PcView {
         let w = Rc::downgrade(self);
         let handle = gtk::gio::spawn_blocking(move || {
             let plan = inside::plan(t, &cfg, &labels);
-            let mut m = inside::shape::build(&plan, &cfg);
-            let pieces: Vec<usize> = m.pieces.iter().map(|p| p.mesh).collect();
-            let inner = Inner::new(&cfg, plan, &m);
-            (inner, std::mem::take(&mut m.meshes), pieces)
+            let m = inside::shape::build(&plan, &cfg);
+            (Inner::new(&cfg, plan, &m), batch_of(&m, batch::INNER))
         });
         glib::spawn_future_local(async move {
             let res = handle.await;
@@ -1295,7 +1414,7 @@ impl PcView {
             if v.inner_no.get() != no {
                 return;
             }
-            let Ok((inner, meshes, pieces)) = res else { return };
+            let Ok((inner, batch)) = res else { return };
             // Er en annen komponent åpen fra før, byttes den uten omvei.
             let first = enter || v.view.borrow().stash.is_none();
             v.with(|s| {
@@ -1303,11 +1422,10 @@ impl PcView {
                     s.enter(&inner);
                 }
                 s.fit_soon = true;
-                s.shadow_dirty = true;
                 s.dirty = true;
             });
             *v.inner.borrow_mut() = Some(inner);
-            *v.inner_built.borrow_mut() = Some((meshes, pieces));
+            *v.inner_built.borrow_mut() = Some(batch);
             v.area.queue_render();
             v.change();
         });
@@ -1333,12 +1451,13 @@ impl PcView {
                 r.destroy();
             }
             v.last.borrow_mut().take();
+            v.tiles.borrow_mut().clear();
             v.lcd_dirty.set(true);
         });
         let w = Rc::downgrade(self);
-        self.area.connect_render(move |a, _| {
+        self.area.connect_render(move |_, _| {
             if let Some(v) = w.upgrade() {
-                v.render(a);
+                v.render();
             }
             glib::Propagation::Stop
         });
@@ -1381,15 +1500,14 @@ impl PcView {
         let mut gpu = self.gpu.borrow_mut();
         let Some(r) = gpu.as_mut() else { return Ok(false) };
         if let Some(b) = self.built.borrow_mut().take() {
-            let pieces: Vec<usize> = b.model.pieces.iter().map(|p| p.mesh).collect();
-            r.set_model(&b.model.meshes, &pieces, &b.mats)?;
+            r.set_model(&b.batch, &b.mats)?;
             for i in &b.images {
                 r.set_texture(i)?;
             }
             glib::idle_add_local_once(crate::widgets::trim_memory);
         }
-        if let Some((meshes, pieces)) = self.inner_built.borrow_mut().take() {
-            r.set_inner(&meshes, pieces)?;
+        if let Some(b) = self.inner_built.borrow_mut().take() {
+            r.set_inner(&b)?;
         }
         if self.lcd_dirty.replace(false)
             && let Some(img) = textures::lcd(self.lcd.borrow().as_deref(), self.lcd_accent.get())
@@ -1400,63 +1518,111 @@ impl PcView {
         if std::mem::take(&mut v.ropes_dirty)
             && let Some(s) = self.scene.borrow().as_ref()
         {
-            let list = model::ropes(&s.case, &s.cfg, v.explode);
-            let (comps, data): (Vec<_>, Vec<_>) = list.into_iter().unzip();
-            r.set_ropes(&data)?;
+            let (comps, b) = ropes_of(s, v.explode);
+            r.set_ropes(&b)?;
             *self.ropes.borrow_mut() = comps;
+            v.flow_dirty = true;
+        }
+        if v.flow_in > 0.0
+            && v.flow_dirty
+            && let Some(s) = self.scene.borrow().as_ref()
+        {
+            let (verts, idx) = flow::ribbons(&flow::lines(&s.case, &s.cfg, v.explode));
+            r.set_flow(&verts, &idx);
+            v.flow_dirty = false;
         }
         Ok(true)
     }
 
-    fn render(self: &Rc<Self>, a: &gtk::GLArea) {
+    /// Bildet slik det skal se ut nå, i piksler, og om det er det første.
+    /// Konteksten er gjeldende.
+    fn next(self: &Rc<Self>) -> Option<(Drawn, (i32, i32), bool)> {
         if self.failed.get() {
-            return;
+            return None;
         }
+        let a = &self.area;
         if a.error().is_some() {
             self.fail(tr!("GL-feil i GLArea").into());
-            return;
+            return None;
         }
         let scale = a.scale_factor();
         let (w, h) = ((a.width() * scale).max(1), (a.height() * scale).max(1));
         self.size.set((w, h));
         if self.scene.borrow().is_none() {
-            return;
+            return None;
         }
         let fresh = self.last.borrow().is_none();
         match self.sync_gpu() {
             Ok(true) => {}
-            Ok(false) => return,
+            Ok(false) => return None,
             Err(e) => {
                 self.fail(trf!("3D-modellen kunne ikke startes: {feil}", feil = e));
-                return;
+                return None;
             }
         }
-        let frame = {
-            let scene = self.scene.borrow();
-            let Some(s) = scene.as_ref() else { return };
-            let inner = self.inner.borrow();
-            let world = World { s, inner: inner.as_ref() };
-            let mut v = self.view.borrow_mut();
-            if v.adapt_after.is_infinite() {
-                v.adapt_after = self.now() + 3.0;
-            }
-            let aspect = w as f32 / h as f32;
-            if (v.aspect - aspect).abs() > 1e-3 || fresh {
-                v.aspect = aspect;
-                v.jump = true;
-                v.fit(world);
-            }
-            let f = v.frame(world, &self.ropes.borrow(), w, h, scale as f32);
-            v.shadow_dirty = false;
-            v.dirty = false;
-            f
-        };
-        if let Some(r) = self.gpu.borrow_mut().as_mut() {
-            r.render(&frame.0, w, h);
+        let scene = self.scene.borrow();
+        let s = scene.as_ref()?;
+        let inner = self.inner.borrow();
+        let world = World { s, inner: inner.as_ref() };
+        let mut v = self.view.borrow_mut();
+        if v.adapt_after.is_infinite() {
+            v.adapt_after = self.now() + 3.0;
         }
+        let aspect = w as f32 / h as f32;
+        if (v.aspect - aspect).abs() > 1e-3 || fresh {
+            v.aspect = aspect;
+            v.jump = true;
+            v.fit(world);
+        }
+        let f = v.frame(world, &self.ropes.borrow(), w, h, scale as f32);
+        v.dirty = false;
+        Some((f, (w, h), fresh))
+    }
+
+    fn shown(&self, frame: Drawn, fresh: bool) {
         *self.last.borrow_mut() = Some(frame);
         if fresh && let Some(f) = self.on_ready.borrow().as_ref() {
             f();
+        }
+    }
+
+    /// Tegner i bufferen GTK har bundet (render-signalet).
+    fn render(self: &Rc<Self>) {
+        let Some((frame, (w, h), fresh)) = self.next() else { return };
+        if let Some(r) = self.gpu.borrow_mut().as_mut() {
+            r.render(&frame.0, w, h);
+            debug_count();
+        }
+        self.shown(frame, fresh);
+    }
+
+    /// Leverer bildet selv når vinduet tegnes med cairo (`screen`). `false`
+    /// når det ikke er noe å vise ennå.
+    fn present(self: &Rc<Self>, snap: &gtk::Snapshot) -> bool {
+        self.area.make_current();
+        let Some((frame, size, fresh)) = self.next() else { return false };
+        let scale = self.area.scale_factor();
+        // Med brutt skala ville skjøtene mellom rutene synes.
+        let whole = self.area.native().and_then(|n| n.surface()).is_some_and(|s| (s.scale() - f64::from(scale)).abs() > 1e-6);
+        let done = {
+            let mut gpu = self.gpu.borrow_mut();
+            let Some(r) = gpu.as_mut() else { return false };
+            let last = self.last.borrow();
+            self.tiles.borrow_mut().update(r, &frame.0, last.as_ref().map(|l| &l.0), size, whole)
+        };
+        match done {
+            Ok(n) => {
+                if n > 0 {
+                    debug_count();
+                }
+                self.tiles.borrow().show(snap, scale as f32);
+                self.shown(frame, fresh);
+                true
+            }
+            Err(e) => {
+                self.fail(trf!("3D-modellen kunne ikke startes: {feil}", feil = e));
+                false
+            }
         }
     }
 
@@ -1483,7 +1649,7 @@ impl PcView {
             v.open.is_none() && v.into <= 0.0 && v.inner_e <= 0.0
         };
         if closed && self.inner.borrow_mut().take().is_some() {
-            *self.inner_built.borrow_mut() = Some((Vec::new(), Vec::new()));
+            *self.inner_built.borrow_mut() = Some(Batch::default());
             self.area.queue_render();
         }
         if draw {
@@ -1520,7 +1686,34 @@ impl PcView {
 
     // ---- Styring fra siden ----
 
+    /// Termisk visning og luftstrøm.
+    pub fn set_layers(&self, thermal: bool, airflow: bool) {
+        let same = {
+            let v = self.view.borrow();
+            (v.thermal, v.airflow) == (thermal, airflow)
+        };
+        if !same {
+            self.with(|v| v.set_layers(thermal, airflow));
+            self.wake();
+        }
+    }
+
+    /// De siste målte temperaturene, i hele grader.
+    pub fn set_heat(&self, h: &Heat) {
+        if self.view.borrow().heat == *h {
+            return;
+        }
+        self.with(|v| {
+            v.heat.clone_from(h);
+            v.dirty |= v.thermal || v.heat_in > 0.0;
+        });
+        self.wake();
+    }
+
     pub fn set_motion(&self, m: Level) {
+        if self.view.borrow().motion == m {
+            return;
+        }
         self.with(|v| {
             v.motion = m;
             v.dirty = true;
@@ -1533,9 +1726,17 @@ impl PcView {
     }
 
     pub fn set_colors(&self, bg: gdk::RGBA, accent: gdk::RGBA) {
+        let (bg, accent) = ([bg.red(), bg.green(), bg.blue()], [accent.red(), accent.green(), accent.blue()].map(srgb_lin));
+        let same = {
+            let v = self.view.borrow();
+            v.bg == bg && v.accent == accent
+        };
+        if same {
+            return;
+        }
         self.with(|v| {
-            v.bg = [bg.red(), bg.green(), bg.blue()];
-            v.accent = [accent.red(), accent.green(), accent.blue()].map(srgb_lin);
+            v.bg = bg;
+            v.accent = accent;
             v.dirty = true;
         });
         self.wake();
@@ -1567,9 +1768,15 @@ impl PcView {
         }
     }
 
-    pub fn set_gpu_fan(&self, pct: f64) {
-        self.with(|v| v.gpu_pct = pct.clamp(0.0, 100.0) as f32);
-        self.wake();
+    /// Viftene slik de er målt. Bildet vekkes bare når en som sto, skal gå.
+    pub fn show_fans(&self, f: &Fans) {
+        let start = {
+            let mut v = self.view.borrow_mut();
+            v.wheels.fans != *f && v.wheels.set(f)
+        };
+        if start {
+            self.wake();
+        }
     }
 
     pub fn set_explode(&self, e: f64, follow: bool) {
@@ -1655,7 +1862,6 @@ impl PcView {
             v.fit_soon = true;
             v.jump = true;
             v.ropes_dirty = true;
-            v.shadow_dirty = true;
             v.dirty = true;
         });
         self.change();
@@ -1716,7 +1922,6 @@ impl PcView {
                 s.goal.yaw = s.cam.yaw;
                 s.cam.pitch = (s.cam.pitch + ddy * k * 0.8).clamp(PITCH.0, PITCH.1);
                 s.goal.pitch = s.cam.pitch;
-                s.shadow_dirty = true;
                 s.dirty = true;
             });
             v.change();
@@ -1815,5 +2020,8 @@ impl PcView {
     }
 }
 
+#[cfg(test)]
+#[path = "tests/bench.rs"]
+mod bench;
 #[cfg(test)]
 mod tests;

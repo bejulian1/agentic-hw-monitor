@@ -5,7 +5,7 @@
 use super::super::flat::{Item, Kind, Paint, block, dot, line, rgb, rr, say};
 use super::super::layout::Rect;
 use super::super::model::M;
-use super::super::{Comp, Sub, tags, textures};
+use super::super::{Comp, Sub, spin, tags, textures};
 use super::{HEAD, Inside, Look, PIVOT, PLATTER, Part};
 use gtk::cairo::Context;
 use std::f64::consts::{PI, TAU};
@@ -130,6 +130,40 @@ fn name_tag(p: &Paint, k: &Inside, r: &Rect, kind: usize, fallback: &str) {
 }
 
 /// Tegner én del på plassen `r`.
+/// Viften sett rett på, vridd `turn` fra der den står.
+pub(in crate::pc3d) fn rotor(cr: &Context, r: &Rect, turn: f64) {
+    disc(cr, r, 0.93, 0x15171a, 0x5c626a);
+    rgb(cr, 0x474c52, 1.0);
+    for i in 0..9 {
+        let a = TAU * f64::from(i) / 9.0 + turn;
+        let (r0, r1) = (r.w * 0.15, r.w * 0.44);
+        cr.new_sub_path();
+        cr.arc(r.cx(), r.cy(), r0, a - 0.25, a + 0.25);
+        cr.arc_negative(r.cx(), r.cy(), r1, a + 0.72, a + 0.22);
+        cr.close_path();
+    }
+    let _ = cr.fill();
+    disc(cr, r, 0.34, 0x24272b, 0x8b929a);
+}
+
+/// Viftene i en åpnet komponent som ses rett på, uten noe foran: delen,
+/// plassen i `spin` og rammen.
+pub(in crate::pc3d) fn rotors(k: &Inside, e: f64) -> Vec<(Sub, usize, f64, Rect)> {
+    let mut nth = 0;
+    let mut out = Vec::new();
+    for (i, q) in k.parts.iter().enumerate() {
+        let (Look::Fan(_, dir) | Look::Rotor(dir)) = q.look else { continue };
+        let slot = spin::slot(k.target.comp, None, nth);
+        nth += 1;
+        let r = place(k, q, e);
+        let clear = |o: &Rect| o.x >= r.x + r.w || o.x + o.w <= r.x || o.y >= r.y + r.h || o.y + o.h <= r.y;
+        if r.w >= r.h * 0.6 && k.parts[i + 1..].iter().all(|o| clear(&place(k, o, e))) {
+            out.push((q.sub, slot, dir.signum(), r));
+        }
+    }
+    out
+}
+
 pub(in crate::pc3d) fn part(p: &Paint, k: &Inside, q: &Part, r: &Rect) {
     let cr = p.cr;
     cr.set_line_cap(gtk::cairo::LineCap::Butt);
@@ -270,18 +304,7 @@ pub(in crate::pc3d) fn part(p: &Paint, k: &Inside, q: &Part, r: &Rect) {
             if matches!(q.look, Look::Fan(..)) {
                 block(cr, r, 3.0, 0x2b2e32, 0x7a8088);
             }
-            disc(cr, r, 0.93, 0x15171a, 0x5c626a);
-            rgb(cr, 0x474c52, 1.0);
-            for i in 0..9 {
-                let a = TAU * f64::from(i) / 9.0;
-                let (r0, r1) = (r.w * 0.15, r.w * 0.44);
-                cr.new_sub_path();
-                cr.arc(r.cx(), r.cy(), r0, a - 0.25, a + 0.25);
-                cr.arc_negative(r.cx(), r.cy(), r1, a + 0.72, a + 0.22);
-                cr.close_path();
-            }
-            let _ = cr.fill();
-            disc(cr, r, 0.34, 0x24272b, 0x8b929a);
+            rotor(cr, r, 0.0);
         }
         Look::Smd => {
             let (nx, ny) = (((r.w / 2.6) as i32).max(1), ((r.h / 1.9) as i32).max(1));

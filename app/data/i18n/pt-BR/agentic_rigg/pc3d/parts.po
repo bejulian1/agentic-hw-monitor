@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Os tubos de calor levam o calor da base até as aletas, e a ventoinha o sopra em direção à ventoinha traseira."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
-msgstr "Puxam ar frio pela frente e expelem ar quente por trás. A velocidade no modelo é apenas ilustrativa."
+msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
+msgstr "Puxam ar frio pela frente e expelem ar quente por trás. No modelo, só giram quando o sensor informa qual ventoinha ele mede."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

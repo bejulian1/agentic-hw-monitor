@@ -10,6 +10,9 @@ in vec3 v_l;
 in vec3 v_ln;
 in vec4 v_ls;
 flat in int v_m;
+// Utheving og synlighet, og fargen til en maalt temperatur (a: 1 er maalt).
+flat in vec2 v_look;
+flat in vec4 v_heat;
 // Materialene: farge og ruhet; metall, monster, glod og tekstur.
 uniform vec4 u_mA[68];
 uniform vec4 u_mB[68];
@@ -20,8 +23,8 @@ uniform sampler2D u_tags;
 uniform highp sampler2DShadow u_shadow;
 uniform float u_shadowTexel;
 uniform float u_pass;
-uniform float u_fade;
-uniform float u_highlight;
+// 1 naar delene farges etter maalt temperatur, ellers 0.
+uniform float u_heat;
 uniform vec3 u_accent;
 uniform vec3 u_led;
 uniform int u_ledN;
@@ -80,6 +83,8 @@ float hexDist(vec2 p, float pitch) {
   return sqrt(min(dot(a, a), dot(b, b)));
 }
 void main() {
+  float highlight = v_look.x;
+  float fade = v_look.y;
   vec4 A = u_mA[v_m];
   vec4 B = u_mB[v_m];
   vec3 albedo = pow(A.rgb, vec3(2.2));
@@ -204,6 +209,19 @@ void main() {
     albedo *= 1.0 + 0.22 * tr;
   }
 
+  if (u_heat > 0.0) {
+    // Fargen byttes, men lyst, moerkt, moenster og skrift staar igjen.
+    float y = sqrt(max(dot(albedo, vec3(0.2126, 0.7152, 0.0722)), 0.0));
+    vec3 grey = vec3(0.022 + 0.15 * y * y + 0.03 * y);
+    vec3 warm = v_heat.rgb * (0.3 + 0.7 * min(y * 2.2, 1.0));
+    warm = mix(warm, vec3(0.85), smoothstep(0.68, 1.0, y) * 0.75);
+    albedo = mix(albedo, mix(grey, warm, v_heat.a), u_heat);
+    metal *= 1.0 - 0.85 * u_heat;
+    rough = mix(rough, max(rough, 0.5), u_heat);
+    groove *= 1.0 - 0.8 * u_heat;
+    tl = mix(tl, vec3(dot(tl, vec3(0.333)) * 0.6), u_heat);
+  }
+
   vec3 N = normalize(v_n);
   vec3 V = normalize(u_cam - v_w);
   if (dot(N, V) < 0.0 && !gl_FrontFacing) N = -N;
@@ -222,8 +240,8 @@ void main() {
     c += vec3(0.012) * sheen;
     float a = clamp(0.05 + fr * 0.5, 0.0, 0.6);
     vec3 g = aces(c);
-    if (u_highlight > 0.0) { g += u_accent * 0.10 * u_highlight; a += 0.05 * u_highlight; }
-    o = vec4(pow(g, vec3(1.0 / 2.2)) * clamp(0.26 + fr * 1.6, 0.0, 0.8), a) * u_fade;
+    if (highlight > 0.0) { g += u_accent * 0.10 * highlight; a += 0.05 * highlight; }
+    o = vec4(pow(g, vec3(1.0 / 2.2)) * clamp(0.26 + fr * 1.6, 0.0, 0.8), a) * fade;
     return;
   }
 
@@ -248,13 +266,14 @@ void main() {
   if (kind == 13) col += albedo * 1.4;
   col += groove * mix(0.35, 1.0, sh);
   if (tex == 3) col = col * 0.5 + pow(tl, vec3(2.2)) * 1.5;
-  col += u_highlight * u_accent * (0.10 + 0.5 * pow(1.0 - ndv, 2.0));
+  col += v_heat.rgb * (v_heat.a * u_heat * 0.16);
+  col += highlight * u_accent * (0.10 + 0.5 * pow(1.0 - ndv, 2.0));
   col = aces(col);
   if (u_pass > 0.5) {
-    o = vec4(pow(col, vec3(1.0 / 2.2)) * alpha, alpha) * u_fade;
+    o = vec4(pow(col, vec3(1.0 / 2.2)) * alpha, alpha) * fade;
     return;
   }
-  alpha *= u_fade;
+  alpha *= fade;
   if (alpha < 0.12) discard;
   o = vec4(pow(col, vec3(1.0 / 2.2)), alpha);
 }

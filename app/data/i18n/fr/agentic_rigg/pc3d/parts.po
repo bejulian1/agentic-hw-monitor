@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Les caloducs transportent la chaleur de la base jusqu'aux ailettes, et le ventilateur la souffle vers le ventilateur arrière."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
-msgstr "Aspirent l'air frais à l'avant et évacuent l'air chaud à l'arrière. La vitesse dans le modèle est purement illustrative."
+msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
+msgstr "Aspirent l’air frais à l’avant et rejettent l’air chaud à l’arrière. Dans le modèle, ils ne tournent que si le capteur précise quel ventilateur il mesure."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

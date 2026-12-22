@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Die Heatpipes leiten die Wärme vom Boden in die Lamellen, und der Lüfter bläst sie zum hinteren Lüfter."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
-msgstr "Ziehen vorn kühle Luft an und führen hinten warme Luft ab. Die Geschwindigkeit im Modell dient nur der Veranschaulichung."
+msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
+msgstr "Saugen vorn kühle Luft an und blasen hinten warme Luft aus. Im Modell drehen sie sich nur, wenn der Sensor angibt, welchen Lüfter er misst."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

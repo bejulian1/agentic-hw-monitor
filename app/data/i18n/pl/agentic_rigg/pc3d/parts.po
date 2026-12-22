@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Rurki cieplne przenoszą ciepło z podstawy do żeber, a wentylator kieruje je w stronę tylnego wentylatora."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
-msgstr "Wciągają chłodne powietrze z przodu i wyrzucają ciepłe z tyłu. Prędkość w modelu jest tylko poglądowa."
+msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
+msgstr "Wciągają chłodne powietrze z przodu i wydmuchują ciepłe z tyłu. W modelu obracają się tylko wtedy, gdy czujnik podaje, który wentylator mierzy."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

@@ -8,70 +8,70 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pc3d/mod.rs:51
+#: crates/rigg/src/pc3d/mod.rs:61
 msgid "Skrått"
 msgstr "Snett"
 
-#: crates/rigg/src/pc3d/mod.rs:52
+#: crates/rigg/src/pc3d/mod.rs:62
 msgid "Side"
 msgstr "Sida"
 
-#: crates/rigg/src/pc3d/mod.rs:53
+#: crates/rigg/src/pc3d/mod.rs:63
 msgid "Forfra"
 msgstr "Framifrån"
 
-#: crates/rigg/src/pc3d/mod.rs:54
+#: crates/rigg/src/pc3d/mod.rs:64
 msgid "Ovenfra"
 msgstr "Ovanifrån"
 
-#: crates/rigg/src/pc3d/mod.rs:55
+#: crates/rigg/src/pc3d/mod.rs:65
 msgid "Bakfra"
 msgstr "Bakifrån"
 
-#: crates/rigg/src/pc3d/mod.rs:62
+#: crates/rigg/src/pc3d/mod.rs:72
 msgid "Samlet"
 msgstr "Monterad"
 
-#: crates/rigg/src/pc3d/mod.rs:63
+#: crates/rigg/src/pc3d/mod.rs:73
 msgid "Åpent"
 msgstr "Öppen"
 
-#: crates/rigg/src/pc3d/mod.rs:64
+#: crates/rigg/src/pc3d/mod.rs:74
 msgid "Eksplodert"
 msgstr "Sprängd"
 
-#: crates/rigg/src/pc3d/mod.rs:65
+#: crates/rigg/src/pc3d/mod.rs:75
 msgid "Bare hovedkort"
 msgstr "Bara moderkort"
 
-#: crates/rigg/src/pc3d/mod.rs:1156
+#: crates/rigg/src/pc3d/mod.rs:1273
 msgid "PC-en i 3D"
 msgstr "Datorn i 3D"
 
-#: crates/rigg/src/pc3d/mod.rs:1157
+#: crates/rigg/src/pc3d/mod.rs:1274
 msgid "3D-visning"
 msgstr "3D-vy"
 
-#: crates/rigg/src/pc3d/mod.rs:1228
+#: crates/rigg/src/pc3d/mod.rs:1350
 msgid "Modellen kunne ikke bygges"
 msgstr "Modellen kunde inte byggas"
 
-#: crates/rigg/src/pc3d/mod.rs:1322
+#: crates/rigg/src/pc3d/mod.rs:1440
 msgid "GL kunne ikke startes: {feil}"
 msgstr "Det gick inte att starta GL: {feil}"
 
-#: crates/rigg/src/pc3d/mod.rs:1416
+#: crates/rigg/src/pc3d/mod.rs:1545
 msgid "GL-feil i GLArea"
 msgstr "GL-fel i GLArea"
 
-#: crates/rigg/src/pc3d/mod.rs:1430
+#: crates/rigg/src/pc3d/mod.rs:1559 crates/rigg/src/pc3d/mod.rs:1623
 msgid "3D-modellen kunne ikke startes: {feil}"
 msgstr "Det gick inte att starta 3D-modellen: {feil}"
 
-#: crates/rigg/src/pc3d/mod.rs:1669
+#: crates/rigg/src/pc3d/mod.rs:1875
 msgid "Fri vinkel"
 msgstr "Fri vinkel"
 
-#: crates/rigg/src/pc3d/mod.rs:1672
+#: crates/rigg/src/pc3d/mod.rs:1878
 msgid "PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}."
 msgstr "Datorn i 3D. Vinkel: {vinkel}. Delarna är isärdragna till {prosent}."

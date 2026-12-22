@@ -1091,3 +1091,33 @@ Kontroller: clippy og `cargo test --workspace` grønne (803 tester, 4 hoppet ove
 **Bygg i flere arbeidsmapper.** GResource-fila i den felles byggebufferen kan komme fra en annen arbeidsmappe. Da får binæren feil CSS uten at bygget feiler. `touch` både `crates/rigg-core/build.rs` og `crates/rigg/build.rs` før bygg, og sjekk binæren før bildene brukes. Et sett bilder og en revisjon tatt med en slik binær er forkastet og kjørt på nytt.
 
 Kontroller: clippy og `cargo test --workspace` grønne (819 tester, 4 hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av siden ga 0 funn på bokmål, tysk og polsk ved 640, 1024 og 1280 px og skrift 100/116 %; den dekker siden slik den åpner. Innsidene er sett gjennom i `pc-ui` (73 bilder: åpnet strømforsyning, hovedkort med VRM-kondensatorene valgt, harddisk med plater og lesearm, fullt diskbur, 2D, lyst tema ved 640 og 1000 px) og på tysk i `pc-inne`. Nye tester sjekker at hver smådel har geometri og kan treffes i 2D, at løftene ikke går inn i hverandre, og at diskene ikke kolliderer når maskinen eksploderes. Alt mot simulerte data. Tegnefarten med innsidene åpne er ikke målt. Ingen skriving til maskinvare, ingen sudo.
+
+## 2026-12-22 · PC-visning: termisk visning, luftstrøm, målte vifter og ytelse (Claude Code, Opus 5.6)
+
+**Termisk.** Bryteren Normal / Termisk under scenen farger prosessoren, skjermkortet og hver disk etter sin egen målte temperatur, i 3D og 2D, også i det som er åpnet. Skalaen går fra blå (25 °C) over grønn (45 °C) og gul/oransje (65 °C) til rød (80 °C og over), og står i hjørnet av scenen med verdiene. Alt uten måling er grått, og skalaen sier det.
+
+**Luftstrøm.** Egen bryter. Linjer og piler går inn foran, over skjermkortet og prosessoren og ut bak og gjennom toppen. De følger valgt kjøler og plassering (AIO i toppen eller fronten, luftkjøler). Pilene går bare med full bevegelse og står ellers. Forklaringen sier «Skjematisk, ikke målt».
+
+**Vifter.** En vifte i modellen går bare når det finnes en måling som hører til den. Skjermkortviftene følger hver sitt turtall, og 0 o/min står stille selv om prosenten er over 0. Finnes bare prosent, brukes den som illustrasjon uten at noe turtall oppgis. Vifter på hovedkortet må ha et navn som sier hva de er; «fan3» og like navn brukes ikke. Farten er en femtidel av den virkelige. Vifter uten måling (som regel strømforsyningen og kabinettet) sto før og snurret; nå står de.
+
+**Ytelse.** Bitene i 3D ligger i felles buffere og tegnes samlet, skyggekartet tegnes bare når lys eller deler er flyttet, og bare den delen av bildet som er endret, leses tilbake til GTK. 2D beholder det ferdige bildet og tegner bare markering, vifter og piler over det. Vifter som ligger skjult bak kassen sin, holder ikke tegningen i gang (kontrollert piksel for piksel fra 20 vinkler: 0 skjulte piksler endret i 19, 5 i den siste). Teksturer males på flere tråder. Mens glideren går i 2D, brukes kretskortet i halv størrelse; 0,15 s etter siste endring tegnes det ferdige bildet, som er likt det gamle.
+
+CPU for vinduet i releasebygg, i prosent av én kjerne og ms per bilde. To til tre runder hver, om hverandre, på en travel maskin (last 7–29):
+
+| | Før | Etter |
+|---|---|---|
+| 3D, animasjon på | 33–41 %, 11,0–13,2 ms | 0,5–1,5 % (bare skjulte vifter er målt her) |
+| 3D, alle viftene tvunget til å gå | som over | 19–20 %, 7,0–7,6 ms |
+| 3D, kamera og glider i bevegelse | 35–39 %, 11,9–13,3 ms | 25–29 %, 8,6–9,8 ms |
+| 3D, åpnet strømforsyning, animasjon på | 32–33 %, 10,9–11,6 ms | 12–13 %, 4,3–4,7 ms |
+| 3D, animasjon av | 1,2–2,0 % | 0,6–1,3 % |
+| 2D, glideren i bevegelse | 69–80 %, 26,6–36,3 ms | 47–50 %, 17,6–19,1 ms |
+| 3D, termisk og luftstrøm | – | 23–31 %, 8,2–10,1 ms |
+
+Enkeltdeler (laveste tid, to runder om hverandre): tegnekall og tilstandskall for hele PC-en 160 / 787 → 20 / 83 med skygge og 83 / 551 → 12 / 68 uten. Alle teksturene 105 → 45 ms, slanger og kabler 0,54 → 0,28 ms, hovedmodellen 4,4 → 2,6 ms. Full tegning i 2D: hele PC-en 21,0 → 8,0 ms, åpnet hovedkort 16,6 → 3,4 ms. 3D-rammen på skjermkortet: zoom 0,97 → 0,60 ms, eksplodering 1,72 → 1,18 ms, plukking 0,10 → 0,07 ms.
+
+**Ikke dobbelt så raskt.** Bygging av innsidene er omtrent som før (alle 9,0 → 7,1 ms, 6,4 → 7,1 ms i en annen runde). Full tegning av åpnet strømforsyning og skjermkort i 2D er litt tregere (3,7 → 3,9 og 2,0 → 3,0 ms), men skjer nå bare når noe er endret. Når kameraet dreies rundt PC-en, er GL-tiden nesten lik (1,01 → 0,94 ms), fordi lyset følger kameraet og skyggen må tegnes på nytt.
+
+Bildene er sammenlignet med forrige commit piksel for piksel (1000–1024 × 640). Største forskjell er vanligvis 1–2 av 255. I noen kjøringer avviker inntil 30 piksler per bilde mer (høyst 31), ved bokstavkanter på etiketter, fordi teksten nå males på flere tråder.
+
+Kontroller: clippy og `cargo test --workspace` grønne (852 tester, 8 hoppet over), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av siden ga 0 funn på bokmål og tysk ved 640–1920 px og skrift 100/116 %. Planen `pc-inne` har fått tolv bilder av termisk, luftstrøm og vifter; strømforsyning, hovedkort og disker er sett gjennom i 3D og 2D. Målingene og pikselkontrollen ligger i `pc3d/tests/bench.rs` og kjøres bare med `--ignored`. Etter målingene er bare en metode omdøpt. Alt mot simulert skjermkort; viftene er ikke prøvd mot brukerens egne sensorer. Ingen skriving til maskinvare, ingen sudo.
