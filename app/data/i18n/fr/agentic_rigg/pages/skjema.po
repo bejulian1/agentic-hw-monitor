@@ -1,0 +1,89 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/skjema.rs:133
+msgid "Ikke koblet til tjenesten. Historikken hentes når den svarer."
+msgstr "Non connecté au service. L’historique se chargera dès qu’il répondra."
+
+#: crates/rigg/src/pages/skjema.rs:140
+msgid "Henter historikken …"
+msgstr "Chargement de l’historique …"
+
+#: crates/rigg/src/pages/skjema.rs:166
+msgid "Kunne ikke hente historikken: {grunn}"
+msgstr "Impossible de charger l’historique : {grunn}"
+
+#: crates/rigg/src/pages/skjema.rs:167
+msgid "Ingen lagret historikk i dette vinduet ennå."
+msgstr "Aucun historique enregistré pour cette période."
+
+#: crates/rigg/src/pages/skjema.rs:168
+msgid "Noen sensorer mangler i historikken nå. De vises som «–»."
+msgstr "Certains capteurs manquent actuellement dans l’historique. Ils sont affichés comme « – »."
+
+#: crates/rigg/src/pages/skjema.rs:237
+msgid "Grått: ingen temperatursensor"
+msgstr "Gris : aucun capteur de température"
+
+#: crates/rigg/src/pages/skjema.rs:238
+msgid "Tykkere linje: mer trafikk"
+msgstr "Trait plus épais : plus de trafic"
+
+#: crates/rigg/src/pages/skjema.rs:239
+msgid "≈ estimat · tykkere linje: mer strøm eller trafikk"
+msgstr "≈ estimation · trait plus épais : plus de puissance ou de trafic"
+
+#: crates/rigg/src/pages/skjema.rs:261
+msgid "Historikk · {tidspunkt}"
+msgstr "Historique · {tidspunkt}"
+
+#: crates/rigg/src/pages/skjema.rs:262
+msgid "Historikk · {tidspunkt} · ingen data"
+msgstr "Historique · {tidspunkt} · aucune donnée"
+
+#: crates/rigg/src/pages/skjema.rs:263
+msgid "Historikk"
+msgstr "Historique"
+
+#: crates/rigg/src/pages/skjema.rs:266
+msgid "Sanntid"
+msgstr "En direct"
+
+#: crates/rigg/src/pages/skjema.rs:268
+msgid "Ingen data"
+msgstr "Aucune donnée"
+
+#: crates/rigg/src/pages/skjema.rs:308
+msgid "Åpne {side}"
+msgstr "Ouvrir {side}"
+
+#: crates/rigg/src/pages/skjema.rs:415 crates/rigg/src/pages/skjema.rs:416
+msgid "Lukk detaljene"
+msgstr "Fermer les détails"
+
+#: crates/rigg/src/pages/skjema.rs:446
+msgid "Lag i skjemaet"
+msgstr "Couches du schéma"
+
+#: crates/rigg/src/pages/skjema.rs:463
+msgid "Zoom ut"
+msgstr "Zoom arrière"
+
+#: crates/rigg/src/pages/skjema.rs:467
+msgid "Zoom inn"
+msgstr "Zoom avant"
+
+#: crates/rigg/src/pages/skjema.rs:468
+msgid "Vis hele skjemaet"
+msgstr "Afficher tout le schéma"
+
+#: crates/rigg/src/pages/skjema.rs:476
+msgid "Blokkskjema over PC-en"
+msgstr "Schéma fonctionnel du PC"

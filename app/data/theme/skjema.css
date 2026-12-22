@@ -1,0 +1,45 @@
+/* skjema.css · Skjema-siden. Skjemaet og tidslinja tegnes i Rust
+ * (`schematic/`) med fargene fra tokens.css; her står rammene, detaljpanelet
+ * og knappene rundt. */
+
+.sk-stage {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background-color: var(--card);
+}
+/* Historikk: hele skjemaet får ramme i aksentfargen, så det aldri forveksles
+ * med sanntid. */
+schematic.sk-replay { box-shadow: inset 0 0 0 2px var(--accent); }
+.tag.sk-badge { min-height: 22px; padding: 0 var(--sp-2); font-size: var(--fs-sm); }
+.tag.sk-badge.sk-replay { background-color: var(--accent-soft-strong); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+.sk-zoom { min-width: 44px; font-size: var(--fs-sm); }
+
+.sk-detail {
+  background-color: var(--card);
+  border-left: 1px solid var(--border);
+}
+.sk-detail-head {
+  padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--pad);
+  background-color: var(--panel-head);
+  border-bottom: 1px solid var(--border-soft);
+}
+.sk-detail-title { font-weight: 600; }
+.sk-detail-sub { font-size: var(--fs-sm); }
+.sk-detail-body { padding: var(--sp-2) var(--pad) var(--sp-3); }
+.sk-detail-body .kv-row.k { padding-right: var(--sp-3); }
+.sk-detail-text { font-size: var(--fs-sm); }
+
+.sk-clock { font-size: var(--fs-sm); }
+.sk-note { font-size: var(--fs-sm); }
+timeline { outline: none; }
+window.rigg button.sk-peak { padding: 0 var(--sp-2); font-weight: 400; font-size: var(--fs-sm); }
+.sk-peak-v { font-weight: 600; }
+.sk-num {
+  min-width: 14px;
+  min-height: 14px;
+  border-radius: 3px;
+  background-color: var(--text);
+  color: var(--card);
+  font-size: calc(10px * var(--fs-scale));
+  font-weight: 600;
+}

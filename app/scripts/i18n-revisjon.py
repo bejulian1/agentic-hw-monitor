@@ -78,6 +78,8 @@ ALLOWLIST_PREFIX: dict[tuple[str, str], str] = {
 
 # Exact (file, literal) allowlist for UI and shared modules so new untranslated UI text is always caught.
 ALLOWLIST_EXACT: dict[tuple[str, str], str] = {
+    ("crates/rigg/src/schematic/model.rs", "Ukjent prosessor"): "Tjenestens faste verdi for ukjent prosessor; vises aldri",
+    ("crates/rigg/src/schematic/replay.rs", "disk/{id}/{field}"): "Stabil sensornøkkel",
     ("crates/rigg-core/src/i18n/mod.rs", "Norsk bokmål"): "Egennavn på kildespråket",
     ("crates/rigg-core/src/lib.rs", "{NAME} {VERSION} · bygg {BUILD_STR}"): "CLI --version-utdata (UI bruker trf!)",
     ("crates/rigg-core/src/lib.rs", "Versjon {VERSION} · bygg {BUILD_STR}"): "Referansemetode for CLI/tester (UI bruker trf!)",

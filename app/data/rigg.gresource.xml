@@ -23,6 +23,7 @@
     <file>theme/nettverk.css</file>
     <file>theme/wattmaler.css</file>
     <file>theme/pcvisning.css</file>
+    <file>theme/skjema.css</file>
     <file alias="icons/scalable/apps/io.github.AgenticRigg.svg">icons/hicolor/scalable/apps/io.github.AgenticRigg.svg</file>
     <file alias="icons/48x48/apps/io.github.AgenticRigg.svg">icons/hicolor/48x48/apps/io.github.AgenticRigg.svg</file>
     <file alias="icons/32x32/apps/io.github.AgenticRigg.svg">icons/hicolor/32x32/apps/io.github.AgenticRigg.svg</file>

@@ -8,74 +8,78 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pages/mod.rs:88
+#: crates/rigg/src/pages/mod.rs:89
 msgid "Oversikt"
 msgstr "Vue d’ensemble"
 
-#: crates/rigg/src/pages/mod.rs:89
+#: crates/rigg/src/pages/mod.rs:90
 msgid "Sensorer"
 msgstr "Capteurs"
 
-#: crates/rigg/src/pages/mod.rs:90
+#: crates/rigg/src/pages/mod.rs:91
 msgid "Grafer"
 msgstr "Graphiques"
 
-#: crates/rigg/src/pages/mod.rs:91
+#: crates/rigg/src/pages/mod.rs:92
 msgid "Grafikkort"
 msgstr "Carte graphique"
 
-#: crates/rigg/src/pages/mod.rs:92
+#: crates/rigg/src/pages/mod.rs:93
 msgid "Prosessor"
 msgstr "Processeur"
 
-#: crates/rigg/src/pages/mod.rs:93
+#: crates/rigg/src/pages/mod.rs:94
 msgid "Disker"
 msgstr "Disques"
 
-#: crates/rigg/src/pages/mod.rs:94
+#: crates/rigg/src/pages/mod.rs:95
 msgid "System"
 msgstr "Système"
 
-#: crates/rigg/src/pages/mod.rs:95
+#: crates/rigg/src/pages/mod.rs:96
 msgid "Klokker og effekt"
 msgstr "Fréquences et puissance"
 
-#: crates/rigg/src/pages/mod.rs:96
+#: crates/rigg/src/pages/mod.rs:97
 msgid "Vifter"
 msgstr "Ventilateurs"
 
-#: crates/rigg/src/pages/mod.rs:97
+#: crates/rigg/src/pages/mod.rs:98
 msgid "RGB-lys"
 msgstr "Éclairage RGB"
 
-#: crates/rigg/src/pages/mod.rs:98
+#: crates/rigg/src/pages/mod.rs:99
 msgid "Oppgaver"
 msgstr "Processus"
 
-#: crates/rigg/src/pages/mod.rs:101
+#: crates/rigg/src/pages/mod.rs:102
 msgid "Nettverk"
 msgstr "Réseau"
 
-#: crates/rigg/src/pages/mod.rs:103
+#: crates/rigg/src/pages/mod.rs:104
 msgid "Wattmåler"
 msgstr "Wattmètre"
 
-#: crates/rigg/src/pages/mod.rs:104
+#: crates/rigg/src/pages/mod.rs:105
 msgid "PC-visning"
 msgstr "Vue du PC"
 
-#: crates/rigg/src/pages/mod.rs:113
+#: crates/rigg/src/pages/mod.rs:106
+msgid "Skjema"
+msgstr "Schéma"
+
+#: crates/rigg/src/pages/mod.rs:115
 msgid "Overvåking"
 msgstr "Surveillance"
 
-#: crates/rigg/src/pages/mod.rs:114
+#: crates/rigg/src/pages/mod.rs:116
 msgid "Maskinvare"
 msgstr "Matériel"
 
-#: crates/rigg/src/pages/mod.rs:115
+#: crates/rigg/src/pages/mod.rs:117
 msgid "Skjermkortstyring"
 msgstr "Contrôle du GPU"
 
-#: crates/rigg/src/pages/mod.rs:122
+#: crates/rigg/src/pages/mod.rs:124
 msgid "Skjermkort"
 msgstr "GPU"

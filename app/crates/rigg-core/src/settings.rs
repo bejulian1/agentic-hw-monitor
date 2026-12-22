@@ -33,7 +33,7 @@ fn err<T>(m: impl Into<String>) -> Result<T, ValidationError> {
 /// Oppgaver åpnes med Ctrl+Shift+Esc og grupperes under Overvåking.
 /// Prosessor og Disker kom i 1.1.0 (runde 6A), og Styring-sidene fikk nye
 /// navn i runde 6B (`id` er den samme).
-pub const PAGES: [(&str, &str); 14] = [
+pub const PAGES: [(&str, &str); 15] = [
     ("oversikt", "Oversikt"),
     ("sensorer", "Sensorer"),
     ("grafer", "Grafer"),
@@ -48,6 +48,7 @@ pub const PAGES: [(&str, &str); 14] = [
     ("nettverk", "Nettverk"),
     ("wattmaler", "Wattmåler"),
     ("pcvisning", "PC-visning"),
+    ("skjema", "Skjema"),
 ];
 
 /// Lokalisert navn for en side-ID (brukes i Innstillinger).
@@ -67,6 +68,7 @@ pub fn page_name(id: &str) -> &'static str {
         "nettverk" => tr!("Nettverk"),
         "wattmaler" => tr!("Wattmåler"),
         "pcvisning" => tr!("PC-visning"),
+        "skjema" => tr!("Skjema"),
         _ => "",
     }
 }
@@ -989,6 +991,6 @@ mod tests {
         let l = lenient(&json!({"pcView": {"ram": 3, "form": "itx", "psuW": "mye", "psuName": "Min PSU"}, "unit": "F"}));
         assert_eq!((l.pc_view.ram, l.pc_view.form.as_str(), l.pc_view.psu_w, l.pc_view.psu_name.as_str(), l.unit.as_str()), (4, "itx", 650, "Min PSU", "F"));
         assert_eq!(page_name("pcvisning"), "PC-visning");
-        assert_eq!(PAGES.last().unwrap().0, "pcvisning", "siste side, så hurtigtastene står");
+        assert_eq!((PAGES[13].0, PAGES[14].0), ("pcvisning", "skjema"));
     }
 }

@@ -1,0 +1,89 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/skjema.rs:133
+msgid "Ikke koblet til tjenesten. Historikken hentes når den svarer."
+msgstr "Nicht mit dem Dienst verbunden. Der Verlauf wird geladen, sobald er antwortet."
+
+#: crates/rigg/src/pages/skjema.rs:140
+msgid "Henter historikken …"
+msgstr "Verlauf wird geladen …"
+
+#: crates/rigg/src/pages/skjema.rs:166
+msgid "Kunne ikke hente historikken: {grunn}"
+msgstr "Verlauf konnte nicht geladen werden: {grunn}"
+
+#: crates/rigg/src/pages/skjema.rs:167
+msgid "Ingen lagret historikk i dette vinduet ennå."
+msgstr "Für diesen Zeitraum ist noch kein Verlauf gespeichert."
+
+#: crates/rigg/src/pages/skjema.rs:168
+msgid "Noen sensorer mangler i historikken nå. De vises som «–»."
+msgstr "Einige Sensoren fehlen derzeit im Verlauf. Sie werden als „–“ angezeigt."
+
+#: crates/rigg/src/pages/skjema.rs:237
+msgid "Grått: ingen temperatursensor"
+msgstr "Grau: kein Temperatursensor"
+
+#: crates/rigg/src/pages/skjema.rs:238
+msgid "Tykkere linje: mer trafikk"
+msgstr "Dickere Linie: mehr Datenverkehr"
+
+#: crates/rigg/src/pages/skjema.rs:239
+msgid "≈ estimat · tykkere linje: mer strøm eller trafikk"
+msgstr "≈ Schätzung · dickere Linie: mehr Strom oder Datenverkehr"
+
+#: crates/rigg/src/pages/skjema.rs:261
+msgid "Historikk · {tidspunkt}"
+msgstr "Verlauf · {tidspunkt}"
+
+#: crates/rigg/src/pages/skjema.rs:262
+msgid "Historikk · {tidspunkt} · ingen data"
+msgstr "Verlauf · {tidspunkt} · keine Daten"
+
+#: crates/rigg/src/pages/skjema.rs:263
+msgid "Historikk"
+msgstr "Verlauf"
+
+#: crates/rigg/src/pages/skjema.rs:266
+msgid "Sanntid"
+msgstr "Live"
+
+#: crates/rigg/src/pages/skjema.rs:268
+msgid "Ingen data"
+msgstr "Keine Daten"
+
+#: crates/rigg/src/pages/skjema.rs:308
+msgid "Åpne {side}"
+msgstr "{side} öffnen"
+
+#: crates/rigg/src/pages/skjema.rs:415 crates/rigg/src/pages/skjema.rs:416
+msgid "Lukk detaljene"
+msgstr "Details schließen"
+
+#: crates/rigg/src/pages/skjema.rs:446
+msgid "Lag i skjemaet"
+msgstr "Ebenen im Schema"
+
+#: crates/rigg/src/pages/skjema.rs:463
+msgid "Zoom ut"
+msgstr "Verkleinern"
+
+#: crates/rigg/src/pages/skjema.rs:467
+msgid "Zoom inn"
+msgstr "Vergrößern"
+
+#: crates/rigg/src/pages/skjema.rs:468
+msgid "Vis hele skjemaet"
+msgstr "Ganzes Schema anzeigen"
+
+#: crates/rigg/src/pages/skjema.rs:476
+msgid "Blokkskjema over PC-en"
+msgstr "Blockschaltbild des PCs"

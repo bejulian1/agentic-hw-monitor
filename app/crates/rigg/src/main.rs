@@ -20,6 +20,7 @@ mod pc3d;
 mod prefs;
 mod rapport_ui;
 mod rgb;
+mod schematic;
 mod settings;
 mod system_install;
 mod shortcuts;
@@ -41,7 +42,7 @@ fn help() -> &'static str {
 
   --side SIDE           åpne en side: oversikt, sensorer, grafer, grafikkort,
                         oppgaver, prosessor, disker, system, nettverk,
-                        wattmaler, pcvisning,
+                        wattmaler, pcvisning, skjema,
                         kontroller (Klokker og effekt), viftekurve (Vifter)
                         eller lys (RGB-lys)
   --innstillinger DEL   åpne Innstillinger (generelt, utseende, format,

@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/schematic/timeline.rs:130
+msgid "Tidspunkt i historikken"
+msgstr "Moment w historii"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Sanntid"
+msgstr "Na żywo"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Historikk"
+msgstr "Historia"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Kilde for skjemaet"
+msgstr "Źródło schematu"
+
+#: crates/rigg/src/schematic/timeline.rs:418
+msgid "Tidsvindu i historikken"
+msgstr "Zakres czasu historii"
+
+#: crates/rigg/src/schematic/timeline.rs:429
+msgid "Avspillingsfart"
+msgstr "Prędkość odtwarzania"
+
+#: crates/rigg/src/schematic/timeline.rs:430
+msgid "1× spiller av hele vinduet på 4 minutter"
+msgstr "1× odtwarza cały zakres w 4 minuty"
+
+#: crates/rigg/src/schematic/timeline.rs:596
+msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
+msgstr "Przejdź do: {tidspunkt}. Wartość jest najwyższa w przedziale, a schemat pokazuje średnią."
+
+#: crates/rigg/src/schematic/timeline.rs:676
+msgid "Pause"
+msgstr "Wstrzymaj"
+
+#: crates/rigg/src/schematic/timeline.rs:676
+msgid "Spill av"
+msgstr "Odtwórz"
+
+#: crates/rigg/src/schematic/timeline.rs:677
+msgctxt "tast"
+msgid "Mellomrom"
+msgstr "Spacja"

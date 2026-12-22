@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crates/rigg/src/pages/skjema.rs:133
+msgid "Ikke koblet til tjenesten. Historikken hentes når den svarer."
+msgstr "Ikke koblet til tjenesten. Historikken hentes når den svarer."
+
+#: crates/rigg/src/pages/skjema.rs:140
+msgid "Henter historikken …"
+msgstr "Henter historikken …"
+
+#: crates/rigg/src/pages/skjema.rs:166
+msgid "Kunne ikke hente historikken: {grunn}"
+msgstr "Kunne ikke hente historikken: {grunn}"
+
+#: crates/rigg/src/pages/skjema.rs:167
+msgid "Ingen lagret historikk i dette vinduet ennå."
+msgstr "Ingen lagret historikk i dette vinduet ennå."
+
+#: crates/rigg/src/pages/skjema.rs:168
+msgid "Noen sensorer mangler i historikken nå. De vises som «–»."
+msgstr "Noen sensorer mangler i historikken nå. De vises som «–»."
+
+#: crates/rigg/src/pages/skjema.rs:237
+msgid "Grått: ingen temperatursensor"
+msgstr "Grått: ingen temperatursensor"
+
+#: crates/rigg/src/pages/skjema.rs:238
+msgid "Tykkere linje: mer trafikk"
+msgstr "Tykkere linje: mer trafikk"
+
+#: crates/rigg/src/pages/skjema.rs:239
+msgid "≈ estimat · tykkere linje: mer strøm eller trafikk"
+msgstr "≈ estimat · tykkere linje: mer strøm eller trafikk"
+
+#: crates/rigg/src/pages/skjema.rs:261
+msgid "Historikk · {tidspunkt}"
+msgstr "Historikk · {tidspunkt}"
+
+#: crates/rigg/src/pages/skjema.rs:262
+msgid "Historikk · {tidspunkt} · ingen data"
+msgstr "Historikk · {tidspunkt} · ingen data"
+
+#: crates/rigg/src/pages/skjema.rs:263
+msgid "Historikk"
+msgstr "Historikk"
+
+#: crates/rigg/src/pages/skjema.rs:266
+msgid "Sanntid"
+msgstr "Sanntid"
+
+#: crates/rigg/src/pages/skjema.rs:268
+msgid "Ingen data"
+msgstr "Ingen data"
+
+#: crates/rigg/src/pages/skjema.rs:308
+msgid "Åpne {side}"
+msgstr "Åpne {side}"
+
+#: crates/rigg/src/pages/skjema.rs:415 crates/rigg/src/pages/skjema.rs:416
+msgid "Lukk detaljene"
+msgstr "Lukk detaljene"
+
+#: crates/rigg/src/pages/skjema.rs:446
+msgid "Lag i skjemaet"
+msgstr "Lag i skjemaet"
+
+#: crates/rigg/src/pages/skjema.rs:463
+msgid "Zoom ut"
+msgstr "Zoom ut"
+
+#: crates/rigg/src/pages/skjema.rs:467
+msgid "Zoom inn"
+msgstr "Zoom inn"
+
+#: crates/rigg/src/pages/skjema.rs:468
+msgid "Vis hele skjemaet"
+msgstr "Vis hele skjemaet"
+
+#: crates/rigg/src/pages/skjema.rs:476
+msgid "Blokkskjema over PC-en"
+msgstr "Blokkskjema over PC-en"

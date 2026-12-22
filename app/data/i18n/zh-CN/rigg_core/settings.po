@@ -8,266 +8,270 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg-core/src/settings.rs:56
+#: crates/rigg-core/src/settings.rs:57
 msgid "Oversikt"
 msgstr "概览"
 
-#: crates/rigg-core/src/settings.rs:57
+#: crates/rigg-core/src/settings.rs:58
 msgid "Sensorer"
 msgstr "传感器"
 
-#: crates/rigg-core/src/settings.rs:58
+#: crates/rigg-core/src/settings.rs:59
 msgid "Grafer"
 msgstr "图表"
 
-#: crates/rigg-core/src/settings.rs:59
+#: crates/rigg-core/src/settings.rs:60
 msgid "Grafikkort"
 msgstr "显卡"
 
-#: crates/rigg-core/src/settings.rs:60
+#: crates/rigg-core/src/settings.rs:61
 msgid "Prosessor"
 msgstr "处理器"
 
-#: crates/rigg-core/src/settings.rs:61
+#: crates/rigg-core/src/settings.rs:62
 msgid "Disker"
 msgstr "磁盘"
 
-#: crates/rigg-core/src/settings.rs:62
+#: crates/rigg-core/src/settings.rs:63
 msgid "System"
 msgstr "系统"
 
-#: crates/rigg-core/src/settings.rs:63
+#: crates/rigg-core/src/settings.rs:64
 msgid "Skjermkort › Klokker og effekt"
 msgstr "显卡 › 频率与功耗"
 
-#: crates/rigg-core/src/settings.rs:64
+#: crates/rigg-core/src/settings.rs:65
 msgid "Skjermkort › Vifter"
 msgstr "显卡 › 风扇"
 
-#: crates/rigg-core/src/settings.rs:65
+#: crates/rigg-core/src/settings.rs:66
 msgid "Skjermkort › RGB-lys"
 msgstr "显卡 › RGB 灯效"
 
-#: crates/rigg-core/src/settings.rs:66
+#: crates/rigg-core/src/settings.rs:67
 msgid "Oppgaver"
 msgstr "任务"
 
-#: crates/rigg-core/src/settings.rs:67
+#: crates/rigg-core/src/settings.rs:68
 msgid "Nettverk"
 msgstr "网络"
 
-#: crates/rigg-core/src/settings.rs:68
+#: crates/rigg-core/src/settings.rs:69
 msgid "Wattmåler"
 msgstr "功率计"
 
-#: crates/rigg-core/src/settings.rs:69
+#: crates/rigg-core/src/settings.rs:70
 msgid "PC-visning"
 msgstr "电脑视图"
 
-#: crates/rigg-core/src/settings.rs:121
+#: crates/rigg-core/src/settings.rs:71
+msgid "Skjema"
+msgstr "架构图"
+
+#: crates/rigg-core/src/settings.rs:123
 msgid "thresholds må være et objekt"
 msgstr "thresholds 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:125
+#: crates/rigg-core/src/settings.rs:127
 msgid "{felt} må være et tall"
 msgstr "{felt} 必须是数字"
 
-#: crates/rigg-core/src/settings.rs:129
+#: crates/rigg-core/src/settings.rs:131
 msgid "Rød grense for GPU-temperatur må være over gul"
 msgstr "GPU 温度红色阈值必须高于黄色阈值"
 
-#: crates/rigg-core/src/settings.rs:132
+#: crates/rigg-core/src/settings.rs:134
 msgid "Rød grense for CPU-temperatur må være over gul"
 msgstr "CPU 温度红色阈值必须高于黄色阈值"
 
-#: crates/rigg-core/src/settings.rs:337
+#: crates/rigg-core/src/settings.rs:339
 msgid "{felt} må være true/false"
 msgstr "{felt} 必须是 true/false"
 
-#: crates/rigg-core/src/settings.rs:341
+#: crates/rigg-core/src/settings.rs:343
 msgid "{felt} må være en liste"
 msgstr "{felt} 必须是列表"
 
-#: crates/rigg-core/src/settings.rs:350
+#: crates/rigg-core/src/settings.rs:352
 msgid "Ukjent verdi i {felt}: {verdi}"
 msgstr "{felt} 中存在未知值：{verdi}"
 
-#: crates/rigg-core/src/settings.rs:357
+#: crates/rigg-core/src/settings.rs:359
 msgid "{felt} må ha {min}–{max} valg"
 msgstr "{felt} 必须包含 {min}–{max} 项"
 
-#: crates/rigg-core/src/settings.rs:386
+#: crates/rigg-core/src/settings.rs:388
 msgid "statusItems må være en liste"
 msgstr "statusItems 必须是列表"
 
-#: crates/rigg-core/src/settings.rs:391
+#: crates/rigg-core/src/settings.rs:393
 msgid "Ukjent verdi i statusItems: {verdi}"
 msgstr "statusItems 中存在未知值：{verdi}"
 
-#: crates/rigg-core/src/settings.rs:398
+#: crates/rigg-core/src/settings.rs:400
 msgid "Statusblokken kan ha høyst {maks} verdier"
 msgstr "状态栏最多可包含 {maks} 项"
 
-#: crates/rigg-core/src/settings.rs:406
+#: crates/rigg-core/src/settings.rs:408
 msgid "{felt} er ugyldig"
 msgstr "{felt} 无效"
 
-#: crates/rigg-core/src/settings.rs:413 crates/rigg-core/src/settings.rs:661 crates/rigg-core/src/settings.rs:770
+#: crates/rigg-core/src/settings.rs:415 crates/rigg-core/src/settings.rs:663 crates/rigg-core/src/settings.rs:772
 msgid "Forventet et JSON-objekt"
 msgstr "需要 JSON 对象"
 
-#: crates/rigg-core/src/settings.rs:419
+#: crates/rigg-core/src/settings.rs:421
 msgid "Ukjent språkvalg"
 msgstr "未知的语言选项"
 
-#: crates/rigg-core/src/settings.rs:421
+#: crates/rigg-core/src/settings.rs:423
 msgid "Ugyldig intervall"
 msgstr "无效的间隔"
 
-#: crates/rigg-core/src/settings.rs:422
+#: crates/rigg-core/src/settings.rs:424
 msgid "Enhet må være C eller F"
 msgstr "单位必须为 C 或 F"
 
-#: crates/rigg-core/src/settings.rs:423
+#: crates/rigg-core/src/settings.rs:425
 msgid "Tema må være system, light eller dark"
 msgstr "主题必须为 system、light 或 dark"
 
-#: crates/rigg-core/src/settings.rs:425
+#: crates/rigg-core/src/settings.rs:427
 msgid "Ukjent aksentfarge"
 msgstr "未知强调色"
 
-#: crates/rigg-core/src/settings.rs:427
+#: crates/rigg-core/src/settings.rs:429
 msgid "Ukjent fargetema"
 msgstr "未知配色主题"
 
-#: crates/rigg-core/src/settings.rs:429
+#: crates/rigg-core/src/settings.rs:431
 msgid "Ukjent tetthet"
 msgstr "未知界面密度"
 
-#: crates/rigg-core/src/settings.rs:430
+#: crates/rigg-core/src/settings.rs:432
 msgid "Ugyldig skriftstørrelse"
 msgstr "无效的字体大小"
 
-#: crates/rigg-core/src/settings.rs:431
+#: crates/rigg-core/src/settings.rs:433
 msgid "Animasjoner må være system, full, reduced eller off"
 msgstr "动画设置必须为 system、full、reduced 或 off"
 
-#: crates/rigg-core/src/settings.rs:435
+#: crates/rigg-core/src/settings.rs:437
 msgid "Ukjent startside"
 msgstr "未知启动页"
 
-#: crates/rigg-core/src/settings.rs:447 crates/rigg-core/src/settings.rs:452
+#: crates/rigg-core/src/settings.rs:449 crates/rigg-core/src/settings.rs:454
 msgid "Tidsvindu må være en av {verdier} s"
 msgstr "时间范围必须为 {verdier} s 之一"
 
-#: crates/rigg-core/src/settings.rs:451
+#: crates/rigg-core/src/settings.rs:453
 msgid "windows må være et objekt"
 msgstr "windows 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:461
+#: crates/rigg-core/src/settings.rs:463
 msgid "Ukjent side i windows: {side}"
 msgstr "windows 中存在未知页面：{side}"
 
-#: crates/rigg-core/src/settings.rs:466
+#: crates/rigg-core/src/settings.rs:468
 msgid "chartScale må være auto eller fixed"
 msgstr "chartScale 必须为 auto 或 fixed"
 
-#: crates/rigg-core/src/settings.rs:471
+#: crates/rigg-core/src/settings.rs:473
 msgid "Desimaler må være auto, 0 eller 1"
 msgstr "小数位数必须为 auto、0 或 1"
 
-#: crates/rigg-core/src/settings.rs:472
+#: crates/rigg-core/src/settings.rs:474
 msgid "memUnit må være bin eller dec"
 msgstr "memUnit 必须为 bin 或 dec"
 
-#: crates/rigg-core/src/settings.rs:473
+#: crates/rigg-core/src/settings.rs:475
 msgid "netUnit må være byte eller bit"
 msgstr "netUnit 必须为 byte 或 bit"
 
-#: crates/rigg-core/src/settings.rs:474
+#: crates/rigg-core/src/settings.rs:476
 msgid "Klokke må være system, 24 eller 12"
 msgstr "时间格式必须为 system、24 或 12"
 
-#: crates/rigg-core/src/settings.rs:477
+#: crates/rigg-core/src/settings.rs:479
 msgid "Fristen må være {verdier} s"
 msgstr "超时时间必须为 {verdier} s"
 
-#: crates/rigg-core/src/settings.rs:481
+#: crates/rigg-core/src/settings.rs:483
 msgid "lys3d må være auto, 3d eller 2d"
 msgstr "lys3d 必须为 auto、3d 或 2d"
 
-#: crates/rigg-core/src/settings.rs:482
+#: crates/rigg-core/src/settings.rs:484
 msgid "rgbAv må være hold, svart-100, svart-0, farge-0 eller nesten-svart"
 msgstr "rgbAv 必须是 hold、svart-100、svart-0、farge-0 或 nesten-svart"
 
-#: crates/rigg-core/src/settings.rs:494
+#: crates/rigg-core/src/settings.rs:496
 msgid "Ukjent del av Innstillinger"
 msgstr "未知的设置分组"
 
-#: crates/rigg-core/src/settings.rs:497
+#: crates/rigg-core/src/settings.rs:499
 msgid "Ukjent side"
 msgstr "未知页面"
 
-#: crates/rigg-core/src/settings.rs:500
+#: crates/rigg-core/src/settings.rs:502
 msgid "window må være et objekt"
 msgstr "window 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:520
+#: crates/rigg-core/src/settings.rs:522
 msgid "gpuMakers må være et objekt"
 msgstr "gpuMakers 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:522
+#: crates/rigg-core/src/settings.rs:524
 msgid "Høyst 16 kort i gpuMakers"
 msgstr "gpuMakers 最多支持 16 张显卡"
 
-#: crates/rigg-core/src/settings.rs:526
+#: crates/rigg-core/src/settings.rs:528
 msgid "Produsenten må være tekst"
 msgstr "厂商名称必须是文本"
 
-#: crates/rigg-core/src/settings.rs:529
+#: crates/rigg-core/src/settings.rs:531
 msgid "Ugyldig kort i gpuMakers"
 msgstr "gpuMakers 中存在无效显卡"
 
-#: crates/rigg-core/src/settings.rs:532
+#: crates/rigg-core/src/settings.rs:534
 msgid "Produsenten kan ha høyst 40 tegn"
 msgstr "厂商名称最多 40 个字符"
 
-#: crates/rigg-core/src/settings.rs:666
+#: crates/rigg-core/src/settings.rs:668
 msgid "Takten i bakgrunnen må være 1, 2 eller 5 s"
 msgstr "后台采样间隔必须为 1、2 或 5 s"
 
-#: crates/rigg-core/src/settings.rs:669
+#: crates/rigg-core/src/settings.rs:671
 msgid "Fristen må være 10, 15, 30 eller 60 s"
 msgstr "超时时间必须为 10、15、30 或 60 s"
 
-#: crates/rigg-core/src/settings.rs:671
+#: crates/rigg-core/src/settings.rs:673
 msgid "log må være et objekt"
 msgstr "log 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:676
+#: crates/rigg-core/src/settings.rs:678
 msgid "log.keys må være en liste"
 msgstr "log.keys 必须是列表"
 
-#: crates/rigg-core/src/settings.rs:682
+#: crates/rigg-core/src/settings.rs:684
 msgid "Ukjent sensor i log.keys"
 msgstr "log.keys 中存在未知传感器"
 
-#: crates/rigg-core/src/settings.rs:687
+#: crates/rigg-core/src/settings.rs:689
 msgid "Loggintervallet må være 0,5, 1, 2, 5 eller 10 s"
 msgstr "日志间隔必须为 0.5、1、2、5 或 10 s"
 
-#: crates/rigg-core/src/settings.rs:692
+#: crates/rigg-core/src/settings.rs:694
 msgid "Loggmappa må være en full sti"
 msgstr "日志文件夹必须是完整路径"
 
-#: crates/rigg-core/src/settings.rs:695
+#: crates/rigg-core/src/settings.rs:697
 msgid "Formatet må være standard eller norsk"
 msgstr "格式必须为 standard 或 norsk"
 
-#: crates/rigg-core/src/settings.rs:701
+#: crates/rigg-core/src/settings.rs:703
 msgid "alarms må være et objekt"
 msgstr "alarms 必须是对象"
 
-#: crates/rigg-core/src/settings.rs:766
+#: crates/rigg-core/src/settings.rs:768
 msgid "Fila har ingen innstillinger"
 msgstr "文件中不包含设置"
