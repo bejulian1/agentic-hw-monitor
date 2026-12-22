@@ -1,0 +1,54 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/schematic/timeline.rs:130
+msgid "Tidspunkt i historikken"
+msgstr "Momento del historial"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Sanntid"
+msgstr "En vivo"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Historikk"
+msgstr "Historial"
+
+#: crates/rigg/src/schematic/timeline.rs:414
+msgid "Kilde for skjemaet"
+msgstr "Origen del esquema"
+
+#: crates/rigg/src/schematic/timeline.rs:418
+msgid "Tidsvindu i historikken"
+msgstr "Periodo del historial"
+
+#: crates/rigg/src/schematic/timeline.rs:429
+msgid "Avspillingsfart"
+msgstr "Velocidad de reproducción"
+
+#: crates/rigg/src/schematic/timeline.rs:430
+msgid "1× spiller av hele vinduet på 4 minutter"
+msgstr "1× reproduce todo el periodo en 4 minutos"
+
+#: crates/rigg/src/schematic/timeline.rs:596
+msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
+msgstr "Ir a {tidspunkt}. La cifra es la más alta del intervalo y el esquema muestra la media."
+
+#: crates/rigg/src/schematic/timeline.rs:676
+msgid "Pause"
+msgstr "Pausar"
+
+#: crates/rigg/src/schematic/timeline.rs:676
+msgid "Spill av"
+msgstr "Reproducir"
+
+#: crates/rigg/src/schematic/timeline.rs:677
+msgctxt "tast"
+msgid "Mellomrom"
+msgstr "Espacio"
