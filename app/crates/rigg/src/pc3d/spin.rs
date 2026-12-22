@@ -1,11 +1,9 @@
 //! Viftene: hvilke appen faktisk kan lese farten på, og hvor fort de går i
 //! modellen.
 //!
-//! En vifte går bare rundt når det finnes en måling som hører til akkurat
-//! den. Skjermkortet oppgir viftene sine selv. På hovedkortet må sensoren hete
-//! det den måler («CPU Fan», «Rear Fan»); «fan3» eller to like navn sier ikke
-//! hvilken vifte det er, og da står den stille. Ukjent og 0 er ikke det samme:
-//! begge står, men bare den ene er målt.
+//! Skjermkortet oppgir viftene sine selv. På hovedkortet må sensoren hete
+//! det den måler («CPU Fan», «Rear Fan»). Ved ukjent fart kan 3D-modellen
+//! anslå en visuell fart. Målt null er alltid stillstand.
 //!
 //! Farten er skalert ned. I virkelig fart ville bladene gått flere steg per
 //! bilde, og viften sett ut til å stå, hoppe eller gå baklengs.
@@ -22,6 +20,8 @@ pub enum Fan {
     Rpm(f64),
     /// Bare viftefarten i prosent er oppgitt. Den gir ikke noe turtall.
     Percent(f64),
+    /// Anslåtte omdreininger per sekund i 3D, aldri et sensortall.
+    Estimated(f64),
 }
 
 /// En omdreining i modellen er 50 i virkeligheten: 1500 o/min går rundt på to
@@ -36,6 +36,7 @@ impl Fan {
     pub fn rate(self) -> f32 {
         let r = match self {
             Fan::Unknown => 0.0,
+            Fan::Estimated(r) => r,
             Fan::Rpm(v) => v / 60.0 * SCALE,
             Fan::Percent(p) => p.min(100.0) / 100.0,
         };
@@ -148,6 +149,29 @@ pub fn read(gpu: Option<&GpuSample>, hwmon: &[HwmonDevice]) -> Fans {
     out
 }
 
+/// En egen kopi for 3D. Kjøleren følger CPU-en, skjermkortet sin egen
+/// temperatur og kabinettet den varmeste av de to. Uten temperatur brukes
+/// rolig grunnfart. Push og pull deler radiatorens plass og dermed fart.
+pub fn for_3d(mut fans: Fans, cpu: Option<f64>, gpu: Option<f64>) -> Fans {
+    let heat = |t: Option<f64>| {
+        let t = t.filter(|t| t.is_finite()).unwrap_or(30.0);
+        ((t - 30.0) / 55.0).clamp(0.0, 1.0)
+    };
+    let (cpu, gpu) = (heat(cpu), heat(gpu));
+    let case = cpu.max(gpu);
+    for (i, fan) in fans.iter_mut().enumerate() {
+        if *fan == Fan::Unknown {
+            *fan = Fan::Estimated(match i {
+                AIR | RADIATOR => 0.25 + 0.45 * cpu,
+                FRONT | REAR => 0.20 + 0.30 * case,
+                PSU => 0.15 + 0.25 * case,
+                _ => 0.28 + 0.52 * gpu,
+            });
+        }
+    }
+    fans
+}
+
 /// Hvor langt hver vifte har gått, og farten nå.
 #[derive(Clone, Debug)]
 pub struct Wheels {
@@ -168,6 +192,13 @@ impl Default for Wheels {
 impl Wheels {
     /// Nye målinger. `true` når en vifte som står, skal begynne å gå.
     pub fn set(&mut self, fans: &Fans) -> bool {
+        // Når første avlesning viser null, skal et tidligere anslag
+        // ikke få viften til å fortsette å snurre.
+        for (i, f) in fans.iter().enumerate() {
+            if matches!(self.fans[i], Fan::Estimated(_)) && f.rate() == 0.0 {
+                self.rate[i] = 0.0;
+            }
+        }
         let start = fans.iter().zip(&self.rate).any(|(f, r)| f.rate() > 0.0 && *r == 0.0);
         self.fans = *fans;
         start
@@ -247,6 +278,45 @@ mod tests {
         assert_eq!(read(None, &[dev("a", &[("Rear Fan", Some(700.0)), ("Rear Fan", Some(900.0))])])[REAR], Fan::Unknown);
         assert_eq!(read(None, &[dev("a", &[("CPU Fan", None)])])[AIR], Fan::Unknown);
         assert_eq!(read(None, &[dev("a", &[("CPU Fan", Some(0.0))])])[AIR], Fan::Rpm(0.0), "0 er målt");
+    }
+
+    #[test]
+    fn bare_ukjent_fart_anslaas_i_3d() {
+        let gpu = gpu(&[Some(0.0), None, None], &[Some(50.0), Some(0.0), Some(35.0)], None);
+        let raw = read(Some(&gpu), &[dev("kort", &[("Rear Fan", Some(900.0)), ("AIO Fan", Some(0.0))])]);
+        let model = for_3d(raw, Some(90.0), Some(80.0));
+        assert_eq!(model[..3], [Fan::Rpm(0.0), Fan::Percent(0.0), Fan::Percent(35.0)]);
+        assert_eq!(model[REAR], Fan::Rpm(900.0));
+        assert_eq!(model[RADIATOR].rate(), 0.0);
+        assert!(matches!(model[FRONT], Fan::Estimated(_)));
+        assert_eq!(raw[FRONT], Fan::Unknown);
+    }
+
+    #[test]
+    fn maaling_paa_null_stopper_et_anslag_med_en_gang() {
+        let mut wheels = Wheels::default();
+        let all = [true; SLOTS];
+        wheels.set(&for_3d(Fans::default(), None, None));
+        assert!(wheels.step(0.1, true, &all));
+        let at = wheels.angle;
+        wheels.set(&[Fan::Rpm(0.0); SLOTS]);
+        assert!(!wheels.step(0.1, true, &all));
+        assert_eq!(wheels.angle, at);
+    }
+
+    #[test]
+    fn anslaget_folger_temperaturen_og_har_en_rolig_grunnfart() {
+        let model = |cpu, gpu| for_3d(Fans::default(), cpu, gpu);
+        let base = model(None, None);
+        assert_eq!(base, model(Some(f64::NAN), Some(f64::INFINITY)));
+        let cpu = model(Some(85.0), None);
+        let gpu = model(None, Some(85.0));
+        for i in 0..SLOTS {
+            assert!(base[i].rate() > 0.0);
+            assert_eq!(cpu[i].rate() > base[i].rate(), i >= GPU_FANS);
+            assert_eq!(gpu[i].rate() > base[i].rate(), !matches!(i, AIR | RADIATOR));
+        }
+        assert_eq!(model(Some(85.0), Some(85.0)), model(Some(150.0), Some(150.0)));
     }
 
     #[test]

@@ -481,8 +481,8 @@ msgid "Skjermkortvifter"
 msgstr "Skjermkortvifter"
 
 #: crates/rigg/src/pc3d/sub.rs:117
-msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
-msgstr "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
+msgid "Presser luft gjennom kjøleribben."
+msgstr "Presser luft gjennom kjøleribben."
 
 #: crates/rigg/src/pc3d/sub.rs:118
 msgid "Bakplate"

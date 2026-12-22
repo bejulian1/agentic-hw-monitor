@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "すべてのプログラムの命令を実行します。ニッケルめっきの銅製ヒートスプレッダーがチップの熱をクーラーへ伝えます。分解表示ではクーラーが持ち上がり、見えるようになります。"
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "一番上の PCIe x16 スロットに挿さり、専用のグラフィックスプロセッサー、メモリ、ファンを備えます。モデルのファンは実測のファン速度に合わせて回ります。"
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "一番上の PCIe x16 スロットに挿さり、専用のグラフィックスプロセッサー、メモリ、ファンを備えます。"
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "ヒートパイプがベースの熱をフィンへ運び、ファンが背面ファンに向けて送り出します。"
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "前面から冷たい空気を取り込み、背面から暖かい空気を排出します。モデルでは、どのファンの測定値かをセンサーが示している場合だけ回ります。"
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "前面から冷たい空気を取り込み、背面から暖かい空気を排出します。"
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

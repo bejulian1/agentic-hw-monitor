@@ -237,8 +237,8 @@ msgid "Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasj
 msgstr "未提供转速。风扇按百分比转动，仅作示意。"
 
 #: crates/rigg/src/pages/pcvisning.rs:639
-msgid "Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille."
-msgstr "风扇按实测转速转动，但比实际慢。没有读数的风扇保持静止。"
+msgid "Viftene følger målt turtall, langsommere enn i virkeligheten."
+msgstr "风扇按实测转速转动，但比实际慢。"
 
 #: crates/rigg/src/pages/pcvisning.rs:641
 msgid "Viftene er målt til å stå stille."
@@ -247,6 +247,10 @@ msgstr "实测显示风扇已停转。"
 #: crates/rigg/src/pages/pcvisning.rs:643
 msgid "Appen vet ikke farten på disse viftene, så de står stille i modellen."
 msgstr "应用不知道这些风扇的转速，因此它们在模型中保持静止。"
+
+#: crates/rigg/src/pages/pcvisning.rs:688
+msgid "Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent."
+msgstr "在 3D 视图中，没有读数的风扇以估算转速旋转。如果有温度数据，转速会随温度变化。"
 
 #: crates/rigg/src/pages/pcvisning.rs:712
 msgid "Målt temperatur"

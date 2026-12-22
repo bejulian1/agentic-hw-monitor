@@ -633,6 +633,41 @@ fn viftene_i_modellen_folger_hver_sin_maaling() {
 }
 
 #[test]
+fn bakmontert_push_pull_deler_anslag_og_hviler_uten_full_bevegelse() {
+    let setup = Setup { cooler: "aio-push-pull".into(), radiator: 120, placement: "rear".into(), ..Default::default() };
+    let cfg = Config::resolve(&setup, &Found::default());
+    let s = Scene::new(&cfg, &model::build(&cfg));
+    let mut v = ready(&s);
+    let mut now = 10.0;
+    let rotors: Vec<_> = s.pieces.iter().filter(|p| p.wheel == Some(spin::RADIATOR)).map(|p| p.target.comp).collect();
+    assert_eq!(rotors, [Comp::Push, Comp::Pull]);
+    v.wheels.set(&spin::for_3d(Fans::default(), Some(60.0), None));
+    drawn(&mut v, &s, &mut now, 20);
+    let start = v.wheels.angle;
+    v.motion = Level::Full;
+    let mut frames = 0;
+    for _ in 0..120 {
+        now += 1.0 / 120.0;
+        let (busy, draw) = v.advance(now, whole(&s));
+        assert!(busy);
+        if draw {
+            frames += 1;
+            v.dirty = false;
+        }
+    }
+    assert!((28..=31).contains(&frames), "{frames} bilder/s");
+    assert_ne!(v.wheels.angle[spin::RADIATOR], start[spin::RADIATOR]);
+    assert_eq!(v.wheels.angle[spin::REAR], start[spin::REAR], "radiatoren erstatter bakviften");
+    for level in [Level::Reduced, Level::Off] {
+        let at = v.wheels.angle;
+        v.motion = level;
+        drawn(&mut v, &s, &mut now, 2);
+        assert_eq!(drawn(&mut v, &s, &mut now, 30), (0, false));
+        assert_eq!(v.wheels.angle, at);
+    }
+}
+
+#[test]
 fn vifter_som_er_gjemt_bak_kassen_sin_tegnes_ikke_paa_nytt() {
     let cfg = Config::resolve(&Setup::default(), &Found { gpu: Some(String::new()), gpu_fans: Some(3), disks: None });
     let m = model::build(&cfg);

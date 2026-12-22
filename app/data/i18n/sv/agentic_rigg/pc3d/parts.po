@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "Utför instruktionerna i alla program. Värmespridaren av förnicklad koppar leder värmen från kretsen till kylaren. I sprängd vy lyfts kylaren så att den syns."
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "Sitter i den översta PCIe x16-platsen och har egen grafikprocessor, eget minne och egna fläktar. Fläktarna i modellen följer den uppmätta fläkthastigheten."
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "Sitter i den översta PCIe x16-platsen och har egen grafikprocessor, eget minne och egna fläktar."
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Värmerören flyttar värmen från basen upp i lamellerna, och fläkten blåser den mot den bakre fläkten."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "Drar in sval luft framtill och blåser ut varm luft baktill. I modellen går de bara när sensorn anger vilken fläkt den mäter."
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "Drar in sval luft framtill och blåser ut varm luft baktill."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

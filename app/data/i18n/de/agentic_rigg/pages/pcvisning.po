@@ -237,8 +237,8 @@ msgid "Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasj
 msgstr "Keine Drehzahl gemeldet. Der Lüfter folgt dem Prozentwert, nur zur Veranschaulichung."
 
 #: crates/rigg/src/pages/pcvisning.rs:639
-msgid "Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille."
-msgstr "Die Lüfter folgen der gemessenen Drehzahl, langsamer als in Wirklichkeit. Lüfter ohne Messwert stehen still."
+msgid "Viftene følger målt turtall, langsommere enn i virkeligheten."
+msgstr "Die Lüfter folgen der gemessenen Drehzahl, langsamer als in Wirklichkeit."
 
 #: crates/rigg/src/pages/pcvisning.rs:641
 msgid "Viftene er målt til å stå stille."
@@ -247,6 +247,10 @@ msgstr "Die Lüfter stehen laut Messung still."
 #: crates/rigg/src/pages/pcvisning.rs:643
 msgid "Appen vet ikke farten på disse viftene, så de står stille i modellen."
 msgstr "Die App kennt die Drehzahl dieser Lüfter nicht, daher stehen sie im Modell still."
+
+#: crates/rigg/src/pages/pcvisning.rs:688
+msgid "Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent."
+msgstr "Lüfter ohne Messwert drehen sich in 3D mit geschätzter Drehzahl. Sie richtet sich nach der Temperatur, sofern diese bekannt ist."
 
 #: crates/rigg/src/pages/pcvisning.rs:712
 msgid "Målt temperatur"

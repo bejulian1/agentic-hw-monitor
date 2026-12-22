@@ -71,7 +71,7 @@ Tiles show the current state of each main component and point out warnings. Clic
 
 While building, <kbd>PgUp</kbd> and <kbd>PgDn</kbd> change step. Select a part and press <kbd>F</kbd> to turn it through 360° in 3D, then <kbd>Esc</kbd> to go back.
 
-<sub>The models and airflow paths illustrate typical layouts, not your exact parts. Fan motion follows measured speed, slowed down so you can see it. If the GPU reports only a percentage, the speed is marked as illustrative. Fans at zero or without a usable reading stand still.</sub>
+<sub>The models and airflow paths illustrate typical layouts, not your exact parts. Fan motion follows measured speed, slowed down so you can see it. If the GPU reports only a percentage, the speed is marked as illustrative. A reported zero keeps the fan still. In the 3D PC view, fans without readings spin at an estimated speed that varies with temperature when available. This animation never changes the speed of your hardware.</sub>
 
 ### Follow a circuit
 

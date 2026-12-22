@@ -481,8 +481,8 @@ msgid "Skjermkortvifter"
 msgstr "Grafikkortsfläktar"
 
 #: crates/rigg/src/pc3d/sub.rs:117
-msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
-msgstr "Pressar luft genom kylflänsen. I modellen snurrar de efter den uppmätta fläkthastigheten."
+msgid "Presser luft gjennom kjøleribben."
+msgstr "Pressar luft genom kylflänsen."
 
 #: crates/rigg/src/pc3d/sub.rs:118
 msgid "Bakplate"

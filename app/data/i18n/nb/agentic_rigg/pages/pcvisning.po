@@ -237,8 +237,8 @@ msgid "Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasj
 msgstr "Turtallet er ikke oppgitt. Viften går etter prosenten, som en illustrasjon."
 
 #: crates/rigg/src/pages/pcvisning.rs:639
-msgid "Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille."
-msgstr "Viftene følger målt turtall, langsommere enn i virkeligheten. Vifter uten måling står stille."
+msgid "Viftene følger målt turtall, langsommere enn i virkeligheten."
+msgstr "Viftene følger målt turtall, langsommere enn i virkeligheten."
 
 #: crates/rigg/src/pages/pcvisning.rs:641
 msgid "Viftene er målt til å stå stille."
@@ -247,6 +247,10 @@ msgstr "Viftene er målt til å stå stille."
 #: crates/rigg/src/pages/pcvisning.rs:643
 msgid "Appen vet ikke farten på disse viftene, så de står stille i modellen."
 msgstr "Appen vet ikke farten på disse viftene, så de står stille i modellen."
+
+#: crates/rigg/src/pages/pcvisning.rs:688
+msgid "Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent."
+msgstr "Vifter uten måling går med anslått fart i 3D. Farten følger temperaturen når den er kjent."
 
 #: crates/rigg/src/pages/pcvisning.rs:712
 msgid "Målt temperatur"

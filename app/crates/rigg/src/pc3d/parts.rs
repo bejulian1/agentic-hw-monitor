@@ -228,7 +228,7 @@ impl Comp {
     pub fn desc(self) -> &'static str {
         match self {
             Comp::Cpu => tr!("Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet kobber fører varmen fra brikken til kjøleren. I eksplodert visning løftes kjøleren så den synes."),
-            Comp::Gpu => tr!("Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."),
+            Comp::Gpu => tr!("Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."),
             Comp::Ram => tr!("Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."),
             Comp::Board => tr!("Kobler alt sammen. Kobberbanene mellom prosessoren, minnet og det øverste PCIe-sporet er korte og like lange, så signalene kommer fram samtidig."),
             Comp::Psu => tr!("Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3\u{202f}V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."),
@@ -241,7 +241,7 @@ impl Comp {
             Comp::Push => tr!("Står på innsugsiden og presser luften gjennom lamellene i radiatoren."),
             Comp::Pull => tr!("Står på utblåssiden og trekker luften ut. Med vifter på begge sider holdes luftstrømmen oppe ved lavere turtall."),
             Comp::AirCooler => tr!("Varmerørene flytter varmen fra foten og opp i lamellene, og viften blåser den mot bakviften."),
-            Comp::Fans => tr!("Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."),
+            Comp::Fans => tr!("Trekker kald luft inn foran og varm luft ut bak."),
             Comp::Socket => tr!("Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."),
             Comp::Vrm => tr!("Aluminium over transistorene som lager prosessorspenningen. De blir varmest når prosessoren er fullt belastet."),
             Comp::Power => tr!("Hver strømfase har en spole og transistorer. Kondensatorene jevner ut spenningen til prosessoren, som er på rundt én volt."),

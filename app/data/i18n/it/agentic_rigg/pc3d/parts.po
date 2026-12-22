@@ -177,8 +177,8 @@ msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet k
 msgstr "Esegue le istruzioni di tutti i programmi. Il diffusore in rame nichelato porta il calore dal chip al dissipatore. Nella vista esplosa il dissipatore si solleva e lo lascia vedere."
 
 #: crates/rigg/src/pc3d/parts.rs:231
-msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
-msgstr "Sta nello slot PCIe x16 superiore e ha processore grafico, memoria e ventole proprie. Le ventole nel modello seguono la velocità misurata."
+msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter."
+msgstr "Sta nello slot PCIe x16 superiore e ha processore grafico, memoria e ventole proprie."
 
 #: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
@@ -229,8 +229,8 @@ msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blås
 msgstr "Gli heat pipe portano il calore dalla base alle alette e la ventola lo soffia verso la ventola posteriore."
 
 #: crates/rigg/src/pc3d/parts.rs:244
-msgid "Trekker kald luft inn foran og varm luft ut bak. I modellen går de bare når sensoren sier hvilken vifte den måler."
-msgstr "Aspirano aria fresca davanti ed espellono aria calda dietro. Nel modello girano solo quando il sensore indica quale ventola misura."
+msgid "Trekker kald luft inn foran og varm luft ut bak."
+msgstr "Aspirano aria fresca davanti ed espellono aria calda dietro."
 
 #: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."

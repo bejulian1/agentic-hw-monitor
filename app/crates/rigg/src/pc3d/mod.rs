@@ -990,14 +990,16 @@ impl View {
             busy = true;
         }
         busy |= moving;
-        // Viftene går etter målt fart, og bare de som synes, tegnes.
+        // Når bare viftene går, holder rundt 30 bilder/s. La kamera,
+        // byggesteg og luftstrøm beholde vanlig oppdateringsfrekvens.
+        let fans_only = !busy && !self.drag && self.flow_vis() == 0.0;
         let shown = self.wheels_shown(w);
         busy |= self.wheels.step(dt, full, &shown);
         if full && self.flow_vis() > 0.0 {
             self.phase = (self.phase + flow::SPEED * dt).rem_euclid(flow::SPACING);
             busy = true;
         }
-        let due = (now - self.last_draw) * 1000.0 >= 14.0;
+        let due = (now - self.last_draw) * 1000.0 >= if fans_only { 32.0 } else { 14.0 };
         // Uten bevegelse skjer alt i ett steg. Er det for tidlig å tegne, må
         // endringen stå igjen til neste steg, ellers blir den aldri vist.
         let change = busy || self.pending;
@@ -1845,11 +1847,11 @@ impl PcView {
         }
     }
 
-    /// Viftene slik de er målt. Bildet vekkes bare når en som sto, skal gå.
+    /// Målt eller anslått fart. Bildet vekkes bare når en vifte skal starte.
     pub fn show_fans(&self, f: &Fans) {
         let start = {
             let mut v = self.view.borrow_mut();
-            v.wheels.fans != *f && v.wheels.set(f)
+            v.wheels.fans != *f && v.wheels.set(f) && v.eff_motion() == Level::Full
         };
         if start {
             self.wake();

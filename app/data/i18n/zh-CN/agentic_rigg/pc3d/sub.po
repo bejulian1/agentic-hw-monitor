@@ -481,8 +481,8 @@ msgid "Skjermkortvifter"
 msgstr "显卡风扇"
 
 #: crates/rigg/src/pc3d/sub.rs:117
-msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
-msgstr "把空气压过散热片。在模型中，它们按测得的风扇转速旋转。"
+msgid "Presser luft gjennom kjøleribben."
+msgstr "把空气压过散热片。"
 
 #: crates/rigg/src/pc3d/sub.rs:118
 msgid "Bakplate"
