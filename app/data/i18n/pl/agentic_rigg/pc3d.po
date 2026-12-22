@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : 2);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/mod.rs:44
+msgid "Skrått"
+msgstr "Pod kątem"
+
+#: crates/rigg/src/pc3d/mod.rs:45
+msgid "Side"
+msgstr "Bok"
+
+#: crates/rigg/src/pc3d/mod.rs:46
+msgid "Forfra"
+msgstr "Przód"
+
+#: crates/rigg/src/pc3d/mod.rs:47
+msgid "Ovenfra"
+msgstr "Góra"
+
+#: crates/rigg/src/pc3d/mod.rs:48
+msgid "Bakfra"
+msgstr "Tył"
+
+#: crates/rigg/src/pc3d/mod.rs:55
+msgid "Samlet"
+msgstr "Złożony"
+
+#: crates/rigg/src/pc3d/mod.rs:56
+msgid "Åpent"
+msgstr "Otwarty"
+
+#: crates/rigg/src/pc3d/mod.rs:57
+msgid "Eksplodert"
+msgstr "Rozłożony"
+
+#: crates/rigg/src/pc3d/mod.rs:58
+msgid "Bare hovedkort"
+msgstr "Tylko płyta główna"
+
+#: crates/rigg/src/pc3d/mod.rs:867
+msgid "PC-en i 3D"
+msgstr "PC w 3D"
+
+#: crates/rigg/src/pc3d/mod.rs:868
+msgid "3D-visning"
+msgstr "Widok 3D"
+
+#: crates/rigg/src/pc3d/mod.rs:936
+msgid "Modellen kunne ikke bygges"
+msgstr "Nie udało się zbudować modelu"
+
+#: crates/rigg/src/pc3d/mod.rs:962
+msgid "GL kunne ikke startes: {feil}"
+msgstr "Nie udało się uruchomić GL: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1053
+msgid "GL-feil i GLArea"
+msgstr "Błąd GL w GLArea"
+
+#: crates/rigg/src/pc3d/mod.rs:1067
+msgid "3D-modellen kunne ikke startes: {feil}"
+msgstr "Nie udało się uruchomić modelu 3D: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1293
+msgid "Fri vinkel"
+msgstr "Dowolny kąt"
+
+#: crates/rigg/src/pc3d/mod.rs:1295
+msgid "PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}."
+msgstr "PC w 3D. Kąt: {vinkel}. Części są rozsunięte w {prosent}."

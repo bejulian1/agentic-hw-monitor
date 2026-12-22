@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/mod.rs:44
+msgid "Skrått"
+msgstr "Snett"
+
+#: crates/rigg/src/pc3d/mod.rs:45
+msgid "Side"
+msgstr "Sida"
+
+#: crates/rigg/src/pc3d/mod.rs:46
+msgid "Forfra"
+msgstr "Framifrån"
+
+#: crates/rigg/src/pc3d/mod.rs:47
+msgid "Ovenfra"
+msgstr "Ovanifrån"
+
+#: crates/rigg/src/pc3d/mod.rs:48
+msgid "Bakfra"
+msgstr "Bakifrån"
+
+#: crates/rigg/src/pc3d/mod.rs:55
+msgid "Samlet"
+msgstr "Monterad"
+
+#: crates/rigg/src/pc3d/mod.rs:56
+msgid "Åpent"
+msgstr "Öppen"
+
+#: crates/rigg/src/pc3d/mod.rs:57
+msgid "Eksplodert"
+msgstr "Sprängd"
+
+#: crates/rigg/src/pc3d/mod.rs:58
+msgid "Bare hovedkort"
+msgstr "Bara moderkort"
+
+#: crates/rigg/src/pc3d/mod.rs:867
+msgid "PC-en i 3D"
+msgstr "Datorn i 3D"
+
+#: crates/rigg/src/pc3d/mod.rs:868
+msgid "3D-visning"
+msgstr "3D-vy"
+
+#: crates/rigg/src/pc3d/mod.rs:936
+msgid "Modellen kunne ikke bygges"
+msgstr "Modellen kunde inte byggas"
+
+#: crates/rigg/src/pc3d/mod.rs:962
+msgid "GL kunne ikke startes: {feil}"
+msgstr "Det gick inte att starta GL: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1053
+msgid "GL-feil i GLArea"
+msgstr "GL-fel i GLArea"
+
+#: crates/rigg/src/pc3d/mod.rs:1067
+msgid "3D-modellen kunne ikke startes: {feil}"
+msgstr "Det gick inte att starta 3D-modellen: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1293
+msgid "Fri vinkel"
+msgstr "Fri vinkel"
+
+#: crates/rigg/src/pc3d/mod.rs:1295
+msgid "PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}."
+msgstr "Datorn i 3D. Vinkel: {vinkel}. Delarna är isärdragna till {prosent}."

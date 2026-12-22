@@ -114,6 +114,8 @@ ALLOWLIST_EXACT: dict[tuple[str, str], str] = {
     ("crates/rigg-core/src/settings.rs", "Oppgaver"): "Referansetabell PAGES; UI bruker page_name() med tr!",
     ("crates/rigg-core/src/settings.rs", "Nettverk"): "Referansetabell PAGES; UI bruker page_name() med tr!",
     ("crates/rigg-core/src/settings.rs", "Wattmåler"): "Referansetabell PAGES; UI bruker page_name() med tr!",
+    ("crates/rigg-core/src/settings.rs", "PC-visning"): "Referansetabell PAGES; UI bruker page_name() med tr!",
+    ("crates/rigg/src/pages/pcvisning.rs", "{name} · {}"): "Modellnavn på strømforsyningen og effekt formatert med F::watt",
     ("crates/rigg/src/pages/nettverk.rs", "IPv4"): "Teknisk faguttrykk (protokollnavn)",
     ("crates/rigg/src/pages/nettverk.rs", "IPv6"): "Teknisk faguttrykk (protokollnavn)",
     ("crates/rigg/src/pages/nettverk.rs", "TCP {tcp} · UDP {udp}"): "Protokollnavn og antall",

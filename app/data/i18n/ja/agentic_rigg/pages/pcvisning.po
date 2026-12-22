@@ -1,0 +1,539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pages/pcvisning.rs:53
+msgid "Målt"
+msgstr "実測"
+
+#: crates/rigg/src/pages/pcvisning.rs:54
+msgid "Systeminfo"
+msgstr "システム情報"
+
+#: crates/rigg/src/pages/pcvisning.rs:55
+msgid "Beregnet"
+msgstr "計算値"
+
+#: crates/rigg/src/pages/pcvisning.rs:56
+msgid "Brukeroppsett"
+msgstr "ユーザー設定"
+
+#: crates/rigg/src/pages/pcvisning.rs:61
+msgid "Lest fra en sensor i siste prøve."
+msgstr "最新のサンプルでセンサーから読み取った値です。"
+
+#: crates/rigg/src/pages/pcvisning.rs:62
+msgid "Lest fra operativsystemet på denne maskinen."
+msgstr "このマシンのオペレーティングシステムから読み取った情報です。"
+
+#: crates/rigg/src/pages/pcvisning.rs:63
+msgid "Regnet ut fra målingene og antakelsene på Wattmåler."
+msgstr "「電力計」の測定値と想定値から計算しています。"
+
+#: crates/rigg/src/pages/pcvisning.rs:64
+msgid "Satt av deg under Tilpass. Appen har ikke lest dette fra maskinen."
+msgstr "「カスタマイズ」で自分で設定した値です。アプリがマシンから読み取ったものではありません。"
+
+#: crates/rigg/src/pages/pcvisning.rs:98
+msgid "Luftkjøler"
+msgstr "空冷クーラー"
+
+#: crates/rigg/src/pages/pcvisning.rs:99
+msgid "AIO, én vifterad"
+msgstr "AIO、ファン 1 列"
+
+#: crates/rigg/src/pages/pcvisning.rs:100
+msgid "AIO, push-pull"
+msgstr "AIO、プッシュプル"
+
+#: crates/rigg/src/pages/pcvisning.rs:113
+msgid "Front"
+msgstr "前面"
+
+#: crates/rigg/src/pages/pcvisning.rs:113
+msgid "Topp"
+msgstr "上面"
+
+#: crates/rigg/src/pages/pcvisning.rs:118 crates/rigg/src/pages/pcvisning.rs:134 crates/rigg/src/pages/pcvisning.rs:204 crates/rigg/src/pages/pcvisning.rs:205
+msgid "Svart"
+msgstr "ブラック"
+
+#: crates/rigg/src/pages/pcvisning.rs:119 crates/rigg/src/pages/pcvisning.rs:129
+msgid "Hvit"
+msgstr "白"
+
+#: crates/rigg/src/pages/pcvisning.rs:120
+msgid "Grafitt"
+msgstr "グラファイト"
+
+#: crates/rigg/src/pages/pcvisning.rs:126
+msgid "Av"
+msgstr "オフ"
+
+#: crates/rigg/src/pages/pcvisning.rs:127
+msgid "Følg RGB-lys"
+msgstr "RGBライティングに合わせる"
+
+#: crates/rigg/src/pages/pcvisning.rs:128
+msgid "Aksentfargen"
+msgstr "アクセントカラー"
+
+#: crates/rigg/src/pages/pcvisning.rs:134 crates/rigg/src/pages/pcvisning.rs:204 crates/rigg/src/pages/pcvisning.rs:206
+msgid "Grønn"
+msgstr "グリーン"
+
+#: crates/rigg/src/pages/pcvisning.rs:139
+msgid "Luftkjølt tårn"
+msgstr "空冷タワー"
+
+#: crates/rigg/src/pages/pcvisning.rs:140
+msgid "Kompakt mATX"
+msgstr "コンパクト mATX"
+
+#: crates/rigg/src/pages/pcvisning.rs:141
+msgid "Auto fra denne PC-en"
+msgstr "この PC から自動設定"
+
+#: crates/rigg/src/pages/pcvisning.rs:142
+msgid "ATX · AIO push-pull"
+msgstr "ATX · AIO プッシュプル"
+
+#: crates/rigg/src/pages/pcvisning.rs:204
+msgid "Farge på kretskortene"
+msgstr "基板の色"
+
+#: crates/rigg/src/pages/pcvisning.rs:277
+msgid "Profil"
+msgstr "プロファイル"
+
+#: crates/rigg/src/pages/pcvisning.rs:280
+msgid "Hovedkort og minne"
+msgstr "マザーボードとメモリ"
+
+#: crates/rigg/src/pages/pcvisning.rs:281 crates/rigg/src/pages/pcvisning.rs:282 crates/rigg/src/pages/pcvisning.rs:1885 crates/rigg/src/pages/pcvisning.rs:1948
+msgid "Format"
+msgstr "フォームファクター"
+
+#: crates/rigg/src/pages/pcvisning.rs:283 crates/rigg/src/pages/pcvisning.rs:284
+msgid "RAM-brikker"
+msgstr "RAM モジュール"
+
+#: crates/rigg/src/pages/pcvisning.rs:286 crates/rigg/src/pages/pcvisning.rs:1886
+msgid "Kretskort (PCB)"
+msgstr "基板 (PCB)"
+
+#: crates/rigg/src/pages/pcvisning.rs:288
+msgid "Kjøling"
+msgstr "冷却"
+
+#: crates/rigg/src/pages/pcvisning.rs:289 crates/rigg/src/pages/pcvisning.rs:290
+msgid "Prosessorkjøler"
+msgstr "プロセッサークーラー"
+
+#: crates/rigg/src/pages/pcvisning.rs:291 crates/rigg/src/pages/pcvisning.rs:292
+msgid "Radiator (mm)"
+msgstr "ラジエーター (mm)"
+
+#: crates/rigg/src/pages/pcvisning.rs:293 crates/rigg/src/pages/pcvisning.rs:294 crates/rigg/src/pages/pcvisning.rs:1936
+msgid "Plassering"
+msgstr "取り付け位置"
+
+#: crates/rigg/src/pages/pcvisning.rs:296
+msgid "Skjermkort og strøm"
+msgstr "グラフィックスカードと電源"
+
+#: crates/rigg/src/pages/pcvisning.rs:297 crates/rigg/src/pages/pcvisning.rs:325
+msgid "Auto"
+msgstr "自動"
+
+#: crates/rigg/src/pages/pcvisning.rs:297
+msgid "Ingen"
+msgstr "なし"
+
+#: crates/rigg/src/pages/pcvisning.rs:297
+msgid "2 vifter"
+msgstr "ファン 2 基"
+
+#: crates/rigg/src/pages/pcvisning.rs:297
+msgid "3 vifter"
+msgstr "ファン 3 基"
+
+#: crates/rigg/src/pages/pcvisning.rs:297 crates/rigg/src/pages/pcvisning.rs:298 crates/rigg/src/pages/pcvisning.rs:1848 crates/rigg/src/pages/pcvisning.rs:1963 crates/rigg/src/pages/pcvisning.rs:1966
+msgid "Skjermkort"
+msgstr "グラフィックスカード"
+
+#: crates/rigg/src/pages/pcvisning.rs:304
+msgid "Modellnavn"
+msgstr "モデル名"
+
+#: crates/rigg/src/pages/pcvisning.rs:305
+msgid "Strømforsyning, modellnavn"
+msgstr "電源ユニットのモデル名"
+
+#: crates/rigg/src/pages/pcvisning.rs:307 crates/rigg/src/pages/pcvisning.rs:308
+msgid "Velg en kjent modell"
+msgstr "既知のモデルを選択"
+
+#: crates/rigg/src/pages/pcvisning.rs:313 crates/rigg/src/pages/pcvisning.rs:1969
+msgid "Strømforsyning"
+msgstr "電源ユニット"
+
+#: crates/rigg/src/pages/pcvisning.rs:314 crates/rigg/src/pages/pcvisning.rs:318 crates/rigg/src/pages/pcvisning.rs:1902
+msgid "Nominell effekt"
+msgstr "定格出力"
+
+#: crates/rigg/src/pages/pcvisning.rs:321 crates/rigg/src/pages/pcvisning.rs:322
+msgid "PSU-deksel"
+msgstr "電源カバー"
+
+#: crates/rigg/src/pages/pcvisning.rs:324
+msgid "Lagring"
+msgstr "ストレージ"
+
+#: crates/rigg/src/pages/pcvisning.rs:325
+msgid "Manuelt"
+msgstr "手動"
+
+#: crates/rigg/src/pages/pcvisning.rs:325 crates/rigg/src/pages/pcvisning.rs:326
+msgid "Disker"
+msgstr "ドライブ"
+
+#: crates/rigg/src/pages/pcvisning.rs:327
+msgid "2,5\" SSD"
+msgstr "2.5\" SSD"
+
+#: crates/rigg/src/pages/pcvisning.rs:327
+msgid "3,5\" harddisk"
+msgstr "3.5\" ハードディスク"
+
+#: crates/rigg/src/pages/pcvisning.rs:331
+msgid "Utseende"
+msgstr "外観"
+
+#: crates/rigg/src/pages/pcvisning.rs:333 crates/rigg/src/pages/pcvisning.rs:334 crates/rigg/src/pages/pcvisning.rs:1949
+msgid "Kabinettfarge"
+msgstr "ケースの色"
+
+#: crates/rigg/src/pages/pcvisning.rs:335 crates/rigg/src/pages/pcvisning.rs:336 crates/rigg/src/pages/pcvisning.rs:1950
+msgid "Aksentlys"
+msgstr "アクセントライト"
+
+#: crates/rigg/src/pages/pcvisning.rs:341
+msgid "Tilbakestill til standard"
+msgstr "既定値に戻す"
+
+#: crates/rigg/src/pages/pcvisning.rs:528 crates/rigg/src/pages/pcvisning.rs:1994
+msgid "Hele PC-en"
+msgstr "PC 全体"
+
+#: crates/rigg/src/pages/pcvisning.rs:533
+msgid "Visning"
+msgstr "表示"
+
+#: crates/rigg/src/pages/pcvisning.rs:537
+msgid "Tilpass"
+msgstr "カスタマイズ"
+
+#: crates/rigg/src/pages/pcvisning.rs:540
+msgid "Velg kabinett, kjøling, minne, strømforsyning og disker"
+msgstr "ケース、冷却、メモリ、電源ユニット、ドライブを選択"
+
+#: crates/rigg/src/pages/pcvisning.rs:560
+msgid "Bygger PC-en …"
+msgstr "PC を組み立て中 …"
+
+#: crates/rigg/src/pages/pcvisning.rs:572 crates/rigg/src/pages/pcvisning.rs:1492
+msgid "Vis hele PC-en"
+msgstr "PC 全体を表示"
+
+#: crates/rigg/src/pages/pcvisning.rs:610
+msgid "Lag"
+msgstr "レイヤー"
+
+#: crates/rigg/src/pages/pcvisning.rs:616 crates/rigg/src/pages/pcvisning.rs:622
+msgid "Eksploder"
+msgstr "分解"
+
+#: crates/rigg/src/pages/pcvisning.rs:620 crates/rigg/src/pages/pcvisning.rs:621
+msgid "Tilbakestill visningen"
+msgstr "表示をリセット"
+
+#: crates/rigg/src/pages/pcvisning.rs:624
+msgid "Vinkel"
+msgstr "角度"
+
+#: crates/rigg/src/pages/pcvisning.rs:631
+msgid "Detaljer"
+msgstr "詳細"
+
+#: crates/rigg/src/pages/pcvisning.rs:633 crates/rigg/src/pages/pcvisning.rs:634
+msgid "Fjern valget"
+msgstr "選択を解除"
+
+#: crates/rigg/src/pages/pcvisning.rs:686
+msgid "Deler"
+msgstr "パーツ"
+
+#: crates/rigg/src/pages/pcvisning.rs:702
+msgid "Tilpass PC-en"
+msgstr "PC をカスタマイズ"
+
+#: crates/rigg/src/pages/pcvisning.rs:704 crates/rigg/src/pages/pcvisning.rs:705
+msgid "Lukk"
+msgstr "閉じる"
+
+#: crates/rigg/src/pages/pcvisning.rs:1237
+msgid "{format} har to minnespor, så to brikker vises."
+msgstr "{format} のメモリスロットは 2 つのため、2 枚を表示します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1240
+msgid "{format} har plass til {mm} mm radiator, så den vises."
+msgstr "{format} に収まるのは {mm} mm のラジエーターのため、そのサイズで表示します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1246
+msgid "Det er flere disker enn modellen har plass til. Alle står likevel i detaljene."
+msgstr "モデルに収まる数を超えるドライブがあります。詳細にはすべて表示されます。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1249
+msgid "Diskene er ikke lest ennå."
+msgstr "ドライブはまだ読み取られていません。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1252
+msgid "Fant ikke noe skjermkort, så det vises ikke. Velg antall vifter for å vise et likevel."
+msgstr "グラフィックスカードが見つからないため、表示していません。ファンの数を選ぶと表示できます。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1255
+msgid "Fargen på kortlyset er ikke lest, så aksentlyset er av."
+msgstr "カードのライトの色が読み取られていないため、アクセントライトはオフです。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1404 crates/rigg/src/pages/pcvisning.rs:1729
+msgid "PC-en vises i 2D"
+msgstr "PC を 2D で表示しています"
+
+#: crates/rigg/src/pages/pcvisning.rs:1404
+msgid "3D-visningen kunne ikke tegnes med grafikken her. 2D-visningen har de samme delene og detaljene."
+msgstr "この環境のグラフィックスでは 3D ビューを描画できませんでした。2D ビューでも同じパーツと詳細を確認できます。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1435
+msgid "Dra for å vri · rull for zoom · dobbeltklikk for nærbilde"
+msgstr "ドラッグで回転 · スクロールでズーム · ダブルクリックで接写"
+
+#: crates/rigg/src/pages/pcvisning.rs:1435
+msgid "Dra for å flytte · rull for zoom · dobbeltklikk for nærbilde"
+msgstr "ドラッグで移動 · スクロールでズーム · ダブルクリックで接写"
+
+#: crates/rigg/src/pages/pcvisning.rs:1439
+msgid "3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen."
+msgstr "ここでは 3D を描画できません ({feil})。クリックして再試行します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1440
+msgid "Grafikken tegnet 3D for tregt. Klikk for å prøve igjen."
+msgstr "3D の描画が遅すぎます。クリックして再試行します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1441
+msgid "PC-en i 3D. Dra for å vri."
+msgstr "PC の 3D 表示です。ドラッグで回転します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1446
+msgid "PC-en sett fra siden. Bruker minst ressurser."
+msgstr "PC を横から見た表示です。使用リソースが最も少なくなります。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1450
+msgid "Animasjon av"
+msgstr "アニメーションオフ"
+
+#: crates/rigg/src/pages/pcvisning.rs:1492
+msgid "Zoom inn"
+msgstr "拡大"
+
+#: crates/rigg/src/pages/pcvisning.rs:1729
+msgid "Grafikken tegnet 3D for tregt. Velg 3D over scenen for å prøve igjen."
+msgstr "3D の描画が遅すぎます。シーンの上の 3D を選ぶと再試行します。"
+
+#: crates/rigg/src/pages/pcvisning.rs:1814 crates/rigg/src/pages/pcvisning.rs:1831
+msgid "Temperatur"
+msgstr "温度"
+
+#: crates/rigg/src/pages/pcvisning.rs:1815 crates/rigg/src/pages/pcvisning.rs:1832
+msgid "Last"
+msgstr "負荷"
+
+#: crates/rigg/src/pages/pcvisning.rs:1817
+msgid "Raskeste kjerne"
+msgstr "最速コア"
+
+#: crates/rigg/src/pages/pcvisning.rs:1819 crates/rigg/src/pages/pcvisning.rs:1833 crates/rigg/src/pages/pcvisning.rs:1864
+msgid "Effekt"
+msgstr "電力"
+
+#: crates/rigg/src/pages/pcvisning.rs:1821
+msgid "Kjerner og tråder"
+msgstr "コアとスレッド"
+
+#: crates/rigg/src/pages/pcvisning.rs:1821
+msgid "{antall} kjerne"
+msgid_plural "{antall} kjerner"
+msgstr[0] "{antall} コア"
+
+#: crates/rigg/src/pages/pcvisning.rs:1821
+msgid "{antall} tråd"
+msgid_plural "{antall} tråder"
+msgstr[0] "{antall} スレッド"
+
+#: crates/rigg/src/pages/pcvisning.rs:1822
+msgid "Kodenavn"
+msgstr "コード名"
+
+#: crates/rigg/src/pages/pcvisning.rs:1825
+msgid "Sokkel"
+msgstr "ソケット"
+
+#: crates/rigg/src/pages/pcvisning.rs:1826 crates/rigg/src/pages/pcvisning.rs:1962 crates/rigg/src/pages/pcvisning.rs:1965
+msgid "Prosessor"
+msgstr "プロセッサー"
+
+#: crates/rigg/src/pages/pcvisning.rs:1834 crates/rigg/src/pages/pcvisning.rs:1841
+msgid "{brukt} av {totalt}"
+msgstr "{totalt} 中 {brukt}"
+
+#: crates/rigg/src/pages/pcvisning.rs:1837
+msgid "Kjerneklokke"
+msgstr "コアクロック"
+
+#: crates/rigg/src/pages/pcvisning.rs:1838
+msgid "Minneklokke"
+msgstr "メモリクロック"
+
+#: crates/rigg/src/pages/pcvisning.rs:1840 crates/rigg/src/pages/pcvisning.rs:1932
+msgid "Vifter"
+msgstr "ファン"
+
+#: crates/rigg/src/pages/pcvisning.rs:1841
+msgid "Videominne"
+msgstr "ビデオメモリ"
+
+#: crates/rigg/src/pages/pcvisning.rs:1843
+msgid "PCIe-forbindelse nå"
+msgstr "現在の PCIe リンク"
+
+#: crates/rigg/src/pages/pcvisning.rs:1850
+msgid "PCIe på det meste"
+msgstr "PCIe 最大"
+
+#: crates/rigg/src/pages/pcvisning.rs:1852
+msgid "Vifter i modellen"
+msgstr "モデル内のファン"
+
+#: crates/rigg/src/pages/pcvisning.rs:1852
+msgid "Auto ({antall})"
+msgstr "自動 ({antall})"
+
+#: crates/rigg/src/pages/pcvisning.rs:1857
+msgid "Brukt"
+msgstr "使用済み"
+
+#: crates/rigg/src/pages/pcvisning.rs:1858
+msgid "Tilgjengelig"
+msgstr "利用可能"
+
+#: crates/rigg/src/pages/pcvisning.rs:1861
+msgid "Totalt"
+msgstr "合計"
+
+#: crates/rigg/src/pages/pcvisning.rs:1862
+msgid "Brikker funnet"
+msgstr "検出されたモジュール"
+
+#: crates/rigg/src/pages/pcvisning.rs:1866
+msgid "Brikker i modellen"
+msgstr "モデル内のモジュール"
+
+#: crates/rigg/src/pages/pcvisning.rs:1870
+msgid "Produsent"
+msgstr "メーカー"
+
+#: crates/rigg/src/pages/pcvisning.rs:1871 crates/rigg/src/pages/pcvisning.rs:1901
+msgid "Modell"
+msgstr "モデル"
+
+#: crates/rigg/src/pages/pcvisning.rs:1874
+msgid "Versjon"
+msgstr "バージョン"
+
+#: crates/rigg/src/pages/pcvisning.rs:1877
+msgid "Brikkesett"
+msgstr "チップセット"
+
+#: crates/rigg/src/pages/pcvisning.rs:1881
+msgid "BIOS-dato"
+msgstr "BIOS の日付"
+
+#: crates/rigg/src/pages/pcvisning.rs:1884
+msgid "Hovedkort og vifter"
+msgstr "マザーボードとファン"
+
+#: crates/rigg/src/pages/pcvisning.rs:1889 crates/rigg/src/pages/pcvisning.rs:1927
+msgid "Prosessoren trekker"
+msgstr "プロセッサーの消費電力"
+
+#: crates/rigg/src/pages/pcvisning.rs:1893
+msgid "Målt effekt i komponentene"
+msgstr "コンポーネントの実測電力"
+
+#: crates/rigg/src/pages/pcvisning.rs:1894
+msgid "Ut til komponentene"
+msgstr "コンポーネントへの出力"
+
+#: crates/rigg/src/pages/pcvisning.rs:1896 crates/rigg/src/pages/pcvisning.rs:1968
+msgid "Fra vegguttaket"
+msgstr "コンセントから"
+
+#: crates/rigg/src/pages/pcvisning.rs:1897
+msgid "Belastning"
+msgstr "負荷"
+
+#: crates/rigg/src/pages/pcvisning.rs:1918
+msgid "{prosent} aktiv"
+msgstr "{prosent} アクティブ"
+
+#: crates/rigg/src/pages/pcvisning.rs:1922
+msgid "Antall i modellen"
+msgstr "モデル内の数"
+
+#: crates/rigg/src/pages/pcvisning.rs:1926
+msgid "Prosessortemperatur"
+msgstr "プロセッサー温度"
+
+#: crates/rigg/src/pages/pcvisning.rs:1928
+msgid "Kjøler"
+msgstr "クーラー"
+
+#: crates/rigg/src/pages/pcvisning.rs:1934
+msgid "Radiator"
+msgstr "ラジエーター"
+
+#: crates/rigg/src/pages/pcvisning.rs:1964
+msgid "Hovedkort"
+msgstr "マザーボード"
+
+#: crates/rigg/src/pages/pcvisning.rs:1967
+msgid "Minne"
+msgstr "メモリ"
+
+#: crates/rigg/src/pages/pcvisning.rs:1995
+msgid "Ingen del valgt"
+msgstr "パーツ未選択"
+
+#: crates/rigg/src/pages/pcvisning.rs:1996
+msgid "Klikk på en del i visningen eller i listen for å se hva den gjør og hva appen vet om den."
+msgstr "ビューまたは一覧のパーツをクリックすると、その役割とアプリが把握している情報を確認できます。"
+
+#: crates/rigg/src/pages/pcvisning.rs:2012
+msgid "Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram."
+msgstr "このパーツはクーラーの下にあります。拡大するか、スライダーを右へ動かすと見えます。"

@@ -1,0 +1,77 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/mod.rs:44
+msgid "Skrått"
+msgstr "斜め"
+
+#: crates/rigg/src/pc3d/mod.rs:45
+msgid "Side"
+msgstr "側面"
+
+#: crates/rigg/src/pc3d/mod.rs:46
+msgid "Forfra"
+msgstr "正面"
+
+#: crates/rigg/src/pc3d/mod.rs:47
+msgid "Ovenfra"
+msgstr "上面"
+
+#: crates/rigg/src/pc3d/mod.rs:48
+msgid "Bakfra"
+msgstr "背面"
+
+#: crates/rigg/src/pc3d/mod.rs:55
+msgid "Samlet"
+msgstr "組み立て"
+
+#: crates/rigg/src/pc3d/mod.rs:56
+msgid "Åpent"
+msgstr "開いた状態"
+
+#: crates/rigg/src/pc3d/mod.rs:57
+msgid "Eksplodert"
+msgstr "分解"
+
+#: crates/rigg/src/pc3d/mod.rs:58
+msgid "Bare hovedkort"
+msgstr "マザーボードのみ"
+
+#: crates/rigg/src/pc3d/mod.rs:867
+msgid "PC-en i 3D"
+msgstr "PC の 3D 表示"
+
+#: crates/rigg/src/pc3d/mod.rs:868
+msgid "3D-visning"
+msgstr "3D ビュー"
+
+#: crates/rigg/src/pc3d/mod.rs:936
+msgid "Modellen kunne ikke bygges"
+msgstr "モデルを作成できませんでした"
+
+#: crates/rigg/src/pc3d/mod.rs:962
+msgid "GL kunne ikke startes: {feil}"
+msgstr "GL を開始できませんでした: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1053
+msgid "GL-feil i GLArea"
+msgstr "GLArea で GL エラーが発生しました"
+
+#: crates/rigg/src/pc3d/mod.rs:1067
+msgid "3D-modellen kunne ikke startes: {feil}"
+msgstr "3D モデルを開始できませんでした: {feil}"
+
+#: crates/rigg/src/pc3d/mod.rs:1293
+msgid "Fri vinkel"
+msgstr "自由な角度"
+
+#: crates/rigg/src/pc3d/mod.rs:1295
+msgid "PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}."
+msgstr "PC の 3D 表示。角度: {vinkel}。パーツの分離: {prosent}。"

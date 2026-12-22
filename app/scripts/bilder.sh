@@ -54,6 +54,8 @@
 #   sprak             sim: appnavnet og språket. Alle sidene og Innstillinger i
 #                     1440 px, de tekstrike sidene i 1100 og 640 px. Kjør én
 #                     gang per språk med RIGG_BILDER_SPRAK=sv (de, ja …)
+#   pc-ui             sim: PC-visning i 3D og 2D, samlet og eksplodert, valgte
+#                     deler, svart/grønn PCB, Tilpass, temaer og 640–1920 px
 #   rgb-tilstander    alle tilstandene på RGB-lys (1.7.0) ved 1280 og 1024 px:
 #                     ikke aktivert, klar, prøve, lys av, effekt, uavklart, feil
 #   rgb-ui            fysisk RGB-panel med merkede simulerte visningstilstander;
@@ -254,6 +256,7 @@ for plan in "${plans[@]}"; do
     forste-mote) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=forste-mote" "RIGG_GAMMEL_HJELPER=$here/scripts/falsk-gammel-hjelper.py") backend=sim warm=${RIGG_OPPVARMING:-6} ;;
     # Layoutrevisjon: alle sider og innstillingsdeler × bredder × tetthet/skrift.
     revisjon) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=revisjon") backend=${RIGG_REVISJON_BACKEND:-sim} dargs=${RIGG_REVISJON_RIGGD_ARGS:-} warm=${RIGG_OPPVARMING:-12} ;;
+    pc-ui) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=pc-ui") backend=sim warm=${RIGG_OPPVARMING:-12} ;;
     # RIGG_OPPGAVER_BACKEND=sim viser GPU-kortet med simulerte data (merk bildene).
     oppgaver) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=oppgaver") backend=${RIGG_OPPGAVER_BACKEND:-ingen} warm=${RIGG_OPPVARMING:-1} ;;
     nettverk) vars=("RIGG_SKJERMBILDER=$dir" "RIGG_PLAN=nettverk") backend=sim warm=${RIGG_OPPVARMING:-20} ;;

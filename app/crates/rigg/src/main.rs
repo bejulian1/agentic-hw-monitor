@@ -16,6 +16,7 @@ mod logg_ui;
 mod lys3d;
 mod motion;
 mod pages;
+mod pc3d;
 mod prefs;
 mod rapport_ui;
 mod rgb;
@@ -39,7 +40,8 @@ fn help() -> &'static str {
     tr!("Bruk: agentic-rigg [--side SIDE] [--innstillinger DEL] [--hint] [--version]
 
   --side SIDE           åpne en side: oversikt, sensorer, grafer, grafikkort,
-                        oppgaver, prosessor, disker, system, nettverk, wattmaler,
+                        oppgaver, prosessor, disker, system, nettverk,
+                        wattmaler, pcvisning,
                         kontroller (Klokker og effekt), viftekurve (Vifter)
                         eller lys (RGB-lys)
   --innstillinger DEL   åpne Innstillinger (generelt, utseende, format,
