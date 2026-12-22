@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Simulert prosessliste til README-bildet av Oppgaver.
+"""Simulert maskin til README-bildene: prosessliste, prosessorlast og hovedkort.
 
 Lager en falsk rot (`--root`) som `agentic-riggd --root` leser i stedet for
 maskinens egen: /proc med oppdiktede prosesser og brukere, /etc/passwd,
 /proc/stat og /proc/cpuinfo, og resten av sys-filene fra testfixturen
 (crates/rigg-hw/tests/fixtures/maskin). Ingen prosessnavn, brukernavn eller
-stier fra verten kommer med. CPU-tidene øker hvert sekund, så CPU-kolonnen
-har tall. Kjører til den får SIGTERM.
+stier fra verten kommer med. CPU-tidene øker hele tiden, så CPU-kolonnen
+har tall, og temperaturen og klokkene varierer litt. Hovedkortet er et
+oppdiktet kort som heter «Simulated». Kjører til den får SIGTERM.
 
 Bruk: scripts/readme-prosesser.py --root MAPPE
 """
 import argparse
+import math
 import os
 import random
 import shutil
@@ -20,6 +22,8 @@ import time
 from pathlib import Path
 
 HZ = os.sysconf("SC_CLK_TCK")
+# Oftere enn appen leser, så to lesinger aldri får de samme tellerne (0 % last).
+STEP = 0.2
 PAGE = os.sysconf("SC_PAGESIZE")
 THREADS = 16
 CPU_NAME = "AMD Ryzen 7 2700X Eight-Core Processor"
@@ -126,6 +130,11 @@ def build(root: Path, fixture: Path):
         f"stepping\t: 2\ncpu MHz\t\t: 3700.000\ncache size\t: 512 KB\nphysical id\t: 0\nsiblings\t: {THREADS}\n"
         f"core id\t\t: {i // 2}\ncpu cores\t: {THREADS // 2}\nflags\t\t: fpu sse sse2 ssse3 sse4_1 sse4_2 avx avx2 aes\n\n"
         for i in range(THREADS)))
+    # Oppdiktet hovedkort, så siden aldri viser vertens.
+    dmi = root / "sys/class/dmi/id"
+    dmi.mkdir(parents=True)
+    for name, value in (("board_vendor", "Simulated"), ("board_name", "ATX board"), ("chassis_type", "3")):
+        (dmi / name).write_text(value + "\n")
     procs = []
     pid = 1
     boot_age = 3 * 3600
@@ -159,26 +168,36 @@ def build(root: Path, fixture: Path):
 def tick(root: Path, procs, btime, cpu_total, first):
     for p in procs:
         jitter = random.uniform(0.8, 1.2) if p["cpu"] > 0 else 0
-        p["ticks"] += int(round(p["cpu"] * HZ / 100 * jitter))
+        p["ticks"] += p["cpu"] * HZ / 100 * jitter * STEP
         flags = 0x00200040 if p["kernel"] else 0x00400100
         rss_pages = p["rss"] * 1024 * 1024 // PAGE
         write(root / "proc" / str(p["pid"]) / "stat",
               stat_line(p["pid"], p["name"], "R" if p["cpu"] > 50 else ("I" if p["kernel"] else "S"), p["ppid"], flags,
-                        p["ticks"], 0, p["threads"], p["start"], rss_pages))
+                        int(p["ticks"]), 0, p["threads"], p["start"], rss_pages))
     busy = sum(p["cpu"] for p in procs) / THREADS
     lines = []
     for c in range(THREADS):
         share = min(98.0, busy * random.uniform(0.6, 1.4))
-        cpu_total[c][0] += int(share * HZ / 100)
-        cpu_total[c][1] += int((100 - share) * HZ / 100)
-    tot_busy = sum(c[0] for c in cpu_total)
-    tot_idle = sum(c[1] for c in cpu_total)
+        cpu_total[c][0] += share * HZ / 100 * STEP
+        cpu_total[c][1] += (100 - share) * HZ / 100 * STEP
+    tot_busy = int(sum(c[0] for c in cpu_total))
+    tot_idle = int(sum(c[1] for c in cpu_total))
     lines.append(f"cpu  {tot_busy * 8 // 10} 0 {tot_busy - tot_busy * 8 // 10} {tot_idle} 0 0 0 0 0 0")
-    for c, (b, i) in enumerate(cpu_total):
+    for c, (b, i) in enumerate((int(b), int(i)) for b, i in cpu_total):
         lines.append(f"cpu{c} {b * 8 // 10} 0 {b - b * 8 // 10} {i} 0 0 0 0 0 0")
     lines += ["intr 0", "ctxt 0", f"btime {btime}", "processes 9000", "procs_running 4", "procs_blocked 0"]
     write(root / "proc/stat", "\n".join(lines) + "\n", in_place=not first)
     write(root / "proc/uptime", f"{time.time() - btime:.2f} 0.00\n", in_place=not first)
+    # Temperaturen svinger rolig, og klokka varierer litt per tråd.
+    wave = math.sin(time.time() / 19) + 0.5 * math.sin(time.time() / 7)
+    die = int((46 + busy * 0.45 + wave * 1.6) * 8) * 125
+    hwmon = root / "sys/class/hwmon/hwmon0"
+    write(hwmon / "temp1_input", f"{die + 10_000}\n", in_place=True)
+    write(hwmon / "temp2_input", f"{die}\n", in_place=True)
+    for c in range(THREADS):
+        khz = int(random.uniform(3_300, 4_050)) * 1000
+        for name in ("scaling_cur_freq", "cpuinfo_avg_freq"):
+            write(root / f"sys/devices/system/cpu/cpu{c}/cpufreq/{name}", f"{khz}\n", in_place=True)
 
 
 def main():
@@ -187,8 +206,8 @@ def main():
     ap.add_argument("--fixture", type=Path, default=Path(__file__).resolve().parent.parent / "crates/rigg-hw/tests/fixtures/maskin")
     args = ap.parse_args()
     root = args.root.resolve()
-    if root == Path("/") or not root.is_relative_to(Path.home() / ".cache"):
-        sys.exit("Roten må ligge under ~/.cache")
+    if not any(root != base and root.is_relative_to(base) for base in (Path("/tmp"), Path.home() / ".cache")):
+        sys.exit("Roten må ligge under /tmp eller ~/.cache")
     random.seed(7)
     procs, btime = build(root, args.fixture)
     cpu_total = [[100_000 + c * 500, 900_000] for c in range(THREADS)]
@@ -206,7 +225,7 @@ def main():
         if first:
             (root / ".klar").write_text("1\n")
         first = False
-        time.sleep(1.0)
+        time.sleep(STEP)
 
 
 if __name__ == "__main__":

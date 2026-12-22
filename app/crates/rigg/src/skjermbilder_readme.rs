@@ -1,10 +1,11 @@
 //! Bildene til README (`RIGG_PLAN=readme`). Kjøres med engelsk brukerflate
 //! (`RIGG_BILDER_SPRAK=en scripts/bilder.sh --plan readme`) mot `sim:spill`,
 //! så GPU, disker og nett er simulerte. `RIGG_README_DEL=oppgaver` tar
-//! Oppgaver mot en falsk `--root` med simulerte prosesser og brukere
-//! (`scripts/readme-prosesser.py`), aldri maskinens egen prosessliste.
-//! Hovedplanen tar Oversikt, Wattmåler, Vifter, Klokker og effekt, Oversikt
-//! i mørkt tema, RGB-lys, Nettverk, Grafikkort og Sensorer.
+//! Oppgaver, og `RIGG_README_DEL=pc` tar PC-visning og Skjema. Alle delene
+//! leser en falsk `--root` med simulert prosessor, hovedkort, prosesser og
+//! brukere (`scripts/readme-prosesser.py`), aldri maskinens egne data.
+//! Hovedplanen tar Oversikt i begge temaer, Wattmåler, Vifter, Klokker og
+//! effekt, hurtigsøket, RGB-lys, Nettverk, Grafikkort og Sensorer.
 use super::Step;
 use crate::state::App;
 use crate::widgets::locked;
@@ -13,6 +14,8 @@ use std::rc::Rc;
 
 const W: i32 = 1440;
 const H: i32 = 1000;
+/// Oversikt, hurtigsøket og Klokker og effekt slutter rett under et panel her.
+const LOW: i32 = 868;
 
 fn no_draft(app: &Rc<App>) {
     locked::update(app, "utkast", |s| s.utkast = None);
@@ -99,17 +102,29 @@ fn select_member(app: &Rc<App>) {
     }
 }
 
-/// Sekunder til sim:spill har vist spill-last i godt over ett minutt. Lasten
-/// følger veggklokka (150 s: 90 s spill, 60 s meny), så ventetiden regnes
-/// ut når planen starter, og Oversikt tas mot slutten av en spillperiode.
-fn wait_for_game_ms() -> u64 {
+/// Millisekunder til sim:spill er `at` sekunder inne i en spillperiode. Lasten
+/// følger veggklokka (150 s: 90 s spill, 60 s meny), så ventetiden regnes ut
+/// når planen starter. Oversikt tas mot slutten av perioden, så minuttgrafene
+/// viser spill hele veien.
+fn wait_for_game_ms(at: f64) -> u64 {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64());
     let k = now.rem_euclid(150.0);
-    ((80.0 - 6.0 - k).rem_euclid(150.0) * 1000.0) as u64
+    ((at - k).rem_euclid(150.0) * 1000.0) as u64
+}
+
+/// Åpner hurtigsøket og skriver et søk som treffer både sensorer og sider.
+fn search(app: &Rc<App>) {
+    app.shell().toggle_palette();
+    if let Some(entry) = widget(app, "palette-find").and_then(|b| b.last_child()).and_downcast::<gtk::Entry>() {
+        entry.set_text("temp");
+    }
 }
 
 pub(super) fn plan() -> Vec<Step> {
     use Step::*;
+    if std::env::var("RIGG_README_DEL").as_deref() == Ok("pc") {
+        return pc_and_schematic();
+    }
     if std::env::var("RIGG_README_DEL").as_deref() == Ok("oppgaver") {
         return vec![
             Size(W, H),
@@ -140,9 +155,16 @@ pub(super) fn plan() -> Vec<Step> {
 fn game() -> Vec<Step> {
     use Step::*;
     vec![
+        Size(W, LOW),
         Go("oversikt"),
-        Wait(3000 + wait_for_game_ms()),
+        Wait(3000 + wait_for_game_ms(74.0)),
         Shot("overview"),
+        Set(serde_json::json!({"theme": "dark"})),
+        Wait(1200),
+        Shot("overview-dark"),
+        Set(serde_json::json!({"theme": "light"})),
+        Wait(600),
+        Size(W, H),
         // Wattmåler med fem minutter spill/meny-veksling i grafen (målt
         // effekt og det stiplede vegganslaget), så siden med komponenttabellen.
         Set(serde_json::json!({"windows": {"wattmaler": 300}})),
@@ -162,6 +184,7 @@ fn game() -> Vec<Step> {
         Wait(600),
         Shot("fans-curve"),
         Eval(no_draft),
+        Size(W, LOW),
         Go("kontroller"),
         Wait(1500),
         Eval(draft_clocks),
@@ -169,10 +192,12 @@ fn game() -> Vec<Step> {
         Shot("clocks-power"),
         Eval(no_draft),
         Go("oversikt"),
-        Set(serde_json::json!({"theme": "dark"})),
         Wait(1200),
-        Shot("overview-dark"),
-        Set(serde_json::json!({"theme": "light"})),
+        Eval(search),
+        Wait(1200),
+        Shot("quick-search"),
+        Eval(|a| a.shell().toggle_palette()),
+        Size(W, H),
     ]
 }
 
@@ -185,6 +210,10 @@ fn light_and_network() -> Vec<Step> {
         Eval(|_| crate::pages::lys_kort::debug_fixture("pending_effects")),
         Wait(800),
         Shot("rgb-lighting"),
+        Eval(|_| crate::pages::lys::debug_mode("3d")),
+        Wait(4000),
+        Shot("rgb-lighting-3d"),
+        Eval(|_| crate::pages::lys::debug_mode("2d")),
         Eval(|_| crate::pages::lys_kort::debug_fixture("stored")),
         Wait(800),
         Shot("rgb-lighting-stored"),
@@ -200,4 +229,58 @@ fn light_and_network() -> Vec<Step> {
         Wait(1500),
         Shot("sensors"),
     ]
+}
+
+/// PC-visning (hele maskinen skilt fra hverandre, skjermkortet åpnet) og
+/// Skjema (nå, og historikken ved en topp), i begge temaer. Kjøres med
+/// syntetisk 48-timers historikk og den simulerte maskinen.
+fn pc_and_schematic() -> Vec<Step> {
+    use super::skjema::{canvas, peak, press, select};
+    use crate::pages::pcvisning::{debug_open, debug_scene, debug_sub};
+    use crate::pc3d::Hide;
+    use crate::schematic::topology::{BlockId, Hit};
+    use Step::*;
+    /// Til modellen er bygget, og til kameraet er framme inne i en del (ms).
+    const BUILD: u64 = 5000;
+    const OPEN: u64 = 2600;
+    let setup = serde_json::json!({
+        "form": "atx", "ram": 4, "cooler": "aio-push-pull", "radiator": 360, "placement": "top", "gpu": "3",
+        "psuName": "Modular ATX", "psuW": 650, "shroud": true, "disks": "auto",
+        "color": "graphite", "light": "white", "pcb": "black", "view": "auto"
+    });
+    let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(super::base()), Set(serde_json::json!({"pcView": setup, "motion": "full"})), Size(W, H), Wait(600 + wait_for_game_ms(4.0)), Size(W, H)];
+    for (theme, tag) in [("dark", "-dark"), ("light", "")] {
+        v.extend([
+            Set(serde_json::json!({"theme": theme})),
+            Go("pcvisning"),
+            Wait(BUILD),
+            Eval(|_| debug_scene("skraatt", 0.0, Hide::Glass, None, false)),
+            Wait(900),
+            Shot(super::name(format!("pc-view-assembled{tag}"))),
+            Eval(|_| debug_scene("skraatt", 1.0, Hide::None, Some("gpu"), false)),
+            Wait(900),
+            Shot(super::name(format!("pc-view{tag}"))),
+            Eval(|_| debug_open("gpu", 1.0)),
+            Wait(OPEN),
+            Eval(|_| debug_sub("gpu-die", false)),
+            Wait(900),
+            Shot(super::name(format!("gpu-inside{tag}"))),
+            Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)),
+            Go("skjema"),
+            Wait(4000),
+            Shot(super::name(format!("schematic-live{tag}"))),
+            Eval(|a| press(a, "History")),
+            Wait(2500),
+            Eval(|a| peak(a, 1)),
+            Wait(700),
+            Shot(super::name(format!("schematic{tag}"))),
+            Eval(|a| select(a, Hit::Block(BlockId::Gpu))),
+            Wait(700),
+            Shot(super::name(format!("schematic-detail{tag}"))),
+            Eval(|a| canvas(a).expect("skjemaet").select(None)),
+            Eval(|a| press(a, "Live")),
+            Wait(500),
+        ]);
+    }
+    v
 }
