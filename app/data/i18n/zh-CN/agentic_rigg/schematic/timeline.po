@@ -13,14 +13,6 @@ msgid "Tidspunkt i historikken"
 msgstr "历史记录中的时间点"
 
 #: crates/rigg/src/schematic/timeline.rs:414
-msgid "Sanntid"
-msgstr "实时"
-
-#: crates/rigg/src/schematic/timeline.rs:414
-msgid "Historikk"
-msgstr "历史记录"
-
-#: crates/rigg/src/schematic/timeline.rs:414
 msgid "Kilde for skjemaet"
 msgstr "架构图的数据来源"
 
@@ -36,19 +28,27 @@ msgstr "播放速度"
 msgid "1× spiller av hele vinduet på 4 minutter"
 msgstr "1× 会在 4 分钟内播放整个时间范围"
 
-#: crates/rigg/src/schematic/timeline.rs:596
+#: crates/rigg/src/schematic/timeline.rs:598
 msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
 msgstr "跳转到 {tidspunkt}。数字为该时段内的最高值，架构图显示平均值。"
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Pause"
 msgstr "暂停"
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Spill av"
 msgstr "播放"
 
-#: crates/rigg/src/schematic/timeline.rs:677
+#: crates/rigg/src/schematic/timeline.rs:684
 msgctxt "tast"
 msgid "Mellomrom"
 msgstr "空格键"
+
+#: crates/rigg/src/schematic/timeline.rs:696
+msgid "Sanntid"
+msgstr "实时"
+
+#: crates/rigg/src/schematic/timeline.rs:700
+msgid "Historikk"
+msgstr "历史记录"

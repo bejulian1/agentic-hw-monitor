@@ -4,6 +4,7 @@
 //! Oppgaver, og `RIGG_README_DEL=pc` tar PC-visning og Skjema. Alle delene
 //! leser en falsk `--root` med simulert prosessor, hovedkort, prosesser og
 //! brukere (`scripts/readme-prosesser.py`), aldri maskinens egne data.
+//! `RIGG_README_DEL=kretskort` tar grafikkortet, skjemaet og viftemotoren.
 //! Hovedplanen tar Oversikt i begge temaer, Wattmåler, Vifter, Klokker og
 //! effekt, hurtigsøket, RGB-lys, Nettverk, Grafikkort og Sensorer.
 use super::Step;
@@ -122,6 +123,30 @@ fn search(app: &Rc<App>) {
 
 pub(super) fn plan() -> Vec<Step> {
     use Step::*;
+    if std::env::var("RIGG_README_DEL").as_deref() == Ok("kretskort") {
+        use crate::pages::kretskort::debug;
+        let mut v = vec![Set(super::base()), Size(W, H), Wait(700), Size(W, H), Go("kretskort"), Wait(2500)];
+        for (theme, tag) in [("light", ""), ("dark", "-dark")] {
+            v.extend([
+                Set(serde_json::json!({"theme": theme})),
+                Eval(|_| { debug("3d=nei"); debug("velg=C120"); }),
+                Wait(1300), Shot(super::name(format!("capacitor{tag}"))),
+                Eval(|_| { debug("maske=gronn"); debug("3d=ja"); }),
+                Wait(4500), Eval(|_| debug("velg=Q4")),
+                Wait(1500), Shot(super::name(format!("circuit-board{tag}"))),
+                Eval(|_| debug("tur=kjerne/8")),
+                Wait(1500), Shot(super::name(format!("power-path{tag}"))),
+                Eval(|_| { debug("velg="); debug("del=kort"); debug("velg=M3"); }),
+                Wait(1500), Shot(super::name(format!("gpu-memory{tag}"))),
+                Eval(|_| { debug("velg="); debug("kort=motor"); }),
+                Wait(3500), Eval(|_| { debug("rotor=av"); debug("velg=LV1"); }),
+                Wait(1500), Shot(super::name(format!("fan-motor{tag}"))),
+                Eval(|_| { debug("velg="); debug("kort=kort"); debug("del=delt"); debug("maske=svart"); }),
+                Wait(1200),
+            ]);
+        }
+        return v;
+    }
     if std::env::var("RIGG_README_DEL").as_deref() == Ok("pc") {
         return pc_and_schematic();
     }

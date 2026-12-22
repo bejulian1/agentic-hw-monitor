@@ -8,6 +8,7 @@ Gjeldende kildeversjon er **1.8.0 · bygg 37**.
 - **Bygg PC-en** viser hvor delene skal sitte, trinn for trinn. Du kan gå baklengs for å demontere maskinen, velge en del og vri den 360° i 3D.
 - **Termisk** viser målte temperaturer på prosessoren, skjermkortet og diskene. Luftstrømmen illustrerer valgt kjøling, også 120 mm radiator med utblås bak. Viftene vises i sakte film når turtallet er kjent. Skjermkort med bare prosent får en merket illustrasjon.
 - **Skjema** viser strømvei, databusser og temperaturer. Du kan spole i inntil 48 timers historikk, endre avspillingsfarten og hoppe til topper i temperatur, last og effekt.
+- **Kretskort** viser skjermkortet i 2D og 3D sammen med et prinsippskjema. Velg en kondensator for å se hva den gjør, følg strømmen til minnet eller se viklingene i viftemotoren.
 - **Hurtigsøk** åpnes med Ctrl+K og finner sider, innstillinger, måleverdier og handlinger. Minne og Nettverk på Oversikt tar deg til hver sin fagside. Sidefeltet følger skriftstørrelsen.
 - **RGB-lys** har mer detaljerte kortmodeller, festbar komponentinformasjon og tydeligere markering av valgt hurtigfarge.
 - **Ytelse.** Grafer gjenbruker tegningen når du flytter markøren. Oppgaver og Sensorer oppdaterer bare endrede felt. Tjenesten bruker mindre CPU når Oppgaver er åpen. Vi målte ingen sikker forskjell i hvile.

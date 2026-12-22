@@ -111,7 +111,7 @@ pub fn atlas(cr: &Context, l: &Labels) {
             hex(cr, 0x23262a);
             fill_rect(cr, 0.0, 0.0, 10.0, h);
             let left = if d.model.is_empty() { "HDD" } else { d.model.as_str() };
-            let size = fit_text(cr, left, w - 116.0, 30.0, true);
+            let size = fit_text(left, w - 116.0, 30.0, true);
             text(cr, left, 22.0, h / 2.0, size, SANS, true, 0.0);
             let right = if d.size.is_empty() { "3.5\"" } else { d.size.as_str() };
             text(cr, right, w - 10.0, h / 2.0, 26.0, SANS, false, 1.0);
@@ -122,11 +122,11 @@ pub fn atlas(cr: &Context, l: &Labels) {
             bg(cr, w, h, back);
             hex(cr, ink);
             let y = if b.is_empty() { h / 2.0 } else { h * 0.4 };
-            let size = fit_text(cr, a, w * 0.82, h * 0.34, true);
+            let size = fit_text(a, w * 0.82, h * 0.34, true);
             text(cr, a, w / 2.0, y, size, SANS, true, 0.5);
             if !b.is_empty() {
                 hexa(cr, ink, 0.75);
-                let size = fit_text(cr, b, w * 0.7, h * 0.17, false);
+                let size = fit_text(b, w * 0.7, h * 0.17, false);
                 text(cr, b, w / 2.0, h * 0.68, size, SANS, false, 0.5);
             }
         });
@@ -162,7 +162,7 @@ fn hdd_tag(cr: &Context, w: f64, h: f64, d: &DiskLabel, i: u8) {
             fill_rect(cr, 16.0, 74.0 + 14.0 * f64::from(k), 130.0 - f64::from(k * 23 % 50), 4.0);
         }
     } else {
-        let size = fit_text(cr, &d.model, w - 32.0, 38.0, true);
+        let size = fit_text(&d.model, w - 32.0, 38.0, true);
         text(cr, &d.model, 16.0, 80.0, size, SANS, true, 0.0);
         text(cr, &d.size, 16.0, 124.0, 34.0, SANS, false, 0.0);
     }
@@ -184,7 +184,7 @@ fn ssd_tag(cr: &Context, w: f64, h: f64, d: &DiskLabel) {
         let mut y = 206.0;
         for t in [a, b] {
             if !t.is_empty() {
-                let size = fit_text(cr, &t, w - 52.0, 34.0, true);
+                let size = fit_text(&t, w - 52.0, 34.0, true);
                 text(cr, &t, 28.0, y, size, SANS, true, 0.0);
                 y += 40.0;
             }
@@ -202,7 +202,7 @@ fn nvme_tag(cr: &Context, w: f64, h: f64, d: &DiskLabel, i: u8) {
         text(cr, "NVMe", 18.0, h / 2.0 - 8.0, 60.0, SANS, true, 0.0);
         text(cr, "M.2 PCIe SSD", 20.0, h - 26.0, 24.0, SANS, false, 0.0);
     } else {
-        let size = fit_text(cr, &d.model, w - 36.0, 44.0, true);
+        let size = fit_text(&d.model, w - 36.0, 44.0, true);
         text(cr, &d.model, 18.0, 46.0, size, SANS, true, 0.0);
         text(cr, "NVMe", 20.0, h - 36.0, 32.0, SANS, false, 0.0);
         text(cr, &d.size, 128.0, h - 36.0, 32.0, SANS, true, 0.0);

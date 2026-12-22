@@ -411,7 +411,7 @@ impl Timeline {
         controls.set_fit_natural(1);
         controls.set_row_gap(6);
         let left = hbox(8, &[]);
-        let mode = Seg::new(&[("live", tr!("Sanntid")), ("replay", tr!("Historikk"))], "live", tr!("Kilde for skjemaet")).small();
+        let mode = Seg::new(&[("live", live_label()), ("replay", history_label())], "live", tr!("Kilde for skjemaet")).small();
         left.append(&mode.root);
         let labels: Vec<(String, String)> = replay::WINDOWS.iter().map(|s| (s.to_string(), window_label(*s))).collect();
         let opts: Vec<(&str, &str)> = labels.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
@@ -690,6 +690,14 @@ impl Timeline {
     pub fn has_focus(&self) -> bool {
         self.bar.has_focus()
     }
+}
+
+pub fn live_label() -> &'static str {
+    tr!("Sanntid")
+}
+
+pub fn history_label() -> &'static str {
+    tr!("Historikk")
 }
 
 #[cfg(test)]

@@ -13,14 +13,6 @@ msgid "Tidspunkt i historikken"
 msgstr "Momento nella cronologia"
 
 #: crates/rigg/src/schematic/timeline.rs:414
-msgid "Sanntid"
-msgstr "In tempo reale"
-
-#: crates/rigg/src/schematic/timeline.rs:414
-msgid "Historikk"
-msgstr "Cronologia"
-
-#: crates/rigg/src/schematic/timeline.rs:414
 msgid "Kilde for skjemaet"
 msgstr "Origine dello schema"
 
@@ -36,19 +28,27 @@ msgstr "Velocità di riproduzione"
 msgid "1× spiller av hele vinduet på 4 minutter"
 msgstr "1× riproduce tutto il periodo in 4 minuti"
 
-#: crates/rigg/src/schematic/timeline.rs:596
+#: crates/rigg/src/schematic/timeline.rs:598
 msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
 msgstr "Vai a {tidspunkt}. Il valore è il più alto dell’intervallo; lo schema mostra la media."
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Pause"
 msgstr "Pausa"
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Spill av"
 msgstr "Riproduci"
 
-#: crates/rigg/src/schematic/timeline.rs:677
+#: crates/rigg/src/schematic/timeline.rs:684
 msgctxt "tast"
 msgid "Mellomrom"
 msgstr "Spazio"
+
+#: crates/rigg/src/schematic/timeline.rs:696
+msgid "Sanntid"
+msgstr "In tempo reale"
+
+#: crates/rigg/src/schematic/timeline.rs:700
+msgid "Historikk"
+msgstr "Cronologia"

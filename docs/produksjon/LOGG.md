@@ -1237,6 +1237,7 @@ Clippy med advarsler som feil var grønn. 929 Rust-tester besto, fire maskinvare
 ### 22. desember 2026 – Peking bak temperaturforklaringen
 
 I den eksploderte sidevisningen kan bakradiatoren havne delvis bak temperaturforklaringen. På hele PC-en går pekerhendelsene nå gjennom forklaringen til modellen. Forklaringen tones ned når pekeren treffer en del bak den. GTK-prøven sjekket trefflaten, nedtoningen og at forklaringen kom tilbake. Clippy og begge kjøringer av de 15 termiske skjermbildene var grønne.
+
 ## 2026-12-22 · Kretskortet: komponenter, prinsippskjema og ekte viftefart (Claude Code, Opus 5.6)
 
 Ny side **Kretskort** under Maskinvare (`--side kretskort`, ikon `microchip`). Kortet og viftemotoren vises i 2D og 3D ved siden av et prinsippskjema med IEC-symboler, referanser, nett og elleve blokker. Alle delene (`rigg/src/board/parts.rs`) er én liste som både modellen og skjemaet leser, så et valg følger med begge veier. Hver del har forklaring, kjennetegn, typisk verdi og nett. Fire turer følger strømmen til kjernen og minnet, bildet til skjermen og viften. Alt er merket som illustrert modell, ikke målt på brukerens kort. 3D-kortet har nytt kobber, viaer, loddinger og silketrykk i egne kart (`lys3d/pcbtex.rs`), sort eller grønn loddemaske og en egen motormodell med stator og viklinger.
@@ -1246,3 +1247,11 @@ Viftehjulene følger lest turtall per vifte (`lys3d/fans.rs`), 48 ganger saktere
 Rettet underveis: appen krasjet én gang (SIGSEGV i cairo/FreeType) når en arbeidertråd tegnet tekst i teksturene samtidig med vinduet. Tekst i teksturene bruker nå omriss laget i hovedtråden (`textures::prepare_text`). Samme svakhet lå i 3D-kortet på RGB-lys.
 
 Målt i isolert økt med simulerte data: 1800 og 900 o/min dreide 4,16 og 2,08 radianer på like lang tid (forhold 2,0), og 0 o/min, ingen data og redusert bevegelse ga ingen dreining og ingen nye bilder. Kretskort i ro (2D, 3D og tur) tegnet 0 bilder på 3 s. GPU-, RGB- og hjelperstyringen er ikke rørt, og ingenting er skrevet til maskinvare.
+
+### 22. desember 2026 – Kretskort i den samlede utgaven
+
+Flettet #62 med 1.8.0. Alle 16 sidene har felles registrering, og de ti første beholder talltastene. Samme løsning med bokstavomriss som for skjermkortet brukes nå når flere tråder tegner hovedkort, disker og andre etiketter i PC-visning. Ekstra tegn i modellnavn og brukerens egne etiketter klargjøres i hovedtråden. Testet at «Strøm 650» får riktig bredde på en annen tråd.
+
+Clippy med advarsler som feil og 964 Rust-tester besto. Fire maskinvareprøver og fire ytelsesmålinger ble hoppet over. 76 Python-tester besto. Uttrekk og revisjon av 11 språk ga ingen manglende strenger eller katalogfeil. Testen med forsinket tjenestesvar besto. I en privat økt med simulert kort og hjelper besto RGB-flyten, inkludert av etter omstart og avvisning av utdatert bekreftelse. Prøven med to kort besto også. Ingen fysisk skriving.
+
+Kontrollerte Kretskort, PC-visning, RGB-lys og Skjema ved 640, 1280 og 1440 piksler med skrift 100 og 116 %. Ingen funn i layoutkontrollen. I RGB-modellen dreide 1800 og 900 o/min i forholdet 2,0. Ved null, manglende målinger og redusert bevegelse sto viftene. Kretskort i ro tegnet ingen nye bilder i tre intervaller på tre sekunder (2D, 3D og tur). Fornyet alle de engelske README-bildene med simulert maskin og nytt sidefelt. Kontrollerte 22 PNG-er og 43 lokale lenker og ankere.

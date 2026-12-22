@@ -1402,6 +1402,7 @@ impl PcView {
             return;
         }
         let (cfg, labels) = self.want.borrow().clone();
+        textures::prepare_text(&labels);
         let w = Rc::downgrade(self);
         let handle = gtk::gio::spawn_blocking(move || {
             std::thread::scope(|s| {
@@ -1472,6 +1473,7 @@ impl PcView {
         let no = self.inner_no.get().wrapping_add(1);
         self.inner_no.set(no);
         let (cfg, labels) = self.want.borrow().clone();
+        textures::prepare_text(&labels);
         let w = Rc::downgrade(self);
         let handle = gtk::gio::spawn_blocking(move || {
             let plan = inside::plan(t, &cfg, &labels);

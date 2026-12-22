@@ -130,14 +130,39 @@ type Glyphs = std::collections::HashMap<(bool, bool, char), Glyph>;
 /// Tegnene som omriss. Skriftene i cairo tåler ikke å brukes i en arbeidertråd
 /// mens vinduet tegner tekst (FreeType-flaten kan bli lukket underveis, og da
 /// krasjer appen). Teksturene bruker derfor bare disse omrissene.
-static GLYPHS: std::sync::OnceLock<Glyphs> = std::sync::OnceLock::new();
+static GLYPHS: std::sync::OnceLock<std::sync::RwLock<Glyphs>> = std::sync::OnceLock::new();
+
+fn glyphs() -> &'static std::sync::RwLock<Glyphs> {
+    GLYPHS.get_or_init(|| {
+        let chars: Vec<_> = (' '..='~').chain("·µΩ°−–…".chars()).collect();
+        std::sync::RwLock::new(outlines(&chars))
+    })
+}
 
 /// Lager omrissene. Må kalles i hovedtråden før en arbeidertråd tegner tekst.
 pub fn prepare_text() {
-    GLYPHS.get_or_init(outlines);
+    glyphs();
 }
 
-fn outlines() -> Glyphs {
+/// Modellnavn og brukerens egne etiketter kan inneholde flere tegn.
+/// Bare hovedtråden lager nye omriss, uten å holde skrivelåsen mens den tegner.
+pub fn prepare_labels<'a>(labels: impl Iterator<Item = &'a str>) {
+    let cache = glyphs();
+    let mut missing: Vec<_> = {
+        let all = cache.read().unwrap();
+        labels.flat_map(str::chars)
+            .filter(|c| !c.is_ascii() && !all.contains_key(&(false, false, *c)))
+            .collect()
+    };
+    if !missing.is_empty() {
+        missing.sort_unstable();
+        missing.dedup();
+        let extra = outlines(&missing);
+        cache.write().unwrap().extend(extra);
+    }
+}
+
+fn outlines(chars: &[char]) -> Glyphs {
     const EM: f64 = 200.0;
     let mut out = Glyphs::new();
     let Ok(s) = ImageSurface::create(Format::A8, 1, 1) else { return out };
@@ -151,7 +176,7 @@ fn outlines() -> Glyphs {
     for (family, mono) in [(MONO, true), (SANS, false)] {
         for bold in [false, true] {
             cr.select_font_face(family, cairo::FontSlant::Normal, if bold { cairo::FontWeight::Bold } else { cairo::FontWeight::Normal });
-            for c in (' '..='~').chain("·µΩ".chars()) {
+            for &c in chars {
                 let t = c.to_string();
                 let Ok(e) = cr.text_extents(&t) else { continue };
                 cr.new_path();
@@ -175,12 +200,16 @@ fn outlines() -> Glyphs {
     out
 }
 
+pub fn text_width(s: &str, size: f64, bold: bool) -> f64 {
+    let all = glyphs().read().unwrap();
+    s.chars().filter_map(|c| all.get(&(false, bold, c))).map(|g| g.advance).sum::<f64>() * size
+}
+
 /// Tekst med canvas' `textBaseline = 'middle'` og `textAlign`.
 #[allow(clippy::too_many_arguments)]
-pub fn text_at(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bool, align: f64) {
-    let all = GLYPHS.get_or_init(outlines);
+pub fn text_at(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bool, align: f64) -> f64 {
+    let all = glyphs().read().unwrap();
     let glyphs: Vec<&Glyph> = s.chars().filter_map(|c| all.get(&(family == MONO, bold, c))).collect();
-    debug_assert_eq!(glyphs.len(), s.chars().count(), "tegn uten omriss i «{s}»");
     let w: f64 = glyphs.iter().map(|g| g.advance).sum();
     let ink = |g: &&&Glyph| g.bottom > g.top;
     let top = glyphs.iter().filter(ink).map(|g| g.top).fold(0.0, f64::min);
@@ -211,6 +240,7 @@ pub fn text_at(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, b
         at += g.advance * size;
     }
     let _ = cr.fill();
+    w * size
 }
 
 fn surface(w: i32, h: i32) -> (ImageSurface, Context) {
@@ -572,7 +602,7 @@ mod tests {
 
     #[test]
     fn omrissene_dekker_tegnene_og_har_fast_bredde_i_mono() {
-        let g = outlines();
+        let g = glyphs().read().unwrap();
         let w = g[&(true, true, 'M')].advance;
         for c in "GDDR6·µ0".chars() {
             let glyph = &g[&(true, true, c)];

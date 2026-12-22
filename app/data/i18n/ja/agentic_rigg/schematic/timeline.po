@@ -13,14 +13,6 @@ msgid "Tidspunkt i historikken"
 msgstr "履歴の時点"
 
 #: crates/rigg/src/schematic/timeline.rs:414
-msgid "Sanntid"
-msgstr "リアルタイム"
-
-#: crates/rigg/src/schematic/timeline.rs:414
-msgid "Historikk"
-msgstr "履歴"
-
-#: crates/rigg/src/schematic/timeline.rs:414
 msgid "Kilde for skjemaet"
 msgstr "構成図のデータ元"
 
@@ -36,19 +28,27 @@ msgstr "再生速度"
 msgid "1× spiller av hele vinduet på 4 minutter"
 msgstr "1× は期間全体を 4 分で再生します"
 
-#: crates/rigg/src/schematic/timeline.rs:596
+#: crates/rigg/src/schematic/timeline.rs:598
 msgid "Hopp til {tidspunkt}. Tallet er det høyeste i tidsrommet, og skjemaet viser snittet."
 msgstr "{tidspunkt} に移動します。数値はこの区間の最大値で、構成図には平均を表示します。"
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Pause"
 msgstr "一時停止"
 
-#: crates/rigg/src/schematic/timeline.rs:676
+#: crates/rigg/src/schematic/timeline.rs:683
 msgid "Spill av"
 msgstr "再生"
 
-#: crates/rigg/src/schematic/timeline.rs:677
+#: crates/rigg/src/schematic/timeline.rs:684
 msgctxt "tast"
 msgid "Mellomrom"
 msgstr "スペース"
+
+#: crates/rigg/src/schematic/timeline.rs:696
+msgid "Sanntid"
+msgstr "リアルタイム"
+
+#: crates/rigg/src/schematic/timeline.rs:700
+msgid "Historikk"
+msgstr "履歴"

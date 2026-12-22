@@ -51,6 +51,17 @@ Open the graphics card, motherboard, processor, power supply, cooler or a drive 
 
 <sub>The models illustrate typical layouts. Fan motion is slowed down for visibility. A measured zero stops the fan. If the GPU reports only a percentage, the panel labels the animation as illustrative. Fans with no usable reading stay still.</sub>
 
+### Trace a circuit on the graphics card
+
+Open **Circuit board** and search for `Q4`. The model zooms in on a pair of transistors, the circuit diagram highlights the same stage, and the panel explains how it controls the voltage. You can also select a symbol in the diagram to find its location on the board.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/circuit-board-dark.png">
+  <img src="docs/images/circuit-board.png" alt="The Q4 MOSFET stage selected on a green 3D graphics card and highlighted in its circuit diagram (simulated data)" width="880">
+</picture>
+
+Follow the four guided tours to trace power to the GPU or memory, follow a frame to the display, or inspect the windings in the fan motor. Component locations, traces and electrical values illustrate a typical design. For the **Light from the card** option, open RGB lighting first.
+
 ### Follow power, data and heat, then rewind
 
 **Schematic** shows how the parts connect, with separate layers for the power path, data buses and temperatures. Switch to **History** to replay up to 48 hours of recorded data, or jump straight to the hottest or busiest moment.
@@ -82,7 +93,7 @@ Open the graphics card, motherboard, processor, power supply, cooler or a drive 
 Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and actions from anywhere. The interface comes in 11 languages (English, German, French, Spanish, Brazilian Portuguese, Italian, Polish, Norwegian Bokmål, Swedish, Simplified Chinese and Japanese) and follows your system language and light or dark theme.
 
 <details>
-<summary><b>More screenshots</b> · Assembly, cooling, search, tuning and monitoring</summary>
+<summary><b>More screenshots</b> · Assembly, cooling, circuits, search, tuning and monitoring</summary>
 <br>
 
 <table>
@@ -95,6 +106,11 @@ Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search pages, sensors, settings and action
   <tr>
     <td width="50%"><a href="docs/images/pc-rear-dark.png"><img src="docs/images/pc-rear-dark.png" alt="A 120 mm radiator between the push and pull fans at the rear of the case (simulated data)"></a></td>
     <td width="50%"><a href="docs/images/pc-thermal-dark.png"><img src="docs/images/pc-thermal-dark.png" alt="CPU, graphics card and drive temperatures with illustrative airflow through the rear radiator (simulated data)"></a></td>
+  </tr>
+  <tr><th>Memory and traces</th><th>Fan motor</th></tr>
+  <tr>
+    <td width="50%"><a href="docs/images/gpu-memory-dark.png"><img src="docs/images/gpu-memory-dark.png" alt="A memory chip and the traces running to the GPU on the illustrated board (simulated data)"></a></td>
+    <td width="50%"><a href="docs/images/fan-motor-dark.png"><img src="docs/images/fan-motor-dark.png" alt="Fan rotor removed to expose the copper windings and motor controller (simulated data)"></a></td>
   </tr>
   <tr><th>Quick search</th><th>Clocks and power</th></tr>
   <tr>

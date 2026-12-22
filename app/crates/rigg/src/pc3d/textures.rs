@@ -6,6 +6,7 @@
 
 use super::layout::{Board, Rect};
 use super::{Config, Labels};
+use crate::lys3d::textures as lettering;
 use crate::lys3d::mesh::UvRect;
 use gtk::cairo::{self, Context, Format, ImageSurface};
 use std::f64::consts::{PI, TAU};
@@ -107,21 +108,12 @@ fn round_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64, r: f64) {
 pub(super) fn text(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bool, align: f64) -> f64 {
     // Det smale mellomrommet finnes ikke i alle skrifter.
     let s = &s.replace('\u{202f}', " ");
-    cr.select_font_face(family, cairo::FontSlant::Normal, if bold { cairo::FontWeight::Bold } else { cairo::FontWeight::Normal });
-    cr.set_font_size(size);
-    let w = cr.text_extents(s).map_or(0.0, |e| e.x_advance());
-    // Midt på store bokstaver, så linjene står likt uansett tekst.
-    let mid = cr.text_extents("H").map_or(0.0, |e| e.y_bearing() + e.height() / 2.0);
-    cr.move_to(x - w * align, y - mid);
-    let _ = cr.show_text(s);
-    w
+    lettering::text_at(cr, s, x, y, size, family, bold, align)
 }
 
 /// Største skriftstørrelse opp til `size` der teksten får plass i `max`.
-pub(super) fn fit_text(cr: &Context, s: &str, max: f64, size: f64, bold: bool) -> f64 {
-    cr.select_font_face(SANS, cairo::FontSlant::Normal, if bold { cairo::FontWeight::Bold } else { cairo::FontWeight::Normal });
-    cr.set_font_size(size);
-    let w = cr.text_extents(s).map_or(0.0, |e| e.x_advance());
+pub(super) fn fit_text(s: &str, max: f64, size: f64, bold: bool) -> f64 {
+    let w = lettering::text_width(&s.replace('\u{202f}', " "), size, bold);
     if w > max { size * max / w } else { size }
 }
 
@@ -651,16 +643,16 @@ fn silk(cr: &Context, b: &Board, m: &Mask, labels: &Labels) {
         let _ = cr.fill();
         hexa(cr, m.silk, 0.95);
         if !two.is_empty() {
-            let size = fit_text(cr, two, w, 6.4, true);
+            let size = fit_text(two, w, 6.4, true);
             text(cr, two, x, y, size, SANS, true, 0.0);
         }
         if !one.is_empty() {
-            let size = fit_text(cr, one, w, 2.8, false);
+            let size = fit_text(one, w, 2.8, false);
             text(cr, one, x, y + 6.0, size, SANS, false, 0.0);
         }
     } else if !two.is_empty() {
         hexa(cr, m.silk, 0.95);
-        let size = fit_text(cr, two, 74.0, 4.6, true);
+        let size = fit_text(two, 74.0, 4.6, true);
         text(cr, two, 46.0, 114.5, size, SANS, true, 0.0);
     }
 }
@@ -669,8 +661,16 @@ fn board_size(b: &Board, px: f64) -> (i32, i32) {
     ((b.w * px).round().max(1.0) as i32, (b.h * px).round().max(1.0) as i32)
 }
 
+/// Klargjør teksten før tegningen deles opp i parallelle bånd.
+pub(super) fn prepare_text(l: &Labels) {
+    let names = [&l.board, &l.board_vendor, &l.cpu, &l.gpu, &l.chipset, &l.psu];
+    let disks = l.disks.iter().flatten().flat_map(|d| [&d.model, &d.size]);
+    lettering::prepare_labels(names.into_iter().chain(disks).map(String::as_str));
+}
+
 /// Hovedkortet som cairo-flate (`px` piksler per millimeter), til 2D.
 pub fn board_surface(b: &Board, green: bool, labels: &Labels, px: f64) -> Option<ImageSurface> {
+    prepare_text(labels);
     let (w, h) = board_size(b, px);
     let data = raster(w, h, 6, false, &|cr| {
         cr.scale(px, px);
@@ -702,7 +702,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
         fill_rect(cr, 0.0, 0.0, 16.0, h);
         let name = if l.psu.trim().is_empty() { "PSU" } else { l.psu.trim() };
         hex(cr, 0xf4f5f6);
-        let size = fit_text(cr, name, w - 90.0, 92.0, true);
+        let size = fit_text(name, w - 90.0, 92.0, true);
         text(cr, name, 54.0, 92.0, size, SANS, true, 0.0);
         hex(cr, 0xe8b93c);
         let ww = text(cr, &l.psu_w.to_string(), 52.0, 214.0, 132.0, SANS, true, 0.0);
@@ -740,7 +740,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
         }
         hex(cr, 0x1d2023);
         if !gm.is_empty() {
-            let size = fit_text(cr, &gm, w - 250.0, 150.0, true);
+            let size = fit_text(&gm, w - 250.0, 150.0, true);
             text(cr, &gm, 200.0, if gv.is_empty() { h / 2.0 } else { h / 2.0 + 34.0 }, size, SANS, true, 0.0);
         }
         text(cr, &gv, 204.0, 70.0, 54.0, SANS, false, 0.0);
@@ -749,7 +749,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
         bg(cr, w, h, 0x1d1e20);
         hex(cr, 0xe6e8ea);
         let full = format!("{gv} {gm}");
-        let size = fit_text(cr, full.trim(), w - 20.0, 84.0, true);
+        let size = fit_text(full.trim(), w - 20.0, 84.0, true);
         text(cr, full.trim(), 6.0, h / 2.0, size, SANS, true, 0.0);
     });
 
@@ -765,7 +765,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
         let (a, b) = two_lines(&cm, 12);
         for line in [a, b] {
             if !line.is_empty() {
-                let size = fit_text(cr, &line, w - 56.0, 62.0, true);
+                let size = fit_text(&line, w - 56.0, 62.0, true);
                 text(cr, &line, w / 2.0, y, size, SANS, true, 0.5);
                 y += 70.0;
             }
@@ -821,7 +821,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
         hex(cr, 0xd9dcdf);
         let t = l.board.trim();
         if !t.is_empty() {
-            let size = fit_text(cr, t, w - 40.0, 62.0, true);
+            let size = fit_text(t, w - 40.0, 62.0, true);
             text(cr, t, 20.0, h / 2.0, size, SANS, true, 0.0);
         }
     });
@@ -841,7 +841,7 @@ fn atlas(cr: &Context, cfg: &Config, l: &Labels) {
                 }
             }
         } else {
-            let size = fit_text(cr, t, w - 40.0, 110.0, true);
+            let size = fit_text(t, w - 40.0, 110.0, true);
             text(cr, t, w / 2.0, h / 2.0, size, SANS, true, 0.5);
         }
     });
@@ -898,7 +898,7 @@ pub fn lcd(value: Option<&str>, accent: [f32; 3]) -> Option<Image> {
         ring(cr, 128.0, 128.0, 108.0, 5.0);
         if let Some(v) = value {
             hex(cr, 0xf4f5f6);
-            let size = fit_text(cr, v, 168.0, 74.0, true);
+            let size = fit_text(v, 168.0, 74.0, true);
             text(cr, v, 128.0, 122.0, size, SANS, true, 0.5);
             hex(cr, 0xa8adb3);
             text(cr, "CPU", 128.0, 178.0, 30.0, SANS, true, 0.5);
@@ -924,6 +924,18 @@ pub fn all(cfg: &Config, b: &Board, l: &Labels) -> Vec<Image> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn etiketter_med_egne_tegn_kan_tegnes_i_bakgrunnen() {
+        let l = Labels { psu: "Strøm 650".into(), ..Labels::default() };
+        prepare_text(&l);
+        std::thread::spawn(move || {
+            let (_, cr) = surface(240, 60).unwrap();
+            let w = text(&cr, &l.psu, 0.0, 30.0, 20.0, SANS, true, 0.0);
+            assert!(w > lettering::text_width("Strm 650", 20.0, true));
+            assert_eq!(w, lettering::text_width(&l.psu, 20.0, true));
+        }).join().unwrap();
+    }
 
     #[test]
     fn etikettene_ligger_i_atlaset_uten_overlapp() {
