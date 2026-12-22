@@ -101,6 +101,16 @@ fn restore() -> Step {
     Eval(|_| {
         use gtk::gio;
         use gtk::glib::{self, Variant};
+        // Utviklingsprofilen alene er ikke nok. Alt+Tab hører bare hjemme
+        // i den private Wayland-økta fra scripts/okt.sh.
+        let private = std::env::var_os("OKT_BASE").is_some_and(|base| {
+            let run = std::path::PathBuf::from(base).join("run");
+            std::env::var_os("XDG_RUNTIME_DIR").as_deref() == Some(run.as_os_str())
+                && std::env::var("WAYLAND_DISPLAY").is_ok_and(|s| s.starts_with("rigg-okt-"))
+        });
+        if !private {
+            return fail("Alt+Tab krever scripts/okt.sh".into());
+        }
         const NAME: &str = "org.gnome.Mutter.RemoteDesktop";
         let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).unwrap();
         let call = move |path: &str, iface: &str, method: &str, args: Option<Variant>| bus.call_sync(Some(NAME), path, iface, method, args.as_ref(), None, gio::DBusCallFlags::NONE, 5000, gio::Cancellable::NONE);

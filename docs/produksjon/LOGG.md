@@ -1,3 +1,7 @@
+### 22. desember 2026 – Kontroll av skjulte 3D-sider (Codex)
+
+La inn sjekk av opprettelse og størrelse på GL-bufferen før asynkron lesing. Kan den ikke brukes, leser tegneren direkte. En mislykket venting eller tilordning av minne avbryter lesingen. Måleplanen bruker bare Alt+Tab i den private Wayland-økta fra `scripts/okt.sh`, og skriptet melder feil ved manglende målepunkter.
+
 ### 22. desember 2026 – Skjulte 3D-sider slipper grafikkminnet (Claude Code, Opus 5.6)
 
 Bygger på `b26d0cb` (utkast #63). Ingen ny versjon; ikke pushet, installert eller utgitt.

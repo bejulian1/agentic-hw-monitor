@@ -99,18 +99,26 @@ impl Reader {
     /// Ber om et rektangel av `from`. `false` når det ikke lar seg gjøre.
     fn start(&mut self, gl: &glow::Context, from: Option<glow::NativeFramebuffer>, [x, y, w, h]: [i32; 4], bgra: bool) -> bool {
         self.cancel(gl);
-        let need = (w * h * 4) as usize;
+        let Some(bytes) = w.checked_mul(h).and_then(|n| n.checked_mul(4)).filter(|n| *n > 0) else { return false };
+        let need = bytes as usize;
         // SAFETY: GL-kall med gjeldende kontekst. Målet og bufferen lever, og
         // bufferen er stor nok.
         unsafe {
             if self.pbo.is_none() {
-                self.pbo = gl.create_buffer().ok();
+                let Ok(pbo) = gl.create_buffer() else { return false };
+                self.pbo = Some(pbo);
                 self.size = 0;
             }
             let bound = gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING);
             gl.bind_buffer(glow::PIXEL_PACK_BUFFER, self.pbo);
             if self.size < need {
-                gl.buffer_data_size(glow::PIXEL_PACK_BUFFER, need as i32, glow::STREAM_READ);
+                gl.buffer_data_size(glow::PIXEL_PACK_BUFFER, bytes, glow::STREAM_READ);
+                // Ved minnemangel kan bufferen fortsatt ha den gamle størrelsen.
+                if gl.get_buffer_parameter_i32(glow::PIXEL_PACK_BUFFER, glow::BUFFER_SIZE) != bytes {
+                    gl.bind_buffer(glow::PIXEL_PACK_BUFFER, None);
+                    self.size = 0;
+                    return false;
+                }
                 self.size = need;
             }
             gl.bind_framebuffer(glow::FRAMEBUFFER, from);
@@ -135,10 +143,16 @@ impl Reader {
                 return None;
             }
             self.cancel(gl);
+            if done == glow::WAIT_FAILED || n > self.size {
+                return None;
+            }
             gl.bind_buffer(glow::PIXEL_PACK_BUFFER, self.pbo);
             let at = gl.map_buffer_range(glow::PIXEL_PACK_BUFFER, 0, n as i32, glow::MAP_READ_BIT);
-            let out = (!at.is_null()).then(|| f(std::slice::from_raw_parts(at, n)));
-            gl.unmap_buffer(glow::PIXEL_PACK_BUFFER);
+            let out = (!at.is_null()).then(|| {
+                let value = f(std::slice::from_raw_parts(at, n));
+                gl.unmap_buffer(glow::PIXEL_PACK_BUFFER);
+                value
+            });
             gl.bind_buffer(glow::PIXEL_PACK_BUFFER, None);
             out
         }

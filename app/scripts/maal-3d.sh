@@ -58,6 +58,8 @@ for l in open(d + "/rigg.log"):
     m = re.match(r"YTELSE t=(\d+) cpu=([\d.]+) forste=(\S+) fase=(.*?)((?: \S+=\d+)*)\s*$", l)
     if m:
         marks.append((int(m[1]), float(m[2]), m[3], m[4], {k: int(v) for k, v in (x.rsplit("=", 1) for x in m[5].split())}))
+if len(marks) < 2:
+    sys.exit("Mangler målepunkter. Kontroller at RIGG_BIN støtter planen ytelse.")
 print(f"{'fase':<34}{'VRAM MiB':>9}{'maks':>6}{'RSS':>6}{'CPU %':>8}  tegnet i perioden")
 for a, b in zip(marks, marks[1:]):
     if b[3].startswith("retur/"):
