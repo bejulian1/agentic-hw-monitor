@@ -1062,3 +1062,27 @@ Kontroller: clippy og `cargo test --workspace` grønne, `test-i18n.py` OK, `i18n
 ## 2026-12-05 · Repoet heter agentic-hw-monitor, nye README-bilder (Claude Code, Opus 5.5)
 
 Etter brukerens beslutning 5. desember 2026 heter GitHub-repoet `bejulian1/agentic-hw-monitor`. `system-hent.py` bruker det nye navnet (`REPO`), fordi API-oppslaget ikke følger videresendinger; testene i `system_install.rs` og `test-system-hent.py` sjekker det. README, issue-malene, SECURITY, CODE_OF_CONDUCT, AGENTS, `app/README.md` og REGLER (#navn) peker til det nye repoet. App-ID, binærer, crate-navn, stier og arkivnavn er uendret. README-planen tar nå også Wattmåler (`power-meter.png`, 5 min-vindu med målt og stiplet vegganslag). Alle åtte README-bildene er tatt på nytt med 1.7.2 i engelsk brukerflate mot simulerte data og komprimert til 256 farger (55–81 KiB). De ubrukte norske 1.3.3-bildene `disker.png`, `oversikt.png` og `prosessor.png` er fjernet. Kontroller: clippy og `cargo test --workspace` grønne, Python-testene for i18n, systeminstallasjon, systemhenting og RGB-av-prøven grønne. Ingen skriving til maskinvare, ingen sudo.
+
+## 2026-12-22 · Ytelse i tjenesten, Grafer, Sensorer og Oppgaver (Claude Code, Opus 5.6)
+
+Ingen ny appversjon og ingen endret oppførsel. Målt med de samme prøvene mot 1.7.3 · bygg 36 og denne grenen, begge i release, vekselvis på samme maskin (last 20–40 fra andre jobber; medianer, så enkelttall svinger). UI-prøvene gikk i den private økta med cairo-tegneren.
+
+| Måling | Før | Etter |
+|---|---|---|
+| Prosessprøve, 450 faste prosesser | 26,8 ms, 21 178 allokeringer | 12,0 ms, 4 513 |
+| Prosessprøve, ekte `/proc` | 76,5 ms, 33 469 allokeringer | 43,8 ms, 7 171 |
+| Prosesside (`page`), gruppert | 5,70 ms | 0,35 ms |
+| `get_tasks` i tjenesten, 100 rader / gruppert | 6,7 / 7,2 ms CPU | 0,8 / 1,1 ms |
+| `get_history` 48 t, 14 serier | 6,8 ms CPU | 3,9 ms |
+| Telemetri- / statistikklinje | 129 / 292 µs | 11 / 29 µs |
+| Tjenesten, 1 Hz telemetri og Oppgaver åpen | 3,6 % CPU | 1,8 % |
+| Markør i Grafer, 48 t / 5 min (CPU per bilde) | 24,8 / 10,1 ms | 8,0 / 6,8 ms |
+| Sensorer, alle verdier nye (CPU per bilde) | 20,2 ms | 12,1 ms |
+| `Oppgaver.apply`, like rader / 20 av 100 endret | 2,98 / 3,06 ms | 0,17 / 0,38 ms |
+| Oppgaver, hele bildet (CPU per bilde) | 13,8 ms | 11,6 ms |
+
+Der gevinsten uteble: Grafer, Sensorer og Oppgaver i ro (0,7–4,5 % CPU) og tjenesten med bare telemetri (0,2 %) er uendret innenfor støyen. Der er det GTKs layout og cairo som koster, ikke koden vår. `history.query` for 16 serier over 48 t bruker like lang tid (minnebundet), men allokerer 767 kB i stedet for 2,1 MB.
+
+Det som er gjort: `/proc/<pid>` leses gjennom én mappe-fd bundet til prosessen, med gjenbrukt buffer; sysfs-verdier leses med ett `pread`. Sidestørrelsen regnes ut rad for rad i stedet for å serialisere hele siden på nytt. Svar og hendelser serialiseres rett fra typene, uten `Value` imellom, og skrives rett på sokkelen når køen er tom. `LineBuffer` leter bare i nye byte. Grafen beholder bildet uten markør som én node, og mens markøren vises med cairo i hel skala, som ferdige piksler; nøkkelen (`FrameKey`) har alt som bestemmer utseendet. Avviket mot vektorbildet er høyst 1 av 255 i noen hundre piksler per seks grafer. Sensorer og Oppgaver husker hva som står i radene og rører bare widgetene som får noe nytt.
+
+Kontroller: `cargo clippy --workspace --all-targets -- -D warnings` uten funn, `cargo test --workspace` 783 bestått og 0 feil (4 ignorert); i en senere kjøring på den ferdige koden feilet `feil_uid_avvises` i `rigg-helper` én gang med «Broken pipe». Det er et kappløp testen hadde fra før: hjelperen svarer og lukker før klienten har skrevet. Gjentatt 250 ganger hver, vekselvis: 3 feil med koden før endringen, 0 etter. Hjelperen er ikke rørt. `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Skjermbilder av de tre sidene ved 1280 og 640 px før og etter har samme oppsett. Ingen eksisterende test er endret. Ingen skriving til maskinvare, ingen sudo.

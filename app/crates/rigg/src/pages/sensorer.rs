@@ -286,6 +286,10 @@ struct Row {
     max: gtk::Label,
     avg: gtk::Label,
     spark: Spark,
+    /// Teksten i Nå, Min, Maks og Snitt (uten markup), som [`set_num`] satte sist.
+    shown: RefCell<[Option<String>; 4]>,
+    /// Nøkkelen til klokka i rader for én tråd.
+    mhz_key: Option<String>,
     level: Cell<&'static str>,
     hidden: Cell<bool>,
 }
@@ -343,6 +347,8 @@ struct Inner {
     reset: gtk::Button,
     groups: RefCell<Vec<Rc<Group>>>,
     sig: RefCell<String>,
+    /// Bufferen neste signatur skrives i.
+    sig_next: RefCell<String>,
     system: RefCell<serde_json::Value>,
     system_loading: Cell<bool>,
     cpu_topology: RefCell<rigg_core::report::system::CpuTopologySync>,
@@ -354,6 +360,10 @@ struct Inner {
     visible: Cell<bool>,
     pending: RefCell<Option<Pending>>,
     units: RefCell<HashMap<String, F::RateUnit>>,
+    /// Punktene til sparklinja som tegnes nå (bufferen brukes om igjen).
+    points: RefCell<Vec<(i64, f64)>>,
+    /// Hva verktøytipsene om «siden …» sier: (min/maks, snitt, huskes).
+    since_told: RefCell<Option<(String, String, bool)>>,
     menu_open: Cell<bool>,
     /// Sparklinjene er fylt fra historikken for denne tilkoblingen.
     prefilled: Cell<bool>,
@@ -504,15 +514,20 @@ fn fmt_value(f: Fmt, v: Option<f64>, unit: Option<&F::RateUnit>) -> String {
     }
 }
 
-/// Tallet og enheten hver for seg, så enheten kan dempes (v0.0.9).
-fn set_num(l: &gtk::Label, text: &str) {
+/// Tallet og enheten hver for seg, så enheten kan dempes (v0.0.9). `shown`
+/// er teksten som står der: et likt tall rører ikke etiketten.
+fn set_num(l: &gtk::Label, shown: &mut Option<String>, text: String) {
+    if shown.as_ref() == Some(&text) {
+        return;
+    }
     let markup = match text.rsplit_once(F::NNBSP) {
         Some((n, u)) => format!("{}<span alpha=\"62%\" weight=\"normal\">{}{}</span>", glib::markup_escape_text(n), F::NNBSP, glib::markup_escape_text(u)),
-        None => glib::markup_escape_text(text).to_string(),
+        None => glib::markup_escape_text(&text).to_string(),
     };
     if l.label() != markup {
         l.set_markup(&markup);
     }
+    *shown = Some(text);
 }
 
 fn hwmon_fmt(kind: &str) -> (Fmt, &'static str) {
@@ -734,27 +749,27 @@ fn row_defs(app: &App, system: &serde_json::Value) -> Vec<(String, String, Strin
     out
 }
 
-fn signature(app: &App, system: &serde_json::Value) -> String {
-    let Some(tel) = app.telemetry() else { return String::new();
-    };
-    let mut s = String::new();
+/// Hvilke rader siden skal ha, skrevet til `s` (tom uten telemetri).
+fn signature(app: &App, system: &serde_json::Value, s: &mut String) {
+    use std::fmt::Write;
+    s.clear();
+    let Some(tel) = app.telemetry() else { return };
     for (id, g) in &gpu_rows_source(app, &tel) {
-        s.push_str(&format!("{id}:{}:{}:{:?};", g.fans.len(), g.fan_rpm.len(), g.na));
+        let _ = write!(s, "{id}:{}:{}:{:?};", g.fans.len(), g.fan_rpm.len(), g.na);
     }
-    s.push_str(&format!("|{:?}|", rigg_core::report::system::cpu_thread_ids(&system["cpu"])));
+    let _ = write!(s, "|{:?}|", rigg_core::report::system::cpu_thread_ids(&system["cpu"]));
     for (n, x) in &tel.sys.net {
-        s.push_str(&format!("{n}:{:?},", x.state));
+        let _ = write!(s, "{n}:{:?},", x.state);
     }
     for d in &tel.sys.disks {
-        s.push_str(&format!("d:{}:{}:{},", d.id, d.model, d.temp.is_some() as u8));
+        let _ = write!(s, "d:{}:{}:{},", d.id, d.model, d.temp.is_some() as u8);
     }
     for d in &tel.sys.hwmon {
         s.push_str(&d.name);
         for x in &d.sensors {
-            s.push_str(&format!("{}:{},", x.key, x.value.is_some() as u8 + if d.name.starts_with("ucsi") && x.value.unwrap_or(0.0) != 0.0 { 2 } else { 0 }));
+            let _ = write!(s, "{}:{},", x.key, x.value.is_some() as u8 + if d.name.starts_with("ucsi") && x.value.unwrap_or(0.0) != 0.0 { 2 } else { 0 });
         }
     }
-    s
 }
 
 // ---------------------------------------------------------------- Siden
@@ -900,6 +915,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         reset: reset.clone(),
         groups: RefCell::new(vec![]),
         sig: RefCell::new(String::new()),
+        sig_next: RefCell::default(),
         system: RefCell::new(serde_json::Value::Null),
         system_loading: Cell::new(false),
         cpu_topology: RefCell::default(),
@@ -911,6 +927,8 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         visible: Cell::new(false),
         pending: RefCell::new(None),
         units: RefCell::new(HashMap::new()),
+        points: RefCell::default(),
+        since_told: RefCell::default(),
         menu_open: Cell::new(false),
         prefilled: Cell::new(false),
     });
@@ -1191,11 +1209,14 @@ impl Inner {
     }
 
     fn rebuild_if_needed(self: &Rc<Self>) {
-        let sig = signature(&self.app, &self.system.borrow());
-        if sig.is_empty() || *self.sig.borrow() == sig {
-            return;
+        {
+            let mut next = self.sig_next.borrow_mut();
+            signature(&self.app, &self.system.borrow(), &mut next);
+            if next.is_empty() || *self.sig.borrow() == *next {
+                return;
+            }
+            std::mem::swap(&mut *self.sig.borrow_mut(), &mut *next);
         }
-        *self.sig.borrow_mut() = sig;
         self.rebuild();
     }
 
@@ -1345,7 +1366,8 @@ impl Inner {
         if d.na {
             root.add_css_class("na");
         }
-        let r = Rc::new(Row { def: d, root, pin, pin_icon, name, extra, now, min, max, avg, spark, level: Cell::new(""), hidden: Cell::new(false) });
+        let mhz_key = d.thread.map(|i| format!("cpu/thread/{i}/mhz"));
+        let r = Rc::new(Row { def: d, shown: RefCell::default(), mhz_key, root, pin, pin_icon, name, extra, now, min, max, avg, spark, level: Cell::new(""), hidden: Cell::new(false) });
         let (w, k) = (Rc::downgrade(self), r.def.key.clone());
         r.name.connect_clicked(move |_| {
             if let Some(s) = w.upgrade() {
@@ -1601,16 +1623,18 @@ impl Inner {
                     None
                 };
                 let f = |x: Option<f64>| fmt_value(d.fmt, x, unit.as_ref());
-                set_num(&r.now, &f(v));
-                set_num(&r.min, &f(mn));
-                set_num(&r.max, &f(mx));
+                let mut shown = r.shown.borrow_mut();
+                let [s_now, s_min, s_max, s_avg] = &mut *shown;
+                set_num(&r.now, s_now, f(v));
+                set_num(&r.min, s_min, f(mn));
+                set_num(&r.max, s_max, f(mx));
                 if d.discrete {
                     set_text(&r.avg, F::DASH);
                     if r.avg.tooltip_text().is_none() {
                         r.avg.set_tooltip_text(Some(tr!("Snitt gir ikke mening for en generasjon.")));
                     }
                 } else {
-                    set_num(&r.avg, &f(av));
+                    set_num(&r.avg, s_avg, f(av));
                 }
                 let lvl = match d.lvl {
                     Lvl::GpuTemp => math::level(v, Some(t.gpu_temp_warn), Some(t.gpu_temp_crit)),
@@ -1626,13 +1650,16 @@ impl Inner {
                     let lt = math::level_text(lvl);
                     r.now.set_tooltip_text(if lt.is_empty() { None } else { Some(lt) });
                 }
-                if let Some(i) = d.thread {
-                    let mhz = app.value(&format!("cpu/thread/{i}/mhz"));
+                if let Some(key) = &r.mhz_key {
+                    let mhz = app.value(key);
                     set_text(&r.extra, &if mhz.is_some() { F::mhz(mhz) } else { String::new() });
                 }
                 if sparks {
-                    let pts = app.recent(&d.key);
-                    let pts: Vec<(i64, f64)> = if d.is_temp() { pts.into_iter().map(|(t, v)| (t, F::temp_out(Some(v)).unwrap_or(v))).collect() } else { pts };
+                    let mut pts = self.points.borrow_mut();
+                    pts.clear();
+                    if let Some(recent) = app.data.borrow().recent.get(&d.key) {
+                        pts.extend(recent.iter().map(|&(t, v)| (t, if d.is_temp() { F::temp_out(Some(v)).unwrap_or(v) } else { v })));
+                    }
                     let span = if d.is_temp() && F::fahrenheit() { d.min_span * 1.8 } else { d.min_span };
                     r.spark.set_points(&pts, now_ms, SparkOpts { span_ms: 60_000, fixed: d.fixed, min_span: span });
                     r.spark.set_level(lvl);
@@ -1651,6 +1678,12 @@ impl Inner {
             set_text(&self.since, &trf!("Min/maks siden {tid}", tid = text));
             let keep = app.settings().sensor_keep_min_max;
             let avg = avg_since.map(|a| F::since(crate::app::local_time(a), crate::app::local_now())).unwrap_or_else(|| text.clone());
+            // Verktøytipsene bygges bare når noe i dem er nytt.
+            let told = (text.clone(), avg.clone(), keep);
+            if self.since_told.borrow().as_ref() == Some(&told) {
+                return;
+            }
+            *self.since_told.borrow_mut() = Some(told);
             tip(&self.reset, &trf!("Nullstill min, maks og snitt (regnet fra {tid})", tid = text), Some("Ctrl+R"));
             let tipt = if keep {
                 trf!("Min og maks huskes mellom økter, også når appen er lukket. Snitt gjelder siden {tid}.", tid = avg)

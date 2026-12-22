@@ -68,7 +68,7 @@ impl Powercap {
     pub fn sample(&mut self, now_ms: i64) -> Vec<PowerZone> {
         for z in &mut self.zones {
             let Some(f) = z.file.as_mut() else { continue };
-            let uj = match f.read(64) {
+            let uj = match f.read_once() {
                 Ok(t) => t.trim().parse::<f64>().ok(),
                 Err(e) => {
                     // Lesingen kan også nektes etter åpning: ikke prøv igjen.

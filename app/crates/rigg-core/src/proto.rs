@@ -372,22 +372,42 @@ pub fn parse_request(line: &[u8]) -> Result<Request, (Value, ProtoError)> {
     })
 }
 
-/// Svar som én linje med linjeskift.
-pub fn response_line(id: &Value, r: &OpResult) -> Vec<u8> {
-    let v = match r {
-        Ok(result) => json!({"id": id, "ok": true, "result": result}),
-        Err(e) => json!({"id": id, "ok": false, "error": e.to_json()}),
-    };
-    let mut out = serde_json::to_vec(&v).unwrap_or_default();
+/// `value` som én linje med linjeskift (bare linjeskiftet når den ikke kan skrives).
+fn json_line(value: &impl Serialize) -> Vec<u8> {
+    let mut out = serde_json::to_vec(value).unwrap_or_default();
     out.push(b'\n');
     out
 }
 
+/// Svar som én linje med linjeskift.
+pub fn response_line(id: &Value, r: &OpResult) -> Vec<u8> {
+    reply_line(id, r)
+}
+
+/// Som [`response_line`], for et svar som skrives rett fra sin egen type
+/// (uten å gå om en [`Value`]).
+pub fn reply_line<T: Serialize>(id: &Value, r: &Result<T, ProtoError>) -> Vec<u8> {
+    // Feltene står i samme rekkefølge som i en `Value` (sortert).
+    #[derive(Serialize)]
+    struct Good<'a, T> {
+        id: &'a Value,
+        ok: bool,
+        result: &'a T,
+    }
+    match r {
+        Ok(result) => json_line(&Good { id, ok: true, result }),
+        Err(e) => json_line(&json!({"id": id, "ok": false, "error": e.to_json()})),
+    }
+}
+
 /// Hendelse som én linje med linjeskift.
-pub fn event_line(event: &str, data: &Value) -> Vec<u8> {
-    let mut out = serde_json::to_vec(&json!({"event": event, "data": data})).unwrap_or_default();
-    out.push(b'\n');
-    out
+pub fn event_line(event: &str, data: &(impl Serialize + ?Sized)) -> Vec<u8> {
+    #[derive(Serialize)]
+    struct Event<'a, T: ?Sized> {
+        data: &'a T,
+        event: &'a str,
+    }
+    json_line(&Event { data, event })
 }
 
 /// En melding fra tjenesten slik klienten ser den.
@@ -398,17 +418,16 @@ pub enum Incoming {
 }
 
 pub fn parse_incoming(line: &[u8]) -> Option<Incoming> {
-    let v: Value = serde_json::from_slice(line).ok()?;
-    if let Some(ev) = v.get("event").and_then(Value::as_str) {
-        return Some(Incoming::Event {
-            event: ev.to_string(),
-            data: v.get("data").cloned().unwrap_or(Value::Null),
-        });
+    let mut v: Value = serde_json::from_slice(line).ok()?;
+    // Flytter feltene ut av meldingen (svarene kan være på flere hundre kB).
+    let mut take = |key: &str| v.get_mut(key).map(Value::take).unwrap_or(Value::Null);
+    if let Value::String(event) = take("event") {
+        return Some(Incoming::Event { event, data: take("data") });
     }
-    let id = v.get("id").cloned().unwrap_or(Value::Null);
-    let ok = v.get("ok").and_then(Value::as_bool).unwrap_or(false);
+    let id = take("id");
+    let ok = take("ok").as_bool().unwrap_or(false);
     let result = if ok {
-        Ok(v.get("result").cloned().unwrap_or(Value::Null))
+        Ok(take("result"))
     } else {
         Err(ProtoError::from_json(
             v.get("error").unwrap_or(&Value::Null),
@@ -442,10 +461,12 @@ impl LineBuffer {
         if self.overflow {
             return out;
         }
+        // Resten fra forrige gang har ikke linjeskift; let bare i det nye.
+        let mut scan = self.buf.len();
         self.buf.extend_from_slice(data);
         let mut start = 0;
-        while let Some(pos) = self.buf[start..].iter().position(|&b| b == b'\n') {
-            let end = start + pos;
+        while let Some(pos) = self.buf[scan..].iter().position(|&b| b == b'\n') {
+            let end = scan + pos;
             let mut line = &self.buf[start..end];
             if line.last() == Some(&b'\r') {
                 line = &line[..line.len() - 1];
@@ -460,6 +481,7 @@ impl LineBuffer {
                 out.push(LineEvent::Line(line.to_vec()));
             }
             start = end + 1;
+            scan = start;
         }
         self.buf.drain(..start);
         if self.buf.len() > limit {
@@ -554,6 +576,43 @@ mod tests {
             lb.push(b"\n", 100).is_empty(),
             "etter for lang linje leses ingenting mer"
         );
+    }
+
+    #[test]
+    fn oppdelte_linjer_gir_det_samme_uansett_hvor_de_deles() {
+        let all = b"{\"a\":1}\r\n\n  \n{\"b\":2}\n{\"c\":3}\nrest";
+        let whole = LineBuffer::new().push(all, 100);
+        assert_eq!(whole.len(), 3);
+        for size in 1..all.len() {
+            let mut l = LineBuffer::new();
+            let parts: Vec<_> = all.chunks(size).flat_map(|c| l.push(c, 100)).collect();
+            assert_eq!(parts, whole, "biter på {size}");
+            assert_eq!(l.push(b"!\n", 100), [LineEvent::Line(b"rest!".to_vec())]);
+        }
+    }
+
+    #[test]
+    fn linjene_er_de_samme_som_en_value_ville_gitt() {
+        let old = |v: Value| [serde_json::to_vec(&v).unwrap(), b"\n".to_vec()].concat();
+        let data = json!({"b": [1.5, null, "æ\n"], "a": {"x": -0.0}});
+        assert_eq!(event_line("telemetry", &data), old(json!({"event": "telemetry", "data": data})));
+        assert_eq!(response_line(&json!("id"), &Ok(data.clone())), old(json!({"id": "id", "ok": true, "result": data})));
+        let e = ProtoError::new(ErrorCode::BadJson);
+        assert_eq!(response_line(&Value::Null, &Err(e.clone())), old(json!({"id": null, "ok": false, "error": e.to_json()})));
+        // Rett fra typen: samme innhold (rekkefølgen på feltene er typens egen).
+        let r = crate::history::QueryResult { t: vec![1, 2], oldest: Some(3), step: 0.1, ..Default::default() };
+        let line: Value = serde_json::from_slice(&reply_line(&json!(4), &Ok(&r))).unwrap();
+        assert_eq!(line, json!({"id": 4, "ok": true, "result": serde_json::to_value(&r).unwrap()}));
+    }
+
+    #[test]
+    fn meldinger_uten_felter_tolkes_som_tomme() {
+        for text in ["7", "[]", "null", "{}", r#"{"event":5,"ok":"ja"}"#] {
+            let Some(Incoming::Response { id, result }) = parse_incoming(text.as_bytes()) else { panic!("{text}") };
+            assert!(id.is_null() && result.is_err());
+        }
+        let Some(Incoming::Event { event, data }) = parse_incoming(br#"{"event":"x"}"#) else { panic!() };
+        assert_eq!((event.as_str(), data), ("x", Value::Null));
     }
 
     #[test]
