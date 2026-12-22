@@ -91,6 +91,7 @@ fn plan() -> Vec<Step> {
         Ok("adaptive-akser") => plan_adaptive_akser(),
         Ok("sprak") => plan_sprak(),
         Ok("pc-ui") => pc::plan(),
+        Ok("pc-inne") => pc::inside(),
         Ok("1.4.0-ui") => ui140::plan(),
         Ok("rgb-ui") => plan_rgb(),
         Ok("forste-mote") => plan_forste_mote(),

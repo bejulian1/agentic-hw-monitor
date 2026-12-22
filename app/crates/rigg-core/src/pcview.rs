@@ -25,7 +25,7 @@ pub const VIEWS: [&str; 3] = ["auto", "3d", "2d"];
 pub const PSU_NAME_MAX: usize = 40;
 pub const PSU_W: (u16, u16) = (100, 3000);
 /// Flest disker av hver type i modellen (NVMe, 2,5" SSD, 3,5" HDD).
-pub const DISK_MAX: [u8; 3] = [3, 3, 4];
+pub const DISK_MAX: [u8; 3] = [4, 6, 6];
 
 /// Kjente strømforsyninger som hurtigvalg: navn og nominell effekt.
 pub const PSU_CHOICES: [(&str, u16); 6] = [
@@ -247,7 +247,7 @@ mod tests {
     fn delvis_endring_og_ugyldige_verdier() {
         let d = PcView::default();
         let s = d.merge(&json!({"pcb": "green", "ram": 2, "psuName": "  Seasonic Focus ", "psuW": 99999, "hdd": 40, "ukjent": 1})).unwrap();
-        assert_eq!((s.pcb.as_str(), s.ram, s.psu_name.as_str(), s.psu_w, s.hdd), ("green", 2, "Seasonic Focus", 3000, 4));
+        assert_eq!((s.pcb.as_str(), s.ram, s.psu_name.as_str(), s.psu_w, s.hdd), ("green", 2, "Seasonic Focus", 3000, 6));
         assert_eq!(s.form, "atx", "resten beholdes");
         for bad in [json!({"ram": 3}), json!({"pcb": "rød"}), json!({"radiator": 480}), json!({"psuName": "x".repeat(41)}), json!({"psuName": "a\nb"}), json!({"psuW": "mye"}), json!([]), json!({"shroud": 1})] {
             assert!(d.merge(&bad).is_err(), "{bad}");

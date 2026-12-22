@@ -5,6 +5,8 @@
 //! - [`parts`] er navnene og forklaringene.
 //! - [`model`], [`textures`], [`renderer`] er geometri, kretskort og tegning.
 //! - [`flat`] er 2D-visningen.
+//! - [`sub`] og [`inside`] er smådelene inni en komponent som er åpnet.
+//! - [`tags`] er etikettene på diskene og smådelene.
 //!
 //! [`PcView`] er kameraet, glidningen, peking og input. Den tegner bare når
 //! noe endrer seg eller viftene går, og stopper helt når siden er skjult.
@@ -12,10 +14,13 @@
 //! kameraet flytter seg.
 
 pub mod flat;
+pub mod inside;
 pub mod layout;
 pub mod model;
 pub mod parts;
 pub mod renderer;
+pub mod sub;
+pub mod tags;
 pub mod textures;
 
 use crate::motion::Level;
@@ -23,7 +28,9 @@ use glam::{Mat3, Mat4, Vec3};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use layout::{Case, Form, Layer};
+pub use layout::disk_room;
 pub use parts::Comp;
+pub use sub::{Sub, Target};
 use model::{MatDef, Pass};
 use renderer::{Draw, Frame, Lights, MeshRef, Renderer};
 use rigg_core::pcview::PcView as Setup;
@@ -91,6 +98,15 @@ pub struct Labels {
     pub chipset: String,
     pub psu: String,
     pub psu_w: u16,
+    /// NVMe-, SSD- og harddiskene i den rekkefølgen de står i modellen.
+    pub disks: [Vec<DiskLabel>; 3],
+}
+
+/// Det som står på en disk.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DiskLabel {
+    pub model: String,
+    pub size: String,
 }
 
 /// Det som er funnet av maskinvare og bestemmer «auto».
@@ -186,24 +202,55 @@ impl Config {
     }
 }
 
-/// Plassen til NVMe, 2,5" og 3,5" i hvert format.
-pub fn disk_room(form: Form) -> [usize; 3] {
-    let m2 = layout::board(form).m2.len();
-    match form {
-        Form::Itx => [m2, 1, 2],
-        _ => [m2, 3, 4],
+impl Config {
+    /// Hvor mange like deler det er av en type (disker og minnebrikker).
+    pub fn units(&self, c: Comp) -> u8 {
+        match c {
+            Comp::Ram => model::ram_slots(self).len() as u8,
+            Comp::Nvme => self.nvme,
+            Comp::Ssd => self.ssd,
+            Comp::Hdd => self.hdd,
+            _ => 1,
+        }
+    }
+
+    #[cfg(test)]
+    /// Alt som kan velges i modellen, hver disk og minnebrikke for seg.
+    pub fn targets(&self) -> Vec<Target> {
+        self.comps().into_iter().flat_map(|c| (0..self.units(c)).map(move |u| Target::new(c, u))).collect()
     }
 }
 
-/// Teller de interne diskene i `get_system`. Flyttbare disker (USB) står ikke
-/// i kabinettet. `None` når disklisten ikke er lest ennå.
-pub fn count_disks(system: &serde_json::Value) -> Option<[usize; 3]> {
-    let list = system["disks"]["disks"].as_array()?;
-    let mut n = [0; 3];
-    for d in list.iter().filter(|d| internal(d)) {
-        n[disk_slot(d)] += 1;
+/// De interne diskene i `get_system`, fordelt på NVMe, SSD og harddisk.
+/// Flyttbare disker (USB) står ikke i kabinettet. `None` når disklisten ikke
+/// er lest ennå.
+pub fn internal_disks(system: &serde_json::Value) -> Option<[Vec<&serde_json::Value>; 3]> {
+    let mut out: [Vec<&serde_json::Value>; 3] = Default::default();
+    for d in system["disks"]["disks"].as_array()?.iter().filter(|d| internal(d)) {
+        out[disk_slot(d)].push(d);
     }
-    Some(n)
+    Some(out)
+}
+
+pub fn count_disks(system: &serde_json::Value) -> Option<[usize; 3]> {
+    internal_disks(system).map(|l| l.map(|v| v.len()))
+}
+
+/// Merkene på diskene: modellnavnet og størrelsen maskinen oppgir.
+pub fn disk_labels(system: &serde_json::Value) -> [Vec<DiskLabel>; 3] {
+    internal_disks(system).unwrap_or_default().map(|l| {
+        l.into_iter()
+            .map(|d| DiskLabel {
+                model: tags::short_model(d["model"].as_str().unwrap_or_default()),
+                size: d["size"].as_f64().map(|b| rigg_core::disk::disk_bytes(b).replace('\u{202f}', " ")).unwrap_or_default(),
+            })
+            .collect()
+    })
+}
+
+/// Disktypen til en del (rekkefølgen i [`internal_disks`]).
+pub fn disk_kind(c: Comp) -> Option<usize> {
+    [Comp::Nvme, Comp::Ssd, Comp::Hdd].iter().position(|x| *x == c)
 }
 
 /// Disken sitter i kabinettet (ikke USB eller flyttbar).
@@ -262,7 +309,7 @@ impl Default for Saved {
 }
 
 struct PieceMeta {
-    comp: Comp,
+    target: Target,
     layer: Layer,
     at: Mat4,
     spin: f32,
@@ -279,32 +326,98 @@ struct Scene {
     pieces: Vec<PieceMeta>,
 }
 
+fn metas(m: &model::Model) -> Vec<PieceMeta> {
+    m.pieces
+        .iter()
+        .map(|p| {
+            let (lo, hi) = m.piece_bounds(p);
+            PieceMeta { target: Target::new(p.comp, p.unit), layer: p.layer, at: p.at, spin: p.spin, pass: p.pass, cast: p.cast, lo, hi }
+        })
+        .collect()
+}
+
+/// Hjørnene i rammen rundt en bit.
+fn box_corners(p: &PieceMeta, m: Mat4) -> impl Iterator<Item = Vec3> {
+    let (lo, hi) = (p.lo, p.hi);
+    (0..8).map(move |i| m.transform_point3(Vec3::new(if i & 1 == 0 { lo.x } else { hi.x }, if i & 2 == 0 { lo.y } else { hi.y }, if i & 4 == 0 { lo.z } else { hi.z })))
+}
+
 impl Scene {
     fn new(cfg: &Config, m: &model::Model) -> Scene {
-        let pieces = m
-            .pieces
-            .iter()
-            .map(|p| {
-                let (lo, hi) = m.piece_bounds(p);
-                PieceMeta { comp: p.comp, layer: p.layer, at: p.at, spin: p.spin, pass: p.pass, cast: p.cast, lo, hi }
-            })
-            .collect();
-        Scene { cfg: cfg.clone(), case: m.case.clone(), pieces }
+        Scene { cfg: cfg.clone(), case: m.case.clone(), pieces: metas(m) }
     }
 
     /// Hjørnene til alle bitene som er med, når glideren står på `e`.
-    fn corners(&self, e: f64, want: impl Fn(Comp) -> bool) -> Vec<Vec3> {
-        let mut out = Vec::new();
-        for p in self.pieces.iter().filter(|p| want(p.comp)) {
-            let m = layout::layer_matrix(p.layer, &self.cfg, &self.case, e);
-            for i in 0..8 {
-                let c = Vec3::new(if i & 1 == 0 { p.lo.x } else { p.hi.x }, if i & 2 == 0 { p.lo.y } else { p.hi.y }, if i & 4 == 0 { p.lo.z } else { p.hi.z });
-                out.push(m.transform_point3(c));
-            }
-        }
-        out
+    fn corners(&self, e: f64, want: impl Fn(Target) -> bool) -> Vec<Vec3> {
+        self.pieces.iter().filter(|p| want(p.target)).flat_map(|p| box_corners(p, layout::layer_matrix(p.layer, &self.cfg, &self.case, e))).collect()
     }
 }
+
+/// Komponenten som er åpnet. Bitene står i komponentens egne mål; [`Inner::pose`]
+/// setter dem inn i scenen.
+struct Inner {
+    plan: inside::Inside,
+    pieces: Vec<PieceMeta>,
+    home: (Layer, Mat4),
+}
+
+impl Inner {
+    fn new(cfg: &Config, plan: inside::Inside, m: &model::Model) -> Inner {
+        let mut pieces = metas(m);
+        for (q, p) in pieces.iter_mut().zip(&m.pieces) {
+            q.target.sub = p.sub;
+        }
+        let home = inside::home(plan.target, cfg);
+        Inner { plan, pieces, home }
+    }
+
+    /// Der komponenten står: på plassen sin i maskinen ved `t` = 0, og liggende
+    /// flatt med kretskortet ned ved 1.
+    fn pose(&self, s: &Scene, explode: f64, t: f32) -> Mat4 {
+        let m = layout::layer_matrix(self.home.0, &s.cfg, &s.case, explode) * self.home.1;
+        let (_, rot, pos) = m.to_scale_rotation_translation();
+        let flat = glam::Quat::from_rotation_x(-PI / 2.0);
+        Mat4::from_rotation_translation(rot.slerp(flat, t), pos)
+    }
+
+    fn lift(&self, p: &PieceMeta, e: f64) -> Mat4 {
+        self.lift_of(p).map_or(Mat4::IDENTITY, |l| l.matrix(e))
+    }
+
+    fn lift_of(&self, p: &PieceMeta) -> Option<&inside::Lift> {
+        match p.layer {
+            Layer::Lift(i) => self.plan.lifts.get(i as usize),
+            _ => None,
+        }
+    }
+
+    fn corners(&self, pose: Mat4, e: f64, want: impl Fn(&PieceMeta) -> bool) -> Vec<Vec3> {
+        self.pieces.iter().filter(|p| want(p)).flat_map(|p| box_corners(p, pose * self.lift(p, e))).collect()
+    }
+
+    fn spins(&self) -> bool {
+        self.pieces.iter().any(|p| p.spin != 0.0)
+    }
+}
+
+/// Det som tegnes: maskinen, og komponenten som eventuelt er åpnet.
+#[derive(Clone, Copy)]
+struct World<'a> {
+    s: &'a Scene,
+    inner: Option<&'a Inner>,
+}
+
+thread_local! {
+    /// Skjermbildene tas også på en travel maskin; da skal ikke siden gå til 2D.
+    static KEEP: Cell<bool> = const { Cell::new(false) };
+}
+
+pub(crate) fn debug_keep_3d() {
+    KEEP.with(|k| k.set(true));
+}
+
+/// Flest like deler med egen synlighet.
+const UNITS: usize = 6;
 
 /// Kameraet, glidningen og viftene (uten GL).
 struct View {
@@ -317,10 +430,21 @@ struct View {
     /// Synligheten til sideglasset og til alt utenom hovedkortet (0–1).
     vis: [f32; 2],
     /// Synligheten til hver del mens en annen er i nærbilde (0–1).
-    clear: [f32; parts::COMPS.len()],
-    hover: Option<Comp>,
-    selected: Option<Comp>,
-    focus: Option<Comp>,
+    clear: [[f32; UNITS]; parts::COMPS.len()],
+    hover: Option<Target>,
+    selected: Option<Target>,
+    focus: Option<Target>,
+    /// Komponenten som er åpnet, og hvor langt overgangen har kommet (0–1).
+    open: Option<Target>,
+    into: f32,
+    inner_e: f64,
+    inner_goal: f64,
+    /// Kameravinkelen den åpnes i.
+    inner_view: (f32, f32),
+    /// Synligheten til hvert løft i den.
+    lids: Vec<f32>,
+    /// Kameraet og nærbildet i maskinen mens en komponent er åpen.
+    stash: Option<(Cam, Option<Target>)>,
     fan_angle: f32,
     gpu_angle: f32,
     /// Målt viftefart på skjermkortet (prosent).
@@ -359,10 +483,17 @@ impl View {
             explode_goal: 0.0,
             hide: Hide::None,
             vis: [1.0; 2],
-            clear: [1.0; parts::COMPS.len()],
+            clear: [[1.0; UNITS]; parts::COMPS.len()],
             hover: None,
             selected: None,
             focus: None,
+            open: None,
+            into: 0.0,
+            inner_e: 0.0,
+            inner_goal: 1.0,
+            inner_view: (VIEWS[0].2, VIEWS[0].3),
+            lids: Vec::new(),
+            stash: None,
             fan_angle: 0.4,
             gpu_angle: 1.1,
             gpu_pct: 0.0,
@@ -402,12 +533,29 @@ impl View {
     }
 
     /// Det som står i veien for delen i nærbildet, løses opp.
-    fn clear_goal(&self, c: Comp) -> f32 {
-        if self.focus.is_some_and(|f| parts::covers(c, f)) { 0.0 } else { 1.0 }
+    fn clear_goal(&self, c: Comp, unit: usize, hdd: u8) -> f32 {
+        let Some(f) = self.focus.filter(|f| f.sub.is_none()) else { return 1.0 };
+        let mine = usize::from(f.unit);
+        let front = c == f.comp
+            && match c {
+                // Diskene står i flere lag; det ytterste skjuler de bak.
+                Comp::Hdd => unit < layout::hdd_rows(hdd) && mine >= layout::hdd_rows(hdd),
+                Comp::Ssd => unit / 2 > mine / 2,
+                _ => false,
+            };
+        if front || parts::covers(c, f.comp) { 0.0 } else { 1.0 }
     }
 
-    fn vis_of(&self, c: Comp) -> f32 {
-        self.clear[c.index()] * if c.on_board() {
+    /// Løftene som dekker for smådelen i nærbildet, løses opp.
+    fn lid_goal(&self, k: &Inner, i: usize) -> f32 {
+        let Some(f) = self.focus.and_then(|f| f.sub) else { return 1.0 };
+        let mine = k.plan.parts.iter().any(|p| p.sub == f && p.lift as usize == i);
+        if k.plan.lifts[i].lid && !mine { 0.0 } else { 1.0 }
+    }
+
+    fn vis_of(&self, t: Target) -> f32 {
+        let c = t.comp;
+        self.clear[c.index()][usize::from(t.unit).min(UNITS - 1)] * if c.on_board() {
             1.0
         } else if c == Comp::Glass {
             self.vis[0].min(self.vis[1])
@@ -420,20 +568,72 @@ impl View {
         self.dirty = true;
         if self.motion != Level::Full {
             self.cam = self.goal;
-            self.clear = std::array::from_fn(|i| self.clear_goal(parts::COMPS[i]));
             self.shadow_dirty = true;
         }
     }
 
+    /// Glideren: den for hele maskinen, eller den for komponenten som er åpnet.
     fn set_explode(&mut self, e: f64, follow: bool) {
-        self.explode_goal = e.clamp(0.0, 1.0);
-        if follow || self.motion != Level::Full {
-            self.explode = self.explode_goal;
+        let jump = follow || self.motion != Level::Full;
+        if self.open.is_some() {
+            self.inner_goal = e.clamp(0.0, 1.0);
+            if jump {
+                self.inner_e = self.inner_goal;
+            }
+        } else {
+            self.explode_goal = e.clamp(0.0, 1.0);
+            if jump {
+                self.explode = self.explode_goal;
+            }
+            self.ropes_dirty = true;
         }
-        self.ropes_dirty = true;
         self.shadow_dirty = true;
         self.fit_soon = true;
         self.dirty = true;
+    }
+
+    /// Innsiden er klar: kameraet går dit, og resten av maskinen løses opp.
+    fn enter(&mut self, k: &Inner) {
+        let full = self.motion == Level::Full;
+        self.lids = vec![1.0; k.plan.lifts.len()];
+        self.inner_view = k.plan.view;
+        if self.stash.is_none() {
+            self.stash = Some((self.goal, self.focus));
+        }
+        self.goal.yaw = self.cam.yaw + wrap(k.plan.view.0 - self.cam.yaw);
+        self.goal.pitch = k.plan.view.1;
+        self.goal.zoom = 1.0;
+        self.focus = None;
+        self.hover = None;
+        self.vel = 0.0;
+        self.inner_e = if full { 0.0 } else { self.inner_goal };
+        if !full {
+            self.into = 1.0;
+            self.jump = true;
+        }
+        self.fit_soon = true;
+        self.shadow_dirty = true;
+        self.touch();
+    }
+
+    /// Tilbake til hele maskinen.
+    fn leave(&mut self) {
+        self.open = None;
+        self.inner_goal = 0.0;
+        self.hover = None;
+        if let Some((cam, focus)) = self.stash.take() {
+            self.goal = cam;
+            self.goal.yaw = self.cam.yaw + wrap(cam.yaw - self.cam.yaw);
+            self.focus = focus;
+        }
+        if self.motion != Level::Full {
+            self.into = 0.0;
+            self.inner_e = 0.0;
+        }
+        self.vel = 0.0;
+        self.fit_soon = true;
+        self.shadow_dirty = true;
+        self.touch();
     }
 
     fn set_hide(&mut self, h: Hide) {
@@ -441,7 +641,7 @@ impl View {
         if self.motion != Level::Full {
             self.vis = self.vis_goal();
         }
-        if self.focus.is_some_and(|c| h.hides(c)) {
+        if self.focus.is_some_and(|t| h.hides(t.comp)) {
             self.focus = None;
         }
         self.shadow_dirty = true;
@@ -450,14 +650,23 @@ impl View {
     }
 
     fn set_view(&mut self, name: &str) {
-        let Some(v) = VIEWS.iter().find(|v| v.0 == name) else { return };
-        self.goal.yaw = self.cam.yaw + wrap(v.2 - self.cam.yaw);
-        self.goal.pitch = v.3;
+        let Some((yaw, pitch)) = self.angles(name) else { return };
+        self.goal.yaw = self.cam.yaw + wrap(yaw - self.cam.yaw);
+        self.goal.pitch = pitch;
         self.goal.zoom = 1.0;
         self.focus = None;
         self.vel = 0.0;
         self.fit_soon = true;
         self.touch();
+    }
+
+    /// Vinklene bak et navn. «Skrått» er den vinkelen komponenten er laget for
+    /// å ses fra, når en er åpnet.
+    fn angles(&self, name: &str) -> Option<(f32, f32)> {
+        if self.open.is_some() && name == VIEWS[0].0 {
+            return Some(self.inner_view);
+        }
+        VIEWS.iter().find(|v| v.0 == name).map(|v| (v.2, v.3))
     }
 
     fn rotate_by(&mut self, dy: f32, dp: f32) {
@@ -517,16 +726,28 @@ impl View {
         (dist, target)
     }
 
-    fn fit(&mut self, s: &Scene) {
+    fn fit(&mut self, w: World) {
         let e = self.explode_goal;
-        let (dist, target) = match self.focus {
-            Some(f) => {
-                let pts = s.corners(e, |c| c == f);
-                let (d, t) = self.frame_points(&pts, 0.62);
-                // Små deler skal ikke fylle hele bildet.
-                (d.max(150.0), t)
+        let inner = w.inner.filter(|_| self.open.is_some());
+        let (dist, target) = if let Some(k) = inner {
+            let pose = k.pose(w.s, e, 1.0);
+            let (whole, mid) = self.frame_points(&k.corners(pose, self.inner_goal, |_| true), 0.88);
+            match self.focus.and_then(|f| f.sub) {
+                Some(f) => {
+                    let (d, t) = self.frame_points(&k.corners(pose, self.inner_goal, |p| p.target.sub == Some(f)), 0.5);
+                    (d.max(whole * 0.2), t)
+                }
+                None => (whole, mid),
             }
-            None => self.frame_points(&s.corners(e, |c| !self.hide.hides(c)), 0.9),
+        } else {
+            match self.focus {
+                Some(f) => {
+                    let (d, t) = self.frame_points(&w.s.corners(e, |t| t == f), 0.62);
+                    // Små deler skal ikke fylle hele bildet.
+                    (d.max(150.0), t)
+                }
+                None => self.frame_points(&w.s.corners(e, |t| !self.hide.hides(t.comp)), 0.9),
+            }
         };
         self.goal.dist = dist;
         self.goal.target = target;
@@ -539,10 +760,10 @@ impl View {
     }
 
     /// Zoomer til en del. Deler på forsiden vises aldri bakfra.
-    fn focus_on(&mut self, c: Option<Comp>) {
+    fn focus_on(&mut self, c: Option<Target>) {
         self.focus = c;
         self.goal.zoom = 1.0;
-        if c.is_some() && self.goal.yaw.to_radians().cos() < 0.35 && !matches!(c, Some(Comp::Io | Comp::Front | Comp::Case | Comp::Fans)) {
+        if c.is_some_and(|t| t.sub.is_none() && !matches!(t.comp, Comp::Io | Comp::Front | Comp::Case | Comp::Fans)) && self.goal.yaw.to_radians().cos() < 0.35 {
             self.goal.yaw = self.cam.yaw + wrap(24.0 - self.cam.yaw);
             self.goal.pitch = 18.0;
         }
@@ -552,7 +773,7 @@ impl View {
     }
 
     /// Ett steg i løkka. Gir (mer å gjøre, tegn nå).
-    fn advance(&mut self, now: f64, s: &Scene) -> (bool, bool) {
+    fn advance(&mut self, now: f64, w: World) -> (bool, bool) {
         let interval = if self.last_now > 0.0 { (now - self.last_now) * 1000.0 } else { 16.0 };
         let dt = (interval / 1000.0).min(0.1) as f32;
         let dt_real = (interval / 1000.0).min(0.5) as f32;
@@ -585,16 +806,42 @@ impl View {
                 moving = true;
             }
         }
-        for (i, c) in parts::COMPS.into_iter().enumerate() {
-            let g = self.clear_goal(c);
-            let v = &mut self.clear[i];
-            if *v != g {
-                *v = if full { (*v + (g - *v).signum() * dt_real / 0.35).clamp(0.0, 1.0) } else { g };
+        let fade = |v: &mut f32, g: f32, time: f32| {
+            let on = *v != g;
+            if on {
+                *v = if full { (*v + (g - *v).signum() * dt_real / time).clamp(0.0, 1.0) } else { g };
+            }
+            on
+        };
+        for c in parts::COMPS {
+            for u in 0..UNITS {
+                let g = self.clear_goal(c, u, w.s.cfg.hdd);
+                moving |= fade(&mut self.clear[c.index()][u], g, 0.35);
+            }
+        }
+        if let Some(k) = w.inner {
+            for i in 0..self.lids.len().min(k.plan.lifts.len()) {
+                let g = self.lid_goal(k, i);
+                moving |= fade(&mut self.lids[i], g, 0.35);
+            }
+            moving |= fade(&mut self.into, if self.open.is_some() { 1.0 } else { 0.0 }, 0.6);
+            if self.inner_e != self.inner_goal {
+                let d = self.inner_goal - self.inner_e;
+                // Dekslene løftes først når komponenten har lagt seg til rette.
+                if full && d.abs() > 5e-4 {
+                    if self.into > 0.55 || d < 0.0 {
+                        let step = f64::from(dt_real) * 0.95;
+                        let eased = d.abs() * (1.0 - (-f64::from(dt_real) / 0.16).exp());
+                        self.inner_e += d.signum() * step.min(eased).max(f64::from(dt_real) * 0.05).min(d.abs());
+                    }
+                } else {
+                    self.inner_e = self.inner_goal;
+                }
                 moving = true;
             }
         }
         if std::mem::take(&mut self.fit_soon) {
-            self.fit(s);
+            self.fit(w);
         }
         if self.vel != 0.0 && full && !self.drag {
             self.goal.yaw += self.vel * dt;
@@ -628,7 +875,7 @@ impl View {
             self.shadow_dirty = true;
         }
         // Viftene: kabinettet rolig, skjermkortet etter målt fart.
-        let shown = self.vis[1] > 0.02;
+        let shown = if self.into >= 1.0 { w.inner.is_some_and(Inner::spins) } else { self.vis[1] > 0.02 };
         let glide = |cur: f32, target: f32| if full { smooth_to(cur, target, dt, 0.7) } else { 0.0 };
         self.rate = glide(self.rate, 0.9);
         self.gpu_rate = glide(self.gpu_rate, if self.gpu_pct > 0.0 { 0.25 + self.gpu_pct / 100.0 * 1.5 } else { 0.0 });
@@ -659,7 +906,7 @@ impl View {
     /// Vern mot treg grafikk: etter tolv trege bilder på rad stoppes de
     /// løpende animasjonene, og siden går til 2D.
     fn watch_speed(&mut self, now: f64, interval: f64, steady: bool) {
-        if self.slow || !steady || now < self.adapt_after {
+        if self.slow || !steady || now < self.adapt_after || KEEP.with(Cell::get) {
             self.slow_n = 0;
             self.slow_ema = 0.0;
             return;
@@ -671,7 +918,8 @@ impl View {
         }
     }
 
-    fn frame(&self, s: &Scene, ropes: &[Comp], w: i32, h: i32, scale: f32) -> Frame {
+    fn frame(&self, wo: World, ropes: &[Comp], w: i32, h: i32, scale: f32) -> (Frame, Vec<Target>) {
+        let s = wo.s;
         let aspect = w as f32 / h.max(1) as f32;
         let c = self.cam;
         let dist = c.dist / c.zoom;
@@ -682,12 +930,21 @@ impl View {
         let e = self.explode;
         // Kulen rundt alt som synes, til skyggekartet og nær- og fjernplanet.
         let (mut lo, mut hi) = (Vec3::INFINITY, Vec3::NEG_INFINITY);
-        for p in s.corners(e, |c| c != Comp::Glass && self.vis_of(c) > 0.02) {
+        // Den åpnede komponenten tar over plassen til delen den er.
+        let into = smoothstep(0.0, 1.0, self.into);
+        let gone = |t: Target| wo.inner.is_some_and(|k| k.plan.target.replaces(t.comp, t.unit));
+        let vis_of = |t: Target| if gone(t) { 0.0 } else { self.vis_of(t) * (1.0 - into) };
+        let pose = wo.inner.map(|k| k.pose(s, e, into));
+        let mut pts = s.corners(e, |t| t.comp != Comp::Glass && vis_of(t) > 0.02);
+        if let (Some(k), Some(m)) = (wo.inner, pose) {
+            pts.extend(k.corners(m, self.inner_e, |_| true));
+        }
+        for p in pts {
             lo = lo.min(p);
             hi = hi.max(p);
         }
         let center = (lo + hi) / 2.0;
-        let radius = ((hi - lo).length() / 2.0).max(80.0) * 1.01;
+        let radius = ((hi - lo).length() / 2.0).max(if wo.inner.is_some() { 24.0 } else { 80.0 }) * 1.01;
         let reach = eye.distance(center);
         let (near, far) = ((reach - radius * 1.5).max(dist * 0.04).max(4.0), reach + radius * 2.5);
         let view_proj = Mat4::perspective_rh_gl(FOV, aspect, near, far) * view;
@@ -707,15 +964,28 @@ impl View {
             ground: [0.05, 0.052, 0.058],
         };
         let mut draws = Vec::with_capacity(s.pieces.len() + 2);
-        let mut push = |mesh: MeshRef, model: Mat4, comp: Comp, pass: Pass, cast: bool, center: Vec3| {
-            let vis = self.vis_of(comp);
+        let mut picks: Vec<Target> = Vec::new();
+        let mut push = |mesh: MeshRef, model: Mat4, t: Target, vis: f32, (pass, cast): (Pass, bool), center: Vec3| {
             if vis < 0.02 {
                 return;
             }
             // Ruten blekner når den er tatt av, så den ikke ligger som et slør
             // over resten.
             let fade = if pass == Pass::Glass { vis * (1.0 - 0.6 * e as f32) } else { vis };
-            let (sel, hov) = (self.selected == Some(comp), self.hover == Some(comp));
+            let (sel, hov) = (self.selected == Some(t), self.hover == Some(t));
+            // Glassruten slipper pekeren gjennom; rammen rundt kan velges. Det
+            // som er på vei bort, kan ikke velges.
+            let pick = if pass == Pass::Glass || vis < 0.5 || t.sub.is_none() != self.open.is_none() {
+                0
+            } else {
+                match picks.iter().position(|p| *p == t) {
+                    Some(i) => i as u32 + 1,
+                    None => {
+                        picks.push(t);
+                        picks.len() as u32
+                    }
+                }
+            };
             draws.push(Draw {
                 mesh,
                 model,
@@ -726,28 +996,41 @@ impl View {
                     Pass::Glass => 2,
                 },
                 fade,
-                highlight: if sel && self.focus == Some(comp) { 0.12 } else if sel { 0.36 } else if hov { 0.3 } else { 0.0 },
+                highlight: if sel && self.focus == Some(t) { 0.12 } else if sel { 0.36 } else if hov { 0.3 } else { 0.0 },
                 depth: center.distance(eye),
-                // Glassruten slipper pekeren gjennom; rammen rundt kan velges.
-                pick: if pass == Pass::Glass || vis < 0.5 { 0 } else { comp.index() as u32 + 1 },
+                pick,
                 cast: cast && vis > 0.5,
                 selected: sel && pass != Pass::Filter,
                 hovered: hov && !sel && pass != Pass::Filter,
             });
         };
-        for (i, p) in s.pieces.iter().enumerate() {
-            let lm = layout::layer_matrix(p.layer, &s.cfg, &s.case, e);
-            let angle = if p.comp == Comp::Gpu { self.gpu_angle } else { self.fan_angle };
-            let model = if p.spin == 0.0 { lm * p.at } else { lm * p.at * Mat4::from_rotation_z(angle * p.spin) };
-            push(MeshRef::Piece(i), model, p.comp, p.pass, p.cast, lm.transform_point3((p.lo + p.hi) / 2.0));
+        let turn = |p: &PieceMeta, m: Mat4| {
+            let angle = if p.target.comp == Comp::Gpu { self.gpu_angle } else { self.fan_angle };
+            if p.spin == 0.0 { m * p.at } else { m * p.at * Mat4::from_rotation_z(angle * p.spin) }
+        };
+        if into < 1.0 {
+            for (i, p) in s.pieces.iter().enumerate() {
+                let lm = layout::layer_matrix(p.layer, &s.cfg, &s.case, e);
+                push(MeshRef::Piece(i), turn(p, lm), p.target, vis_of(p.target), (p.pass, p.cast), lm.transform_point3((p.lo + p.hi) / 2.0));
+            }
+            for (i, comp) in ropes.iter().enumerate() {
+                push(MeshRef::Rope(i), Mat4::IDENTITY, (*comp).into(), vis_of((*comp).into()), (Pass::Solid, true), Vec3::ZERO);
+            }
         }
-        for (i, comp) in ropes.iter().enumerate() {
-            push(MeshRef::Rope(i), Mat4::IDENTITY, *comp, Pass::Solid, true, Vec3::ZERO);
+        if let (Some(k), Some(pose)) = (wo.inner, pose) {
+            for (i, p) in k.pieces.iter().enumerate() {
+                let m = pose * k.lift(p, self.inner_e);
+                let vis = match p.layer {
+                    Layer::Lift(l) => self.lids.get(l as usize).copied().unwrap_or(1.0),
+                    _ => 1.0,
+                };
+                push(MeshRef::Inner(i), turn(p, m), p.target, vis, (p.pass, p.cast), m.transform_point3((p.lo + p.hi) / 2.0));
+            }
         }
-        let leds = if self.led.iter().any(|v| *v > 0.004) { self.led_points(s) } else { Vec::new() };
+        let leds = if into < 0.5 && self.led.iter().any(|v| *v > 0.004) { self.led_points(s) } else { Vec::new() };
         let floor_y = lo.y - 0.5;
-        let floor_alpha = smoothstep(2.0, 60.0, eye.y - floor_y) * if self.vis[1] > 0.5 { 1.0 } else { 0.7 };
-        Frame {
+        let floor_alpha = smoothstep(2.0, 60.0, eye.y - floor_y) * if self.vis[1] > 0.5 { 1.0 } else { 0.7 } * (1.0 - 2.0 * into).abs();
+        let f = Frame {
             draws,
             view_proj,
             cam: eye.to_array(),
@@ -761,7 +1044,8 @@ impl View {
             radius,
             shadow_dirty: self.shadow_dirty,
             scale,
-        }
+        };
+        (f, picks)
     }
 
     /// Punktene aksentlyset skinner fra: pumpen, minnet, skjermkortet og viftene.
@@ -797,7 +1081,7 @@ impl View {
     }
 
     fn current_view(&self) -> Option<&'static str> {
-        VIEWS.iter().find(|v| wrap(self.goal.yaw - v.2).abs() < 0.5 && (self.goal.pitch - v.3).abs() < 0.5).map(|v| v.0)
+        VIEWS.iter().map(|v| v.0).find(|v| self.angles(v).is_some_and(|(y, p)| wrap(self.goal.yaw - y).abs() < 0.5 && (self.goal.pitch - p).abs() < 0.5))
     }
 }
 
@@ -821,13 +1105,18 @@ pub struct PcView {
     scene: RefCell<Option<Scene>>,
     /// Ferdig bygd, venter på opplasting i neste bilde.
     built: RefCell<Option<Built>>,
+    inner: RefCell<Option<Inner>>,
+    /// Nettene til innsiden, på vei til grafikkortet. Tom liste: frigjør.
+    inner_built: RefCell<Option<(Vec<crate::lys3d::mesh::MeshData>, Vec<usize>)>>,
+    inner_no: Cell<u32>,
     want: RefCell<(Config, Labels)>,
     gpu: RefCell<Option<Renderer>>,
     ropes: RefCell<Vec<Comp>>,
     lcd: RefCell<Option<String>>,
     lcd_dirty: Cell<bool>,
     lcd_accent: Cell<[f32; 3]>,
-    last: RefCell<Option<Frame>>,
+    /// Det siste bildet, og hva numrene i det betyr (plukking).
+    last: RefCell<Option<(Frame, Vec<Target>)>>,
     size: Cell<(i32, i32)>,
     failed: Cell<bool>,
     running: Cell<bool>,
@@ -836,9 +1125,9 @@ pub struct PcView {
     started: std::time::Instant,
     pending_pick: Cell<Option<(f32, f32)>>,
     pick_idle: Cell<bool>,
-    pub on_hover: crate::widgets::Slot<dyn Fn(Option<Comp>, f32, f32)>,
+    pub on_hover: crate::widgets::Slot<dyn Fn(Option<Target>, f32, f32)>,
     /// Klikk: delen (eller tomt) og om det var et dobbeltklikk.
-    pub on_pick: crate::widgets::Slot<dyn Fn(Option<Comp>, bool)>,
+    pub on_pick: crate::widgets::Slot<dyn Fn(Option<Target>, bool)>,
     pub on_change: crate::widgets::Slot<dyn Fn()>,
     pub on_wake: crate::widgets::Slot<dyn Fn()>,
     pub on_fail: crate::widgets::Slot<dyn Fn(String)>,
@@ -846,7 +1135,7 @@ pub struct PcView {
     drag_last: Cell<(f64, f64)>,
     drag_moved: Cell<bool>,
     drag_vel: Cell<(f32, f64)>,
-    last_click: Cell<(f64, Option<Comp>)>,
+    last_click: Cell<(f64, Option<Target>)>,
 }
 
 impl PcView {
@@ -872,6 +1161,9 @@ impl PcView {
             view: RefCell::new(View::new()),
             scene: RefCell::new(None),
             built: RefCell::new(None),
+            inner: RefCell::new(None),
+            inner_built: RefCell::new(None),
+            inner_no: Cell::new(0),
             want: RefCell::new((cfg, labels)),
             gpu: RefCell::new(None),
             ropes: RefCell::new(Vec::new()),
@@ -948,6 +1240,74 @@ impl PcView {
             if v.generation.get() != gen_no {
                 v.start_build();
             }
+            // Det som er åpnet, følger det nye oppsettet.
+            if v.opened().is_some() {
+                v.build_inner(false);
+            }
+            v.area.queue_render();
+            v.change();
+        });
+    }
+
+    /// Åpner en komponent, eller går tilbake til hele maskinen (`None`).
+    /// Innsiden bygges først nå, og slippes når den er lukket.
+    pub fn open(self: &Rc<Self>, t: Option<Target>, e: f64) {
+        if self.opened() == t {
+            return;
+        }
+        match t {
+            Some(t) => {
+                self.with(|v| {
+                    v.open = Some(t.outer());
+                    v.inner_goal = e.clamp(0.0, 1.0);
+                });
+                self.build_inner(true);
+            }
+            None => {
+                self.inner_no.set(self.inner_no.get().wrapping_add(1));
+                self.with(View::leave);
+                self.change();
+            }
+        }
+    }
+
+    pub fn opened(&self) -> Option<Target> {
+        self.view.borrow().open
+    }
+
+    fn build_inner(self: &Rc<Self>, enter: bool) {
+        let Some(t) = self.opened() else { return };
+        let no = self.inner_no.get().wrapping_add(1);
+        self.inner_no.set(no);
+        let (cfg, labels) = self.want.borrow().clone();
+        let w = Rc::downgrade(self);
+        let handle = gtk::gio::spawn_blocking(move || {
+            let plan = inside::plan(t, &cfg, &labels);
+            let mut m = inside::shape::build(&plan, &cfg);
+            let pieces: Vec<usize> = m.pieces.iter().map(|p| p.mesh).collect();
+            let inner = Inner::new(&cfg, plan, &m);
+            (inner, std::mem::take(&mut m.meshes), pieces)
+        });
+        glib::spawn_future_local(async move {
+            let res = handle.await;
+            let Some(v) = w.upgrade() else { return };
+            // Noe annet er åpnet eller lukket i mellomtiden.
+            if v.inner_no.get() != no {
+                return;
+            }
+            let Ok((inner, meshes, pieces)) = res else { return };
+            // Er en annen komponent åpen fra før, byttes den uten omvei.
+            let first = enter || v.view.borrow().stash.is_none();
+            v.with(|s| {
+                if first {
+                    s.enter(&inner);
+                }
+                s.fit_soon = true;
+                s.shadow_dirty = true;
+                s.dirty = true;
+            });
+            *v.inner.borrow_mut() = Some(inner);
+            *v.inner_built.borrow_mut() = Some((meshes, pieces));
             v.area.queue_render();
             v.change();
         });
@@ -1004,7 +1364,7 @@ impl PcView {
     }
 
     pub fn ready(&self) -> bool {
-        self.last.borrow().is_some() && self.built.borrow().is_none() && !self.building.get()
+        self.last.borrow().is_some() && self.built.borrow().is_none() && !self.building.get() && self.inner_built.borrow().is_none() && (self.opened().is_none() || self.inner.borrow().is_some())
     }
 
     /// Laster opp en ny modell når den er bygd. `false` når det ikke er noe å tegne.
@@ -1027,6 +1387,9 @@ impl PcView {
                 r.set_texture(i)?;
             }
             glib::idle_add_local_once(crate::widgets::trim_memory);
+        }
+        if let Some((meshes, pieces)) = self.inner_built.borrow_mut().take() {
+            r.set_inner(&meshes, pieces)?;
         }
         if self.lcd_dirty.replace(false)
             && let Some(img) = textures::lcd(self.lcd.borrow().as_deref(), self.lcd_accent.get())
@@ -1071,6 +1434,8 @@ impl PcView {
         let frame = {
             let scene = self.scene.borrow();
             let Some(s) = scene.as_ref() else { return };
+            let inner = self.inner.borrow();
+            let world = World { s, inner: inner.as_ref() };
             let mut v = self.view.borrow_mut();
             if v.adapt_after.is_infinite() {
                 v.adapt_after = self.now() + 3.0;
@@ -1079,15 +1444,15 @@ impl PcView {
             if (v.aspect - aspect).abs() > 1e-3 || fresh {
                 v.aspect = aspect;
                 v.jump = true;
-                v.fit(s);
+                v.fit(world);
             }
-            let f = v.frame(s, &self.ropes.borrow(), w, h, scale as f32);
+            let f = v.frame(world, &self.ropes.borrow(), w, h, scale as f32);
             v.shadow_dirty = false;
             v.dirty = false;
             f
         };
         if let Some(r) = self.gpu.borrow_mut().as_mut() {
-            r.render(&frame, w, h);
+            r.render(&frame.0, w, h);
         }
         *self.last.borrow_mut() = Some(frame);
         if fresh && let Some(f) = self.on_ready.borrow().as_ref() {
@@ -1107,10 +1472,20 @@ impl PcView {
         let scene = self.scene.borrow();
         let Some(s) = scene.as_ref() else { return true };
         let (busy, draw, dirty) = {
+            let inner = self.inner.borrow();
             let mut v = self.view.borrow_mut();
-            let (busy, draw) = v.advance(self.now(), s);
+            let (busy, draw) = v.advance(self.now(), World { s, inner: inner.as_ref() });
             (busy, draw, v.dirty)
         };
+        // Lukket og framme: innsiden trengs ikke lenger.
+        let closed = {
+            let v = self.view.borrow();
+            v.open.is_none() && v.into <= 0.0 && v.inner_e <= 0.0
+        };
+        if closed && self.inner.borrow_mut().take().is_some() {
+            *self.inner_built.borrow_mut() = Some((Vec::new(), Vec::new()));
+            self.area.queue_render();
+        }
         if draw {
             self.area.queue_render();
         }
@@ -1226,7 +1601,7 @@ impl PcView {
         self.change();
     }
 
-    pub fn select(&self, c: Option<Comp>) {
+    pub fn select(&self, c: Option<Target>) {
         self.with(|v| {
             if v.selected != c {
                 v.selected = c;
@@ -1237,7 +1612,7 @@ impl PcView {
     }
 
     /// Delen som pekes på i listen ved siden av.
-    pub fn set_hover(&self, c: Option<Comp>) {
+    pub fn set_hover(&self, c: Option<Target>) {
         self.with(|v| {
             if v.hover != c {
                 v.hover = c;
@@ -1247,12 +1622,12 @@ impl PcView {
         self.wake();
     }
 
-    pub fn focus_on(&self, c: Option<Comp>) {
+    pub fn focus_on(&self, c: Option<Target>) {
         self.with(|v| v.focus_on(c));
         self.change();
     }
 
-    pub fn focused(&self) -> Option<Comp> {
+    pub fn focused(&self) -> Option<Target> {
         self.view.borrow().focus
     }
 
@@ -1262,7 +1637,8 @@ impl PcView {
 
     pub fn saved(&self) -> Saved {
         let v = self.view.borrow();
-        Saved { yaw: wrap(v.goal.yaw), pitch: v.goal.pitch, zoom: v.goal.zoom, explode: v.explode_goal, hide: v.hide }
+        let g = v.stash.map_or(v.goal, |s| s.0);
+        Saved { yaw: wrap(g.yaw), pitch: g.pitch, zoom: g.zoom, explode: v.explode_goal, hide: v.hide }
     }
 
     /// Setter kamera og lag direkte, uten animasjon.
@@ -1292,7 +1668,8 @@ impl PcView {
             Some(id) => VIEWS.iter().find(|x| x.0 == id).map_or("", |x| (x.1)()),
             None => tr!("Fri vinkel"),
         };
-        trf!("PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}.", vinkel = angle, prosent = fmt::pct(Some(v.explode_goal * 100.0), 0))
+        let e = if v.open.is_some() { v.inner_goal } else { v.explode_goal };
+        trf!("PC-en i 3D. Vinkel: {vinkel}. Delene er skilt {prosent}.", vinkel = angle, prosent = fmt::pct(Some(e * 100.0), 0))
     }
 
     // ---- Input ----
@@ -1402,9 +1779,9 @@ impl PcView {
     }
 
     /// Delen under et punkt i GLArea-ens koordinater (logiske piksler).
-    pub fn pick_at(&self, x: f32, y: f32) -> Option<Comp> {
+    pub fn pick_at(&self, x: f32, y: f32) -> Option<Target> {
         let last = self.last.borrow();
-        let f = last.as_ref()?;
+        let (f, picks) = last.as_ref()?;
         let gpu = self.gpu.borrow();
         let r = gpu.as_ref()?;
         self.area.make_current();
@@ -1414,7 +1791,7 @@ impl PcView {
         let (w, h) = self.size.get();
         let s = self.area.scale_factor() as f32;
         let id = r.pick(f, (x * s).round() as i32, (y * s).round() as i32, w, h);
-        (id > 0).then(|| Comp::from_index(id as usize - 1)).flatten()
+        picks.get((id as usize).checked_sub(1)?).copied()
     }
 
     fn do_hover(&self) {

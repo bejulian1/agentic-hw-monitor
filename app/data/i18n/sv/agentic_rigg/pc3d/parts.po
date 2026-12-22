@@ -28,314 +28,314 @@ msgstr "På moderkortet"
 msgid "Kabinett og kabler"
 msgstr "Chassi och kablar"
 
-#: crates/rigg/src/pc3d/parts.rs:169
+#: crates/rigg/src/pc3d/parts.rs:165
 msgid "Prosessor"
 msgstr "Processor"
 
-#: crates/rigg/src/pc3d/parts.rs:170
+#: crates/rigg/src/pc3d/parts.rs:166
 msgid "Skjermkort"
 msgstr "Grafikkort"
 
-#: crates/rigg/src/pc3d/parts.rs:171
+#: crates/rigg/src/pc3d/parts.rs:167
 msgid "Minne (RAM)"
 msgstr "Minne (RAM)"
 
-#: crates/rigg/src/pc3d/parts.rs:172
+#: crates/rigg/src/pc3d/parts.rs:168
 msgid "Hovedkort"
 msgstr "Moderkort"
 
-#: crates/rigg/src/pc3d/parts.rs:173
+#: crates/rigg/src/pc3d/parts.rs:169
 msgid "Strømforsyning"
 msgstr "Nätaggregat"
 
-#: crates/rigg/src/pc3d/parts.rs:174
+#: crates/rigg/src/pc3d/parts.rs:170
 msgid "NVMe-disk"
 msgstr "NVMe-disk"
 
-#: crates/rigg/src/pc3d/parts.rs:175
+#: crates/rigg/src/pc3d/parts.rs:171
 msgid "2,5\" SSD"
 msgstr "2,5\"-SSD"
 
-#: crates/rigg/src/pc3d/parts.rs:176
+#: crates/rigg/src/pc3d/parts.rs:172
 msgid "3,5\" harddisk"
 msgstr "3,5\"-hårddisk"
 
-#: crates/rigg/src/pc3d/parts.rs:177
+#: crates/rigg/src/pc3d/parts.rs:173
 msgid "Pumpeblokk"
 msgstr "Pumpblock"
 
-#: crates/rigg/src/pc3d/parts.rs:178
+#: crates/rigg/src/pc3d/parts.rs:174
 msgid "Kjøleslanger"
 msgstr "Kylslangar"
 
-#: crates/rigg/src/pc3d/parts.rs:179
+#: crates/rigg/src/pc3d/parts.rs:175
 msgid "Radiator"
 msgstr "Radiator"
 
-#: crates/rigg/src/pc3d/parts.rs:180
+#: crates/rigg/src/pc3d/parts.rs:176
 msgid "Push-vifter"
 msgstr "Push-fläktar"
 
-#: crates/rigg/src/pc3d/parts.rs:181
+#: crates/rigg/src/pc3d/parts.rs:177
 msgid "Pull-vifter"
 msgstr "Pull-fläktar"
 
-#: crates/rigg/src/pc3d/parts.rs:182
+#: crates/rigg/src/pc3d/parts.rs:178
 msgid "Luftkjøler"
 msgstr "Luftkylare"
 
-#: crates/rigg/src/pc3d/parts.rs:183
+#: crates/rigg/src/pc3d/parts.rs:179
 msgid "Kabinettvifter"
 msgstr "Chassifläktar"
 
-#: crates/rigg/src/pc3d/parts.rs:184
+#: crates/rigg/src/pc3d/parts.rs:180
 msgid "CPU-sokkel"
 msgstr "CPU-sockel"
 
-#: crates/rigg/src/pc3d/parts.rs:185
+#: crates/rigg/src/pc3d/parts.rs:181
 msgid "VRM-kjølere"
 msgstr "VRM-kylare"
 
-#: crates/rigg/src/pc3d/parts.rs:186
+#: crates/rigg/src/pc3d/parts.rs:182
 msgid "Spoler og kondensatorer"
 msgstr "Spolar och kondensatorer"
 
-#: crates/rigg/src/pc3d/parts.rs:187
+#: crates/rigg/src/pc3d/parts.rs:183
 msgid "Brikkesett"
 msgstr "Kretsuppsättning"
 
-#: crates/rigg/src/pc3d/parts.rs:188
+#: crates/rigg/src/pc3d/parts.rs:184
 msgid "DIMM-spor"
 msgstr "DIMM-platser"
 
-#: crates/rigg/src/pc3d/parts.rs:189
+#: crates/rigg/src/pc3d/parts.rs:185
 msgid "PCIe-spor"
 msgstr "PCIe-platser"
 
-#: crates/rigg/src/pc3d/parts.rs:190
+#: crates/rigg/src/pc3d/parts.rs:186
 msgid "M.2-spor"
 msgstr "M.2-platser"
 
-#: crates/rigg/src/pc3d/parts.rs:191
+#: crates/rigg/src/pc3d/parts.rs:187
 msgid "SATA-porter"
 msgstr "SATA-portar"
 
-#: crates/rigg/src/pc3d/parts.rs:192
+#: crates/rigg/src/pc3d/parts.rs:188
 msgid "24-pins ATX-kontakt"
 msgstr "24-stifts ATX-kontakt"
 
-#: crates/rigg/src/pc3d/parts.rs:193
+#: crates/rigg/src/pc3d/parts.rs:189
 msgid "8-pins EPS-kontakt"
 msgstr "8-stifts EPS-kontakt"
 
-#: crates/rigg/src/pc3d/parts.rs:194
+#: crates/rigg/src/pc3d/parts.rs:190
 msgid "CMOS-batteri"
 msgstr "CMOS-batteri"
 
-#: crates/rigg/src/pc3d/parts.rs:195
+#: crates/rigg/src/pc3d/parts.rs:191
 msgid "Lydkrets"
 msgstr "Ljudkrets"
 
-#: crates/rigg/src/pc3d/parts.rs:196
+#: crates/rigg/src/pc3d/parts.rs:192
 msgid "BIOS-brikke"
 msgstr "BIOS-krets"
 
-#: crates/rigg/src/pc3d/parts.rs:197
+#: crates/rigg/src/pc3d/parts.rs:193
 msgid "Kontakter for vifter og USB"
 msgstr "Kontakter för fläktar och USB"
 
-#: crates/rigg/src/pc3d/parts.rs:198
+#: crates/rigg/src/pc3d/parts.rs:194
 msgid "Bakpanel (I/O)"
 msgstr "Bakpanel (I/O)"
 
-#: crates/rigg/src/pc3d/parts.rs:199
+#: crates/rigg/src/pc3d/parts.rs:195
 msgid "Strømkabler"
 msgstr "Strömkablar"
 
-#: crates/rigg/src/pc3d/parts.rs:200
+#: crates/rigg/src/pc3d/parts.rs:196
 msgid "Kabinett"
 msgstr "Chassi"
 
-#: crates/rigg/src/pc3d/parts.rs:201
+#: crates/rigg/src/pc3d/parts.rs:197
 msgid "Sideglass"
 msgstr "Sidoglas"
 
-#: crates/rigg/src/pc3d/parts.rs:202
+#: crates/rigg/src/pc3d/parts.rs:198
 msgid "Frontpanel"
 msgstr "Frontpanel"
 
-#: crates/rigg/src/pc3d/parts.rs:203
+#: crates/rigg/src/pc3d/parts.rs:199
 msgid "Toppfilter"
 msgstr "Toppfilter"
 
-#: crates/rigg/src/pc3d/parts.rs:204
+#: crates/rigg/src/pc3d/parts.rs:200
 msgid "PSU-deksel"
 msgstr "Nätaggregatskåpa"
 
-#: crates/rigg/src/pc3d/parts.rs:234
+#: crates/rigg/src/pc3d/parts.rs:230
 msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet kobber fører varmen fra brikken til kjøleren. I eksplodert visning løftes kjøleren så den synes."
 msgstr "Utför instruktionerna i alla program. Värmespridaren av förnicklad koppar leder värmen från kretsen till kylaren. I sprängd vy lyfts kylaren så att den syns."
 
-#: crates/rigg/src/pc3d/parts.rs:235
+#: crates/rigg/src/pc3d/parts.rs:231
 msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
 msgstr "Sitter i den översta PCIe x16-platsen och har egen grafikprocessor, eget minne och egna fläktar. Fläktarna i modellen följer den uppmätta fläkthastigheten."
 
-#: crates/rigg/src/pc3d/parts.rs:236
+#: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
 msgstr "Processorns arbetsminne. Två eller fyra likadana moduler går i dubbel kanal, vilket ger dubbelt så bred databuss som en modul."
 
-#: crates/rigg/src/pc3d/parts.rs:237
+#: crates/rigg/src/pc3d/parts.rs:233
 msgid "Kobler alt sammen. Kobberbanene mellom prosessoren, minnet og det øverste PCIe-sporet er korte og like lange, så signalene kommer fram samtidig."
 msgstr "Kopplar ihop allt. Kopparbanorna mellan processorn, minnet och den översta PCIe-platsen är korta och lika långa, så signalerna kommer fram samtidigt."
 
-#: crates/rigg/src/pc3d/parts.rs:238
-msgid "Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."
-msgstr "Omvandlar växelströmmen från vägguttaget till 12, 5 och 3,3 V. Det har ingen sensor som appen kan läsa, så du anger namn och effekt själv och belastningen beräknas i Wattmätare."
+#: crates/rigg/src/pc3d/parts.rs:234
+msgid "Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."
+msgstr "Omvandlar växelströmmen från vägguttaget till 12, 5 och 3,3 V. Det har ingen sensor som appen kan läsa, så du anger namn och effekt själv och belastningen beräknas i Wattmätare."
 
-#: crates/rigg/src/pc3d/parts.rs:239
+#: crates/rigg/src/pc3d/parts.rs:235
 msgid "Lagring rett på PCIe-bussen, uten kabler. Kontrolleren blir varm under lange overføringer, derfor ligger det en kjøleplate over."
 msgstr "Lagring direkt på PCIe-bussen, utan kablar. Styrkretsen blir varm under långa överföringar, därför ligger det en kylplatta över."
 
-#: crates/rigg/src/pc3d/parts.rs:240
+#: crates/rigg/src/pc3d/parts.rs:236
 msgid "Lagring på SATA-bussen uten bevegelige deler. Begrenset av SATA til omtrent 550 MB/s."
 msgstr "Lagring på SATA-bussen utan rörliga delar. Begränsas av SATA till ungefär 550 MB/s."
 
-#: crates/rigg/src/pc3d/parts.rs:241
+#: crates/rigg/src/pc3d/parts.rs:237
 msgid "Magnetplater som snurrer, med stor plass og lang aksesstid. Monteres i skuffer nederst i kabinettet."
 msgstr "Magnetskivor som snurrar, med stort utrymme och lång åtkomsttid. Monteras i lådor längst ner i chassit."
 
-#: crates/rigg/src/pc3d/parts.rs:242
+#: crates/rigg/src/pc3d/parts.rs:238
 msgid "Presser kjølevæsken gjennom en kobberplate på prosessoren og ut i radiatoren. Skjermen i modellen viser den målte prosessortemperaturen."
 msgstr "Trycker kylvätskan genom en kopparplatta på processorn och ut i radiatorn. Skärmen i modellen visar den uppmätta processortemperaturen."
 
-#: crates/rigg/src/pc3d/parts.rs:243
+#: crates/rigg/src/pc3d/parts.rs:239
 msgid "Den ene slangen fører varm væske til radiatoren, den andre avkjølt væske tilbake til pumpen."
 msgstr "Den ena slangen för varm vätska till radiatorn, den andra kyld vätska tillbaka till pumpen."
 
-#: crates/rigg/src/pc3d/parts.rs:244
+#: crates/rigg/src/pc3d/parts.rs:240
 msgid "Væsken går gjennom flate rør mellom tynne lameller, og luften som trekkes gjennom tar med seg varmen."
 msgstr "Vätskan går genom platta rör mellan tunna lameller, och luften som dras igenom tar med sig värmen."
 
-#: crates/rigg/src/pc3d/parts.rs:245
+#: crates/rigg/src/pc3d/parts.rs:241
 msgid "Står på innsugsiden og presser luften gjennom lamellene i radiatoren."
 msgstr "Sitter på insugssidan och trycker luften genom radiatorns lameller."
 
-#: crates/rigg/src/pc3d/parts.rs:246
+#: crates/rigg/src/pc3d/parts.rs:242
 msgid "Står på utblåssiden og trekker luften ut. Med vifter på begge sider holdes luftstrømmen oppe ved lavere turtall."
 msgstr "Sitter på utblåssidan och drar ut luften. Med fläktar på båda sidor hålls luftflödet uppe vid lägre varvtal."
 
-#: crates/rigg/src/pc3d/parts.rs:247
+#: crates/rigg/src/pc3d/parts.rs:243
 msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blåser den mot bakviften."
 msgstr "Värmerören flyttar värmen från basen upp i lamellerna, och fläkten blåser den mot den bakre fläkten."
 
-#: crates/rigg/src/pc3d/parts.rs:248
+#: crates/rigg/src/pc3d/parts.rs:244
 msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
 msgstr "Drar in kall luft fram och för ut varm luft bak. Farten i modellen är bara en illustration."
 
-#: crates/rigg/src/pc3d/parts.rs:249
+#: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."
 msgstr "Håller processorn på plats med en låsram och har en kontakt för varje ledare ner i kortet."
 
-#: crates/rigg/src/pc3d/parts.rs:250
+#: crates/rigg/src/pc3d/parts.rs:246
 msgid "Aluminium over transistorene som lager prosessorspenningen. De blir varmest når prosessoren er fullt belastet."
 msgstr "Aluminium över transistorerna som skapar processorspänningen. De blir varmast när processorn är fullt belastad."
 
-#: crates/rigg/src/pc3d/parts.rs:251
+#: crates/rigg/src/pc3d/parts.rs:247
 msgid "Hver strømfase har en spole og transistorer. Kondensatorene jevner ut spenningen til prosessoren, som er på rundt én volt."
 msgstr "Varje strömfas har en spole och transistorer. Kondensatorerna jämnar ut processorspänningen, som ligger runt en volt."
 
-#: crates/rigg/src/pc3d/parts.rs:252
+#: crates/rigg/src/pc3d/parts.rs:248
 msgid "Knutepunktet for SATA, USB, nettverk, lyd og de nederste PCIe-sporene. Koblet til prosessoren med en egen buss."
 msgstr "Knutpunkten för SATA, USB, nätverk, ljud och de nedre PCIe-platserna. Ansluten till processorn med en egen buss."
 
-#: crates/rigg/src/pc3d/parts.rs:253
+#: crates/rigg/src/pc3d/parts.rs:249
 msgid "Sporene for minnet. To og to deler kanal, så to brikker står vanligvis i spor to og fire fra prosessoren."
 msgstr "Platserna för minnet. Två och två delar kanal, så två moduler sitter oftast i plats två och fyra från processorn."
 
-#: crates/rigg/src/pc3d/parts.rs:254
+#: crates/rigg/src/pc3d/parts.rs:250
 msgid "Det øverste x16-sporet går rett til prosessoren og er forsterket med stål for tunge skjermkort. De andre går som regel gjennom brikkesettet."
 msgstr "Den översta x16-platsen går direkt till processorn och är förstärkt med stål för tunga grafikkort. De andra går oftast genom kretsuppsättningen."
 
-#: crates/rigg/src/pc3d/parts.rs:255
+#: crates/rigg/src/pc3d/parts.rs:251
 msgid "Plass til NVMe-disker rett på kortet. Kjøleplaten skrus over disken."
 msgstr "Plats för NVMe-diskar direkt på kortet. Kylplattan skruvas över disken."
 
-#: crates/rigg/src/pc3d/parts.rs:256
+#: crates/rigg/src/pc3d/parts.rs:252
 msgid "Kontakter for 2,5\" SSD-er og 3,5\" harddisker."
 msgstr "Kontakter för 2,5\"-SSD:er och 3,5\"-hårddiskar."
 
-#: crates/rigg/src/pc3d/parts.rs:257
-msgid "Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."
-msgstr "Huvudströmmen till kortet från nätaggregatet: 12, 5 och 3,3 V."
+#: crates/rigg/src/pc3d/parts.rs:253
+msgid "Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."
+msgstr "Huvudströmmen till kortet från nätaggregatet: 12, 5 och 3,3 V."
 
-#: crates/rigg/src/pc3d/parts.rs:258
-msgid "Egen 12 V-forsyning til prosessorens strømfaser."
-msgstr "Egen 12 V-matning till processorns strömfaser."
+#: crates/rigg/src/pc3d/parts.rs:254
+msgid "Egen 12 V-forsyning til prosessorens strømfaser."
+msgstr "Egen 12 V-matning till processorns strömfaser."
 
-#: crates/rigg/src/pc3d/parts.rs:259
-msgid "En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."
-msgstr "Ett CR2032-knappcellsbatteri på 3 V som håller klockan och BIOS-inställningarna när strömmen är av. Räcker oftast i flera år."
+#: crates/rigg/src/pc3d/parts.rs:255
+msgid "En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."
+msgstr "Ett CR2032-knappcellsbatteri på 3 V som håller klockan och BIOS-inställningarna när strömmen är av. Räcker oftast i flera år."
 
-#: crates/rigg/src/pc3d/parts.rs:260
+#: crates/rigg/src/pc3d/parts.rs:256
 msgid "Lydbrikken og kondensatorene ligger i et eget område, skilt fra resten av kortet så støy ikke høres i utgangen."
 msgstr "Ljudkretsen och kondensatorerna ligger i ett eget område, skilt från resten av kortet så att störningar inte hörs i utgången."
 
-#: crates/rigg/src/pc3d/parts.rs:261
+#: crates/rigg/src/pc3d/parts.rs:257
 msgid "Flash-brikken med fastvaren som starter maskinen før operativsystemet tar over."
 msgstr "Flashkretsen med den fasta programvaran som startar datorn innan operativsystemet tar över."
 
-#: crates/rigg/src/pc3d/parts.rs:262
+#: crates/rigg/src/pc3d/parts.rs:258
 msgid "Pinnerader for kabinettvifter, USB foran og knappene på fronten."
 msgstr "Stiftlister för chassifläktar, USB fram och knapparna på fronten."
 
-#: crates/rigg/src/pc3d/parts.rs:263
+#: crates/rigg/src/pc3d/parts.rs:259
 msgid "Portene bak: USB, nettverk, skjerm og lyd, under et deksel."
 msgstr "Portarna bak: USB, nätverk, skärm och ljud, under ett skydd."
 
-#: crates/rigg/src/pc3d/parts.rs:264
+#: crates/rigg/src/pc3d/parts.rs:260
 msgid "Modulære kabler fra strømforsyningen: 24-pins til hovedkortet, 8-pins til prosessoren og egne kabler til skjermkortet. De går bak hovedkortet."
 msgstr "Modulära kablar från nätaggregatet: 24-stifts till moderkortet, 8-stifts till processorn och egna kablar till grafikkortet. De går bakom moderkortet."
 
-#: crates/rigg/src/pc3d/parts.rs:265
+#: crates/rigg/src/pc3d/parts.rs:261
 msgid "Rammen alt er skrudd fast i, med åpninger for luft foran, over og bak."
 msgstr "Ramen som allt är fastskruvat i, med öppningar för luft fram, upptill och bak."
 
-#: crates/rigg/src/pc3d/parts.rs:266
+#: crates/rigg/src/pc3d/parts.rs:262
 msgid "Herdet glass som skrus av når du skal inn i maskinen."
 msgstr "Härdat glas som skruvas av när du ska in i datorn."
 
-#: crates/rigg/src/pc3d/parts.rs:267
+#: crates/rigg/src/pc3d/parts.rs:263
 msgid "Perforert stål som slipper inn luft til viftene foran."
 msgstr "Perforerat stål som släpper in luft till fläktarna fram."
 
-#: crates/rigg/src/pc3d/parts.rs:268
+#: crates/rigg/src/pc3d/parts.rs:264
 msgid "Finmasket støvfilter som løftes av og skylles."
 msgstr "Finmaskigt dammfilter som lyfts av och sköljs."
 
-#: crates/rigg/src/pc3d/parts.rs:269
+#: crates/rigg/src/pc3d/parts.rs:265
 msgid "Skiller strømforsyningen, harddiskene og kablene fra resten av luftstrømmen."
 msgstr "Skiljer nätaggregatet, hårddiskarna och kablarna från resten av luftflödet."
 
-#: crates/rigg/src/pc3d/parts.rs:276
+#: crates/rigg/src/pc3d/parts.rs:272
 msgid "Åpne Prosessor"
 msgstr "Öppna Processor"
 
-#: crates/rigg/src/pc3d/parts.rs:277
+#: crates/rigg/src/pc3d/parts.rs:273
 msgid "Åpne Grafikkort"
 msgstr "Öppna Grafikkort"
 
-#: crates/rigg/src/pc3d/parts.rs:278
+#: crates/rigg/src/pc3d/parts.rs:274
 msgid "Åpne Disker"
 msgstr "Öppna Diskar"
 
-#: crates/rigg/src/pc3d/parts.rs:279
+#: crates/rigg/src/pc3d/parts.rs:275
 msgid "Åpne Wattmåler"
 msgstr "Öppna Wattmätare"
 
-#: crates/rigg/src/pc3d/parts.rs:280
+#: crates/rigg/src/pc3d/parts.rs:276
 msgid "Åpne Sensorer"
 msgstr "Öppna Sensorer"
 
-#: crates/rigg/src/pc3d/parts.rs:281
+#: crates/rigg/src/pc3d/parts.rs:277
 msgid "Åpne System"
 msgstr "Öppna System"

@@ -136,13 +136,13 @@ pub fn board(form: Form) -> Board {
         eps: vec![Rect::new(22.0, 1.0, 19.0, 13.0), Rect::new(44.0, 1.0, 19.0, 13.0)],
         x16: vec![x16_at(48.0, 184.0), x16_at(48.0, 245.0)],
         x1: vec![Rect::new(48.0, 224.0, 25.0, X16.1), Rect::new(48.0, 284.0, 25.0, X16.1)],
-        m2: vec![m2_at(56.0, 164.0), m2_at(56.0, 206.5), m2_at(56.0, 266.0)],
+        m2: vec![m2_at(56.0, 164.0), m2_at(56.0, 206.5), m2_at(56.0, 266.0), m2_at(144.0, 268.5)],
         chipset: Rect::new(166.0, 194.0, 52.0, 56.0),
         sata: (0..3).map(|i| Rect::new(228.0, 194.0 + 19.0 * f64::from(i), 16.0, 16.0)).collect(),
         battery: (152.0, 222.0),
         audio: Rect::new(3.0, 206.0, 38.0, 90.0),
         audio_caps: vec![(26.0, 232.0, 3.1), (35.0, 232.0, 3.1), (26.0, 243.0, 3.1), (35.0, 243.0, 3.1), (26.0, 254.0, 3.1), (35.0, 254.0, 3.1)],
-        bios: Rect::new(180.0, 262.0, 8.0, 6.0),
+        bios: Rect::new(148.0, 196.0, 8.0, 6.0),
         headers: vec![
             Rect::new(56.0, 296.0, 11.0, 5.0),
             Rect::new(74.0, 296.0, 24.0, 5.0),
@@ -235,11 +235,28 @@ pub fn psu_center(c: &Case) -> [f64; 3] {
 
 pub const HDD: [f64; 3] = [147.0, 26.0, 101.0];
 
-/// Harddisk nummer `i` i buret nederst foran: to i høyden, to i bredden.
-pub fn hdd_center(c: &Case, i: usize) -> [f64; 3] {
+/// Plassen til NVMe, 2,5" og 3,5" i hvert format.
+pub fn disk_room(form: Form) -> [usize; 3] {
+    match form {
+        Form::Atx => [4, 6, 6],
+        Form::Matx => [2, 6, 6],
+        Form::Itx => [1, 4, 2],
+    }
+}
+
+/// Hyllene i buret: to i høyden, tre når det er flere enn fire disker.
+pub fn hdd_rows(n: u8) -> usize {
+    if n > 4 { 3 } else { 2 }
+}
+
+/// Harddisk nummer `i` av `n` i buret nederst foran: hyllene fylles nedenfra,
+/// først rekken mot glasset, så den bak.
+pub fn hdd_center(c: &Case, n: u8, i: usize) -> [f64; 3] {
+    let rows = hdd_rows(n);
+    let (base, pitch) = if rows == 3 { (6.5, 30.6) } else { (10.0, 38.0) };
     let x = c.l / 2.0 - 22.0 - HDD[0] / 2.0;
-    let y = -c.h / 2.0 + WALL + 10.0 + HDD[1] / 2.0 + (i % 2) as f64 * 38.0;
-    let z = if i < 2 { c.w / 2.0 - 14.0 - HDD[2] / 2.0 } else { c.w / 2.0 - 19.0 - HDD[2] * 1.5 };
+    let y = -c.h / 2.0 + WALL + base + HDD[1] / 2.0 + (i % rows) as f64 * pitch;
+    let z = if i < rows { c.w / 2.0 - 14.0 - HDD[2] / 2.0 } else { c.w / 2.0 - 20.0 - HDD[2] * 1.5 };
     [x, y, z]
 }
 
@@ -249,8 +266,8 @@ pub const SSD: [f64; 3] = [70.0, 100.0, 7.0];
 pub fn ssd_center(c: &Case, i: usize) -> [f64; 3] {
     let x = c.bx + c.board.w + 26.0 + SSD[0] / 2.0;
     let top = c.shroud_y + 10.0 + SSD[1] / 2.0;
-    // To i høyden, den tredje utenpå den nederste.
-    [x, top + if i == 1 { 108.0 } else { 0.0 }, c.tray_z() + 9.0 + if i == 2 { 12.0 } else { 0.0 }]
+    // To i høyden, og så lag på lag utenpå hverandre.
+    [x, top + (i % 2) as f64 * 108.0, c.tray_z() + 9.0 + (i / 2) as f64 * 12.0]
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -332,6 +349,8 @@ pub enum Layer {
     Hdd(u8),
     FanFront,
     FanRear,
+    /// Et løft i en åpnet komponent (`inside::Lift`).
+    Lift(u8),
 }
 
 /// Hvor et lag havner ved 100 %: forskyvning, vipping om x rundt et punkt, og
@@ -349,7 +368,7 @@ pub fn travel(layer: Layer, cfg: &Config) -> Travel {
     let rad = |d: f64, a: f64, b: f64| if cfg.top { t(0.0, d, 0.0, a, b) } else { t(d, 0.0, 0.0, a, b) };
     let top = cfg.top;
     match layer {
-        Layer::Frame => t(0.0, 0.0, 0.0, 0.0, 1.0),
+        Layer::Frame | Layer::Lift(_) => t(0.0, 0.0, 0.0, 0.0, 1.0),
         Layer::Back => t(0.0, 0.0, -90.0, 0.1, 0.8),
         Layer::Glass => t(0.0, 0.0, 350.0, 0.0, 0.7),
         Layer::Front => t(if cfg.aio && !top { 235.0 } else { 150.0 }, 0.0, 0.0, 0.0, 0.8),
@@ -369,14 +388,19 @@ pub fn travel(layer: Layer, cfg: &Config) -> Travel {
         Layer::Pull => rad(if top { 166.0 } else { 58.0 }, 0.05, 0.9),
         Layer::Gpu => Travel { to: if cfg.form == Form::Atx { [0.0, -34.0, 196.0] } else { [0.0, 2.0, 226.0] }, tilt: -62.0, span: (0.12, 0.95) },
         Layer::Psu => t(-190.0, 0.0, 0.0, 0.15, 0.9),
-        Layer::Ssd(i) => t(18.0, 0.0, 70.0 + 26.0 * f64::from(i), 0.25, 0.95),
-        Layer::Hdd(_) => t(0.0, 0.0, 62.0, 0.3, 1.0),
+        Layer::Ssd(i) => t(18.0, 0.0, 66.0 + 46.0 * f64::from(i / 2) + 8.0 * f64::from(i % 2), 0.25, 0.95),
+        // Den fremste rekken lengst ut og litt ned, klar av skjermkortet.
+        Layer::Hdd(i) => {
+            let rows = hdd_rows(cfg.hdd);
+            let (row, back) = (i as usize % rows, i as usize >= rows);
+            if back { t(0.0, 5.0 * row as f64, 26.0, 0.3, 1.0) } else { t(0.0, 5.0 * row as f64 - 34.0, 92.0, 0.3, 1.0) }
+        }
         Layer::FanFront => t(74.0, 0.0, 0.0, 0.05, 0.85),
         Layer::FanRear => t(-74.0, 0.0, 0.0, 0.1, 0.85),
     }
 }
 
-fn ease(t: f64) -> f64 {
+pub fn ease(t: f64) -> f64 {
     let t = t.clamp(0.0, 1.0);
     if t < 0.5 { 4.0 * t * t * t } else { 1.0 - (-2.0 * t + 2.0).powi(3) / 2.0 }
 }

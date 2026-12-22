@@ -16,6 +16,8 @@ pub enum Tex {
     Board,
     Atlas,
     Lcd,
+    /// Diskene og smådelene (`tags.rs`).
+    Tags,
 }
 
 pub struct Image {
@@ -27,8 +29,8 @@ pub struct Image {
 }
 
 const MONO: &str = "Ubuntu Sans Mono";
-const SANS: &str = "Ubuntu Sans";
-const ATLAS: f64 = 2048.0;
+pub(super) const SANS: &str = "Ubuntu Sans";
+pub(super) const ATLAS: f64 = 2048.0;
 /// Piksler per millimeter på hovedkortet.
 pub const BOARD_PX: f64 = 8.0;
 
@@ -38,11 +40,8 @@ fn region(name: &str) -> [f64; 4] {
         "gpuback" => [936.0, 0.0, 1050.0, 315.0],
         "gpuside" => [936.0, 320.0, 960.0, 120.0],
         "cpu" => [0.0, 450.0, 448.0, 525.0],
-        "ssd" => [456.0, 450.0, 420.0, 588.0],
-        "hdd" => [884.0, 450.0, 657.0, 510.0],
         "pins" => [1550.0, 450.0, 400.0, 500.0],
         "ram" => [0.0, 1050.0, 504.0, 168.0],
-        "nvme" => [512.0, 1050.0, 624.0, 206.0],
         "m2" => [1144.0, 1050.0, 480.0, 160.0],
         "io" => [0.0, 1270.0, 560.0, 120.0],
         "chipset" => [568.0, 1270.0, 320.0, 320.0],
@@ -67,15 +66,15 @@ pub fn board_uv() -> UvRect {
 
 // ---------------------------------------------------------------- hjelpere
 
-fn hex(cr: &Context, h: u32) {
+pub(super) fn hex(cr: &Context, h: u32) {
     hexa(cr, h, 1.0);
 }
 
-fn hexa(cr: &Context, h: u32, a: f64) {
+pub(super) fn hexa(cr: &Context, h: u32, a: f64) {
     cr.set_source_rgba(f64::from((h >> 16) & 255) / 255.0, f64::from((h >> 8) & 255) / 255.0, f64::from(h & 255) / 255.0, a);
 }
 
-fn fill_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64) {
+pub(super) fn fill_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64) {
     cr.rectangle(x, y, w, h);
     let _ = cr.fill();
 }
@@ -86,7 +85,7 @@ fn circle(cr: &Context, x: f64, y: f64, r: f64) {
     let _ = cr.fill();
 }
 
-fn ring(cr: &Context, x: f64, y: f64, r: f64, w: f64) {
+pub(super) fn ring(cr: &Context, x: f64, y: f64, r: f64, w: f64) {
     cr.new_sub_path();
     cr.set_line_width(w);
     cr.arc(x, y, r, 0.0, TAU);
@@ -105,7 +104,7 @@ fn round_rect(cr: &Context, x: f64, y: f64, w: f64, h: f64, r: f64) {
 
 /// Tekst midtstilt loddrett på `y`; `align` 0 venstre, 0,5 midt, 1 høyre.
 #[allow(clippy::too_many_arguments)]
-fn text(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bool, align: f64) -> f64 {
+pub(super) fn text(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bool, align: f64) -> f64 {
     // Det smale mellomrommet finnes ikke i alle skrifter.
     let s = &s.replace('\u{202f}', " ");
     cr.select_font_face(family, cairo::FontSlant::Normal, if bold { cairo::FontWeight::Bold } else { cairo::FontWeight::Normal });
@@ -119,7 +118,7 @@ fn text(cr: &Context, s: &str, x: f64, y: f64, size: f64, family: &str, bold: bo
 }
 
 /// Største skriftstørrelse opp til `size` der teksten får plass i `max`.
-fn fit_text(cr: &Context, s: &str, max: f64, size: f64, bold: bool) -> f64 {
+pub(super) fn fit_text(cr: &Context, s: &str, max: f64, size: f64, bold: bool) -> f64 {
     cr.select_font_face(SANS, cairo::FontSlant::Normal, if bold { cairo::FontWeight::Bold } else { cairo::FontWeight::Normal });
     cr.set_font_size(size);
     let w = cr.text_extents(s).map_or(0.0, |e| e.x_advance());
@@ -161,14 +160,14 @@ pub fn short_gpu(name: &str) -> (String, String) {
     }
 }
 
-fn surface(w: i32, h: i32) -> Option<(ImageSurface, Context)> {
+pub(super) fn surface(w: i32, h: i32) -> Option<(ImageSurface, Context)> {
     let s = ImageSurface::create(Format::ARgb32, w, h).ok()?;
     let cr = Context::new(&s).ok()?;
     Some((s, cr))
 }
 
 /// Fra cairos ARGB32 (forhåndsmultiplisert, BGRA i minnet) til RGBA, vendt.
-fn finish(tex: Tex, mut s: ImageSurface, cr: Context) -> Option<Image> {
+pub(super) fn finish(tex: Tex, mut s: ImageSurface, cr: Context) -> Option<Image> {
     drop(cr);
     s.flush();
     let (w, h) = (s.width(), s.height());
@@ -191,10 +190,10 @@ fn finish(tex: Tex, mut s: ImageSurface, cr: Context) -> Option<Image> {
 }
 
 /// Fast tallrekke (xorshift), så kretskortet ser likt ut hver gang.
-struct Rng(u32);
+pub(super) struct Rng(pub u32);
 
 impl Rng {
-    fn next(&mut self) -> f64 {
+    pub fn next(&mut self) -> f64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 17;
         self.0 ^= self.0 << 5;
@@ -593,8 +592,8 @@ fn silk(cr: &Context, b: &Board, m: &Mask, labels: &Labels) {
     // Navnet på kortet, lest fra maskinen, i det største ledige feltet.
     let (one, two) = (labels.board_vendor.trim(), labels.board.trim());
     if b.h > 200.0 {
-        // ATX har et bredt felt under det nederste x16-sporet; mATX mellom sporet og minnet.
-        let (x, y, w) = if b.h > 300.0 { (171.0, 277.5, 66.0) } else { (150.0, 176.5, 74.0) };
+        // Feltet mellom minnet og brikkesettet.
+        let (x, y, w) = if b.h > 300.0 { (166.0, 176.5, 70.0) } else { (150.0, 176.5, 74.0) };
         // Feltet er fritt for loddeputer, så navnet står rent.
         hexa(cr, m.pour, 1.0);
         cr.rectangle(x - 2.0, y - 5.0, w + 4.0, 14.0);
@@ -748,61 +747,11 @@ fn atlas(cfg: &Config, l: &Labels) -> Option<Image> {
         hex(cr, 0x2a2d31);
         fill_rect(cr, w * 0.35, h * 0.35, w * 0.3, h * 0.3);
     });
-    at("ssd", &|cr, w, h| {
-        bg(cr, w, h, 0x1a1d21);
-        hex(cr, 0x4e8df0);
-        fill_rect(cr, 0.0, h - 120.0, w, 14.0);
-        hex(cr, 0xf2f4f6);
-        text(cr, "SSD", 36.0, 104.0, 112.0, SANS, true, 0.0);
-        text(cr, "2.5\" SATA", 40.0, 198.0, 44.0, SANS, false, 0.0);
-        hexa(cr, 0xf2f4f6, 0.4);
-        for i in 0..5 {
-            fill_rect(cr, 40.0, h - 82.0 + 12.0 * f64::from(i), 200.0 - 24.0 * f64::from(i), 4.0);
-        }
-    });
-    at("hdd", &|cr, w, h| {
-        bg(cr, w, h, 0xe9eaec);
-        hex(cr, 0x23262a);
-        fill_rect(cr, 0.0, 0.0, w, 92.0);
-        hex(cr, 0xf2f4f6);
-        text(cr, "HDD", 30.0, 48.0, 66.0, SANS, true, 0.0);
-        text(cr, "3.5\"", w - 30.0, 48.0, 50.0, SANS, false, 1.0);
-        hexa(cr, 0x23262a, 0.75);
-        for i in 0..9 {
-            fill_rect(cr, 30.0, 130.0 + 22.0 * f64::from(i), 210.0 + f64::from(i * 37 % 90), 6.0);
-        }
-        let mut rng = Rng(9);
-        let mut x = 30.0;
-        while x < w - 40.0 {
-            let bw = 3.0 + (rng.next() * 3.0).floor() * 3.0;
-            fill_rect(cr, x, h - 130.0, bw, 90.0);
-            x += bw + 3.0 + (rng.next() * 2.0).floor() * 3.0;
-        }
-        hexa(cr, 0x23262a, 0.9);
-        ring(cr, w - 170.0, 230.0, 78.0, 5.0);
-        ring(cr, w - 170.0, 230.0, 20.0, 5.0);
-    });
     at("ram", &|cr, w, h| {
         bg(cr, w, h, 0x71767d);
         hex(cr, 0x1b1e21);
         text(cr, "DIMM", w / 2.0, h / 2.0 - 12.0, 84.0, SANS, true, 0.5);
         fill_rect(cr, w / 2.0 - 120.0, h - 36.0, 240.0, 6.0);
-    });
-    at("nvme", &|cr, w, h| {
-        bg(cr, w, h, 0x17191c);
-        hex(cr, 0x4e8df0);
-        fill_rect(cr, 0.0, 0.0, w, 12.0);
-        hex(cr, 0xf2f4f6);
-        text(cr, "NVMe", 26.0, h / 2.0 - 12.0, 92.0, SANS, true, 0.0);
-        text(cr, "M.2 PCIe SSD", 30.0, h - 38.0, 36.0, SANS, false, 0.0);
-        hexa(cr, 0xf2f4f6, 0.6);
-        let mut rng = Rng(31);
-        let mut x = w - 220.0;
-        while x < w - 24.0 {
-            let bw = 3.0 + (rng.next() * 3.0).floor() * 3.0;
-            fill_rect(cr, x, 46.0, bw, 88.0);
-            x += bw + 3.0 + (rng.next() * 2.0).floor() * 3.0;
-        }
     });
     at("m2", &|cr, w, h| {
         bg(cr, w, h, 0x4a4e54);
@@ -909,7 +858,7 @@ pub fn all(cfg: &Config, b: &Board, l: &Labels) -> Vec<Image> {
         let cr = Context::new(&s).ok()?;
         finish(Tex::Board, s, cr)
     });
-    board.into_iter().chain(atlas(cfg, l)).collect()
+    board.into_iter().chain(atlas(cfg, l)).chain(super::tags::atlas(l)).collect()
 }
 
 #[cfg(test)]
@@ -918,7 +867,7 @@ mod tests {
 
     #[test]
     fn etikettene_ligger_i_atlaset_uten_overlapp() {
-        let names = ["psu", "gpuback", "gpuside", "cpu", "ssd", "hdd", "pins", "ram", "nvme", "m2", "io", "chipset", "cr2032", "hub", "choke", "audio", "bios"];
+        let names = ["psu", "gpuback", "gpuside", "cpu", "pins", "ram", "m2", "io", "chipset", "cr2032", "hub", "choke", "audio", "bios"];
         for (i, a) in names.iter().enumerate() {
             let [x, y, w, h] = region(a);
             assert!(x + w <= ATLAS && y + h <= ATLAS, "{a}");

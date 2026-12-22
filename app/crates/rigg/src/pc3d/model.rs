@@ -8,6 +8,8 @@
 //! ([`ropes`]).
 
 use super::layout::{self, Case, FAN_T, Form, HDD, Layer, PSU, RAD_T, Rect, SSD, WALL};
+use super::sub::Sub;
+use super::tags;
 use super::textures::{board_uv, region_uv};
 use super::{Comp, Config};
 use crate::lys3d::mesh::{MeshBuilder, MeshData, UvRect};
@@ -57,11 +59,43 @@ pub enum M {
     PortPink,
     Dark,
     Honey,
+    /// Fra her: innsiden av komponentene og karbonkjølerne.
+    Carbon,
+    PcbBrown,
+    PcbBlue,
+    Winding,
+    WireYellow,
+    WireRed,
+    WireOrange,
+    WirePurple,
+    WireBlue,
+    WireGreen,
+    WireGrey,
+    Tape,
+    Ferrite,
+    Glue,
+    Film,
+    Ceramic,
+    Sleeve,
+    Die,
+    Substrate,
+    Mirror,
+    Solder,
+    PolyRed,
+    PolyPurple,
+    Mlcc,
+    /// Etiketter i det andre atlaset (disker og smådeler).
+    Tag,
+    TagMetal,
+    LedRed,
+    /// Magnetplatene og den støpte rammen i en harddisk.
+    Platter,
+    Cast,
 }
-pub const MATS: usize = 39;
+pub const MATS: usize = 68;
 
 /// Farge (sRGB), ruhet, metall, mønster, glød og tekstur (0 ingen, 1
-/// hovedkortet, 2 etikettene, 3 skjermen på pumpen).
+/// hovedkortet, 2 etikettene, 3 skjermen på pumpen, 4 disketikettene).
 #[derive(Clone, Copy, Debug)]
 pub struct MatDef {
     pub rgb: [f32; 3],
@@ -122,6 +156,31 @@ pub fn palette(cfg: &Config) -> Vec<MatDef> {
     set(M::PortPink, d(0xe08aa6, 0.5, 0.0, 0.0));
     set(M::Dark, d(0x0b0c0d, 0.9, 0.0, 0.0));
     set(M::Honey, d(0x2a2c2f, 0.5, 0.4, 1.0));
+    set(M::Carbon, d(0x2e3135, 0.3, 0.25, 11.0));
+    set(M::PcbBrown, d(0x5a4228, 0.5, 0.05, 8.0));
+    set(M::PcbBlue, d(if cfg.green { 0x0f4d2c } else { 0x14304f }, 0.42, 0.05, 8.0));
+    set(M::Winding, d(0xb8643a, 0.32, 0.8, 0.0));
+    for (m, c) in [(M::WireYellow, 0xd9b021), (M::WireRed, 0xb52a22), (M::WireOrange, 0xd9711c), (M::WirePurple, 0x6d4396), (M::WireBlue, 0x2c5fa8), (M::WireGreen, 0x2f8a42), (M::WireGrey, 0x8a8e93)] {
+        set(m, d(c, 0.5, 0.0, 0.0));
+    }
+    set(M::Tape, d(0xcfa52e, 0.45, 0.0, 0.0));
+    set(M::Ferrite, d(0x2b2c2f, 0.6, 0.25, 7.0));
+    set(M::Glue, d(0xd2cdbd, 0.7, 0.0, 0.0));
+    set(M::Film, d(0x9a9da1, 0.55, 0.0, 0.0));
+    set(M::Ceramic, d(0x2d6fae, 0.35, 0.0, 0.0));
+    set(M::Sleeve, d(0x191b22, 0.38, 0.0, 0.0));
+    set(M::Die, d(0x7a8090, 0.14, 0.85, 12.0));
+    set(M::Substrate, d(0x1a4a2f, 0.38, 0.0, 15.0));
+    set(M::Mirror, d(0xd6d9dc, 0.09, 1.0, 0.0));
+    set(M::Solder, d(0xb4b6b8, 0.5, 0.7, 7.0));
+    set(M::PolyRed, d(0xa8322a, 0.5, 0.0, 0.0));
+    set(M::PolyPurple, d(0x5e4390, 0.5, 0.0, 0.0));
+    set(M::Mlcc, d(0x8a6f4d, 0.5, 0.0, 0.0));
+    set(M::Tag, t(d(0xffffff, 0.55, 0.0, 0.0), 4.0));
+    set(M::TagMetal, t(d(0xffffff, 0.3, 0.85, 4.0), 4.0));
+    set(M::LedRed, d(0xff4a3a, 0.4, 0.0, 13.0));
+    set(M::Platter, d(0x8b9098, 0.1, 1.0, 14.0));
+    set(M::Cast, d(0x7d8187, 0.46, 0.8, 7.0));
     v
 }
 
@@ -137,6 +196,10 @@ pub enum Pass {
 pub struct Piece {
     pub mesh: usize,
     pub comp: Comp,
+    /// Hvilken disk eller minnebrikke (ellers 0).
+    pub unit: u8,
+    /// Smådelen biten er, når komponenten er åpnet.
+    pub sub: Option<Sub>,
     pub layer: Layer,
     pub at: Mat4,
     /// Omdreininger relativt til viftefarten (0: står stille).
@@ -149,23 +212,35 @@ pub struct Model {
     pub meshes: Vec<MeshData>,
     pub pieces: Vec<Piece>,
     pub case: Case,
+    /// Løftene i en åpnet komponent (`Layer::Lift`).
+    pub lifts: Vec<super::inside::Lift>,
 }
 
 impl Model {
-    fn mesh(&mut self, f: impl FnOnce(&mut MeshBuilder)) -> usize {
+    pub(super) fn new(form: Form) -> Model {
+        Model { meshes: Vec::new(), pieces: Vec::new(), case: layout::case(form), lifts: Vec::new() }
+    }
+
+    pub(super) fn mesh(&mut self, f: impl FnOnce(&mut MeshBuilder)) -> usize {
         let mut b = MeshBuilder::new();
         f(&mut b);
-        self.meshes.push(b.build());
+        let mut d = b.build();
+        // Skrå kanter kommer uten normert lengde.
+        for n in d.nrm.chunks_exact_mut(3) {
+            let v = Vec3::new(n[0], n[1], n[2]).normalize_or(Vec3::Z);
+            n.copy_from_slice(&v.to_array());
+        }
+        self.meshes.push(d);
         self.meshes.len() - 1
     }
 
-    fn put(&mut self, comp: Comp, layer: Layer, mesh: usize, at: Mat4) -> &mut Piece {
+    pub(super) fn put(&mut self, comp: Comp, layer: Layer, mesh: usize, at: Mat4) -> &mut Piece {
         let i = self.pieces.len();
-        self.pieces.push(Piece { mesh, comp, layer, at, spin: 0.0, pass: Pass::Solid, cast: true });
+        self.pieces.push(Piece { mesh, comp, unit: 0, sub: None, layer, at, spin: 0.0, pass: Pass::Solid, cast: true });
         &mut self.pieces[i]
     }
 
-    fn add(&mut self, comp: Comp, layer: Layer, f: impl FnOnce(&mut MeshBuilder)) -> &mut Piece {
+    pub(super) fn add(&mut self, comp: Comp, layer: Layer, f: impl FnOnce(&mut MeshBuilder)) -> &mut Piece {
         let m = self.mesh(f);
         self.put(comp, layer, m, Mat4::IDENTITY)
     }
@@ -186,19 +261,19 @@ impl Model {
 
 // ---------------------------------------------------------------- hjelpere
 
-fn mat(b: &mut MeshBuilder, m: M) {
+pub(super) fn mat(b: &mut MeshBuilder, m: M) {
     b.led_index = f32::from(m as u8);
 }
 
 /// Boks mellom to hjørner.
-fn cube(b: &mut MeshBuilder, m: M, lo: [f64; 3], hi: [f64; 3]) {
+pub(super) fn cube(b: &mut MeshBuilder, m: M, lo: [f64; 3], hi: [f64; 3]) {
     mat(b, m);
     let c = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.0);
     let s = [0, 1, 2].map(|k| (hi[k] - lo[k]).abs());
     b.boxs(c, s);
 }
 
-fn round(b: &mut MeshBuilder, m: M, lo: [f64; 3], hi: [f64; 3], r: f64) {
+pub(super) fn round(b: &mut MeshBuilder, m: M, lo: [f64; 3], hi: [f64; 3], r: f64) {
     mat(b, m);
     let c = [0, 1, 2].map(|k| (lo[k] + hi[k]) / 2.0);
     let s = [0, 1, 2].map(|k| (hi[k] - lo[k]).abs());
@@ -207,14 +282,14 @@ fn round(b: &mut MeshBuilder, m: M, lo: [f64; 3], hi: [f64; 3], r: f64) {
 
 /// Firkant i planet z = `z` (normal +z) med uv.
 #[allow(clippy::too_many_arguments)]
-fn face_z(b: &mut MeshBuilder, m: M, x0: f64, y0: f64, x1: f64, y1: f64, z: f64, uv: Option<UvRect>) {
+pub(super) fn face_z(b: &mut MeshBuilder, m: M, x0: f64, y0: f64, x1: f64, y1: f64, z: f64, uv: Option<UvRect>) {
     mat(b, m);
     b.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0.0, 0.0, 1.0], uv.map(|u| [[u[0], u[1]], [u[2], u[1]], [u[2], u[3]], [u[0], u[3]]]));
 }
 
 /// Plate i xy-planet fra z = 0 bakover til −t, med rektangulære hull.
 #[allow(clippy::too_many_arguments)]
-fn plate(b: &mut MeshBuilder, m: M, x0: f64, y0: f64, x1: f64, y1: f64, t: f64, holes: &[Rect]) {
+pub(super) fn plate(b: &mut MeshBuilder, m: M, x0: f64, y0: f64, x1: f64, y1: f64, t: f64, holes: &[Rect]) {
     mat(b, m);
     let cut = |lo: f64, hi: f64, v: Vec<f64>| {
         let mut v: Vec<f64> = v.into_iter().filter(|x| *x > lo && *x < hi).collect();
@@ -262,7 +337,7 @@ fn plate(b: &mut MeshBuilder, m: M, x0: f64, y0: f64, x1: f64, y1: f64, t: f64, 
 
 /// Rektangel med rundt hull i planet z, normal ±z.
 #[allow(clippy::too_many_arguments)]
-fn square_ring(b: &mut MeshBuilder, cx: f64, cy: f64, hw: f64, hh: f64, r: f64, z: f64, dir: f64) {
+pub(super) fn square_ring(b: &mut MeshBuilder, cx: f64, cy: f64, hw: f64, hh: f64, r: f64, z: f64, dir: f64) {
     const N: usize = 72;
     let edge = |a: f64| {
         let (s, c) = a.sin_cos();
@@ -318,7 +393,7 @@ pub fn tube(b: &mut MeshBuilder, pts: &[Vec3], r: f32, sides: usize) {
     }
 }
 
-fn bezier(p: [Vec3; 4], n: usize) -> Vec<Vec3> {
+pub(super) fn bezier(p: [Vec3; 4], n: usize) -> Vec<Vec3> {
     (0..=n)
         .map(|i| {
             let t = i as f32 / n as f32;
@@ -328,16 +403,16 @@ fn bezier(p: [Vec3; 4], n: usize) -> Vec<Vec3> {
         .collect()
 }
 
-fn v3(p: [f64; 3]) -> Vec3 {
+pub(super) fn v3(p: [f64; 3]) -> Vec3 {
     Vec3::new(p[0] as f32, p[1] as f32, p[2] as f32)
 }
 
-fn shift(x: f64, y: f64, z: f64) -> Mat4 {
+pub(super) fn shift(x: f64, y: f64, z: f64) -> Mat4 {
     Mat4::from_translation(Vec3::new(x as f32, y as f32, z as f32))
 }
 
 /// Skrue med kryss, normal +z.
-fn screw(b: &mut MeshBuilder, x: f64, y: f64, z: f64, r: f64) {
+pub(super) fn screw(b: &mut MeshBuilder, x: f64, y: f64, z: f64, r: f64) {
     mat(b, M::Zinc);
     b.cylinder(x, y, r, z, z + 1.2, 14, (false, true), None, Some(r * 0.86));
     mat(b, M::Dark);
@@ -349,7 +424,7 @@ fn screw(b: &mut MeshBuilder, x: f64, y: f64, z: f64, r: f64) {
 // ---------------------------------------------------------------- vifter
 
 /// Rammen til en vifte. Luften går langs +z; bladene synes fra −z.
-fn fan_frame(b: &mut MeshBuilder, size: f64) {
+pub(super) fn fan_frame(b: &mut MeshBuilder, size: f64) {
     let (s, r, h) = (size / 2.0, size / 2.0 - 3.6, FAN_T / 2.0);
     let fl = 3.6;
     mat(b, M::FanFrame);
@@ -388,7 +463,7 @@ fn fan_frame(b: &mut MeshBuilder, size: f64) {
 }
 
 /// Rotoren til en 120 mm-vifte: nav og ni krumme blader.
-fn fan_rotor(b: &mut MeshBuilder) {
+pub(super) fn fan_rotor(b: &mut MeshBuilder) {
     let r1 = 120.0 / 2.0 - 5.0;
     let r0 = 19.0;
     mat(b, M::Blade);
@@ -425,12 +500,12 @@ fn fan(m: &mut Model, comp: Comp, layer: Layer, frame: usize, rotor: usize, at: 
 // ---------------------------------------------------------------- kabinettet
 
 /// Snur xy-planet til en vegg: `n` er utsiden.
-fn wall_x(x: f64, sign: f64) -> Mat4 {
+pub(super) fn wall_x(x: f64, sign: f64) -> Mat4 {
     // Lokal x → −z (sign 1) eller +z, lokal y → y, normal → ±x.
     let s = sign as f32;
     Mat4::from_cols(glam::Vec4::new(0.0, 0.0, -s, 0.0), glam::Vec4::Y, glam::Vec4::new(s, 0.0, 0.0, 0.0), glam::Vec4::new(x as f32, 0.0, 0.0, 1.0))
 }
-fn wall_y(y: f64, sign: f64) -> Mat4 {
+pub(super) fn wall_y(y: f64, sign: f64) -> Mat4 {
     let s = sign as f32;
     Mat4::from_cols(glam::Vec4::X, glam::Vec4::new(0.0, 0.0, -s, 0.0), glam::Vec4::new(0.0, s, 0.0, 0.0), glam::Vec4::new(0.0, y as f32, 0.0, 1.0))
 }
@@ -657,17 +732,17 @@ fn psu_hole(c: &Case) -> [f64; 2] {
 
 // ---------------------------------------------------------------- hovedkortet
 
-fn mainboard(m: &mut Model, cfg: &Config) {
+pub(super) fn mainboard(m: &mut Model, cfg: &Config) {
     let c = m.case.clone();
     let bd = c.board.clone();
     let org = shift(c.bx, c.by, c.bz);
     // I kortets plan: y nedover på tegningen er −y her.
-    let part = |m: &mut Model, comp: Comp, f: &dyn Fn(&mut MeshBuilder)| {
-        m.add(comp, Layer::Board, |b| b.with(org, |b| f(b)));
+    let part = |m: &mut Model, comp: Comp, sub: Sub, f: &dyn Fn(&mut MeshBuilder)| {
+        m.add(comp, Layer::Board, |b| b.with(org, |b| f(b))).sub = Some(sub);
     };
     let bx = |b: &mut MeshBuilder, mm: M, r: &Rect, z0: f64, z1: f64| cube(b, mm, [r.x, -r.y - r.h, z0], [r.x + r.w, -r.y, z1]);
     let rbx = |b: &mut MeshBuilder, mm: M, r: &Rect, z0: f64, z1: f64, rad: f64| round(b, mm, [r.x, -r.y - r.h, z0], [r.x + r.w, -r.y, z1], rad);
-    part(m, Comp::Board, &|b| {
+    part(m, Comp::Board, Sub::BrdPcb, &|b| {
         let t = layout::PCB_T;
         face_z(b, M::BoardFront, 0.0, -bd.h, bd.w, 0.0, 0.0, Some(board_uv()));
         mat(b, M::BoardBack);
@@ -679,51 +754,52 @@ fn mainboard(m: &mut Model, cfg: &Config) {
         for (x, y) in &bd.holes {
             screw(b, *x, -*y, 0.0, 3.4);
         }
-        // Småbrikker: spenningskontroller, klokke, nettverk og lydbryter.
-        for (x, y, w, h) in small_chips(cfg.form) {
-            cube(b, M::Chip, [x, -y - h, 0.0], [x + w, -y, 1.1]);
-        }
     });
-    part(m, Comp::Vrm, &|b| {
-        for (i, r) in bd.vrm.iter().enumerate() {
-            rbx(b, M::AluDark, r, 1.2, 9.0, 1.2);
-            // Ribbene går på tvers av kjøleren.
-            let long = if i == 0 { r.h } else { r.w };
-            let n = (long / 7.4) as usize;
-            for k in 0..n {
-                let a = 2.0 + (long - 4.0) * k as f64 / n as f64;
-                let f = (long - 4.0) / n as f64 * 0.62;
-                if i == 0 {
-                    cube(b, M::AluDark, [r.x + 0.6, -r.y - a - f, 8.6], [r.x + r.w - 0.6, -r.y - a, 25.0]);
-                } else {
-                    cube(b, M::AluDark, [r.x + a, -r.y - r.h + 0.6, 8.6], [r.x + a + f, -r.y - 0.6, 25.0]);
+    // Småbrikkene er hver sin smådel når kortet er åpnet.
+    for (sub, r) in small_chips(cfg.form) {
+        part(m, Comp::Board, sub, &|b| {
+            if sub == Sub::DebugLed {
+                for i in 0..4 {
+                    let y = r.y + r.h * (f64::from(i) + 0.5) / 4.0;
+                    cube(b, M::White, [r.x, -y - 0.8, 0.0], [r.x + r.w, -y + 0.8, 0.9]);
+                    cube(b, M::LedRed, [r.x + r.w * 0.3, -y - 0.55, 0.85], [r.x + r.w * 0.7, -y + 0.55, 1.0]);
+                }
+                return;
+            }
+            cube(b, M::Chip, [r.x, -r.y - r.h, 0.1], [r.x + r.w, -r.y, 1.2]);
+            // Beina rundt, og hakket som viser pinne én.
+            mat(b, M::Zinc);
+            let n = (r.w / 1.3) as usize;
+            for i in 0..n {
+                let k = (i as f64 + 0.5) / n as f64;
+                for s in [0.0, 1.0] {
+                    b.boxs([r.x + r.w * k, -r.y - r.h * s + if s > 0.5 { -0.5 } else { 0.5 }, 0.25], [0.45, 1.1, 0.3]);
+                    b.boxs([r.x + r.w * s + if s > 0.5 { 0.5 } else { -0.5 }, -r.y - r.h * k, 0.25], [1.1, 0.45, 0.3]);
                 }
             }
-            // Børstet dekkplate med smal kant.
-            let inset = Rect::new(r.x + r.w * 0.16, r.y + 5.0, r.w * 0.68, r.h - 10.0);
-            let inset = if i == 0 { inset } else { Rect::new(r.x + 5.0, r.y + r.h * 0.16, r.w - 10.0, r.h * 0.68) };
-            rbx(b, M::Brushed, &inset, 24.4, 27.2, 0.8);
+            mat(b, M::CapTop);
+            b.disc(r.x + 1.2, -r.y - 1.2, 0.4, 1.22, 1.0, 10, None, 0.0);
+        });
+    }
+    part(m, Comp::Vrm, Sub::VrmSink, &|b| {
+        for (i, r) in bd.vrm.iter().enumerate() {
+            carbon_sink(b, r, i == 0);
         }
     });
-    part(m, Comp::Power, &|b| {
+    part(m, Comp::Power, Sub::VrmChokes, &|b| {
         for k in &bd.chokes {
             rbx(b, M::Choke, k, 0.0, 7.2, 0.9);
             let s = region_uv("choke");
             face_z(b, M::Label, k.x + 1.2, -k.y - k.h + 1.2, k.x + k.w - 1.2, -k.y - 1.2, 7.25, Some(s));
         }
+    });
+    part(m, Comp::Power, Sub::VrmCaps, &|b| {
         for (x, y, r) in &bd.caps {
             capacitor(b, *x, -*y, *r, 8.6);
         }
-        // MOSFET-ene mellom spolene og kjøleren.
-        for k in &bd.chokes {
-            let vertical = k.x < bd.socket.x - 4.0 && k.y > 32.0 || (cfg.form == Form::Itx && k.x < 47.0);
-            let (x, y) = if vertical { (k.x - 1.9, k.y + 1.0) } else { (k.x + 1.0, k.y - 1.9) };
-            let (w, h) = if vertical { (1.6, 7.0) } else { (7.0, 1.6) };
-            cube(b, M::Chip, [x, -y - h, 0.0], [x + w, -y, 1.0]);
-        }
     });
     // CPU-sokkelen (selve prosessoren er en egen del).
-    part(m, Comp::Socket, &|b| {
+    part(m, Comp::Socket, Sub::BrdSocket, &|b| {
         let s = bd.socket;
         rbx(b, M::Slot, &s, 0.0, 3.0, 0.8);
         let inner = Rect::new(s.x + 7.0, s.y + 9.0, s.w - 14.0, s.h - 18.0);
@@ -741,21 +817,28 @@ fn mainboard(m: &mut Model, cfg: &Config) {
             screw(b, s.x + dx, -(s.y + dy), 5.3, 2.4);
         }
     });
-    part(m, Comp::Chipset, &|b| {
+    part(m, Comp::Chipset, Sub::PchSink, &|b| {
         let r = bd.chipset;
-        rbx(b, M::AluDark, &r, 1.0, 9.0, 1.4);
-        // Skrå spor over plata.
-        for i in 0..5 {
-            let x = r.x + 3.0 + f64::from(i) * 2.4;
-            cube(b, M::Dark, [x, -r.y - r.h + 3.0, 8.9], [x + 0.9, -r.y - 3.0, 9.12]);
-        }
+        // Kantet plate med avskårne hjørner, karbonfelt og en lysspalte på skrå.
+        let (x0, x1, y0, y1) = (r.x, r.x + r.w, -r.y - r.h, -r.y);
+        let c = r.w.min(r.h) * 0.2;
+        mat(b, M::AluDark);
+        b.extrude_convex(&[[x0, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1], [x0 + c, y1], [x0, y1 - c]], 1.6, 9.0, true, true, true);
+        let i = 2.2;
+        mat(b, M::Carbon);
+        b.extrude_convex(&[[x0 + i, y0 + i], [x1 - c - i * 0.5, y0 + i], [x1 - i, y0 + c + i * 0.5], [x1 - i, y1 - i], [x0 + c + i * 0.5, y1 - i], [x0 + i, y1 - c - i * 0.5]], 8.9, 10.6, true, false, true);
+        let k = (r.w - 14.0).min(r.h - 14.0);
         let u = region_uv("chipset");
-        let k = (r.w - 18.0).min(r.h - 6.0);
-        face_z(b, M::LabelMetal, r.x + 16.0, -r.cy() - k / 2.0, r.x + 16.0 + k, -r.cy() + k / 2.0, 9.1, Some(u));
+        face_z(b, M::LabelMetal, r.cx() - k * 0.42, -r.cy() - k * 0.42, r.cx() + k * 0.42, -r.cy() + k * 0.42, 10.7, Some(u));
         mat(b, M::Led);
-        b.boxs([r.x + r.w - 0.9, -r.cy(), 8.0], [0.6, r.h - 10.0, 1.2]);
+        for (a, e) in [([x1 - c - 1.4, y0 + 0.9], [x1 - 0.9, y0 + c + 1.4]), ([x0 + 0.9, y1 - c - 1.4], [x0 + c + 1.4, y1 - 0.9])] {
+            let d = [e[0] - a[0], e[1] - a[1]];
+            let l = d[0].hypot(d[1]);
+            let n = [-d[1] / l * 0.55, d[0] / l * 0.55];
+            b.quad([a[0] - n[0], a[1] - n[1], 10.75], [e[0] - n[0], e[1] - n[1], 10.75], [e[0] + n[0], e[1] + n[1], 10.75], [a[0] + n[0], a[1] + n[1], 10.75], [0.0, 0.0, 1.0], None);
+        }
     });
-    part(m, Comp::DimmSlots, &|b| {
+    part(m, Comp::DimmSlots, Sub::BrdDimm, &|b| {
         for (i, r) in bd.dimm.iter().enumerate() {
             bx(b, if i % 2 == 1 { M::Slot } else { M::Choke }, &Rect::new(r.x + 0.5, r.y + 5.0, r.w - 1.0, r.h - 10.0), 0.0, 5.2);
             bx(b, M::Dark, &Rect::new(r.x + r.w / 2.0 - 0.9, r.y + 6.0, 1.8, r.h - 12.0), 5.1, 5.35);
@@ -764,8 +847,12 @@ fn mainboard(m: &mut Model, cfg: &Config) {
             }
         }
     });
-    part(m, Comp::Pcie, &|b| {
-        for (i, r) in bd.x16.iter().chain(&bd.x1).enumerate() {
+    for (sub, n0, n1) in [(Sub::BrdX16, 0, 1), (Sub::BrdPcie, 1, usize::MAX)] {
+        if bd.x16.len() + bd.x1.len() <= n0 {
+            continue;
+        }
+        part(m, Comp::Pcie, sub, &|b| {
+        for (i, r) in bd.x16.iter().chain(&bd.x1).enumerate().filter(|(i, _)| *i >= n0 && *i < n1) {
             bx(b, M::Slot, r, 0.0, 10.6);
             bx(b, M::Dark, &Rect::new(r.x + 2.0, r.y + r.h / 2.0 - 1.0, r.w - 4.0, 2.0), 10.5, 10.75);
             bx(b, M::Slot, &Rect::new(r.x + 13.6, r.y, 1.8, r.h), 10.0, 10.9);
@@ -781,8 +868,9 @@ fn mainboard(m: &mut Model, cfg: &Config) {
                 rbx(b, M::White, &Rect::new(r.x + r.w, r.y + 0.6, 7.0, r.h - 1.2), 0.0, 13.0, 0.8);
             }
         }
-    });
-    part(m, Comp::M2, &|b| {
+        });
+    }
+    part(m, Comp::M2, Sub::BrdM2, &|b| {
         for r in &bd.m2 {
             rbx(b, M::Slot, &Rect::new(r.x - 3.0, r.y + 0.5, 6.0, r.h - 1.0), 0.0, 4.2, 0.5);
             screw(b, r.x + r.w - 2.0, -r.cy(), 1.6, 2.2);
@@ -790,7 +878,7 @@ fn mainboard(m: &mut Model, cfg: &Config) {
             b.cylinder(r.x + r.w - 2.0, -r.cy(), 2.6, 0.0, 1.8, 6, (false, true), None, None);
         }
     });
-    part(m, Comp::Sata, &|b| {
+    part(m, Comp::Sata, Sub::BrdSata, &|b| {
         for r in &bd.sata {
             rbx(b, M::Slot, r, 0.0, 8.8, 0.6);
             // To åpninger ut mot kanten.
@@ -800,13 +888,13 @@ fn mainboard(m: &mut Model, cfg: &Config) {
             }
         }
     });
-    part(m, Comp::Atx24, &|b| socket_block(b, &bd.atx24, 2, 12));
-    part(m, Comp::Eps, &|b| {
+    part(m, Comp::Atx24, Sub::BrdAtx24, &|b| socket_block(b, &bd.atx24, 2, 12));
+    part(m, Comp::Eps, Sub::BrdEps, &|b| {
         for r in &bd.eps {
             socket_block(b, r, 4, 2);
         }
     });
-    part(m, Comp::Battery, &|b| {
+    part(m, Comp::Battery, Sub::BrdBattery, &|b| {
         let (x, y) = (bd.battery.0, -bd.battery.1);
         mat(b, M::Slot);
         b.cylinder(x, y, 11.6, 0.0, 2.6, 40, (false, true), None, None);
@@ -817,20 +905,22 @@ fn mainboard(m: &mut Model, cfg: &Config) {
         cube(b, M::SlotSteel, [x - 2.4, y + 6.4, 4.4], [x + 2.4, y + 12.4, 5.2]);
         cube(b, M::SlotSteel, [x - 2.4, y + 11.4, 0.0], [x + 2.4, y + 12.4, 5.2]);
     });
-    part(m, Comp::Audio, &|b| {
-        let a = bd.audio;
+    part(m, Comp::Audio, Sub::AudioCaps, &|b| {
         for (x, y, r) in &bd.audio_caps {
             mat(b, M::Gold);
             b.cylinder(*x, -*y, *r, 0.0, 10.0, 24, (false, true), None, None);
             mat(b, M::Dark);
             b.disc(*x, -*y, *r * 0.5, 10.05, 1.0, 3, None, *r * 0.36);
         }
+    });
+    part(m, Comp::Audio, Sub::AudioChip, &|b| {
+        let a = bd.audio;
         // Lydbrikken under skjerm.
         let k = Rect::new(a.x + 4.0, a.y + 4.0, 12.0, 12.0);
         rbx(b, M::Brushed, &k, 0.0, 2.6, 0.6);
         face_z(b, M::LabelMetal, k.x + 1.0, -k.y - 11.0, k.x + 11.0, -k.y - 1.0, 2.7, Some(region_uv("audio")));
     });
-    part(m, Comp::Bios, &|b| {
+    part(m, Comp::Bios, Sub::BrdBios, &|b| {
         let r = bd.bios;
         rbx(b, M::Chip, &r, 0.4, 2.2, 0.3);
         mat(b, M::Zinc);
@@ -841,7 +931,7 @@ fn mainboard(m: &mut Model, cfg: &Config) {
         }
         face_z(b, M::Label, r.x + 0.4, -r.y - r.h + 0.4, r.x + r.w - 0.4, -r.y - 0.4, 2.25, Some(region_uv("bios")));
     });
-    part(m, Comp::Headers, &|b| {
+    part(m, Comp::Headers, Sub::BrdHeaders, &|b| {
         for r in &bd.headers {
             bx(b, M::Slot, r, 0.0, 2.6);
             let (nx, ny) = (((r.w / 2.6) as usize).max(1), ((r.h / 2.6) as usize).max(1));
@@ -853,19 +943,58 @@ fn mainboard(m: &mut Model, cfg: &Config) {
             }
         }
     });
-    part(m, Comp::Io, &|b| rear_io(b, &bd));
+    part(m, Comp::Io, Sub::BrdIo, &|b| rear_io(b, &bd));
 }
 
-/// Småbrikkene som bare er tegnet, uten egen forklaring.
-pub fn small_chips(form: Form) -> Vec<(f64, f64, f64, f64)> {
-    match form {
-        Form::Itx => vec![(114.0, 22.0, 6.0, 6.0), (113.0, 96.0, 7.0, 7.0), (138.0, 149.0, 5.0, 4.0)],
-        Form::Matx => vec![(141.0, 49.0, 7.0, 7.0), (140.0, 130.0, 6.0, 6.0), (18.0, 164.0, 10.0, 10.0), (32.0, 165.0, 6.0, 8.0), (219.0, 196.0, 5.0, 7.0), (206.0, 160.0, 9.0, 9.0)],
-        Form::Atx => vec![(141.0, 49.0, 7.0, 7.0), (140.0, 130.0, 6.0, 6.0), (18.0, 164.0, 10.0, 10.0), (32.0, 165.0, 6.0, 8.0), (146.0, 252.0, 7.0, 7.0), (206.0, 160.0, 9.0, 9.0), (164.0, 260.0, 6.0, 4.0)],
-    }
+/// En karbonkledd kjøler med skråkant og ribber i siden. `tall`: står langs
+/// bakpanelet.
+pub(super) fn carbon_sink(b: &mut MeshBuilder, r: &Rect, tall: bool) {
+    let (long, wide) = if tall { (r.h, r.w) } else { (r.w, r.h) };
+    // Lokalt: x langs kjøleren, y på tvers, z ut fra kortet.
+    let at = if tall { shift(r.cx(), -r.cy(), 0.0) * Mat4::from_rotation_z(-std::f32::consts::FRAC_PI_2) } else { shift(r.cx(), -r.cy(), 0.0) };
+    b.with(at, |b| {
+        let (l, w) = (long / 2.0, wide / 2.0);
+        round(b, M::AluDark, [-l, -w, 1.2], [l, w, 7.0], 0.8);
+        let n = (long / 5.2) as usize;
+        let pitch = (long - 3.0) / n as f64;
+        for i in 0..n {
+            let x = -l + 1.5 + pitch * i as f64;
+            cube(b, M::AluDark, [x, -w + 0.5, 6.8], [x + pitch * 0.55, w - 0.5, 19.0]);
+        }
+        // Dekselet: tverrsnittet er skåret av på den ene siden.
+        let turn = Mat4::from_cols(glam::Vec4::Y, glam::Vec4::Z, glam::Vec4::X, glam::Vec4::W);
+        b.with(turn, |b| {
+            mat(b, M::Carbon);
+            b.extrude_convex(&[[-w, 18.5], [w, 18.5], [w, 22.0], [w * 0.45, 27.0], [-w, 27.0]], -l, l, true, true, true);
+            mat(b, M::Brushed);
+            let (a, e) = (w * 0.72, w * 0.9);
+            let z = |y: f64| 27.06 - (y - w * 0.45) / (w * 0.55) * 5.0;
+            b.quad([a, z(a), -l + 6.0], [e, z(e), -l + 6.0], [e, z(e), l - 6.0], [a, z(a), l - 6.0], [0.6, 0.8, 0.0], None);
+        });
+        // Tre skrå spor som deler flaten.
+        for k in [-1.0, 0.0, 1.0] {
+            let x = l * 0.34 + 4.0 * k;
+            let (y0, y1) = (-w + 0.8, w * 0.4);
+            mat(b, M::Dark);
+            b.quad([x - 3.0, y0, 27.05], [x - 1.8, y0, 27.05], [x + 1.2, y1, 27.05], [x, y1, 27.05], [0.0, 0.0, 1.0], None);
+        }
+        for x in [-l + 4.0, l - 4.0] {
+            screw(b, x, -w * 0.3, 27.0, 1.7);
+        }
+    });
 }
 
-fn capacitor(b: &mut MeshBuilder, x: f64, y: f64, r: f64, h: f64) {
+/// Småbrikkene på kortet: hva de er, og hvor de sitter.
+pub fn small_chips(form: Form) -> Vec<(Sub, Rect)> {
+    let v: &[(Sub, [f64; 4])] = match form {
+        Form::Itx => &[(Sub::VrmPwm, [114.0, 22.0, 6.0, 6.0]), (Sub::SuperIo, [112.0, 95.0, 9.0, 9.0]), (Sub::BrdLan, [40.5, 146.0, 6.0, 6.0]), (Sub::DebugLed, [150.0, 1.5, 4.0, 11.0])],
+        Form::Matx => &[(Sub::VrmPwm, [141.0, 49.0, 7.0, 7.0]), (Sub::SuperIo, [206.0, 159.0, 10.0, 10.0]), (Sub::BrdLan, [18.0, 164.0, 10.0, 10.0]), (Sub::DebugLed, [222.0, 16.0, 5.0, 14.0])],
+        Form::Atx => &[(Sub::VrmPwm, [141.0, 49.0, 7.0, 7.0]), (Sub::SuperIo, [146.0, 238.0, 10.0, 10.0]), (Sub::BrdLan, [18.0, 164.0, 10.0, 10.0]), (Sub::DebugLed, [222.0, 16.0, 5.0, 14.0])],
+    };
+    v.iter().map(|(s, r)| (*s, Rect::new(r[0], r[1], r[2], r[3]))).collect()
+}
+
+pub(super) fn capacitor(b: &mut MeshBuilder, x: f64, y: f64, r: f64, h: f64) {
     mat(b, M::Slot);
     b.cylinder(x, y, r + 0.3, 0.0, 1.0, 20, (false, true), None, None);
     mat(b, M::CapTop);
@@ -876,7 +1005,7 @@ fn capacitor(b: &mut MeshBuilder, x: f64, y: f64, r: f64, h: f64) {
 }
 
 /// Strømkontakt med rader av hull.
-fn socket_block(b: &mut MeshBuilder, r: &Rect, nx: usize, ny: usize) {
+pub(super) fn socket_block(b: &mut MeshBuilder, r: &Rect, nx: usize, ny: usize) {
     round(b, M::Slot, [r.x, -r.y - r.h, 0.0], [r.x + r.w, -r.y, 12.0], 0.7);
     mat(b, M::Dark);
     let (px, py) = (r.w / nx as f64, r.h / ny as f64);
@@ -947,7 +1076,7 @@ fn rear_io(b: &mut MeshBuilder, bd: &layout::Board) {
 
 // ---------------------------------------------------------------- delene i sporene
 
-fn processor(m: &mut Model) {
+pub(super) fn processor(m: &mut Model) {
     let c = m.case.clone();
     let s = c.board.socket;
     m.add(Comp::Cpu, Layer::Cpu, |b| {
@@ -968,7 +1097,8 @@ fn processor(m: &mut Model) {
             mat(b, M::Gold);
             b.quad([-w / 2.0 + 0.6, -h / 2.0 + 0.6, 1.45], [-w / 2.0 + 3.0, -h / 2.0 + 0.6, 1.45], [-w / 2.0 + 0.6, -h / 2.0 + 3.0, 1.45], [-w / 2.0 + 0.6, -h / 2.0 + 0.6, 1.45], [0.0, 0.0, 1.0], None);
         });
-    });
+    })
+    .sub = Some(Sub::BrdCpu);
 }
 
 /// Sporene brikkene står i: én i spor 2, to i 2 og 4, fire i alle.
@@ -983,7 +1113,7 @@ pub fn ram_slots(cfg: &Config) -> Vec<usize> {
     }
 }
 
-fn memory(m: &mut Model, cfg: &Config) {
+pub(super) fn memory(m: &mut Model, cfg: &Config) {
     let c = m.case.clone();
     let mesh = m.mesh(|b| {
         let len = 133.0;
@@ -1025,17 +1155,19 @@ fn memory(m: &mut Model, cfg: &Config) {
     });
     for (i, slot) in ram_slots(cfg).into_iter().enumerate() {
         let r = c.board.dimm[slot];
-        m.put(Comp::Ram, Layer::Ram(i as u8), mesh, shift(c.bx + r.cx(), c.by - r.cy(), c.bz + 3.2));
+        let p = m.put(Comp::Ram, Layer::Ram(i as u8), mesh, shift(c.bx + r.cx(), c.by - r.cy(), c.bz + 3.2));
+        (p.unit, p.sub) = (i as u8, Some(Sub::BrdRam));
     }
 }
 
-fn storage(m: &mut Model, cfg: &Config) {
+/// NVMe-diskene og kjøleplatene over dem.
+pub(super) fn m2_drives(m: &mut Model, cfg: &Config) {
     let c = m.case.clone();
     let slots = &c.board.m2;
     for (i, r) in slots.iter().enumerate() {
         let at = shift(c.bx + r.x, c.by - r.cy(), c.bz);
         if i < cfg.nvme as usize {
-            m.add(Comp::Nvme, Layer::Nvme, |b| {
+            let p = m.add(Comp::Nvme, Layer::Nvme, |b| {
                 b.with(at, |b| {
                     cube(b, M::Pcb, [0.0, -11.0, 2.2], [80.0, 11.0, 3.0]);
                     cube(b, M::Gold, [-2.6, -9.6, 2.3], [0.4, 9.6, 2.9]);
@@ -1045,9 +1177,10 @@ fn storage(m: &mut Model, cfg: &Config) {
                     for x in [38.0, 57.0] {
                         round(b, M::Chip, [x, -7.0, 2.9], [x + 16.0, 7.0, 4.2], 0.3);
                     }
-                    face_z(b, M::Label, 24.0, -8.6, 76.0, 8.6, 4.35, Some(region_uv("nvme")));
+                    face_z(b, M::Tag, 24.0, -8.6, 76.0, 8.6, 4.35, tags::disk_uv(Comp::Nvme, i as u8));
                 });
             });
+            (p.unit, p.sub) = (i as u8, Some(Sub::BrdNvme));
         }
         // Kjøleplaten hører til hovedkortet og løftes over disken.
         m.add(Comp::M2, Layer::M2Cover, |b| {
@@ -1060,51 +1193,92 @@ fn storage(m: &mut Model, cfg: &Config) {
                 face_z(b, M::LabelMetal, 23.0, -8.0, 71.0, 8.0, 10.35, Some(region_uv("m2")));
                 screw(b, r.w - 2.0, 0.0, 5.0, 2.4);
             });
-        });
+        })
+        .sub = Some(Sub::M2Shield);
     }
-    let ssd = m.mesh(|b| {
-        let (x, y, z) = (SSD[0] / 2.0, SSD[1] / 2.0, SSD[2] / 2.0);
-        round(b, M::Brushed, [-x, -y, -z], [x, y, z], 1.6);
-        face_z(b, M::Label, -x + 5.0, -y + 9.0, x - 5.0, y - 7.0, z + 0.06, Some(region_uv("ssd")));
-        // Kontakten nederst og monteringsrammen.
-        cube(b, M::Dark, [-14.0, -y - 0.2, -2.0], [22.0, -y + 0.1, 1.6]);
-        for (sx, sy) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)] {
-            screw(b, sx * (x + 3.6), sy * (y - 12.0), -z - 1.2, 2.6);
-            cube(b, M::PaintDark, [sx * (x + 3.6) - 5.0, sy * (y - 12.0) - 6.0, -z - 3.0], [sx * (x + 3.6) + 5.0, sy * (y - 12.0) + 6.0, -z - 1.0]);
-        }
-    });
-    for i in 0..cfg.ssd as usize {
-        let p = layout::ssd_center(&c, i);
-        m.put(Comp::Ssd, Layer::Ssd(i as u8), ssd, shift(p[0], p[1], p[2]));
+}
+
+fn storage(m: &mut Model, cfg: &Config) {
+    let c = m.case.clone();
+    let ssd = m.mesh(ssd_body);
+    for i in 0..cfg.ssd {
+        let p = layout::ssd_center(&c, i as usize);
+        let at = shift(p[0], p[1], p[2]);
+        m.put(Comp::Ssd, Layer::Ssd(i), ssd, at).unit = i;
+        let tag = m.mesh(|b| face_z(b, M::Tag, -SSD[0] / 2.0 + 5.0, -SSD[1] / 2.0 + 9.0, SSD[0] / 2.0 - 5.0, SSD[1] / 2.0 - 7.0, SSD[2] / 2.0 + 0.06, tags::disk_uv(Comp::Ssd, i)));
+        m.put(Comp::Ssd, Layer::Ssd(i), tag, at).unit = i;
     }
-    let hdd = m.mesh(|b| {
+    let hdd = m.mesh(hdd_body);
+    for i in 0..cfg.hdd {
+        let p = layout::hdd_center(&c, cfg.hdd, i as usize);
+        let at = shift(p[0], p[1], p[2]);
+        m.put(Comp::Hdd, Layer::Hdd(i), hdd, at).unit = i;
         let [x, y, z] = HDD.map(|v| v / 2.0);
-        round(b, M::Alu, [-x, -y, -z], [x, y - 1.6, z], 1.6);
-        round(b, M::Brushed, [-x + 1.6, y - 2.0, -z + 1.6], [x - 1.6, y, z - 1.6], 0.8);
-        b.with(shift(0.0, y + 0.06, 0.0) * wall_y(0.0, 1.0), |b| {
-            face_z(b, M::Label, -44.0, -z + 8.0, x - 8.0, z - 8.0, 0.0, Some(region_uv("hdd")));
-            mat(b, M::Brushed);
-            // Motorakselen og skruene på dekselet.
-            for (sx, sy) in [(-1.0, 1.0), (-1.0, -1.0), (1.0, 1.0), (1.0, -1.0)] {
-                screw(b, sx * (x - 5.0), sy * (z - 5.0), 0.0, 2.4);
-            }
+        let tag = m.mesh(|b| {
+            b.with(shift(0.0, y + 0.06, 0.0) * wall_y(0.0, 1.0), |b| face_z(b, M::Tag, -44.0, -z + 8.0, x - 8.0, z - 8.0, 0.0, tags::disk_uv(Comp::Hdd, i)));
+            // Det samme navnet på langsiden, som er det du ser i buret.
+            face_z(b, M::Tag, -58.0, -7.5, 30.0, 6.5, z + 0.07, Some(tags::side_uv(i)));
         });
-        // Skuffen disken sitter i.
-        for sz in [-1.0, 1.0] {
-            cube(b, M::Black, [-x - 4.0, -y - 2.0, sz * (z + 0.8) - 0.8], [x + 6.0, -y + 9.0, sz * (z + 0.8) + 0.8]);
-        }
-        round(b, M::Black, [x + 3.0, -y - 2.0, -z - 1.6], [x + 9.0, y - 2.0, z + 1.6], 1.4);
-        cube(b, M::Dark, [-x - 0.2, -y + 4.0, -20.0], [-x + 0.2, -y + 11.0, 22.0]);
-        for k in [-40.0, 0.0, 40.0] {
-            mat(b, M::Dark);
-            b.with(shift(k, -4.0, z + 0.05), |b| {
-                b.disc(0.0, 0.0, 1.7, 0.0, 1.0, 14, None, 0.0);
-            });
+        m.put(Comp::Hdd, Layer::Hdd(i), tag, at).unit = i;
+    }
+    if cfg.hdd > 0 {
+        m.add(Comp::Case, Layer::Frame, |b| cage(b, &c, cfg.hdd));
+    }
+}
+
+fn ssd_body(b: &mut MeshBuilder) {
+    let (x, y, z) = (SSD[0] / 2.0, SSD[1] / 2.0, SSD[2] / 2.0);
+    round(b, M::Brushed, [-x, -y, -z], [x, y, z], 1.6);
+    // Kontakten nederst og monteringsrammen.
+    cube(b, M::Dark, [-14.0, -y - 0.2, -2.0], [22.0, -y + 0.1, 1.6]);
+    for (sx, sy) in [(1.0, 1.0), (1.0, -1.0), (-1.0, 1.0), (-1.0, -1.0)] {
+        screw(b, sx * (x + 3.6), sy * (y - 12.0), -z - 1.2, 2.6);
+        cube(b, M::PaintDark, [sx * (x + 3.6) - 5.0, sy * (y - 12.0) - 6.0, -z - 3.0], [sx * (x + 3.6) + 5.0, sy * (y - 12.0) + 6.0, -z - 1.0]);
+    }
+}
+
+fn hdd_body(b: &mut MeshBuilder) {
+    let [x, y, z] = HDD.map(|v| v / 2.0);
+    round(b, M::Alu, [-x, -y, -z], [x, y - 1.6, z], 1.6);
+    round(b, M::Brushed, [-x + 1.6, y - 2.0, -z + 1.6], [x - 1.6, y, z - 1.6], 0.8);
+    b.with(shift(0.0, y + 0.06, 0.0) * wall_y(0.0, 1.0), |b| {
+        for (sx, sy) in [(-1.0, 1.0), (-1.0, -1.0), (1.0, 1.0), (1.0, -1.0)] {
+            screw(b, sx * (x - 5.0), sy * (z - 5.0), 0.0, 2.4);
         }
     });
-    for i in 0..cfg.hdd as usize {
-        let p = layout::hdd_center(&c, i);
-        m.put(Comp::Hdd, Layer::Hdd(i as u8), hdd, shift(p[0], p[1], p[2]));
+    // Skuffen disken sitter i.
+    for sz in [-1.0, 1.0] {
+        cube(b, M::Black, [-x - 4.0, -y - 2.0, sz * (z + 0.8) - 0.8], [x + 6.0, -y + 4.5, sz * (z + 0.8) + 0.8]);
+    }
+    round(b, M::Black, [x + 3.0, -y - 2.0, -z - 1.6], [x + 9.0, y - 2.0, z + 1.6], 1.4);
+    cube(b, M::Dark, [-x - 0.2, -y + 4.0, -20.0], [-x + 0.2, -y + 11.0, 22.0]);
+    for k in [48.0, 62.0] {
+        mat(b, M::Dark);
+        b.with(shift(k, 1.0, z + 0.05), |b| {
+            b.disc(0.0, 0.0, 1.7, 0.0, 1.0, 14, None, 0.0);
+        });
+    }
+}
+
+/// Buret harddiskene står i: fire stolper og en skinne under hver disk.
+fn cage(b: &mut MeshBuilder, c: &Case, n: u8) {
+    let [x, y, z] = HDD.map(|v| v / 2.0);
+    for deep in 0..2 {
+        let mine: Vec<[f64; 3]> = (0..n as usize).map(|i| layout::hdd_center(c, n, i)).filter(|p| (p[2] < 0.0) == (deep == 1)).collect();
+        let (Some(first), Some(top)) = (mine.first(), mine.iter().map(|p| p[1]).max_by(f64::total_cmp)) else { continue };
+        let (y0, y1) = (-c.h / 2.0 + WALL, top + y + 1.0);
+        for sx in [-1.0, 1.0] {
+            for sz in [-1.0, 1.0] {
+                let (px, pz) = (first[0] + sx * (x - 8.0), first[2] + sz * (z + 2.9));
+                cube(b, M::PaintDark, [px - 5.0, y0, pz - 0.7], [px + 5.0, y1, pz + 0.7]);
+            }
+        }
+        for p in &mine {
+            for sz in [-1.0, 1.0] {
+                let pz = first[2] + sz * (z + 2.4);
+                cube(b, M::Zinc, [p[0] - x + 2.0, p[1] - y - 3.4, pz - 1.0], [p[0] + x - 2.0, p[1] - y - 2.2, pz + 1.0]);
+            }
+        }
     }
 }
 
@@ -1113,21 +1287,25 @@ fn storage(m: &mut Model, cfg: &Config) {
 /// Kjølefestet over prosessoren (z over kretskortet).
 pub const COOLER_Z: f64 = 8.1;
 
+/// Festebøylen med fire fjærskruer.
+pub(super) fn pump_bracket(b: &mut MeshBuilder) {
+    for k in 0..4 {
+        b.with(Mat4::from_rotation_z((45.0 + 90.0 * k as f32).to_radians()), |b| {
+            round(b, M::Zinc, [26.0, -6.0, 3.2], [49.0, 6.0, 5.6], 0.8);
+            mat(b, M::AluDark);
+            b.cylinder(44.0, 0.0, 4.6, 2.0, 15.0, 22, (true, true), None, Some(4.0));
+            mat(b, M::Dark);
+            b.disc(44.0, 0.0, 1.8, 15.05, 1.0, 6, None, 0.0);
+        });
+    }
+}
+
 fn pump(m: &mut Model) {
     let p = m.case.socket();
     m.add(Comp::Pump, Layer::Cooler, |b| {
         b.with(shift(p[0], p[1], p[2] + COOLER_Z), |b| {
             round(b, M::Copper, [-27.0, -27.0, 0.0], [27.0, 27.0, 3.4], 0.7);
-            // Festebøylen med fire fjærskruer.
-            for k in 0..4 {
-                b.with(Mat4::from_rotation_z((45.0 + 90.0 * k as f32).to_radians()), |b| {
-                    round(b, M::Zinc, [26.0, -6.0, 3.2], [49.0, 6.0, 5.6], 0.8);
-                    mat(b, M::AluDark);
-                    b.cylinder(44.0, 0.0, 4.6, 2.0, 15.0, 22, (true, true), None, Some(4.0));
-                    mat(b, M::Dark);
-                    b.disc(44.0, 0.0, 1.8, 15.05, 1.0, 6, None, 0.0);
-                });
-            }
+            pump_bracket(b);
             mat(b, M::Black);
             b.cylinder(0.0, 0.0, 34.0, 3.4, 9.0, 64, (true, false), None, Some(36.0));
             b.cylinder(0.0, 0.0, 36.0, 9.0, 40.0, 64, (false, false), None, Some(35.0));
@@ -1152,7 +1330,7 @@ fn pump(m: &mut Model) {
 }
 
 /// Slangestussene på pumpen (lokalt): punkt og retning.
-fn pump_ports() -> [([f64; 3], [f64; 3]); 2] {
+pub(super) fn pump_ports() -> [([f64; 3], [f64; 3]); 2] {
     let d = [0.5, 0.5, std::f64::consts::FRAC_1_SQRT_2];
     [([38.0, 11.0, 24.0], d), ([38.0, -11.0, 24.0], d)]
 }
@@ -1206,7 +1384,7 @@ fn radiator(m: &mut Model, cfg: &Config, frame: usize, rotor: usize) {
 }
 
 /// Slangestussene på radiatoren (lokalt).
-fn rad_ports(r: &layout::Rad, dir: f64) -> [([f64; 3], [f64; 3]); 2] {
+pub(super) fn rad_ports(r: &layout::Rad, dir: f64) -> [([f64; 3], [f64; 3]); 2] {
     let x = r.len / 2.0 - 9.4;
     let z = dir * (RAD_T / 2.0 + 8.0);
     [([x, 21.0, z], [0.0, 0.0, dir]), ([x, -21.0, z], [0.0, 0.0, dir])]
@@ -1214,51 +1392,64 @@ fn rad_ports(r: &layout::Rad, dir: f64) -> [([f64; 3], [f64; 3]); 2] {
 
 pub const TOWER_H: f64 = 150.0;
 
+/// Foten med festebøylen.
+pub(super) fn air_base(b: &mut MeshBuilder) {
+    round(b, M::Copper, [-20.0, -21.0, 0.0], [20.0, 21.0, 4.0], 0.6);
+    round(b, M::Alu, [-19.0, -20.0, 4.0], [19.0, 20.0, 15.0], 0.8);
+    round(b, M::Zinc, [-8.0, -45.0, 7.0], [8.0, 45.0, 9.4], 0.7);
+    for y in [-40.0, 40.0] {
+        mat(b, M::AluDark);
+        b.cylinder(0.0, y, 4.4, 2.0, 17.0, 20, (true, true), None, None);
+    }
+}
+
+/// Seks varmerør i U-form gjennom foten og opp i lamellene.
+pub(super) fn air_pipes(b: &mut MeshBuilder) {
+    for i in 0..6 {
+        let k = f64::from(i);
+        let x = -15.0 + 6.0 * k;
+        let out = 34.0 + 13.0 * f64::from((i + 1) % 2);
+        let mut pts = vec![Vec3::new(x as f32, -14.0, 7.0)];
+        mat(b, M::Copper);
+        for s in [1.0f32, -1.0] {
+            pts.clear();
+            let (o, x) = (out as f32, x as f32);
+            pts.push(Vec3::new(x, 8.0 * s, 7.0));
+            pts.push(Vec3::new(x, (o - 13.0) * s, 7.0));
+            for j in 0..=8 {
+                let a = j as f32 / 8.0 * std::f32::consts::FRAC_PI_2;
+                pts.push(Vec3::new(x, (o - 13.0 + 13.0 * a.sin()) * s, 20.0 - 13.0 * a.cos()));
+            }
+            pts.push(Vec3::new(x, o * s, TOWER_H as f32 - 2.0));
+            tube(b, &pts, 3.0, 14);
+            b.with(shift(f64::from(x), f64::from(o * s), 0.0), |b| {
+                b.cylinder(0.0, 0.0, 3.0, TOWER_H - 2.0, TOWER_H + 1.0, 14, (false, true), None, Some(1.6));
+            });
+        }
+    }
+}
+
+/// Lamellpakken.
+pub(super) fn air_fins(b: &mut MeshBuilder) {
+    let n = 44;
+    for i in 0..n {
+        let z = 38.0 + (TOWER_H - 42.0) * f64::from(i) / f64::from(n - 1);
+        cube(b, M::Alu, [-24.0, -62.0, z], [24.0, 62.0, z + 0.55]);
+    }
+    for y in [-62.0, 61.4] {
+        cube(b, M::Alu, [-8.0, y, 38.0], [8.0, y + 0.6, TOWER_H - 4.0]);
+    }
+    round(b, M::Black, [-24.6, -62.4, TOWER_H - 3.6], [24.6, 62.4, TOWER_H - 0.6], 0.9);
+}
+
 fn air_cooler(m: &mut Model, frame: usize, rotor: usize) {
     let p = m.case.socket();
     let at = shift(p[0], p[1], p[2] + COOLER_Z);
     m.add(Comp::AirCooler, Layer::Cooler, |b| {
         b.with(at, |b| {
-            round(b, M::Copper, [-20.0, -21.0, 0.0], [20.0, 21.0, 4.0], 0.6);
-            round(b, M::Alu, [-19.0, -20.0, 4.0], [19.0, 20.0, 15.0], 0.8);
-            round(b, M::Zinc, [-8.0, -45.0, 7.0], [8.0, 45.0, 9.4], 0.7);
-            for y in [-40.0, 40.0] {
-                mat(b, M::AluDark);
-                b.cylinder(0.0, y, 4.4, 2.0, 17.0, 20, (true, true), None, None);
-            }
-            // Seks varmerør i U-form gjennom foten og opp i lamellene.
-            for i in 0..6 {
-                let k = f64::from(i);
-                let x = -15.0 + 6.0 * k;
-                let out = 34.0 + 13.0 * f64::from((i + 1) % 2);
-                let mut pts = vec![Vec3::new(x as f32, -14.0, 7.0)];
-                mat(b, M::Copper);
-                for s in [1.0f32, -1.0] {
-                    pts.clear();
-                    let (o, x) = (out as f32, x as f32);
-                    pts.push(Vec3::new(x, 8.0 * s, 7.0));
-                    pts.push(Vec3::new(x, (o - 13.0) * s, 7.0));
-                    for j in 0..=8 {
-                        let a = j as f32 / 8.0 * std::f32::consts::FRAC_PI_2;
-                        pts.push(Vec3::new(x, (o - 13.0 + 13.0 * a.sin()) * s, 20.0 - 13.0 * a.cos()));
-                    }
-                    pts.push(Vec3::new(x, o * s, TOWER_H as f32 - 2.0));
-                    tube(b, &pts, 3.0, 14);
-                    b.with(shift(f64::from(x), f64::from(o * s), 0.0), |b| {
-                        b.cylinder(0.0, 0.0, 3.0, TOWER_H - 2.0, TOWER_H + 1.0, 14, (false, true), None, Some(1.6));
-                    });
-                }
-            }
-            // Lamellene.
-            let n = 44;
-            for i in 0..n {
-                let z = 38.0 + (TOWER_H - 42.0) * f64::from(i) / f64::from(n - 1);
-                cube(b, M::Alu, [-24.0, -62.0, z], [24.0, 62.0, z + 0.55]);
-            }
-            for y in [-62.0, 61.4] {
-                cube(b, M::Alu, [-8.0, y, 38.0], [8.0, y + 0.6, TOWER_H - 4.0]);
-            }
-            round(b, M::Black, [-24.6, -62.4, TOWER_H - 3.6], [24.6, 62.4, TOWER_H - 0.6], 0.9);
+            air_base(b);
+            air_pipes(b);
+            air_fins(b);
         });
     });
     // Viften blåser bakover (−x), midt på lamellene.
@@ -1377,7 +1568,7 @@ fn graphics(m: &mut Model, cfg: &Config, rotor: usize) {
     }
 }
 
-fn gpu_plug_x(cfg: &Config) -> f64 {
+pub(super) fn gpu_plug_x(cfg: &Config) -> f64 {
     layout::gpu_size(cfg.gpu_fans)[0] * 0.17
 }
 
@@ -1608,13 +1799,14 @@ pub fn ropes(c: &Case, cfg: &Config, e: f64) -> Vec<(Comp, MeshData)> {
 // ---------------------------------------------------------------- hele modellen
 
 pub fn build(cfg: &Config) -> Model {
-    let mut m = Model { meshes: Vec::new(), pieces: Vec::new(), case: layout::case(cfg.form) };
+    let mut m = Model::new(cfg.form);
     let rotor = m.mesh(fan_rotor);
     let f120 = m.mesh(|b| fan_frame(b, 120.0));
     chassis(&mut m, cfg);
     mainboard(&mut m, cfg);
     processor(&mut m);
     memory(&mut m, cfg);
+    m2_drives(&mut m, cfg);
     storage(&mut m, cfg);
     if cfg.aio {
         pump(&mut m);

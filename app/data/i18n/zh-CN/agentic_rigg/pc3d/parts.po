@@ -28,314 +28,314 @@ msgstr "主板上"
 msgid "Kabinett og kabler"
 msgstr "机箱和线缆"
 
-#: crates/rigg/src/pc3d/parts.rs:169
+#: crates/rigg/src/pc3d/parts.rs:165
 msgid "Prosessor"
 msgstr "处理器"
 
-#: crates/rigg/src/pc3d/parts.rs:170
+#: crates/rigg/src/pc3d/parts.rs:166
 msgid "Skjermkort"
 msgstr "显卡"
 
-#: crates/rigg/src/pc3d/parts.rs:171
+#: crates/rigg/src/pc3d/parts.rs:167
 msgid "Minne (RAM)"
 msgstr "内存 (RAM)"
 
-#: crates/rigg/src/pc3d/parts.rs:172
+#: crates/rigg/src/pc3d/parts.rs:168
 msgid "Hovedkort"
 msgstr "主板"
 
-#: crates/rigg/src/pc3d/parts.rs:173
+#: crates/rigg/src/pc3d/parts.rs:169
 msgid "Strømforsyning"
 msgstr "电源"
 
-#: crates/rigg/src/pc3d/parts.rs:174
+#: crates/rigg/src/pc3d/parts.rs:170
 msgid "NVMe-disk"
 msgstr "NVMe 驱动器"
 
-#: crates/rigg/src/pc3d/parts.rs:175
+#: crates/rigg/src/pc3d/parts.rs:171
 msgid "2,5\" SSD"
 msgstr "2.5\" SSD"
 
-#: crates/rigg/src/pc3d/parts.rs:176
+#: crates/rigg/src/pc3d/parts.rs:172
 msgid "3,5\" harddisk"
 msgstr "3.5\" 机械硬盘"
 
-#: crates/rigg/src/pc3d/parts.rs:177
+#: crates/rigg/src/pc3d/parts.rs:173
 msgid "Pumpeblokk"
 msgstr "水泵冷头"
 
-#: crates/rigg/src/pc3d/parts.rs:178
+#: crates/rigg/src/pc3d/parts.rs:174
 msgid "Kjøleslanger"
 msgstr "水冷管"
 
-#: crates/rigg/src/pc3d/parts.rs:179
+#: crates/rigg/src/pc3d/parts.rs:175
 msgid "Radiator"
 msgstr "冷排"
 
-#: crates/rigg/src/pc3d/parts.rs:180
+#: crates/rigg/src/pc3d/parts.rs:176
 msgid "Push-vifter"
 msgstr "推风风扇"
 
-#: crates/rigg/src/pc3d/parts.rs:181
+#: crates/rigg/src/pc3d/parts.rs:177
 msgid "Pull-vifter"
 msgstr "拉风风扇"
 
-#: crates/rigg/src/pc3d/parts.rs:182
+#: crates/rigg/src/pc3d/parts.rs:178
 msgid "Luftkjøler"
 msgstr "风冷散热器"
 
-#: crates/rigg/src/pc3d/parts.rs:183
+#: crates/rigg/src/pc3d/parts.rs:179
 msgid "Kabinettvifter"
 msgstr "机箱风扇"
 
-#: crates/rigg/src/pc3d/parts.rs:184
+#: crates/rigg/src/pc3d/parts.rs:180
 msgid "CPU-sokkel"
 msgstr "CPU 插槽"
 
-#: crates/rigg/src/pc3d/parts.rs:185
+#: crates/rigg/src/pc3d/parts.rs:181
 msgid "VRM-kjølere"
 msgstr "VRM 散热片"
 
-#: crates/rigg/src/pc3d/parts.rs:186
+#: crates/rigg/src/pc3d/parts.rs:182
 msgid "Spoler og kondensatorer"
 msgstr "电感和电容"
 
-#: crates/rigg/src/pc3d/parts.rs:187
+#: crates/rigg/src/pc3d/parts.rs:183
 msgid "Brikkesett"
 msgstr "芯片组"
 
-#: crates/rigg/src/pc3d/parts.rs:188
+#: crates/rigg/src/pc3d/parts.rs:184
 msgid "DIMM-spor"
 msgstr "DIMM 插槽"
 
-#: crates/rigg/src/pc3d/parts.rs:189
+#: crates/rigg/src/pc3d/parts.rs:185
 msgid "PCIe-spor"
 msgstr "PCIe 插槽"
 
-#: crates/rigg/src/pc3d/parts.rs:190
+#: crates/rigg/src/pc3d/parts.rs:186
 msgid "M.2-spor"
 msgstr "M.2 插槽"
 
-#: crates/rigg/src/pc3d/parts.rs:191
+#: crates/rigg/src/pc3d/parts.rs:187
 msgid "SATA-porter"
 msgstr "SATA 接口"
 
-#: crates/rigg/src/pc3d/parts.rs:192
+#: crates/rigg/src/pc3d/parts.rs:188
 msgid "24-pins ATX-kontakt"
 msgstr "24 针 ATX 接口"
 
-#: crates/rigg/src/pc3d/parts.rs:193
+#: crates/rigg/src/pc3d/parts.rs:189
 msgid "8-pins EPS-kontakt"
 msgstr "8 针 EPS 接口"
 
-#: crates/rigg/src/pc3d/parts.rs:194
+#: crates/rigg/src/pc3d/parts.rs:190
 msgid "CMOS-batteri"
 msgstr "CMOS 电池"
 
-#: crates/rigg/src/pc3d/parts.rs:195
+#: crates/rigg/src/pc3d/parts.rs:191
 msgid "Lydkrets"
 msgstr "音频电路"
 
-#: crates/rigg/src/pc3d/parts.rs:196
+#: crates/rigg/src/pc3d/parts.rs:192
 msgid "BIOS-brikke"
 msgstr "BIOS 芯片"
 
-#: crates/rigg/src/pc3d/parts.rs:197
+#: crates/rigg/src/pc3d/parts.rs:193
 msgid "Kontakter for vifter og USB"
 msgstr "风扇和 USB 接针"
 
-#: crates/rigg/src/pc3d/parts.rs:198
+#: crates/rigg/src/pc3d/parts.rs:194
 msgid "Bakpanel (I/O)"
 msgstr "后置面板 (I/O)"
 
-#: crates/rigg/src/pc3d/parts.rs:199
+#: crates/rigg/src/pc3d/parts.rs:195
 msgid "Strømkabler"
 msgstr "供电线缆"
 
-#: crates/rigg/src/pc3d/parts.rs:200
+#: crates/rigg/src/pc3d/parts.rs:196
 msgid "Kabinett"
 msgstr "机箱"
 
-#: crates/rigg/src/pc3d/parts.rs:201
+#: crates/rigg/src/pc3d/parts.rs:197
 msgid "Sideglass"
 msgstr "侧面玻璃"
 
-#: crates/rigg/src/pc3d/parts.rs:202
+#: crates/rigg/src/pc3d/parts.rs:198
 msgid "Frontpanel"
 msgstr "前面板"
 
-#: crates/rigg/src/pc3d/parts.rs:203
+#: crates/rigg/src/pc3d/parts.rs:199
 msgid "Toppfilter"
 msgstr "顶部滤网"
 
-#: crates/rigg/src/pc3d/parts.rs:204
+#: crates/rigg/src/pc3d/parts.rs:200
 msgid "PSU-deksel"
 msgstr "电源仓盖板"
 
-#: crates/rigg/src/pc3d/parts.rs:234
+#: crates/rigg/src/pc3d/parts.rs:230
 msgid "Regner ut instruksjonene i alle programmer. Varmesprederen av forniklet kobber fører varmen fra brikken til kjøleren. I eksplodert visning løftes kjøleren så den synes."
 msgstr "执行所有程序的指令。镀镍铜散热顶盖将热量从芯片传导至散热器。在分解视图中，散热器会抬起以露出处理器。"
 
-#: crates/rigg/src/pc3d/parts.rs:235
+#: crates/rigg/src/pc3d/parts.rs:231
 msgid "Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."
 msgstr "位于最上方的 PCIe x16 插槽，拥有自己的图形处理器、显存和风扇。模型中的风扇会跟随实测的风扇转速。"
 
-#: crates/rigg/src/pc3d/parts.rs:236
+#: crates/rigg/src/pc3d/parts.rs:232
 msgid "Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."
 msgstr "处理器的工作内存。两条或四条相同的内存以双通道运行，数据总线宽度是单条内存的两倍。"
 
-#: crates/rigg/src/pc3d/parts.rs:237
+#: crates/rigg/src/pc3d/parts.rs:233
 msgid "Kobler alt sammen. Kobberbanene mellom prosessoren, minnet og det øverste PCIe-sporet er korte og like lange, så signalene kommer fram samtidig."
 msgstr "连接所有部件。处理器、内存和最上方 PCIe 插槽之间的铜走线短且等长，使信号同时到达。"
 
-#: crates/rigg/src/pc3d/parts.rs:238
-msgid "Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."
-msgstr "将市电交流电转换为 12、5 和 3.3 V。它没有应用可读取的传感器，因此名称和功率由你设置，负载由“功率计”计算得出。"
+#: crates/rigg/src/pc3d/parts.rs:234
+msgid "Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."
+msgstr "将市电交流电转换为 12、5 和 3.3 V。它没有应用可读取的传感器，因此名称和功率由你设置，负载由“功率计”计算得出。"
 
-#: crates/rigg/src/pc3d/parts.rs:239
+#: crates/rigg/src/pc3d/parts.rs:235
 msgid "Lagring rett på PCIe-bussen, uten kabler. Kontrolleren blir varm under lange overføringer, derfor ligger det en kjøleplate over."
 msgstr "直接连接 PCIe 总线的存储，无需线缆。长时间传输时主控会发热，因此上方装有散热片。"
 
-#: crates/rigg/src/pc3d/parts.rs:240
+#: crates/rigg/src/pc3d/parts.rs:236
 msgid "Lagring på SATA-bussen uten bevegelige deler. Begrenset av SATA til omtrent 550 MB/s."
 msgstr "采用 SATA 总线、无活动部件的存储。受 SATA 限制，速度约为 550 MB/s。"
 
-#: crates/rigg/src/pc3d/parts.rs:241
+#: crates/rigg/src/pc3d/parts.rs:237
 msgid "Magnetplater som snurrer, med stor plass og lang aksesstid. Monteres i skuffer nederst i kabinettet."
 msgstr "旋转的磁盘片，容量大但访问时间长。安装在机箱底部的托架中。"
 
-#: crates/rigg/src/pc3d/parts.rs:242
+#: crates/rigg/src/pc3d/parts.rs:238
 msgid "Presser kjølevæsken gjennom en kobberplate på prosessoren og ut i radiatoren. Skjermen i modellen viser den målte prosessortemperaturen."
 msgstr "将冷却液推过处理器上的铜底板并送往冷排。模型中的屏幕显示实测的处理器温度。"
 
-#: crates/rigg/src/pc3d/parts.rs:243
+#: crates/rigg/src/pc3d/parts.rs:239
 msgid "Den ene slangen fører varm væske til radiatoren, den andre avkjølt væske tilbake til pumpen."
 msgstr "一根管将热液送往冷排，另一根将冷却后的液体送回水泵。"
 
-#: crates/rigg/src/pc3d/parts.rs:244
+#: crates/rigg/src/pc3d/parts.rs:240
 msgid "Væsken går gjennom flate rør mellom tynne lameller, og luften som trekkes gjennom tar med seg varmen."
 msgstr "液体流经薄鳍片之间的扁管，穿过的空气将热量带走。"
 
-#: crates/rigg/src/pc3d/parts.rs:245
+#: crates/rigg/src/pc3d/parts.rs:241
 msgid "Står på innsugsiden og presser luften gjennom lamellene i radiatoren."
 msgstr "位于进风侧，将空气推过冷排鳍片。"
 
-#: crates/rigg/src/pc3d/parts.rs:246
+#: crates/rigg/src/pc3d/parts.rs:242
 msgid "Står på utblåssiden og trekker luften ut. Med vifter på begge sider holdes luftstrømmen oppe ved lavere turtall."
 msgstr "位于出风侧，将空气抽出。两侧都有风扇时，可在较低转速下保持风量。"
 
-#: crates/rigg/src/pc3d/parts.rs:247
+#: crates/rigg/src/pc3d/parts.rs:243
 msgid "Varmerørene flytter varmen fra foten og opp i lamellene, og viften blåser den mot bakviften."
 msgstr "热管将热量从底座传至鳍片，风扇再将其吹向后部风扇。"
 
-#: crates/rigg/src/pc3d/parts.rs:248
+#: crates/rigg/src/pc3d/parts.rs:244
 msgid "Trekker kald luft inn foran og varm luft ut bak. Farten i modellen er bare en illustrasjon."
 msgstr "从前方吸入冷空气，从后方排出热空气。模型中的转速仅作示意。"
 
-#: crates/rigg/src/pc3d/parts.rs:249
+#: crates/rigg/src/pc3d/parts.rs:245
 msgid "Holder prosessoren på plass med en låseramme og har én kontakt for hver leder ned i kortet."
 msgstr "通过锁定框固定处理器，每条通往主板的导线都对应一个触点。"
 
-#: crates/rigg/src/pc3d/parts.rs:250
+#: crates/rigg/src/pc3d/parts.rs:246
 msgid "Aluminium over transistorene som lager prosessorspenningen. De blir varmest når prosessoren er fullt belastet."
 msgstr "覆盖在产生处理器电压的晶体管上的铝制散热片。处理器满载时温度最高。"
 
-#: crates/rigg/src/pc3d/parts.rs:251
+#: crates/rigg/src/pc3d/parts.rs:247
 msgid "Hver strømfase har en spole og transistorer. Kondensatorene jevner ut spenningen til prosessoren, som er på rundt én volt."
 msgstr "每个供电相位都有一个电感和若干晶体管。电容用于平滑约 1 V 的处理器电压。"
 
-#: crates/rigg/src/pc3d/parts.rs:252
+#: crates/rigg/src/pc3d/parts.rs:248
 msgid "Knutepunktet for SATA, USB, nettverk, lyd og de nederste PCIe-sporene. Koblet til prosessoren med en egen buss."
 msgstr "SATA、USB、网络、音频以及下方 PCIe 插槽的枢纽。通过专用总线与处理器相连。"
 
-#: crates/rigg/src/pc3d/parts.rs:253
+#: crates/rigg/src/pc3d/parts.rs:249
 msgid "Sporene for minnet. To og to deler kanal, så to brikker står vanligvis i spor to og fire fra prosessoren."
 msgstr "内存插槽。每两个插槽共用一个通道，因此两条内存通常插在距处理器第二和第四个插槽。"
 
-#: crates/rigg/src/pc3d/parts.rs:254
+#: crates/rigg/src/pc3d/parts.rs:250
 msgid "Det øverste x16-sporet går rett til prosessoren og er forsterket med stål for tunge skjermkort. De andre går som regel gjennom brikkesettet."
 msgstr "最上方的 x16 插槽直连处理器，并以钢材加固以支撑较重的显卡。其他插槽通常经由芯片组连接。"
 
-#: crates/rigg/src/pc3d/parts.rs:255
+#: crates/rigg/src/pc3d/parts.rs:251
 msgid "Plass til NVMe-disker rett på kortet. Kjøleplaten skrus over disken."
 msgstr "可将 NVMe 驱动器直接装在主板上。散热片用螺丝固定在驱动器上方。"
 
-#: crates/rigg/src/pc3d/parts.rs:256
+#: crates/rigg/src/pc3d/parts.rs:252
 msgid "Kontakter for 2,5\" SSD-er og 3,5\" harddisker."
 msgstr "用于连接 2.5\" SSD 和 3.5\" 机械硬盘的接口。"
 
-#: crates/rigg/src/pc3d/parts.rs:257
-msgid "Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."
-msgstr "电源为主板提供的主供电：12、5 和 3.3 V。"
+#: crates/rigg/src/pc3d/parts.rs:253
+msgid "Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."
+msgstr "电源为主板提供的主供电：12、5 和 3.3 V。"
 
-#: crates/rigg/src/pc3d/parts.rs:258
-msgid "Egen 12 V-forsyning til prosessorens strømfaser."
-msgstr "为处理器供电相位提供的独立 12 V 供电。"
+#: crates/rigg/src/pc3d/parts.rs:254
+msgid "Egen 12 V-forsyning til prosessorens strømfaser."
+msgstr "为处理器供电相位提供的独立 12 V 供电。"
 
-#: crates/rigg/src/pc3d/parts.rs:259
-msgid "En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."
-msgstr "一枚 3 V 的 CR2032 纽扣电池，在断电时保持时钟和 BIOS 设置。通常可使用数年。"
+#: crates/rigg/src/pc3d/parts.rs:255
+msgid "En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."
+msgstr "一枚 3 V 的 CR2032 纽扣电池，在断电时保持时钟和 BIOS 设置。通常可使用数年。"
 
-#: crates/rigg/src/pc3d/parts.rs:260
+#: crates/rigg/src/pc3d/parts.rs:256
 msgid "Lydbrikken og kondensatorene ligger i et eget område, skilt fra resten av kortet så støy ikke høres i utgangen."
 msgstr "音频芯片和电容位于独立区域，与主板其余部分隔开，避免输出中出现噪声。"
 
-#: crates/rigg/src/pc3d/parts.rs:261
+#: crates/rigg/src/pc3d/parts.rs:257
 msgid "Flash-brikken med fastvaren som starter maskinen før operativsystemet tar over."
 msgstr "存放固件的闪存芯片，在操作系统接管之前启动电脑。"
 
-#: crates/rigg/src/pc3d/parts.rs:262
+#: crates/rigg/src/pc3d/parts.rs:258
 msgid "Pinnerader for kabinettvifter, USB foran og knappene på fronten."
 msgstr "用于机箱风扇、前置 USB 和前面板按钮的接针。"
 
-#: crates/rigg/src/pc3d/parts.rs:263
+#: crates/rigg/src/pc3d/parts.rs:259
 msgid "Portene bak: USB, nettverk, skjerm og lyd, under et deksel."
 msgstr "后置接口：USB、网络、显示和音频，位于护罩下方。"
 
-#: crates/rigg/src/pc3d/parts.rs:264
+#: crates/rigg/src/pc3d/parts.rs:260
 msgid "Modulære kabler fra strømforsyningen: 24-pins til hovedkortet, 8-pins til prosessoren og egne kabler til skjermkortet. De går bak hovedkortet."
 msgstr "来自电源的模组线缆：24 针接主板，8 针接处理器，显卡使用独立线缆。线缆从主板后方走线。"
 
-#: crates/rigg/src/pc3d/parts.rs:265
+#: crates/rigg/src/pc3d/parts.rs:261
 msgid "Rammen alt er skrudd fast i, med åpninger for luft foran, over og bak."
 msgstr "固定所有部件的框架，前部、顶部和后部均有通风开口。"
 
-#: crates/rigg/src/pc3d/parts.rs:266
+#: crates/rigg/src/pc3d/parts.rs:262
 msgid "Herdet glass som skrus av når du skal inn i maskinen."
 msgstr "钢化玻璃，需要进入机箱内部时可拧下拆除。"
 
-#: crates/rigg/src/pc3d/parts.rs:267
+#: crates/rigg/src/pc3d/parts.rs:263
 msgid "Perforert stål som slipper inn luft til viftene foran."
 msgstr "穿孔钢板，让空气进入前置风扇。"
 
-#: crates/rigg/src/pc3d/parts.rs:268
+#: crates/rigg/src/pc3d/parts.rs:264
 msgid "Finmasket støvfilter som løftes av og skylles."
 msgstr "细密防尘滤网，可取下冲洗。"
 
-#: crates/rigg/src/pc3d/parts.rs:269
+#: crates/rigg/src/pc3d/parts.rs:265
 msgid "Skiller strømforsyningen, harddiskene og kablene fra resten av luftstrømmen."
 msgstr "将电源、机械硬盘和线缆与其余风道隔开。"
 
-#: crates/rigg/src/pc3d/parts.rs:276
+#: crates/rigg/src/pc3d/parts.rs:272
 msgid "Åpne Prosessor"
 msgstr "打开处理器"
 
-#: crates/rigg/src/pc3d/parts.rs:277
+#: crates/rigg/src/pc3d/parts.rs:273
 msgid "Åpne Grafikkort"
 msgstr "打开显卡"
 
-#: crates/rigg/src/pc3d/parts.rs:278
+#: crates/rigg/src/pc3d/parts.rs:274
 msgid "Åpne Disker"
 msgstr "打开磁盘"
 
-#: crates/rigg/src/pc3d/parts.rs:279
+#: crates/rigg/src/pc3d/parts.rs:275
 msgid "Åpne Wattmåler"
 msgstr "打开功率计"
 
-#: crates/rigg/src/pc3d/parts.rs:280
+#: crates/rigg/src/pc3d/parts.rs:276
 msgid "Åpne Sensorer"
 msgstr "打开传感器"
 
-#: crates/rigg/src/pc3d/parts.rs:281
+#: crates/rigg/src/pc3d/parts.rs:277
 msgid "Åpne System"
 msgstr "打开系统"

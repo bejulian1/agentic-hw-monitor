@@ -25,7 +25,12 @@
   box-shadow: 0 2px 8px var(--shadow-pop);
 }
 .pcvisning .stage-tip label { color: var(--tip-fg); }
-.pcvisning button.stage-back { margin: var(--sp-2); }
+window.rigg .pcvisning button.stage-back { margin: var(--sp-2); background-color: var(--stage-chip); border-color: transparent; box-shadow: none; color: var(--stage-text); }
+window.rigg .pcvisning button.stage-back:hover { background-color: color-mix(in srgb, var(--stage-text) 22%, var(--stage)); }
+/* Stien inn i det som er åpnet: knappene ut, og navnet på det du ser på. */
+.pcvisning .pc-crumbs { margin: var(--sp-2); }
+window.rigg .pcvisning .pc-crumbs > button.stage-back { margin: 0; }
+.pcvisning .pc-crumbs > .stage-chip { margin: 0; padding: 4px var(--sp-2); font-size: var(--fs-sm); font-weight: 600; }
 
 /* Linja under scenen. */
 .pcvisning .pc-bar { padding: var(--sp-2) var(--pad); border-top: 1px solid var(--border-soft); }

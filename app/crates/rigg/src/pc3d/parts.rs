@@ -114,10 +114,6 @@ impl Comp {
         self as usize
     }
 
-    pub fn from_index(i: usize) -> Option<Comp> {
-        COMPS.get(i).copied()
-    }
-
     /// Den faste ID-en (skjermbilder og tester).
     pub fn id(self) -> &'static str {
         match self {
@@ -235,7 +231,7 @@ impl Comp {
             Comp::Gpu => tr!("Står i det øverste PCIe x16-sporet og har egen grafikkprosessor, eget minne og egne vifter. Viftene i modellen følger den målte viftefarten."),
             Comp::Ram => tr!("Arbeidsminnet til prosessoren. To eller fire like brikker går i dobbel kanal, som gir dobbelt så bred databuss som én brikke."),
             Comp::Board => tr!("Kobler alt sammen. Kobberbanene mellom prosessoren, minnet og det øverste PCIe-sporet er korte og like lange, så signalene kommer fram samtidig."),
-            Comp::Psu => tr!("Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3 V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."),
+            Comp::Psu => tr!("Gjør vekselstrømmen fra veggen om til 12, 5 og 3,3\u{202f}V. Den har ingen sensor appen kan lese, så navn og effekt settes av deg og belastningen er beregnet i Wattmåler."),
             Comp::Nvme => tr!("Lagring rett på PCIe-bussen, uten kabler. Kontrolleren blir varm under lange overføringer, derfor ligger det en kjøleplate over."),
             Comp::Ssd => tr!("Lagring på SATA-bussen uten bevegelige deler. Begrenset av SATA til omtrent 550 MB/s."),
             Comp::Hdd => tr!("Magnetplater som snurrer, med stor plass og lang aksesstid. Monteres i skuffer nederst i kabinettet."),
@@ -254,9 +250,9 @@ impl Comp {
             Comp::Pcie => tr!("Det øverste x16-sporet går rett til prosessoren og er forsterket med stål for tunge skjermkort. De andre går som regel gjennom brikkesettet."),
             Comp::M2 => tr!("Plass til NVMe-disker rett på kortet. Kjøleplaten skrus over disken."),
             Comp::Sata => tr!("Kontakter for 2,5\" SSD-er og 3,5\" harddisker."),
-            Comp::Atx24 => tr!("Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3 V."),
-            Comp::Eps => tr!("Egen 12 V-forsyning til prosessorens strømfaser."),
-            Comp::Battery => tr!("En CR2032-knappcelle på 3 V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."),
+            Comp::Atx24 => tr!("Hovedstrømmen til kortet fra strømforsyningen: 12, 5 og 3,3\u{202f}V."),
+            Comp::Eps => tr!("Egen 12\u{202f}V-forsyning til prosessorens strømfaser."),
+            Comp::Battery => tr!("En CR2032-knappcelle på 3\u{202f}V som holder klokken og BIOS-innstillingene når strømmen er av. Varer vanligvis i flere år."),
             Comp::Audio => tr!("Lydbrikken og kondensatorene ligger i et eget område, skilt fra resten av kortet så støy ikke høres i utgangen."),
             Comp::Bios => tr!("Flash-brikken med fastvaren som starter maskinen før operativsystemet tar over."),
             Comp::Headers => tr!("Pinnerader for kabinettvifter, USB foran og knappene på fronten."),
@@ -317,14 +313,13 @@ mod tests {
     fn delene_har_unike_id_er_og_gyldige_sider() {
         for (i, c) in COMPS.into_iter().enumerate() {
             assert_eq!(c.index(), i, "{c:?} står på sin plass");
-            assert_eq!(Comp::from_index(i), Some(c));
+            assert_eq!(COMPS[i], c);
             assert_eq!(Comp::from_id(c.id()), Some(c));
             assert_eq!(COMPS.iter().filter(|o| o.id() == c.id() || o.name() == c.name()).count(), 1, "{c:?}");
             assert!(rigg_core::settings::PAGES.iter().any(|p| p.0 == c.page().0), "{c:?}");
             assert!(!c.desc().is_empty());
         }
         assert!(COMPS.len() < 255, "nummeret får plass i én fargekanal");
-        assert_eq!(Comp::from_index(COMPS.len()), None);
         for f in COMPS {
             assert!(!covers(f, f), "{f:?} skjuler ikke seg selv");
         }

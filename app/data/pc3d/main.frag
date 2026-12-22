@@ -11,11 +11,12 @@ in vec3 v_ln;
 in vec4 v_ls;
 flat in int v_m;
 // Materialene: farge og ruhet; metall, monster, glod og tekstur.
-uniform vec4 u_mA[39];
-uniform vec4 u_mB[39];
+uniform vec4 u_mA[68];
+uniform vec4 u_mB[68];
 uniform sampler2D u_board;
 uniform sampler2D u_atlas;
 uniform sampler2D u_lcd;
+uniform sampler2D u_tags;
 uniform highp sampler2DShadow u_shadow;
 uniform float u_shadowTexel;
 uniform float u_pass;
@@ -85,15 +86,18 @@ void main() {
   float rough = A.a;
   float metal = B.x;
   int kind = int(B.y + 0.5);
+  vec3 groove = vec3(0.0);
   float alpha = 1.0;
   int tex = int(B.w + 0.5);
   // Teksturene leses alltid, saa de deriverte er gyldige.
   vec3 tb = texture(u_board, v_uv).rgb;
   vec3 ta = texture(u_atlas, v_uv).rgb;
   vec3 tl = texture(u_lcd, v_uv).rgb;
+  vec3 tg = texture(u_tags, v_uv).rgb;
   if (tex == 1) albedo *= pow(tb, vec3(2.2));
   if (tex == 2) albedo *= pow(ta, vec3(2.2));
   if (tex == 3) albedo *= pow(tl, vec3(2.2));
+  if (tex == 4) albedo *= pow(tg, vec3(2.2));
 
   // Planet monsteret ligger i, i millimeter.
   vec3 an = abs(v_ln);
@@ -154,12 +158,50 @@ void main() {
   } else if (kind == 8) {
     vec2 c = floor(q / 2.54);
     float d = length(fract(q / 2.54) - 0.5) * 2.54;
-    float on = step(0.74, hash(c + 11.0));
-    float dot1 = on * smoothstep(0.72 + px, 0.72, d) * (1.0 - smoothstep(0.9, 2.2, px));
+    float on = step(0.8, hash(c + 11.0));
+    float dot1 = on * smoothstep(0.5 + px, 0.5, d) * (1.0 - smoothstep(0.9, 2.2, px));
     float tr = step(0.5, hash(vec2(floor(q.y / 0.9), floor(q.x / 34.0)))) * (1.0 - smoothstep(0.25, 0.7, px));
-    albedo = mix(albedo * (1.0 + 0.35 * tr), vec3(0.55), dot1);
-    metal = mix(metal, 0.8, dot1);
+    albedo = mix(albedo * (1.0 + 0.35 * tr), albedo * 0.6 + vec3(0.2), dot1);
+    metal = mix(metal, 0.7, dot1);
     rough = mix(rough, 0.3, dot1);
+  } else if (kind == 11) {
+    // Karbonvev: to over, to under, med lys og skygge over hver bunt.
+    vec2 g = q / 1.5;
+    vec2 c = floor(g);
+    vec2 f = fract(g) - 0.5;
+    float warp = step(2.0, mod(c.x + c.y, 4.0));
+    float bow = 1.0 - 2.6 * mix(f.x * f.x, f.y * f.y, warp);
+    float strand = 0.88 + 0.12 * sin(mix(f.x, f.y, warp) * 32.0);
+    float near = 1.0 - smoothstep(0.4, 1.3, px);
+    albedo *= mix(0.8, mix(0.42, 1.55, warp) * bow * strand, near);
+    rough = mix(0.34, mix(0.24, 0.46, warp), near);
+  } else if (kind == 12) {
+    // Silisium: felter med ulik struktur og en svak regnbueglans.
+    vec2 b = floor(q / vec2(1.7, 1.25));
+    float n = hash(b + 3.0);
+    vec2 e = abs(fract(q / vec2(1.7, 1.25)) - 0.5);
+    float lane = smoothstep(0.5, 0.45, max(e.x, e.y));
+    vec3 tint = 0.5 + 0.5 * cos(6.2831 * (n * 0.16 + dot(normalize(u_cam - v_w), vec3(0.5, 0.3, 0.8)) * 0.9 + vec3(0.0, 0.33, 0.67)));
+    float near = 1.0 - smoothstep(0.5, 1.6, px);
+    albedo *= mix(0.9, (0.86 + 0.22 * n) * mix(0.72, 1.0, lane), near) * mix(vec3(1.0), tint * 1.25, 0.26);
+  } else if (kind == 14) {
+    // Magnetplaten er et speil med spor rundt: lyset samler seg i to kiler.
+    vec2 du = dFdx(v_uv);
+    vec2 dv = dFdy(v_uv);
+    float det = du.x * dv.y - du.y * dv.x;
+    vec3 U = (dFdx(v_w) * dv.y - dFdy(v_w) * du.y) * sign(det);
+    vec3 W = (dFdy(v_w) * du.x - dFdx(v_w) * dv.x) * sign(det);
+    vec3 out1 = normalize(normalize(U) * v_uv.x + normalize(W) * v_uv.y + vec3(1e-5));
+    vec3 T = normalize(cross(normalize(v_n), out1));
+    vec3 V0 = normalize(u_cam - v_w);
+    float a = dot(T, normalize(u_keyDir + V0));
+    float b = dot(T, normalize(u_fillDir + V0));
+    float c = dot(T, normalize(u_rimDir + V0));
+    groove = u_keyCol * pow(max(1.0 - a * a, 0.0), 90.0) * 0.34 + u_fillCol * pow(max(1.0 - b * b, 0.0), 60.0) * 0.5 + u_rimCol * pow(max(1.0 - c * c, 0.0), 120.0) * 0.5;
+  } else if (kind == 15) {
+    // Underlaget i en brikke: tette ledere, ingen loddepunkter.
+    float tr = step(0.45, hash(vec2(floor(q.y / 0.42), floor(q.x / 7.0)))) * (1.0 - smoothstep(0.12, 0.4, px));
+    albedo *= 1.0 + 0.22 * tr;
   }
 
   vec3 N = normalize(v_n);
@@ -203,6 +245,8 @@ void main() {
     float e = max(max(u_led.r, u_led.g), u_led.b);
     col = col * mix(0.8, 0.35, e) + u_led * 1.9 + vec3(dot(u_led, vec3(0.333))) * 0.35;
   }
+  if (kind == 13) col += albedo * 1.4;
+  col += groove * mix(0.35, 1.0, sh);
   if (tex == 3) col = col * 0.5 + pow(tl, vec3(2.2)) * 1.5;
   col += u_highlight * u_accent * (0.10 + 0.5 * pow(1.0 - ndv, 2.0));
   col = aces(col);

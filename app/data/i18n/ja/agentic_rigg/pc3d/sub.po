@@ -1,0 +1,765 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "Primære bulk-kondensatorer"
+msgstr "一次側平滑コンデンサー"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "To store elektrolyttkondensatorer for 400 V. De glatter den likerettede nettspenningen og holder maskinen i gang noen millisekunder når spenningen faller bort (hold-up-tid)."
+msgstr "400 V 用の大型電解コンデンサー 2 本です。整流後の電圧を平滑化し、電圧が途切れても数ミリ秒間 PC を動かし続けます（保持時間）。"
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Hovedtransformator"
+msgstr "主トランス"
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Fører energien over som et magnetfelt. Det gir galvanisk skille mellom nettspenningen og 12 V-siden. Fordi svitsjefrekvensen er høy, rundt 100 kHz, kan den være så liten."
+msgstr "エネルギーを磁場として渡すことで、商用電源と 12 V 側を電気的に絶縁します。スイッチング周波数が約 100 kHz と高いため、これほど小さくできます。"
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Standby-transformator"
+msgstr "スタンバイトランス"
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Lager 5 V standby også når PC-en er av, så strømknappen, USB-lading og vekking over nettverk virker."
+msgstr "PC の電源が切れていても 5 V スタンバイを作り、電源ボタン、USB 充電、ネットワーク経由の起動を可能にします。"
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "APFC-spole"
+msgstr "APFC チョーク"
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "Lagrer energi mellom hver svitsjing, så strømmen følger formen på nettspenningen. Det gir en effektfaktor nær 1 og løfter spenningen til rundt 380 V likestrøm."
+msgstr "スイッチングの合間にエネルギーを蓄え、電流を商用電源の波形に合わせます。力率は 1 に近づき、電圧は直流約 380 V に上がります。"
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Primær kjøleribbe"
+msgstr "一次側ヒートシンク"
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Kjøler likeretterbroen, APFC-transistoren og svitsjetransistorene på nettsiden."
+msgstr "商用電源側のブリッジ整流器、APFC トランジスター、スイッチングトランジスターを冷やします。"
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Sekundær kjøleribbe"
+msgstr "二次側ヒートシンク"
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Kjøler transistorene som likeretter 12 V etter transformatoren. Transistorer taper mindre enn dioder, og det gir høyere virkningsgrad."
+msgstr "トランスの後で 12 V を整流するトランジスターを冷やします。ダイオードより損失が少なく、効率が高まります。"
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "EMI-filter"
+msgstr "EMI フィルター"
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "X- og Y-kondensatorer og spoler med to viklinger stopper høyfrekvent støy begge veier: fra PC-en ut på nettet og fra nettet inn."
+msgstr "X・Y コンデンサーと 2 巻線のコイルが、PC から商用電源へ、商用電源から PC へ、双方向の高周波ノイズを止めます。"
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Nettinntak og jord"
+msgstr "電源入力とアース"
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Her kommer nettspenningen inn. Den grønne og gule jordledningen er skrudd rett i kassen, så en feil løser ut sikringen i stedet for å gjøre kassen farlig å ta på."
+msgstr "商用電源の入口です。緑と黄のアース線が筐体に直接ねじ止めされているため、故障時は筐体に触れて感電する代わりにブレーカーが落ちます。"
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "DC-DC-datterkort"
+msgstr "DC-DC ドーターボード"
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "Lager 3,3 V og 5 V fra 12 V-skinnen. Da kan nesten hele effekten tas ut på 12 V, der prosessoren og skjermkortet henter sin."
+msgstr "12 V レールから 3.3 V と 5 V を作ります。そのためほぼ全電力を、プロセッサーとグラフィックスカードが使う 12 V から取り出せます。"
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Utgangsspoler"
+msgstr "出力チョーク"
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Kobberviklede ringer som glatter strømmen fra DC-DC-omformerne før den går ut på 3,3 V og 5 V."
+msgstr "銅線を巻いたリングです。DC-DC コンバーターの電流を 3.3 V と 5 V に出す前にならします。"
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Sekundære filterkondensatorer"
+msgstr "二次側フィルターコンデンサー"
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Demper rippelen på 12, 5 og 3,3 V. Polymertypen tåler varme og raske pulser best, elektrolytten lagrer mest."
+msgstr "12 V、5 V、3.3 V のリップルを抑えます。ポリマー型は熱と速いパルスに強く、電解型は最も多くの電気を蓄えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrebrikker"
+msgstr "制御チップ"
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrer APFC og svitsjing, og slår av ved overlast, overspenning, kortslutning eller for høy temperatur."
+msgstr "APFC とスイッチングを制御し、過負荷、過電圧、短絡、過熱のときに停止させます。"
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Modulært utgangskort"
+msgstr "モジュラー出力基板"
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Fordeler 12, 5 og 3,3 V til kontaktene for de avtagbare kablene. Kabler fra en annen modell kan ha andre pinner og må aldri brukes her."
+msgstr "12 V、5 V、3.3 V を着脱式ケーブルのコネクターに分配します。別モデルのケーブルはピン配列が異なることがあり、ここでは絶対に使えません。"
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Interne ledninger"
+msgstr "内部配線"
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Gul er 12 V, rød 5 V, oransje 3,3 V og svart jord. Lilla er 5 V standby."
+msgstr "黄は 12 V、赤は 5 V、オレンジは 3.3 V、黒はグランド、紫は 5 V スタンバイです。"
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "120 mm-vifte"
+msgstr "120 mm ファン"
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "Trekker luft ned over kjøleribbene og presser den ut gjennom nettet bak. Mange modeller lar den stå stille ved lav last."
+msgstr "ヒートシンクに空気を送り、背面のメッシュから押し出します。低負荷時に停止する製品も多くあります。"
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Toppdeksel"
+msgstr "トップカバー"
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Dekselet med gitteret over viften. Åpne aldri en ekte strømforsyning: kondensatorene kan holde livsfarlig spenning lenge etter at støpselet er trukket ut."
+msgstr "ファンの上にグリルが付いたカバーです。実物の電源ユニットは絶対に開けないでください。プラグを抜いた後も長時間、コンデンサーに致命的な電圧が残ることがあります。"
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Hovedkretskort"
+msgstr "メイン基板"
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Nettsiden og lavspenningssiden er skilt av et felt uten kobber. Bare transformatorene og de optiske koblerne krysser det."
+msgstr "商用電源側と低電圧側は、銅のない帯で隔てられています。そこをまたぐのはトランスとフォトカプラーだけです。"
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Stålkasse"
+msgstr "鋼製ケース"
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Kassen er jordet. Den skjermer mot elektrisk støy og holder nettspenningen utilgjengelig."
+msgstr "筐体は接地されています。電気ノイズを遮り、商用電源に手が届かないようにします。"
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "VRM-kondensatorer"
+msgstr "VRM コンデンサー"
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "Polymerkondensatorer som glatter spenningspulsene fra effekttrinnene og leverer lynrask toppstrøm når lasten på prosessoren spretter opp."
+msgstr "パワーステージからの電圧パルスをならし、プロセッサーの負荷が急増したときに瞬時にピーク電流を供給するポリマーコンデンサーです。"
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "VRM-spoler"
+msgstr "VRM チョーク"
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "Ferrittspoler som lagrer energi i magnetfeltet og jevner ut strømmen til kjernene. Det er vanligvis én spole for hver strømfase."
+msgstr "磁場にエネルギーを蓄え、コアへの電流をならすフェライトチョークです。通常は電源フェーズごとに 1 個あります。"
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "MOSFET-effekttrinn"
+msgstr "MOSFET パワーステージ"
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "Slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor stor del av tiden de er på, bestemmer kjernespenningen, vanligvis mellom 1,0 og 1,4 V."
+msgstr "12 V を毎秒数十万回オン・オフします。オンの時間の割合がコア電圧を決め、通常は 1.0～1.4 V です。"
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "VRM-kontroller"
+msgstr "VRM コントローラー"
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "En PWM-krets som fordeler lasten på strømfasene og regulerer spenningen etter det prosessoren ber om."
+msgstr "負荷を各電源フェーズに分配し、プロセッサーが要求する電圧に調整する PWM チップです。"
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Forsterket PCIe x16-spor"
+msgstr "補強された PCIe x16 スロット"
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Seksten baner rett til prosessoren. Stålmantelen er loddet fast i kortet og tar vekten av tunge skjermkort."
+msgstr "プロセッサーに直結する 16 レーンです。鋼製シェルが基板にはんだ付けされ、重いグラフィックスカードを支えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Andre PCIe-spor"
+msgstr "その他の PCIe スロット"
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Plass til utvidelseskort som nettverk, lyd og lagring. De går som regel gjennom brikkesettet og har færre baner."
+msgstr "ネットワーク、サウンド、ストレージなどの拡張カード用です。通常はチップセット経由で、レーン数は少なめです。"
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "M.2-kjøleskjold"
+msgstr "M.2 ヒートシンク"
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "Aluminium med en varmeledende pute mot NVMe-disken. Skjoldet hindrer at disken må senke farten under lange overføringer."
+msgstr "NVMe ドライブに放熱パッドで密着するアルミ板です。長時間の転送でもドライブが速度を落とさずに済みます。"
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "Brikkesettkjøler"
+msgstr "チップセットヒートシンク"
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "En passiv kjøler med karbonmønster. Brikkesettet avgir bare noen få watt, så det trenger sjelden egen vifte."
+msgstr "カーボン模様のパッシブヒートシンクです。チップセットの発熱は数ワット程度なので、専用ファンはほとんど必要ありません。"
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Brikkesett-silisium"
+msgstr "チップセットのシリコン"
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Selve brikken under kjøleren. Den samler SATA, USB og de nederste PCIe-sporene på én buss til prosessoren."
+msgstr "ヒートシンクの下にあるチップ本体です。SATA、USB、下側の PCIe スロットを 1 本のバスにまとめてプロセッサーにつなぎます。"
+
+#: crates/rigg/src/pc3d/sub.rs:74
+msgid "BIOS/UEFI-flashbrikke"
+msgstr "BIOS/UEFI フラッシュチップ"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Super I/O-brikke"
+msgstr "Super I/O チップ"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Måler spenninger, temperaturer og viftefart, og styrer viftene. Mange av tallene på siden Sensorer kommer herfra."
+msgstr "電圧、温度、ファン回転数を測定し、ファンを制御します。「センサー」ページの多くの値はここから届きます。"
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Nettverksbrikke"
+msgstr "ネットワークチップ"
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Kontrolleren for nettverksporten bak. Den tar imot og sender pakkene og avlaster prosessoren for sjekksummer."
+msgstr "背面のネットワークポートのコントローラーです。パケットを送受信し、チェックサム計算をプロセッサーに代わって行います。"
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Lydbrikke"
+msgstr "オーディオチップ"
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Gjør digital lyd om til analog og omvendt. Metallskjermen holder elektrisk støy fra resten av kortet ute."
+msgstr "デジタル音声とアナログ音声を相互に変換します。金属シールドが基板の他の部分からの電気ノイズを防ぎます。"
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Lydkondensatorer"
+msgstr "オーディオコンデンサー"
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Gullfargede kondensatorer laget for lyd. De stopper likestrøm og gir hodetelefonutgangen rolig strøm."
+msgstr "オーディオ用の金色のコンデンサーです。直流を遮り、ヘッドホン出力に安定した電力を供給します。"
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Feilsøkingslys (EZ Debug)"
+msgstr "診断 LED (EZ Debug)"
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Fire lysdioder merket CPU, DRAM, VGA og BOOT. Den som blir stående og lyse, viser hvor oppstarten stoppet."
+msgstr "CPU、DRAM、VGA、BOOT と書かれた 4 つの LED です。点灯したままのものが、起動が止まった箇所を示します。"
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Kretskort (PCB)"
+msgstr "基板 (PCB)"
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Glassfiber med flere lag kobber. De ytterste lagene bærer signaler, de innerste jord og strøm."
+msgstr "複数の銅層をもつガラス繊維の板です。外側の層は信号、内側の層はグランドと電源を受け持ちます。"
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Varmespreder (IHS)"
+msgstr "ヒートスプレッダー (IHS)"
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Forniklet kobber som fordeler varmen fra de små brikkene over en større flate og beskytter silisiumet mot trykket fra kjøleren."
+msgstr "ニッケルめっきの銅板です。小さなダイの熱を広い面に広げ、クーラーの圧力からシリコンを守ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Varmeledende lag"
+msgstr "熱伝導層"
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Loddemetall eller varmepasta mellom silisiumet og varmesprederen. Det fyller luftspalter som ellers ville isolert."
+msgstr "シリコンとヒートスプレッダーの間のはんだ、またはグリスです。断熱の原因になる空気のすき間を埋めます。"
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Kjernebrikke (CCD)"
+msgstr "コアダイ (CCD)"
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Her sitter kjernene og L3-cachen, samlet i grupper som kalles CCX. Kjerner i samme gruppe deler cache og når hverandre raskest."
+msgstr "コアと L3 キャッシュが CCX と呼ばれるグループにまとまっています。同じグループのコアはキャッシュを共有し、最も速く通信できます。"
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "I/O-brikke"
+msgstr "I/O ダイ"
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "Minnekontrolleren, PCIe og forbindelsen til brikkesettet. Den lages i en eldre og rimeligere prosess enn kjernene, fordi den har mindre å vinne på små transistorer."
+msgstr "メモリコントローラー、PCIe、チップセットとの接続を受け持ちます。微細なトランジスターの恩恵が小さいため、コアより古く安価なプロセスで作られます。"
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Silisiumbrikke"
+msgstr "シリコンダイ"
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Kjernene og L3-cachen, med milliarder av transistorer. På mange prosessorer ligger også minnekontrolleren og PCIe på den samme brikken."
+msgstr "数十億のトランジスターをもつコアと L3 キャッシュです。多くのプロセッサーでは、メモリコントローラーと PCIe も同じダイにあります。"
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "3D V-Cache"
+msgstr "3D V-Cache"
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "Ekstra L3-cache stablet på kjernebrikken. Data som får plass her, slipper turen ut til minnet."
+msgstr "コアダイの上に積層された追加の L3 キャッシュです。ここに収まるデータはメモリまで取りに行かずに済みます。"
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Avkoblingskondensatorer (MLCC)"
+msgstr "デカップリングコンデンサー (MLCC)"
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Små keramiske kondensatorer tett på silisiumet. De holder spenningen stabil de nanosekundene det tar før hovedkortet rekker å svare."
+msgstr "シリコンのすぐ近くにある小さなセラミックコンデンサーです。マザーボードが応答するまでの数ナノ秒間、電圧を安定させます。"
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Underlag (substrat)"
+msgstr "基板（サブストレート）"
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Et lite kretskort i mange lag som sprer de tette kontaktene på silisiumet ut til kontaktene i sokkelen."
+msgstr "シリコンの密集した接点をソケットの接点へ広げる、小さな多層基板です。"
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Kjølespreder"
+msgstr "ヒートスプレッダー"
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Aluminium limt til brikkene med varmepute. DRAM blir ikke svært varmt, men minne som går over standardfarten har nytte av den."
+msgstr "放熱パッドでチップに貼り付けたアルミ板です。DRAM はあまり熱くなりませんが、標準より速く動作するメモリでは効果があります。"
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "DRAM-brikker"
+msgstr "DRAM チップ"
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "Hver bit ligger som ladning i en ørliten kondensator. Ladningen lekker, så alle radene leses og skrives på nytt mange ganger i sekundet."
+msgstr "1 ビットは極小のコンデンサーの電荷です。電荷は漏れるため、すべての行が毎秒何度も読み出され、書き直されます。"
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "SPD-brikke"
+msgstr "SPD チップ"
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "Et lite minne med produsent, størrelse, hastigheter og XMP- eller EXPO-profiler. Hovedkortet leser det før minnet tas i bruk."
+msgstr "メーカー、容量、速度、XMP や EXPO のプロファイルを収めた小さなメモリです。マザーボードはモジュールを使う前にこれを読み取ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Småkondensatorer og motstander"
+msgstr "小型コンデンサーと抵抗"
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Kondensatorene jevner ut strømmen til hver brikke. Motstandene demper refleksjoner på de raske datalinjene."
+msgstr "コンデンサーは各チップへの電力をならし、抵抗は高速データ線の反射を抑えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Kontaktrekke"
+msgstr "エッジコネクター"
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Gullbelagte kontakter mot minnesporet. Hakket sitter forskjellig i DDR4 og DDR5, så feil type ikke kan settes i."
+msgstr "メモリスロット用の金めっき接点です。DDR4 と DDR5 では切り欠きの位置が違うため、誤った種類は挿せません。"
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Kretskortet i minnebrikken"
+msgstr "メモリモジュールの基板"
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Lederne fra kontaktene til hver DRAM-brikke er tilpasset i lengde, så alle bitene kommer fram samtidig."
+msgstr "接点から各 DRAM チップまでの配線は長さがそろえられ、すべてのビットが同時に届きます。"
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "Lyslist"
+msgstr "ライトバー"
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "En matt diffusor over en rad med lysdioder."
+msgstr "LED の列を覆うつや消しのディフューザーです。"
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "GPU-silisiumbrikke"
+msgstr "GPU ダイ"
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "Grafikkprosessoren har tusenvis av små regneenheter som jobber med hver sin piksel eller verdi samtidig. Det er her det meste av varmen oppstår."
+msgstr "グラフィックスプロセッサーには数千の小さな演算ユニットがあり、それぞれが別々のピクセルや値を同時に処理します。熱の大部分はここで発生します。"
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "GDDR-minnebrikker"
+msgstr "GDDR メモリチップ"
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "Videominnet står tett rundt GPU-en fordi hver ledning går i svært høy fart. Teksturer, bilder og modeller ligger her."
+msgstr "各配線が非常に高速で動作するため、ビデオメモリは GPU のすぐ周りにあります。テクスチャ、画像、モデルが置かれます。"
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "GPU-effekttrinn"
+msgstr "GPU パワーステージ"
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "Transistorene som gjør 12 V om til rundt én volt til GPU-en. Ved full last går det flere hundre ampere gjennom dem."
+msgstr "12 V を約 1 V に変えて GPU に供給するトランジスターです。最大負荷時には数百アンペアが流れます。"
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "GPU-spoler"
+msgstr "GPU チョーク"
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "Jevner ut strømmen fra effekttrinnene. Den summelyden noen kort lager ved høy bildefrekvens, kommer fra vibrasjoner her."
+msgstr "パワーステージからの電流をならします。高フレームレート時に一部のカードが出す「ジー」という音は、ここの振動によるものです。"
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "GPU-kondensatorer"
+msgstr "GPU コンデンサー"
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "Tar toppene når lasten endrer seg på mikrosekunder, så spenningen til GPU-en ikke dupper."
+msgstr "負荷がマイクロ秒単位で変わるときのピークを受け持ち、GPU の電圧低下を防ぎます。"
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "Strømkontakter"
+msgstr "電源コネクター"
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "PCIe-sporet gir høyst 75 W. Resten kommer rett fra strømforsyningen gjennom disse kontaktene."
+msgstr "PCIe スロットが供給するのは最大 75 W です。残りはこのコネクターを通じて電源ユニットから直接届きます。"
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "PCIe-kontakt"
+msgstr "PCIe コネクター"
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "Seksten baner mot hovedkortet. Den korte delen foran hakket fører strøm, den lange fører data."
+msgstr "マザーボードへの 16 レーンです。切り欠き手前の短い部分が電源、長い部分がデータです。"
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "Skjermutganger"
+msgstr "映像出力"
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "DisplayPort og HDMI, festet i braketten som skrus i kabinettet."
+msgstr "ケースにねじ止めするブラケットに取り付けられた DisplayPort と HDMI です。"
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Kretskortet i skjermkortet"
+msgstr "グラフィックスカードの基板"
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Mange kobberlag som bærer både stor strøm til GPU-en og raske signaler til minnet."
+msgstr "GPU への大電流とメモリへの高速信号の両方を運ぶ、多数の銅層をもつ基板です。"
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Viftedeksel"
+msgstr "ファンカバー"
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Styrer luften ned i kjøleribben, så den ikke slipper ut på sidene."
+msgstr "空気が横へ逃げないよう、ヒートシンクへ導きます。"
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Skjermkortvifter"
+msgstr "グラフィックスカードのファン"
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
+msgstr "ヒートシンクに空気を通します。モデルでは、測定したファン回転数に合わせて回ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Bakplate"
+msgstr "バックプレート"
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Stiver av kortet og beskytter loddepunktene på baksiden. På noen kort kjøler den også minnet."
+msgstr "カードを補強し、裏面のはんだ接合部を守ります。カードによってはメモリの冷却も兼ねます。"
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Kjøleribbe"
+msgstr "ヒートシンク"
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Tynne aluminiumslameller med stor samlet overflate. Luften som går mellom dem, tar med seg varmen."
+msgstr "合計面積の大きい薄いアルミフィンです。間を通る空気が熱を運び去ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Varmerør og kobberplate"
+msgstr "ヒートパイプと銅プレート"
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Rørene er lukkede og inneholder litt væske. Den fordamper over brikken, kondenserer ute i lamellene og trekkes tilbake langs rørveggen."
+msgstr "パイプは密閉され、少量の液体が入っています。チップの上で蒸発し、フィンで凝縮し、管壁を伝って戻ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Topplokk med skjerm"
+msgstr "画面付きの上ぶた"
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Skjermen i modellen viser den målte prosessortemperaturen når den finnes."
+msgstr "モデルの画面には、測定値がある場合にプロセッサーの温度が表示されます。"
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Motorspoler"
+msgstr "モーターコイル"
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Spolene lager et roterende magnetfelt som drar pumpehjulet rundt gjennom veggen. Da trengs ingen aksel som kan lekke."
+msgstr "コイルが回転磁界を作り、壁越しに羽根車を回します。液漏れの原因になる軸が要りません。"
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Pumpehjul"
+msgstr "ポンプの羽根車"
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Slynger kjølevæsken utover og videre i kretsen. Hjulet er magnetisk og flyter i væsken, som også smører lageret."
+msgstr "冷却液を外側へ飛ばし、循環させます。羽根車は磁石で、軸受けの潤滑も兼ねる冷却液の中に浮いています。"
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Pumpehus"
+msgstr "ポンプハウジング"
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Skiller kald og varm væske og leder den kalde rett ned på midten av kobberplaten."
+msgstr "冷たい冷却液と温かい冷却液を分け、冷たい方を銅プレートの中央へ直接導きます。"
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Mikrofinner"
+msgstr "マイクロフィン"
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Spor på brøkdelen av en millimeter, skåret i kobberet. De gir væsken mange ganger større flate å hente varme fra."
+msgstr "銅に刻まれた 1 ミリに満たない幅の溝です。冷却液が熱を受け取る面積を何倍にも増やします。"
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Kobberplate (coldplate)"
+msgstr "銅プレート (coldplate)"
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Ligger mot varmesprederen på prosessoren med kjølepasta imellom. Kobber leder varme nesten dobbelt så godt som aluminium."
+msgstr "熱伝導グリスを挟んでプロセッサーのヒートスプレッダーに接します。銅はアルミのほぼ 2 倍、熱を伝えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Slangetilkoblinger"
+msgstr "チューブ接続口"
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Én inn og én ut. Koblingene kan dreies, så slangene ikke står i spenn."
+msgstr "入口と出口が 1 つずつです。継手は回転するので、チューブに無理な力がかかりません。"
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Festebøyle"
+msgstr "取り付け金具"
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Fire fjærskruer gir jevnt trykk mot prosessoren. For løst gir dårlig kontakt, for hardt kan bøye sokkelen."
+msgstr "4 本のばね付きねじがプロセッサーに均等な圧力をかけます。緩すぎると接触が悪く、締めすぎるとソケットが曲がることがあります。"
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Kjølelameller"
+msgstr "冷却フィン"
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Tynne, bølgete lameller mellom væskekanalene. Tette lameller kjøler best, men krever vifter med høyt trykk."
+msgstr "流路の間にある薄い波形フィンです。密なほどよく冷えますが、静圧の高いファンが必要です。"
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Væskekanaler"
+msgstr "冷却液の流路"
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Flate rør der væsken renner i et tynt lag, så varmen har kort vei ut til lamellene."
+msgstr "冷却液が薄い層で流れる平らな管です。熱がフィンまで短い距離で伝わります。"
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Endekamre"
+msgstr "エンドタンク"
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Fordeler væsken på kanalene. I det ene kammeret snur den og går tilbake gjennom den andre halvdelen."
+msgstr "冷却液を各流路に分けます。片方のタンクで折り返し、もう半分を通って戻ります。"
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Slangestusser"
+msgstr "チューブ継手"
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Varm væske inn fra pumpen og avkjølt væske ut igjen."
+msgstr "ポンプから温かい冷却液が入り、冷えて出ていきます。"
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Tårnvifte"
+msgstr "タワーファン"
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Blåser gjennom lamellene mot bakviften. Hovedkortet styrer farten etter prosessortemperaturen."
+msgstr "フィンを通して背面ファンへ風を送ります。回転数はマザーボードがプロセッサーの温度に応じて制御します。"
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Kobberfot"
+msgstr "銅ベース"
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Ligger mot prosessoren og fører varmen inn i varmerørene."
+msgstr "プロセッサーに接し、熱をヒートパイプに伝えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Topplokk"
+msgstr "上ぶた"
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Holder støv ute. Hodet svever så lavt at ett støvkorn kan ødelegge platen, så lokket åpnes bare i renrom."
+msgstr "ほこりの侵入を防ぎます。ヘッドは非常に低く浮いており、ほこり 1 粒でもプラッターを傷めかねないため、ふたはクリーンルームでのみ開けます。"
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Magnetplater"
+msgstr "磁気プラッター"
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Blanke skiver av glass eller aluminium med et tynt magnetisk lag. Dataene ligger i spor som er smalere enn en bølgelengde lys."
+msgstr "薄い磁性層をもつガラスまたはアルミの鏡面ディスクです。データは光の波長より細いトラックに記録されます。"
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Spindelmotor"
+msgstr "スピンドルモーター"
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Holder platene i jevn fart, vanligvis 5400 eller 7200 omdreininger i minuttet. Å få dem i gang krever mest strøm."
+msgstr "プラッターを一定の速度、通常は毎分 5400 または 7200 回転に保ちます。回し始めるときに最も電力を使います。"
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Lesearm (aktuator)"
+msgstr "アーム（アクチュエーター）"
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Svinger hodene ut til riktig spor på noen millisekunder. Den bevegelsen er grunnen til at harddisker er trege på små filer."
+msgstr "数ミリ秒でヘッドを目的のトラックへ動かします。小さなファイルでハードディスクが遅いのは、この動きのためです。"
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Lese- og skrivehode"
+msgstr "読み書きヘッド"
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Svever noen få nanometer over platen på luften den drar med seg. Når disken stopper, parkeres hodet på en rampe."
+msgstr "プラッターが引き込む空気に乗り、数ナノメートル上に浮いています。ドライブが止まると、ヘッドはランプに退避します。"
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Svingspole og magneter"
+msgstr "ボイスコイルと磁石"
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Strøm gjennom spolen mellom to sterke magneter flytter armen, etter samme prinsipp som i en høyttaler."
+msgstr "2 つの強力な磁石に挟まれたコイルに電流を流してアームを動かします。スピーカーと同じ原理です。"
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Styrekort"
+msgstr "制御基板"
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Kretskortet på undersiden. Det inneholder kalibreringsdata for akkurat denne disken og kan sjelden byttes uten videre."
+msgstr "裏面の基板です。このドライブ固有の校正データを持つため、単純に交換できることはまれです。"
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Diskkontroller"
+msgstr "ドライブコントローラー"
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Styrer motor og arm, retter lesefeil og oversetter mellom SATA og signalet fra hodene."
+msgstr "モーターとアームを制御し、読み取りエラーを訂正し、SATA とヘッドの信号を変換します。"
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Støpt ramme"
+msgstr "鋳造フレーム"
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Stiv aluminium som holder motor og arm i nøyaktig posisjon og leder varmen ut."
+msgstr "モーターとアームを正確な位置に保ち、熱を外へ逃がす頑丈なアルミです。"
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "DRAM-cache"
+msgstr "DRAM キャッシュ"
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "Raskt mellomlager for data og for tabellen over hvor alt ligger. Enkelte rimelige disker mangler den og bruker litt av PC-ens minne i stedet."
+msgstr "データと、その保存場所を示すテーブルのための高速バッファーです。一部の安価なドライブにはなく、代わりに PC のメモリを少し使います。"
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "SATA-kontakt"
+msgstr "SATA コネクター"
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "Den korte delen fører data, den lange fører strøm."
+msgstr "短い側がデータ、長い側が電源です。"
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Deksel"
+msgstr "カバー"
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Tynt aluminium eller plast. Kretskortet inni fyller ofte bare en del av kassen."
+msgstr "薄いアルミまたはプラスチックです。中の基板はケースの一部しか占めないことがよくあります。"
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Bunnramme"
+msgstr "ボトムフレーム"
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Holder kretskortet og gir disken 2,5\"-målene med skruehull."
+msgstr "基板を支え、ねじ穴付きの 2.5 インチ寸法を与えます。"
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "NAND-flashbrikker"
+msgstr "NAND フラッシュチップ"
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "Her ligger dataene, som ladning fanget i celler stablet i mange lag. Cellene slites litt hver gang de skrives."
+msgstr "データは、多層に積まれたセルに閉じ込めた電荷としてここに保存されます。セルは書き込むたびに少しずつ劣化します。"
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "SSD-kontroller"
+msgstr "SSD コントローラー"
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "En liten prosessor som fordeler skrivingen jevnt på cellene, retter feil og flytter data. På NVMe-disker er det den som blir varmest."
+msgstr "書き込みをセル全体に均等に分散し、エラーを訂正し、データを移動する小さなプロセッサーです。NVMe ドライブでは最も熱くなる部分です。"
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Kondensatorer og strømkrets"
+msgstr "コンデンサーと電源回路"
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Lager spenningene brikkene trenger og jevner ut toppene. På noen disker holder de strøm lenge nok til å fullføre skrivingen ved strømbrudd."
+msgstr "チップに必要な電圧を作り、ピークをならします。ドライブによっては、停電時に書き込みを終えられるだけの電力を保持します。"
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kretskortet i disken"
+msgstr "ドライブの基板"
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kobler kontrolleren til flashbrikkene over flere kanaler. Flere kanaler gir høyere fart."
+msgstr "コントローラーとフラッシュチップを複数のチャネルでつなぎます。チャネルが多いほど高速です。"
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "M.2-kontakt"
+msgstr "M.2 コネクター"
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "Gullbelagte kontakter med fire PCIe-baner rett inn i M.2-sporet."
+msgstr "4 本の PCIe レーンを M.2 スロットへ直接つなぐ金めっき接点です。"

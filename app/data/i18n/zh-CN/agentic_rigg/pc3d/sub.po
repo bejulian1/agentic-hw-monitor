@@ -1,0 +1,765 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "Primære bulk-kondensatorer"
+msgstr "初级大电容"
+
+#: crates/rigg/src/pc3d/sub.rs:37
+msgid "To store elektrolyttkondensatorer for 400 V. De glatter den likerettede nettspenningen og holder maskinen i gang noen millisekunder når spenningen faller bort (hold-up-tid)."
+msgstr "两颗 400 V 的大型电解电容，平滑整流后的市电，并在断电时让机器继续运行几毫秒（保持时间）。"
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Hovedtransformator"
+msgstr "主变压器"
+
+#: crates/rigg/src/pc3d/sub.rs:38
+msgid "Fører energien over som et magnetfelt. Det gir galvanisk skille mellom nettspenningen og 12 V-siden. Fordi svitsjefrekvensen er høy, rundt 100 kHz, kan den være så liten."
+msgstr "以磁场形式传递能量，使市电与 12 V 侧实现电气隔离。由于开关频率高达约 100 kHz，它才能做得这么小。"
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Standby-transformator"
+msgstr "待机变压器"
+
+#: crates/rigg/src/pc3d/sub.rs:39
+msgid "Lager 5 V standby også når PC-en er av, så strømknappen, USB-lading og vekking over nettverk virker."
+msgstr "即使电脑关机也提供 5 V 待机电源，让电源按钮、USB 充电和网络唤醒正常工作。"
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "APFC-spole"
+msgstr "APFC 电感"
+
+#: crates/rigg/src/pc3d/sub.rs:40
+msgid "Lagrer energi mellom hver svitsjing, så strømmen følger formen på nettspenningen. Det gir en effektfaktor nær 1 og løfter spenningen til rundt 380 V likestrøm."
+msgstr "在每次开关之间储存能量，使电流跟随市电电压的波形。这样功率因数接近 1，并把电压提升到约 380 V 直流。"
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Primær kjøleribbe"
+msgstr "初级侧散热片"
+
+#: crates/rigg/src/pc3d/sub.rs:41
+msgid "Kjøler likeretterbroen, APFC-transistoren og svitsjetransistorene på nettsiden."
+msgstr "冷却市电侧的整流桥、APFC 晶体管和开关晶体管。"
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Sekundær kjøleribbe"
+msgstr "次级侧散热片"
+
+#: crates/rigg/src/pc3d/sub.rs:42
+msgid "Kjøler transistorene som likeretter 12 V etter transformatoren. Transistorer taper mindre enn dioder, og det gir høyere virkningsgrad."
+msgstr "冷却变压器之后对 12 V 进行整流的晶体管。晶体管的损耗低于二极管，因此效率更高。"
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "EMI-filter"
+msgstr "EMI 滤波器"
+
+#: crates/rigg/src/pc3d/sub.rs:43
+msgid "X- og Y-kondensatorer og spoler med to viklinger stopper høyfrekvent støy begge veier: fra PC-en ut på nettet og fra nettet inn."
+msgstr "X、Y 电容和双绕组线圈双向阻止高频噪声：既防止电脑的噪声传入电网，也防止电网噪声传入电脑。"
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Nettinntak og jord"
+msgstr "市电输入与接地"
+
+#: crates/rigg/src/pc3d/sub.rs:44
+msgid "Her kommer nettspenningen inn. Den grønne og gule jordledningen er skrudd rett i kassen, så en feil løser ut sikringen i stedet for å gjøre kassen farlig å ta på."
+msgstr "市电由此接入。黄绿色地线直接固定在外壳上，一旦发生故障，保险装置会断开，而不会让外壳带电伤人。"
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "DC-DC-datterkort"
+msgstr "DC-DC 子板"
+
+#: crates/rigg/src/pc3d/sub.rs:45
+msgid "Lager 3,3 V og 5 V fra 12 V-skinnen. Da kan nesten hele effekten tas ut på 12 V, der prosessoren og skjermkortet henter sin."
+msgstr "从 12 V 输出转换出 3.3 V 和 5 V。这样几乎全部功率都能从 12 V 取用，而处理器和显卡正是由它供电。"
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Utgangsspoler"
+msgstr "输出电感"
+
+#: crates/rigg/src/pc3d/sub.rs:46
+msgid "Kobberviklede ringer som glatter strømmen fra DC-DC-omformerne før den går ut på 3,3 V og 5 V."
+msgstr "绕有铜线的磁环，在 DC-DC 转换器的电流输出到 3.3 V 和 5 V 之前将其平滑。"
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Sekundære filterkondensatorer"
+msgstr "次级滤波电容"
+
+#: crates/rigg/src/pc3d/sub.rs:47
+msgid "Demper rippelen på 12, 5 og 3,3 V. Polymertypen tåler varme og raske pulser best, elektrolytten lagrer mest."
+msgstr "抑制 12、5 和 3.3 V 上的纹波。聚合物电容最耐热、最能应对快速脉冲，电解电容储能最多。"
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrebrikker"
+msgstr "控制芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:48
+msgid "Styrer APFC og svitsjing, og slår av ved overlast, overspenning, kortslutning eller for høy temperatur."
+msgstr "控制 APFC 和开关过程，并在过载、过压、短路或过热时切断输出。"
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Modulært utgangskort"
+msgstr "模组化输出板"
+
+#: crates/rigg/src/pc3d/sub.rs:49
+msgid "Fordeler 12, 5 og 3,3 V til kontaktene for de avtagbare kablene. Kabler fra en annen modell kan ha andre pinner og må aldri brukes her."
+msgstr "把 12、5 和 3.3 V 分配给可拆卸线缆的接口。其他型号的线缆针脚定义可能不同，绝不能在此使用。"
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Interne ledninger"
+msgstr "内部线缆"
+
+#: crates/rigg/src/pc3d/sub.rs:50
+msgid "Gul er 12 V, rød 5 V, oransje 3,3 V og svart jord. Lilla er 5 V standby."
+msgstr "黄色是 12 V，红色是 5 V，橙色是 3.3 V，黑色是接地。紫色是 5 V 待机电源。"
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "120 mm-vifte"
+msgstr "120 mm 风扇"
+
+#: crates/rigg/src/pc3d/sub.rs:51
+msgid "Trekker luft ned over kjøleribbene og presser den ut gjennom nettet bak. Mange modeller lar den stå stille ved lav last."
+msgstr "把空气吸到散热片上，再从后部网孔排出。许多型号在低负载时会让它停转。"
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Toppdeksel"
+msgstr "顶盖"
+
+#: crates/rigg/src/pc3d/sub.rs:52
+msgid "Dekselet med gitteret over viften. Åpne aldri en ekte strømforsyning: kondensatorene kan holde livsfarlig spenning lenge etter at støpselet er trukket ut."
+msgstr "风扇上方带格栅的盖板。切勿打开真实的电源：拔掉插头很久之后，电容仍可能带有致命电压。"
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Hovedkretskort"
+msgstr "主电路板"
+
+#: crates/rigg/src/pc3d/sub.rs:53
+msgid "Nettsiden og lavspenningssiden er skilt av et felt uten kobber. Bare transformatorene og de optiske koblerne krysser det."
+msgstr "市电侧与低压侧之间隔着一条无铜区域，只有变压器和光耦跨越其间。"
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Stålkasse"
+msgstr "钢制外壳"
+
+#: crates/rigg/src/pc3d/sub.rs:54
+msgid "Kassen er jordet. Den skjermer mot elektrisk støy og holder nettspenningen utilgjengelig."
+msgstr "外壳接地，既屏蔽电气噪声，又让人接触不到市电。"
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "VRM-kondensatorer"
+msgstr "VRM 电容"
+
+#: crates/rigg/src/pc3d/sub.rs:57
+msgid "Polymerkondensatorer som glatter spenningspulsene fra effekttrinnene og leverer lynrask toppstrøm når lasten på prosessoren spretter opp."
+msgstr "聚合物电容，平滑功率级输出的电压脉冲，并在处理器负载骤增时极快地提供峰值电流。"
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "VRM-spoler"
+msgstr "VRM 电感"
+
+#: crates/rigg/src/pc3d/sub.rs:58
+msgid "Ferrittspoler som lagrer energi i magnetfeltet og jevner ut strømmen til kjernene. Det er vanligvis én spole for hver strømfase."
+msgstr "铁氧体电感，把能量储存在磁场中，平滑供给核心的电流。通常每相供电对应一颗电感。"
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "MOSFET-effekttrinn"
+msgstr "MOSFET 功率级"
+
+#: crates/rigg/src/pc3d/sub.rs:59
+msgid "Slår 12 V av og på flere hundre tusen ganger i sekundet. Hvor stor del av tiden de er på, bestemmer kjernespenningen, vanligvis mellom 1,0 og 1,4 V."
+msgstr "每秒把 12 V 通断数十万次。导通时间所占比例决定核心电压，通常在 1.0 至 1.4 V 之间。"
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "VRM-kontroller"
+msgstr "VRM 控制器"
+
+#: crates/rigg/src/pc3d/sub.rs:60
+msgid "En PWM-krets som fordeler lasten på strømfasene og regulerer spenningen etter det prosessoren ber om."
+msgstr "PWM 芯片，把负载分配到各相供电，并按处理器的要求调节电压。"
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Forsterket PCIe x16-spor"
+msgstr "加固型 PCIe x16 插槽"
+
+#: crates/rigg/src/pc3d/sub.rs:66
+msgid "Seksten baner rett til prosessoren. Stålmantelen er loddet fast i kortet og tar vekten av tunge skjermkort."
+msgstr "十六条通道直连处理器。钢制护套焊在主板上，承受重型显卡的重量。"
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Andre PCIe-spor"
+msgstr "其他 PCIe 插槽"
+
+#: crates/rigg/src/pc3d/sub.rs:67
+msgid "Plass til utvidelseskort som nettverk, lyd og lagring. De går som regel gjennom brikkesettet og har færre baner."
+msgstr "可安装网卡、声卡和存储等扩展卡。它们通常经由芯片组连接，通道较少。"
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "M.2-kjøleskjold"
+msgstr "M.2 散热片"
+
+#: crates/rigg/src/pc3d/sub.rs:68
+msgid "Aluminium med en varmeledende pute mot NVMe-disken. Skjoldet hindrer at disken må senke farten under lange overføringer."
+msgstr "带导热垫的铝片，紧贴 NVMe 硬盘，避免硬盘在长时间传输时降速。"
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "Brikkesettkjøler"
+msgstr "芯片组散热片"
+
+#: crates/rigg/src/pc3d/sub.rs:71
+msgid "En passiv kjøler med karbonmønster. Brikkesettet avgir bare noen få watt, så det trenger sjelden egen vifte."
+msgstr "带碳纤维纹理的被动散热片。芯片组只散发几瓦热量，很少需要单独的风扇。"
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Brikkesett-silisium"
+msgstr "芯片组硅片"
+
+#: crates/rigg/src/pc3d/sub.rs:72
+msgid "Selve brikken under kjøleren. Den samler SATA, USB og de nederste PCIe-sporene på én buss til prosessoren."
+msgstr "散热片下的芯片本体。它把 SATA、USB 和下方的 PCIe 插槽汇集到一条通往处理器的总线上。"
+
+#: crates/rigg/src/pc3d/sub.rs:74
+msgid "BIOS/UEFI-flashbrikke"
+msgstr "BIOS/UEFI 闪存芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Super I/O-brikke"
+msgstr "Super I/O 芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:75
+msgid "Måler spenninger, temperaturer og viftefart, og styrer viftene. Mange av tallene på siden Sensorer kommer herfra."
+msgstr "测量电压、温度和风扇转速，并控制风扇。“传感器”页面上的许多数值都来自这里。"
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Nettverksbrikke"
+msgstr "网络芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:76
+msgid "Kontrolleren for nettverksporten bak. Den tar imot og sender pakkene og avlaster prosessoren for sjekksummer."
+msgstr "后部网口的控制器，负责收发数据包，并替处理器计算校验和。"
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Lydbrikke"
+msgstr "音频芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:77
+msgid "Gjør digital lyd om til analog og omvendt. Metallskjermen holder elektrisk støy fra resten av kortet ute."
+msgstr "在数字声音与模拟声音之间转换。金属屏蔽罩隔绝主板其余部分的电气噪声。"
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Lydkondensatorer"
+msgstr "音频电容"
+
+#: crates/rigg/src/pc3d/sub.rs:78
+msgid "Gullfargede kondensatorer laget for lyd. De stopper likestrøm og gir hodetelefonutgangen rolig strøm."
+msgstr "专为音频设计的金色电容，隔断直流，并为耳机输出提供平稳的供电。"
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Feilsøkingslys (EZ Debug)"
+msgstr "故障诊断灯 (EZ Debug)"
+
+#: crates/rigg/src/pc3d/sub.rs:79
+msgid "Fire lysdioder merket CPU, DRAM, VGA og BOOT. Den som blir stående og lyse, viser hvor oppstarten stoppet."
+msgstr "四颗标有 CPU、DRAM、VGA 和 BOOT 的 LED。一直亮着的那颗表示启动停在哪一步。"
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Kretskort (PCB)"
+msgstr "电路板 (PCB)"
+
+#: crates/rigg/src/pc3d/sub.rs:85
+msgid "Glassfiber med flere lag kobber. De ytterste lagene bærer signaler, de innerste jord og strøm."
+msgstr "带多层铜箔的玻璃纤维板。外层走信号，内层是接地和供电。"
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Varmespreder (IHS)"
+msgstr "顶盖 (IHS)"
+
+#: crates/rigg/src/pc3d/sub.rs:88
+msgid "Forniklet kobber som fordeler varmen fra de små brikkene over en større flate og beskytter silisiumet mot trykket fra kjøleren."
+msgstr "镀镍铜盖，把小芯片的热量分散到更大的面积，并保护硅片免受散热器压力。"
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Varmeledende lag"
+msgstr "导热层"
+
+#: crates/rigg/src/pc3d/sub.rs:89
+msgid "Loddemetall eller varmepasta mellom silisiumet og varmesprederen. Det fyller luftspalter som ellers ville isolert."
+msgstr "硅片与顶盖之间的焊料或导热硅脂，填充原本会隔热的空气间隙。"
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Kjernebrikke (CCD)"
+msgstr "核心芯片 (CCD)"
+
+#: crates/rigg/src/pc3d/sub.rs:90
+msgid "Her sitter kjernene og L3-cachen, samlet i grupper som kalles CCX. Kjerner i samme gruppe deler cache og når hverandre raskest."
+msgstr "核心和 L3 缓存位于此处，按称为 CCX 的组划分。同组核心共享缓存，彼此通信最快。"
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "I/O-brikke"
+msgstr "I/O 芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:91
+msgid "Minnekontrolleren, PCIe og forbindelsen til brikkesettet. Den lages i en eldre og rimeligere prosess enn kjernene, fordi den har mindre å vinne på små transistorer."
+msgstr "内存控制器、PCIe 以及与芯片组的连接。它采用比核心更旧、更便宜的工艺制造，因为小晶体管对它的好处较少。"
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Silisiumbrikke"
+msgstr "硅芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:92
+msgid "Kjernene og L3-cachen, med milliarder av transistorer. På mange prosessorer ligger også minnekontrolleren og PCIe på den samme brikken."
+msgstr "核心与 L3 缓存，拥有数十亿晶体管。在许多处理器上，内存控制器和 PCIe 也在同一块芯片上。"
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "3D V-Cache"
+msgstr "3D V-Cache"
+
+#: crates/rigg/src/pc3d/sub.rs:93
+msgid "Ekstra L3-cache stablet på kjernebrikken. Data som får plass her, slipper turen ut til minnet."
+msgstr "堆叠在核心芯片上的额外 L3 缓存。能放进这里的数据无需再去访问内存。"
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Avkoblingskondensatorer (MLCC)"
+msgstr "去耦电容 (MLCC)"
+
+#: crates/rigg/src/pc3d/sub.rs:94
+msgid "Små keramiske kondensatorer tett på silisiumet. De holder spenningen stabil de nanosekundene det tar før hovedkortet rekker å svare."
+msgstr "紧邻硅片的小型陶瓷电容，在主板来得及响应之前的几纳秒内保持电压稳定。"
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Underlag (substrat)"
+msgstr "基板 (substrate)"
+
+#: crates/rigg/src/pc3d/sub.rs:95
+msgid "Et lite kretskort i mange lag som sprer de tette kontaktene på silisiumet ut til kontaktene i sokkelen."
+msgstr "一块多层小电路板，把硅片上密集的触点引到插槽的触点。"
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Kjølespreder"
+msgstr "散热马甲"
+
+#: crates/rigg/src/pc3d/sub.rs:98
+msgid "Aluminium limt til brikkene med varmepute. DRAM blir ikke svært varmt, men minne som går over standardfarten har nytte av den."
+msgstr "用导热垫粘在芯片上的铝片。DRAM 发热不大，但运行速度高于标准的内存能从中受益。"
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "DRAM-brikker"
+msgstr "DRAM 芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:99
+msgid "Hver bit ligger som ladning i en ørliten kondensator. Ladningen lekker, så alle radene leses og skrives på nytt mange ganger i sekundet."
+msgstr "每个比特都是微小电容中的电荷。电荷会泄漏，因此所有行每秒都要读取并重写许多次。"
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "SPD-brikke"
+msgstr "SPD 芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:100
+msgid "Et lite minne med produsent, størrelse, hastigheter og XMP- eller EXPO-profiler. Hovedkortet leser det før minnet tas i bruk."
+msgstr "一颗小存储芯片，记录制造商、容量、速度以及 XMP 或 EXPO 配置。主板在启用内存前会先读取它。"
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Småkondensatorer og motstander"
+msgstr "小型电容和电阻"
+
+#: crates/rigg/src/pc3d/sub.rs:101
+msgid "Kondensatorene jevner ut strømmen til hver brikke. Motstandene demper refleksjoner på de raske datalinjene."
+msgstr "电容平滑每颗芯片的供电，电阻抑制高速数据线上的反射。"
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Kontaktrekke"
+msgstr "金手指"
+
+#: crates/rigg/src/pc3d/sub.rs:102
+msgid "Gullbelagte kontakter mot minnesporet. Hakket sitter forskjellig i DDR4 og DDR5, så feil type ikke kan settes i."
+msgstr "连接内存插槽的镀金触点。DDR4 与 DDR5 的缺口位置不同，因此不会插错类型。"
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Kretskortet i minnebrikken"
+msgstr "内存条电路板"
+
+#: crates/rigg/src/pc3d/sub.rs:103
+msgid "Lederne fra kontaktene til hver DRAM-brikke er tilpasset i lengde, så alle bitene kommer fram samtidig."
+msgstr "从触点到每颗 DRAM 芯片的走线长度经过匹配，使所有比特同时到达。"
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "Lyslist"
+msgstr "灯条"
+
+#: crates/rigg/src/pc3d/sub.rs:104
+msgid "En matt diffusor over en rad med lysdioder."
+msgstr "一排 LED 上方的磨砂导光条。"
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "GPU-silisiumbrikke"
+msgstr "GPU 芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:107
+msgid "Grafikkprosessoren har tusenvis av små regneenheter som jobber med hver sin piksel eller verdi samtidig. Det er her det meste av varmen oppstår."
+msgstr "图形处理器有数千个小型计算单元，同时各自处理一个像素或数值。大部分热量都产生于此。"
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "GDDR-minnebrikker"
+msgstr "GDDR 显存芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:108
+msgid "Videominnet står tett rundt GPU-en fordi hver ledning går i svært høy fart. Teksturer, bilder og modeller ligger her."
+msgstr "显存紧靠 GPU 周围，因为每条线路都以极高速度运行。纹理、图像和模型都存放在这里。"
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "GPU-effekttrinn"
+msgstr "GPU 功率级"
+
+#: crates/rigg/src/pc3d/sub.rs:109
+msgid "Transistorene som gjør 12 V om til rundt én volt til GPU-en. Ved full last går det flere hundre ampere gjennom dem."
+msgstr "把 12 V 转换为约 1 V 供给 GPU 的晶体管。满载时有数百安培电流流过。"
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "GPU-spoler"
+msgstr "GPU 电感"
+
+#: crates/rigg/src/pc3d/sub.rs:110
+msgid "Jevner ut strømmen fra effekttrinnene. Den summelyden noen kort lager ved høy bildefrekvens, kommer fra vibrasjoner her."
+msgstr "平滑功率级输出的电流。部分显卡在高帧率下的“滋滋”声就来自这里的振动。"
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "GPU-kondensatorer"
+msgstr "GPU 电容"
+
+#: crates/rigg/src/pc3d/sub.rs:111
+msgid "Tar toppene når lasten endrer seg på mikrosekunder, så spenningen til GPU-en ikke dupper."
+msgstr "在负载于微秒级变化时应对峰值，防止 GPU 电压下陷。"
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "Strømkontakter"
+msgstr "供电接口"
+
+#: crates/rigg/src/pc3d/sub.rs:112
+msgid "PCIe-sporet gir høyst 75 W. Resten kommer rett fra strømforsyningen gjennom disse kontaktene."
+msgstr "PCIe 插槽最多提供 75 W，其余功率通过这些接口直接来自电源。"
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "PCIe-kontakt"
+msgstr "PCIe 接口"
+
+#: crates/rigg/src/pc3d/sub.rs:113
+msgid "Seksten baner mot hovedkortet. Den korte delen foran hakket fører strøm, den lange fører data."
+msgstr "连接主板的十六条通道。缺口前较短的部分供电，较长的部分传输数据。"
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "Skjermutganger"
+msgstr "显示输出接口"
+
+#: crates/rigg/src/pc3d/sub.rs:114
+msgid "DisplayPort og HDMI, festet i braketten som skrus i kabinettet."
+msgstr "DisplayPort 和 HDMI 接口，固定在用螺丝装到机箱的挡板上。"
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Kretskortet i skjermkortet"
+msgstr "显卡电路板"
+
+#: crates/rigg/src/pc3d/sub.rs:115
+msgid "Mange kobberlag som bærer både stor strøm til GPU-en og raske signaler til minnet."
+msgstr "多层铜箔，既承载供给 GPU 的大电流，也传输通往显存的高速信号。"
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Viftedeksel"
+msgstr "风扇导流罩"
+
+#: crates/rigg/src/pc3d/sub.rs:116
+msgid "Styrer luften ned i kjøleribben, så den ikke slipper ut på sidene."
+msgstr "把气流导入散热片，避免从两侧流失。"
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Skjermkortvifter"
+msgstr "显卡风扇"
+
+#: crates/rigg/src/pc3d/sub.rs:117
+msgid "Presser luft gjennom kjøleribben. I modellen snurrer de etter den målte viftefarten."
+msgstr "把空气压过散热片。在模型中，它们按测得的风扇转速旋转。"
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Bakplate"
+msgstr "背板"
+
+#: crates/rigg/src/pc3d/sub.rs:118
+msgid "Stiver av kortet og beskytter loddepunktene på baksiden. På noen kort kjøler den også minnet."
+msgstr "加固显卡并保护背面焊点。在部分显卡上还能为显存散热。"
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Kjøleribbe"
+msgstr "散热片"
+
+#: crates/rigg/src/pc3d/sub.rs:119
+msgid "Tynne aluminiumslameller med stor samlet overflate. Luften som går mellom dem, tar med seg varmen."
+msgstr "总表面积很大的薄铝鳍片。空气从中流过，把热量带走。"
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Varmerør og kobberplate"
+msgstr "热管与铜底板"
+
+#: crates/rigg/src/pc3d/sub.rs:120
+msgid "Rørene er lukkede og inneholder litt væske. Den fordamper over brikken, kondenserer ute i lamellene og trekkes tilbake langs rørveggen."
+msgstr "热管是密封的，内含少量液体。液体在芯片上方蒸发，在鳍片处冷凝，再沿管壁回流。"
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Topplokk med skjerm"
+msgstr "带屏幕的上盖"
+
+#: crates/rigg/src/pc3d/sub.rs:123
+msgid "Skjermen i modellen viser den målte prosessortemperaturen når den finnes."
+msgstr "模型上的屏幕会在有数据时显示测得的处理器温度。"
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Motorspoler"
+msgstr "电机线圈"
+
+#: crates/rigg/src/pc3d/sub.rs:124
+msgid "Spolene lager et roterende magnetfelt som drar pumpehjulet rundt gjennom veggen. Da trengs ingen aksel som kan lekke."
+msgstr "线圈产生旋转磁场，隔着壁面带动叶轮，因此不需要可能漏液的转轴。"
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Pumpehjul"
+msgstr "水泵叶轮"
+
+#: crates/rigg/src/pc3d/sub.rs:125
+msgid "Slynger kjølevæsken utover og videre i kretsen. Hjulet er magnetisk og flyter i væsken, som også smører lageret."
+msgstr "把冷却液甩向外侧并推入循环。叶轮带磁性，悬浮在冷却液中，冷却液同时润滑轴承。"
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Pumpehus"
+msgstr "水泵外壳"
+
+#: crates/rigg/src/pc3d/sub.rs:126
+msgid "Skiller kald og varm væske og leder den kalde rett ned på midten av kobberplaten."
+msgstr "分隔冷热冷却液，把冷液直接引到铜底板中央。"
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Mikrofinner"
+msgstr "微鳍片"
+
+#: crates/rigg/src/pc3d/sub.rs:127
+msgid "Spor på brøkdelen av en millimeter, skåret i kobberet. De gir væsken mange ganger større flate å hente varme fra."
+msgstr "在铜上切出的不足一毫米宽的沟槽，使冷却液吸热的表面积增大许多倍。"
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Kobberplate (coldplate)"
+msgstr "铜底板 (coldplate)"
+
+#: crates/rigg/src/pc3d/sub.rs:128
+msgid "Ligger mot varmesprederen på prosessoren med kjølepasta imellom. Kobber leder varme nesten dobbelt så godt som aluminium."
+msgstr "隔着导热硅脂紧贴处理器的顶盖。铜的导热能力几乎是铝的两倍。"
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Slangetilkoblinger"
+msgstr "水管连接口"
+
+#: crates/rigg/src/pc3d/sub.rs:129
+msgid "Én inn og én ut. Koblingene kan dreies, så slangene ikke står i spenn."
+msgstr "一进一出。接头可以旋转，水管不会受力绷紧。"
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Festebøyle"
+msgstr "固定扣具"
+
+#: crates/rigg/src/pc3d/sub.rs:130
+msgid "Fire fjærskruer gir jevnt trykk mot prosessoren. For løst gir dårlig kontakt, for hardt kan bøye sokkelen."
+msgstr "四颗弹簧螺丝让处理器受力均匀。太松会接触不良，太紧可能压弯插槽。"
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Kjølelameller"
+msgstr "散热鳍片"
+
+#: crates/rigg/src/pc3d/sub.rs:131
+msgid "Tynne, bølgete lameller mellom væskekanalene. Tette lameller kjøler best, men krever vifter med høyt trykk."
+msgstr "水道之间的波浪形薄鳍片。鳍片越密散热越好，但需要高风压风扇。"
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Væskekanaler"
+msgstr "冷却液水道"
+
+#: crates/rigg/src/pc3d/sub.rs:132
+msgid "Flate rør der væsken renner i et tynt lag, så varmen har kort vei ut til lamellene."
+msgstr "扁平水道，冷却液以薄层流过，热量很快就能传到鳍片。"
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Endekamre"
+msgstr "端部水室"
+
+#: crates/rigg/src/pc3d/sub.rs:133
+msgid "Fordeler væsken på kanalene. I det ene kammeret snur den og går tilbake gjennom den andre halvdelen."
+msgstr "把冷却液分配到各条水道。液体在其中一个水室内折返，再从另一半流回。"
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Slangestusser"
+msgstr "水管接头"
+
+#: crates/rigg/src/pc3d/sub.rs:134
+msgid "Varm væske inn fra pumpen og avkjølt væske ut igjen."
+msgstr "热液从水泵流入，冷却后再流出。"
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Tårnvifte"
+msgstr "塔式散热器风扇"
+
+#: crates/rigg/src/pc3d/sub.rs:137
+msgid "Blåser gjennom lamellene mot bakviften. Hovedkortet styrer farten etter prosessortemperaturen."
+msgstr "将风吹过鳍片送向后部风扇。主板根据处理器温度调节转速。"
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Kobberfot"
+msgstr "铜底"
+
+#: crates/rigg/src/pc3d/sub.rs:138
+msgid "Ligger mot prosessoren og fører varmen inn i varmerørene."
+msgstr "紧贴处理器，把热量导入热管。"
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Topplokk"
+msgstr "上盖"
+
+#: crates/rigg/src/pc3d/sub.rs:141
+msgid "Holder støv ute. Hodet svever så lavt at ett støvkorn kan ødelegge platen, så lokket åpnes bare i renrom."
+msgstr "防止灰尘进入。磁头悬浮得极低，一粒灰尘就可能毁掉盘片，因此只能在无尘室中开盖。"
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Magnetplater"
+msgstr "磁盘片"
+
+#: crates/rigg/src/pc3d/sub.rs:142
+msgid "Blanke skiver av glass eller aluminium med et tynt magnetisk lag. Dataene ligger i spor som er smalere enn en bølgelengde lys."
+msgstr "抛光的玻璃或铝制圆盘，表面有一层很薄的磁性材料。数据所在的磁道比光的波长还窄。"
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Spindelmotor"
+msgstr "主轴电机"
+
+#: crates/rigg/src/pc3d/sub.rs:143
+msgid "Holder platene i jevn fart, vanligvis 5400 eller 7200 omdreininger i minuttet. Å få dem i gang krever mest strøm."
+msgstr "让盘片保持恒定转速，通常为每分钟 5400 或 7200 转。启动时耗电最多。"
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Lesearm (aktuator)"
+msgstr "磁头臂（执行器）"
+
+#: crates/rigg/src/pc3d/sub.rs:144
+msgid "Svinger hodene ut til riktig spor på noen millisekunder. Den bevegelsen er grunnen til at harddisker er trege på små filer."
+msgstr "在几毫秒内把磁头摆到正确的磁道。正是这一动作让机械硬盘处理小文件时很慢。"
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Lese- og skrivehode"
+msgstr "读写磁头"
+
+#: crates/rigg/src/pc3d/sub.rs:145
+msgid "Svever noen få nanometer over platen på luften den drar med seg. Når disken stopper, parkeres hodet på en rampe."
+msgstr "借助盘片带动的气流，悬浮在盘片上方几纳米处。硬盘停止时，磁头停靠在斜坡上。"
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Svingspole og magneter"
+msgstr "音圈与磁铁"
+
+#: crates/rigg/src/pc3d/sub.rs:146
+msgid "Strøm gjennom spolen mellom to sterke magneter flytter armen, etter samme prinsipp som i en høyttaler."
+msgstr "电流通过两块强磁铁之间的线圈，推动磁头臂，原理与扬声器相同。"
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Styrekort"
+msgstr "控制板"
+
+#: crates/rigg/src/pc3d/sub.rs:147
+msgid "Kretskortet på undersiden. Det inneholder kalibreringsdata for akkurat denne disken og kan sjelden byttes uten videre."
+msgstr "底部的电路板，存有这块硬盘专属的校准数据，通常不能直接更换。"
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Diskkontroller"
+msgstr "硬盘控制器"
+
+#: crates/rigg/src/pc3d/sub.rs:148
+msgid "Styrer motor og arm, retter lesefeil og oversetter mellom SATA og signalet fra hodene."
+msgstr "控制电机和磁头臂，纠正读取错误，并在 SATA 与磁头信号之间转换。"
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Støpt ramme"
+msgstr "铸造框架"
+
+#: crates/rigg/src/pc3d/sub.rs:149
+msgid "Stiv aluminium som holder motor og arm i nøyaktig posisjon og leder varmen ut."
+msgstr "坚固的铝制基座，使电机和磁头臂保持精确位置，并向外导热。"
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "DRAM-cache"
+msgstr "DRAM 缓存"
+
+#: crates/rigg/src/pc3d/sub.rs:150
+msgid "Raskt mellomlager for data og for tabellen over hvor alt ligger. Enkelte rimelige disker mangler den og bruker litt av PC-ens minne i stedet."
+msgstr "用于缓存数据以及记录数据位置的映射表的高速缓冲。部分廉价硬盘没有它，而是借用少量电脑内存。"
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "SATA-kontakt"
+msgstr "SATA 接口"
+
+#: crates/rigg/src/pc3d/sub.rs:151
+msgid "Den korte delen fører data, den lange fører strøm."
+msgstr "较短的部分传输数据，较长的部分供电。"
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Deksel"
+msgstr "盖板"
+
+#: crates/rigg/src/pc3d/sub.rs:152
+msgid "Tynt aluminium eller plast. Kretskortet inni fyller ofte bare en del av kassen."
+msgstr "薄铝或塑料外壳。里面的电路板往往只占一部分空间。"
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Bunnramme"
+msgstr "底框"
+
+#: crates/rigg/src/pc3d/sub.rs:153
+msgid "Holder kretskortet og gir disken 2,5\"-målene med skruehull."
+msgstr "固定电路板，并让硬盘具有带螺丝孔的 2.5 英寸外形尺寸。"
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "NAND-flashbrikker"
+msgstr "NAND 闪存芯片"
+
+#: crates/rigg/src/pc3d/sub.rs:154
+msgid "Her ligger dataene, som ladning fanget i celler stablet i mange lag. Cellene slites litt hver gang de skrives."
+msgstr "数据以电荷形式困在多层堆叠的存储单元中。每次写入都会让单元略有损耗。"
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "SSD-kontroller"
+msgstr "SSD 主控"
+
+#: crates/rigg/src/pc3d/sub.rs:155
+msgid "En liten prosessor som fordeler skrivingen jevnt på cellene, retter feil og flytter data. På NVMe-disker er det den som blir varmest."
+msgstr "一颗小处理器，负责把写入均匀分布到各个单元、纠正错误并搬移数据。在 NVMe 硬盘上，它是最热的部分。"
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Kondensatorer og strømkrets"
+msgstr "电容与供电电路"
+
+#: crates/rigg/src/pc3d/sub.rs:156
+msgid "Lager spenningene brikkene trenger og jevner ut toppene. På noen disker holder de strøm lenge nok til å fullføre skrivingen ved strømbrudd."
+msgstr "产生芯片所需的各种电压并削平峰值。在部分硬盘上，断电时其储能足以完成写入。"
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kretskortet i disken"
+msgstr "硬盘电路板"
+
+#: crates/rigg/src/pc3d/sub.rs:157
+msgid "Kobler kontrolleren til flashbrikkene over flere kanaler. Flere kanaler gir høyere fart."
+msgstr "通过多条通道连接控制器与闪存芯片。通道越多，速度越快。"
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "M.2-kontakt"
+msgstr "M.2 接口"
+
+#: crates/rigg/src/pc3d/sub.rs:158
+msgid "Gullbelagte kontakter med fire PCIe-baner rett inn i M.2-sporet."
+msgstr "镀金触点，四条 PCIe 通道直接插入 M.2 插槽。"

@@ -72,6 +72,8 @@ pub struct Lights {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MeshRef {
     Piece(usize),
+    /// En bit av komponenten som er åpnet.
+    Inner(usize),
     /// Slangene og kablene, som lages på nytt når delene glir.
     Rope(usize),
 }
@@ -144,6 +146,8 @@ pub struct Renderer {
     meshes: Vec<GpuMesh>,
     /// Nettet til hver bit (vifter og minnebrikker deler nett).
     pieces: Vec<usize>,
+    /// Den åpnede komponenten, bare lastet opp så lenge den er åpen.
+    inner: (Vec<GpuMesh>, Vec<usize>),
     ropes: Vec<GpuMesh>,
     textures: HashMap<Tex, glow::NativeTexture>,
     mats: (Vec<f32>, Vec<f32>),
@@ -217,9 +221,18 @@ fn drop_mesh(gl: &glow::Context, m: GpuMesh) {
     }
 }
 
+fn fbo_binding(gl: &glow::Context) -> Option<glow::NativeFramebuffer> {
+    // SAFETY: lesing av GL-tilstand med gjeldende kontekst.
+    let id = unsafe { gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING) };
+    std::num::NonZeroU32::new(id as u32).map(glow::NativeFramebuffer)
+}
+
 impl Renderer {
     /// Lager programmene og bufferne. Feiler hvis skyggeleggerne ikke kompilerer.
     pub fn new(gl: glow::Context) -> Result<Renderer, String> {
+        // Lages midt i et bilde: målet GTK har bundet, må stå igjen etterpå,
+        // ellers havner det første bildet i feil buffer.
+        let target = fbo_binding(&gl);
         // SAFETY: GL-kall med gjeldende kontekst.
         unsafe {
             let main = compile(&gl, "main.vert", "main.frag")?;
@@ -254,7 +267,7 @@ impl Renderer {
             gl.bind_framebuffer(glow::FRAMEBUFFER, Some(pick_fbo));
             gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, glow::COLOR_ATTACHMENT0, glow::RENDERBUFFER, Some(pc));
             gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, glow::DEPTH_ATTACHMENT, glow::RENDERBUFFER, Some(pd));
-            gl.bind_framebuffer(glow::FRAMEBUFFER, None);
+            gl.bind_framebuffer(glow::FRAMEBUFFER, target);
             let quad_vao = gl.create_vertex_array()?;
             gl.bind_vertex_array(Some(quad_vao));
             let quad_buf = gl.create_buffer()?;
@@ -283,6 +296,7 @@ impl Renderer {
                 lvp: Mat4::IDENTITY,
                 meshes: Vec::new(),
                 pieces: Vec::new(),
+                inner: (Vec::new(), Vec::new()),
                 ropes: Vec::new(),
                 textures: HashMap::new(),
                 mats: (Vec::new(), Vec::new()),
@@ -304,6 +318,18 @@ impl Renderer {
             self.mats.0.extend_from_slice(&[m.rgb[0], m.rgb[1], m.rgb[2], m.rough]);
             self.mats.1.extend_from_slice(&[m.metal, m.kind, m.glow, m.tex]);
         }
+        Ok(())
+    }
+
+    /// Laster opp innsiden av en komponent, eller frigjør den (`&[]`).
+    pub fn set_inner(&mut self, meshes: &[MeshData], pieces: Vec<usize>) -> Result<(), String> {
+        for m in self.inner.0.drain(..) {
+            drop_mesh(&self.gl, m);
+        }
+        for d in meshes {
+            self.inner.0.push(upload_mesh(&self.gl, d, glow::STATIC_DRAW)?);
+        }
+        self.inner.1 = pieces;
         Ok(())
     }
 
@@ -390,15 +416,10 @@ impl Renderer {
         }
     }
 
-    fn fbo_binding(&self) -> Option<glow::NativeFramebuffer> {
-        // SAFETY: lesing av GL-tilstand med gjeldende kontekst.
-        let id = unsafe { self.gl.get_parameter_i32(glow::DRAW_FRAMEBUFFER_BINDING) };
-        std::num::NonZeroU32::new(id as u32).map(glow::NativeFramebuffer)
-    }
-
     fn mesh(&self, m: MeshRef) -> Option<&GpuMesh> {
         match m {
             MeshRef::Piece(i) => self.pieces.get(i).and_then(|m| self.meshes.get(*m)),
+            MeshRef::Inner(i) => self.inner.1.get(i).and_then(|m| self.inner.0.get(*m)),
             MeshRef::Rope(i) => self.ropes.get(i),
         }
     }
@@ -422,7 +443,7 @@ impl Renderer {
 
     /// Tegner ett bilde i GLArea-ens buffer (bundet av GTK), `w` × `h` piksler.
     pub fn render(&mut self, f: &Frame, w: i32, h: i32) {
-        let target = self.fbo_binding();
+        let target = fbo_binding(&self.gl);
         self.ensure_targets(w, h);
         if f.shadow_dirty {
             let (k, c) = (Vec3::from(f.lights.key), Vec3::from(f.center));
@@ -486,8 +507,8 @@ impl Renderer {
             if n > 0 {
                 gl.uniform_4_f32_slice(p.u("u_ledPos"), &f.leds[..n].concat());
             }
-            for (i, (name, t)) in [("u_board", Tex::Board), ("u_atlas", Tex::Atlas), ("u_lcd", Tex::Lcd)].into_iter().enumerate() {
-                gl.uniform_1_i32(p.u(name), i as i32);
+            for (i, name, t) in [(0, "u_board", Tex::Board), (1, "u_atlas", Tex::Atlas), (2, "u_lcd", Tex::Lcd), (4, "u_tags", Tex::Tags)] {
+                gl.uniform_1_i32(p.u(name), i);
                 gl.active_texture(glow::TEXTURE0 + i as u32);
                 gl.bind_texture(glow::TEXTURE_2D, self.textures.get(&t).copied());
             }
@@ -579,7 +600,7 @@ impl Renderer {
     /// Hvilken del ligger under pikselen (px, py), i bufferens piksler (y ned)?
     /// Tegner bare den ene pikselen: projeksjonen forstørres rundt punktet.
     pub fn pick(&self, f: &Frame, px: i32, py: i32, w: i32, h: i32) -> u32 {
-        let target = self.fbo_binding();
+        let target = fbo_binding(&self.gl);
         let vp = pick_matrix(px, py, w, h) * f.view_proj;
         let gl = &self.gl;
         let mut out = [0u8; 4];
@@ -593,17 +614,17 @@ impl Renderer {
             gl.clear_color(0.0, 0.0, 0.0, 0.0);
             gl.clear(glow::COLOR_BUFFER_BIT | glow::DEPTH_BUFFER_BIT);
             gl.enable(glow::DEPTH_TEST);
-            self.draw_flat(&vp, f.draws.iter().filter(|d| d.pick > 0).map(|d| (d, [d.pick as f32 / 255.0, 0.0, 0.0])));
+            self.draw_flat(&vp, f.draws.iter().filter(|d| d.pick > 0).map(|d| (d, [(d.pick & 255) as f32 / 255.0, (d.pick >> 8) as f32 / 255.0, 0.0])));
             gl.read_pixels(0, 0, 1, 1, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(&mut out)));
             gl.bind_vertex_array(None);
             gl.bind_framebuffer(glow::FRAMEBUFFER, target);
         }
-        if out[3] > 0 { u32::from(out[0]) } else { 0 }
+        if out[3] > 0 { u32::from(out[0]) | u32::from(out[1]) << 8 } else { 0 }
     }
 
     /// Frigjør alt (kalles med konteksten gjeldende, i `unrealize`).
     pub fn destroy(mut self) {
-        for m in self.meshes.drain(..).chain(self.ropes.drain(..)) {
+        for m in self.meshes.drain(..).chain(self.ropes.drain(..)).chain(self.inner.0.drain(..)) {
             drop_mesh(&self.gl, m);
         }
         let gl = &self.gl;

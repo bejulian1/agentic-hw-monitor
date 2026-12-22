@@ -1,16 +1,19 @@
 //! Skjermbildene av PC-visning (`RIGG_PLAN=pc-ui`): modellen i 3D og 2D,
-//! valgte deler, begge kretskortfargene, Tilpass, temaer og bredder.
+//! valgte deler, begge kretskortfargene, Tilpass, temaer og bredder, alle
+//! diskene, og innsiden av hver komponent. `pc-inne` tar bare det siste.
 //! Kjøres i en privat økt med den simulerte kilden.
 
 use super::Step::{self, Eval, Go, Set, Shot, Size, Wait};
 use super::base;
-use crate::pages::pcvisning::{debug_custom, debug_scene};
+use crate::pages::pcvisning::{debug_custom, debug_open, debug_scene, debug_sub};
 use crate::pc3d::Hide;
 use serde_json::{Value, json};
 
 /// Hvor lenge modellen får til å bygges på nytt (ms).
 const BUILD: u64 = 5000;
 const SETTLE: u64 = 900;
+/// Til innsiden er bygget og kameraet er framme (ms).
+const OPEN: u64 = 2600;
 
 /// Et rent oppsett med faste deler, uavhengig av maskinen bildet tas på.
 fn pc(patch: Value) -> Step {
@@ -27,7 +30,7 @@ fn pc(patch: Value) -> Step {
 
 pub(super) fn plan() -> Vec<Step> {
     let theme = |t: &str| Set(json!({"theme": t, "palette": "grafitt"}));
-    let mut v = vec![Set(base()), theme("dark"), Size(1360, 860), pc(json!({})), Go("pcvisning"), Wait(BUILD)];
+    let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), theme("dark"), Size(1360, 860), pc(json!({})), Go("pcvisning"), Wait(BUILD)];
     let mut shot = |name: &'static str, f: fn(&std::rc::Rc<crate::state::App>)| {
         v.extend([Eval(f), Wait(SETTLE), Shot(name)]);
     };
@@ -111,5 +114,65 @@ pub(super) fn plan() -> Vec<Step> {
         Wait(SETTLE),
         Shot("pc-45-mork-640-2d"),
     ]);
+    v.extend(inside());
+    v
+}
+
+/// Diskene og innsiden av komponentene, i 3D og 2D.
+pub(super) fn inside() -> Vec<Step> {
+    let theme = |t: &str| Set(json!({"theme": t, "palette": "grafitt"}));
+    let mut v = vec![Eval(|_| crate::pc3d::debug_keep_3d()), Set(base()), theme("dark"), Size(1360, 860), pc(json!({"disks": "auto"})), Go("pcvisning"), Wait(BUILD)];
+    type Do = fn(&std::rc::Rc<crate::state::App>);
+    // Komponenten åpnes, smådelen velges, og bildet tas når kameraet er framme.
+    let shot = |v: &mut Vec<Step>, name: &'static str, open: Do, then: Do| v.extend([Eval(open), Wait(OPEN), Eval(then), Wait(SETTLE), Shot(name)]);
+    let none: Do = |_| {};
+
+    shot(&mut v, "pc-50-alle-disker", |_| debug_scene("skraatt", 0.0, Hide::Glass, Some("hdd:1"), false), none);
+    shot(&mut v, "pc-51-alle-disker-eksplodert", |_| debug_scene("skraatt", 1.0, Hide::None, Some("ssd"), false), none);
+    shot(&mut v, "pc-52-disk-naer", |_| debug_scene("skraatt", 1.0, Hide::None, Some("hdd:1"), true), none);
+    shot(&mut v, "pc-60-psu-innmat", |_| debug_open("psu", 1.0), none);
+    shot(&mut v, "pc-61-psu-bulk", |_| debug_open("psu", 1.0), |_| debug_sub("psu-bulk", true));
+    shot(&mut v, "pc-62-psu-halvveis", |_| debug_open("psu", 0.5), |_| debug_sub("psu-pfc", false));
+    shot(&mut v, "pc-63-hovedkort-vrm", |_| debug_open("board", 1.0), |_| debug_sub("vrm-caps", false));
+    shot(&mut v, "pc-64-hovedkort-vrm-naer", |_| debug_open("board", 1.0), |_| debug_sub("vrm-caps", true));
+    shot(&mut v, "pc-65-hovedkort-brikkesett", |_| debug_open("board", 1.0), |_| debug_sub("pch-die", true));
+    shot(&mut v, "pc-66-cpu", |_| debug_open("cpu", 1.0), |_| debug_sub("cpu-die", false));
+    shot(&mut v, "pc-67-ram", |_| debug_open("ram", 1.0), |_| debug_sub("ram-dram", false));
+    shot(&mut v, "pc-68-gpu", |_| debug_open("gpu", 1.0), |_| debug_sub("gpu-die", false));
+    shot(&mut v, "pc-69-hdd", |_| debug_open("hdd", 1.0), |_| debug_sub("hdd-arm", false));
+    shot(&mut v, "pc-70-hdd-hode", |_| debug_open("hdd:1", 1.0), |_| debug_sub("hdd-head", true));
+    shot(&mut v, "pc-71-ssd", |_| debug_open("ssd", 1.0), |_| debug_sub("nand", false));
+    shot(&mut v, "pc-72-nvme", |_| debug_open("nvme", 1.0), |_| debug_sub("flash-ctrl", false));
+    shot(&mut v, "pc-73-pumpe", |_| debug_open("pump", 1.0), |_| debug_sub("pump-wheel", false));
+    shot(&mut v, "pc-74-radiator", |_| debug_open("radiator", 1.0), |_| debug_sub("rad-fins", false));
+    shot(&mut v, "pc-75-tilbake", |_| debug_scene("skraatt", 0.0, Hide::None, Some("psu"), false), none);
+    // Luftkjøler og så mange disker som modellen har plass til.
+    v.extend([pc(json!({"cooler": "air", "pcb": "green", "nvme": 4, "ssd": 6, "hdd": 6})), Wait(BUILD)]);
+    shot(&mut v, "pc-76-luftkjoler", |_| debug_open("air", 1.0), |_| debug_sub("pipes", false));
+    shot(&mut v, "pc-77-fullt-av-disker", |_| debug_scene("skraatt", 0.0, Hide::Glass, None, false), none);
+    shot(&mut v, "pc-78-fullt-eksplodert", |_| debug_scene("skraatt", 1.0, Hide::None, Some("hdd:4"), false), none);
+    shot(&mut v, "pc-79-hovedkort-gronn", |_| debug_open("board", 1.0), |_| debug_sub("m2-shield", false));
+    // Det samme i 2D.
+    v.extend([pc(json!({"disks": "auto", "view": "2d"})), Wait(SETTLE)]);
+    shot(&mut v, "pc-80-2d-disker", |_| debug_scene("skraatt", 0.0, Hide::None, Some("hdd"), false), none);
+    shot(&mut v, "pc-81-2d-disker-eksplodert", |_| debug_scene("skraatt", 1.0, Hide::None, Some("hdd:1"), false), none);
+    shot(&mut v, "pc-82-2d-psu", |_| debug_open("psu", 1.0), |_| debug_sub("psu-trafo", false));
+    shot(&mut v, "pc-83-2d-psu-lukket", |_| debug_open("psu", 0.0), none);
+    shot(&mut v, "pc-84-2d-hovedkort", |_| debug_open("board", 1.0), |_| debug_sub("vrm-caps", false));
+    shot(&mut v, "pc-85-2d-hdd", |_| debug_open("hdd", 1.0), |_| debug_sub("hdd-arm", false));
+    shot(&mut v, "pc-86-2d-gpu", |_| debug_open("gpu", 1.0), |_| debug_sub("gpu-mem", false));
+    shot(&mut v, "pc-87-2d-cpu", |_| debug_open("cpu", 1.0), |_| debug_sub("cpu-die", false));
+    shot(&mut v, "pc-88-2d-ram", |_| debug_open("ram", 1.0), none);
+    shot(&mut v, "pc-89-2d-ssd", |_| debug_open("ssd", 1.0), none);
+    shot(&mut v, "pc-90-2d-nvme", |_| debug_open("nvme", 1.0), none);
+    shot(&mut v, "pc-91-2d-pumpe", |_| debug_open("pump", 1.0), none);
+    shot(&mut v, "pc-92-2d-radiator", |_| debug_open("radiator", 1.0), none);
+    v.extend([pc(json!({"cooler": "air", "view": "2d", "nvme": 4, "ssd": 6, "hdd": 6})), Wait(SETTLE)]);
+    shot(&mut v, "pc-93-2d-luftkjoler", |_| debug_open("air", 1.0), none);
+    shot(&mut v, "pc-94-2d-fullt", |_| debug_scene("skraatt", 1.0, Hide::None, None, false), none);
+    // Smalt vindu og lyst tema.
+    v.extend([theme("light"), pc(json!({"disks": "auto"})), Size(640, 900), Wait(BUILD)]);
+    shot(&mut v, "pc-95-lys-640-psu", |_| debug_open("psu", 1.0), |_| debug_sub("psu-dcdc", false));
+    v.extend([Size(1000, 760), Wait(SETTLE), Shot("pc-96-lys-1000-psu")]);
     v
 }

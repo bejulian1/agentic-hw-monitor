@@ -3,9 +3,13 @@
 //!
 //! - **Scenen:** `pc3d::PcView` (3D) eller `pc3d::flat::FlatPc` (2D). 3D er
 //!   førstevalget; 2D overtar av seg selv når grafikken ikke kan tegne den.
+//! - **Innsiden:** strømforsyningen, hovedkortet, prosessoren, minnet,
+//!   skjermkortet, kjølingen og hver disk kan åpnes. Da er det smådelene inni
+//!   som kan velges, og glideren skiller dem. Stien øverst går tilbake.
 //! - **Detaljer:** delen som er valgt, med tall fra den samme prøven som
 //!   resten av appen. Hver gruppe er merket «Målt», «Systeminfo», «Beregnet»
 //!   eller «Brukeroppsett», så det alltid er klart hvor tallet kommer fra.
+//!   «Forklaring» er allmenn kunnskap om delen, ikke lest fra maskinen.
 //! - **Deler:** den samme utvelgelsen som liste, for tastatur og skjermleser.
 //! - **Tilpass:** oppsettet i `ui.json › pcView` (`rigg_core::pcview`).
 //!
@@ -16,13 +20,14 @@ use super::{Key, Page};
 use crate::motion::Level;
 use crate::pc3d::flat::{FlatPc, Look};
 use crate::pc3d::parts::GROUPS;
-use crate::pc3d::{self, Comp, Config, Found, Hide, LAYERS, Labels, PcView, Saved, VIEWS};
+use crate::pc3d::{self, Comp, Config, Found, Hide, LAYERS, Labels, PcView, Saved, Sub, Target, VIEWS};
 use crate::state::App;
 use crate::widgets::chart::Cols;
 use crate::widgets::setrow::SetRow;
 use crate::widgets::{Icon, Panel, Seg, button, class, clear, hbox, label, popover, set_text, tip, vbox};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
+use rigg_core::disk::{self, Disk};
 use rigg_core::fmt as F;
 use rigg_core::pcview::{self, PcView as Setup};
 use rigg_core::power::{Part, Source};
@@ -84,6 +89,19 @@ impl Rows {
     }
 }
 
+/// Radene om en disk. En smådel viser bare dem som gjelder den.
+#[derive(Clone, Copy, PartialEq)]
+enum Row {
+    Temp,
+    Speed,
+    Name,
+    Size,
+    Link,
+    Spin,
+    Health,
+    Wear,
+}
+
 fn st(v: &Value) -> Option<String> {
     v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from)
 }
@@ -91,6 +109,22 @@ fn st(v: &Value) -> Option<String> {
 fn join(parts: impl IntoIterator<Item = Option<String>>) -> Option<String> {
     let v: Vec<String> = parts.into_iter().flatten().filter(|s| !s.is_empty() && s != F::DASH).collect();
     (!v.is_empty()).then(|| v.join(" · "))
+}
+
+/// «SATA · 6,0 Gb/s» eller «NVMe · PCIe 3.0 ×4».
+fn iface(d: &Disk) -> Option<String> {
+    let bus = if d.bus.is_empty() { d.kind.clone() } else { d.bus.clone() };
+    join([Some(bus), d.link.clone()])
+}
+
+/// Helsen etter SMART, med de viktigste grunnene.
+fn health(d: &Disk) -> String {
+    let mut why = disk::health(&d.kind, &d.smart).reasons;
+    if why.is_empty() {
+        why = d.health.reasons.clone();
+    }
+    why.truncate(2);
+    join([Some(d.health.level.text().to_string()), Some(why.join(" · "))]).unwrap_or_default()
 }
 
 fn cooler_name(id: &str) -> &'static str {
@@ -386,7 +420,11 @@ struct Ui {
     keys: gtk::Label,
     loading: gtk::Label,
     note: gtk::Label,
+    title: gtk::Label,
+    crumbs: gtk::Box,
+    layer_slot: gtk::Widget,
     back: gtk::Button,
+    back_text: gtk::Label,
     tip_box: gtk::Box,
     tip_name: gtk::Label,
     tip_value: gtk::Label,
@@ -397,9 +435,12 @@ struct Ui {
     d_name: gtk::Label,
     d_group: gtk::Label,
     d_model: gtk::Label,
+    d_why: gtk::Box,
     d_desc: gtk::Label,
     d_facts: gtk::Box,
     d_hint: gtk::Label,
+    d_inside: gtk::Button,
+    d_inside_text: gtk::Label,
     d_zoom: gtk::Button,
     d_zoom_text: gtk::Label,
     d_open: gtk::Button,
@@ -413,9 +454,17 @@ struct Ui {
 }
 
 struct ListRow {
-    comp: Comp,
+    at: Target,
     btn: gtk::ToggleButton,
     value: gtk::Label,
+}
+
+/// En komponent som er åpnet: hva som var valgt før, og glideren for den.
+#[derive(Clone, Copy)]
+struct Depth {
+    at: Target,
+    from: Option<Target>,
+    e: f64,
 }
 
 /// Radene som står i detaljpanelet: gruppene med navnene, og verdiene.
@@ -434,8 +483,10 @@ struct Pc {
     rows: RefCell<Vec<ListRow>>,
     /// Formen på radene som står i detaljpanelet, og verdiene.
     facts: RefCell<FactRows>,
-    selected: Cell<Option<Comp>>,
-    hover: Cell<Option<Comp>>,
+    selected: Cell<Option<Target>>,
+    hover: Cell<Option<Target>>,
+    /// Det som er åpnet, ytterst først (hovedkortet, så prosessoren).
+    open: RefCell<Vec<Depth>>,
     explode: Cell<f64>,
     hide: Cell<Hide>,
     saved: Cell<Option<Saved>>,
@@ -462,13 +513,41 @@ fn current() -> Option<Rc<Pc>> {
 /// Setter laget, kamera og valgt del rett (skjermbilder).
 pub(crate) fn debug_scene(view: &str, explode: f64, hide: Hide, part: Option<&str>, focus: bool) {
     let Some(p) = current() else { return };
+    while p.opened().is_some() {
+        p.back();
+    }
     p.set_layer(explode, hide, true);
     if let Some(v) = p.view.borrow().clone() {
         v.set_view(view);
     }
-    let c = part.and_then(Comp::from_id);
+    let c = part.and_then(debug_target);
     p.select(c);
     p.focus_on(c.filter(|_| focus));
+}
+
+/// «hdd:2» er den tredje harddisken.
+fn debug_target(s: &str) -> Option<Target> {
+    let (id, n) = s.split_once(':').unwrap_or((s, "0"));
+    Some(Target::new(Comp::from_id(id)?, n.parse().ok()?))
+}
+
+/// Åpner en komponent og velger en smådel i den (skjermbilder).
+pub(crate) fn debug_open(part: &str, explode: f64) {
+    let (Some(p), Some(t)) = (current(), debug_target(part)) else { return };
+    while p.opened().is_some() {
+        p.back();
+    }
+    p.select(Some(t));
+    p.open(t);
+    p.set_inner(explode, true);
+}
+
+/// Smådelen som velges i det som er åpnet, eventuelt i nærbilde.
+pub(crate) fn debug_sub(id: &str, focus: bool) {
+    let Some(p) = current() else { return };
+    let at = p.rows.borrow().iter().map(|r| r.at).find(|t| t.sub.is_some_and(|s| s.id() == id));
+    p.select(at);
+    p.focus_on(at.filter(|_| focus));
 }
 
 pub(crate) fn debug_custom(on: bool) {
@@ -569,7 +648,21 @@ fn build_ui(flat: &FlatPc) -> Ui {
     foot.set_can_target(false);
     foot.append(&caption);
     foot.append(&keys);
-    let back = button(Some("rotate-ccw"), Some(tr!("Vis hele PC-en")), &["sm", "stage-back"]);
+    // Stien inn i det som er åpnet. Merket om animasjon står under den.
+    let crumbs = hbox(4, &["pc-crumbs"]);
+    crumbs.set_visible(false);
+    let corner = vbox(0, &[]);
+    corner.set_halign(gtk::Align::Start);
+    corner.set_valign(gtk::Align::Start);
+    corner.append(&crumbs);
+    corner.append(&note);
+    let back = gtk::Button::new();
+    back.set_css_classes(&["sm", "stage-back"]);
+    let back_text = label("", &[]);
+    let br = hbox(6, &[]);
+    br.append(&Icon::new("rotate-ccw", 14));
+    br.append(&back_text);
+    back.set_child(Some(&br));
     back.set_halign(gtk::Align::End);
     back.set_valign(gtk::Align::Start);
     back.set_visible(false);
@@ -583,9 +676,8 @@ fn build_ui(flat: &FlatPc) -> Ui {
     tip_box.append(&tip_name);
     tip_box.append(&tip_value);
     stage.add_overlay(&foot);
-    for w in [&loading, &note] {
-        stage.add_overlay(w);
-    }
+    stage.add_overlay(&loading);
+    stage.add_overlay(&corner);
     stage.add_overlay(&back);
     stage.add_overlay(&tip_box);
     main.body.append(&stage);
@@ -608,7 +700,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
     };
     let layers: Vec<(&str, &str)> = LAYERS.iter().map(|l| (l.0, (l.1)())).collect();
     let layer_seg = Seg::new(&layers, "samlet", tr!("Lag")).small();
-    slot(&pair(None, &[layer_seg.root.upcast_ref()]));
+    let layer_slot = slot(&pair(None, &[layer_seg.root.upcast_ref()]));
     let explode = gtk::Scale::with_range(gtk::Orientation::Horizontal, 0.0, 100.0, 1.0);
     explode.set_draw_value(false);
     explode.set_size_request(130, -1);
@@ -643,6 +735,8 @@ fn build_ui(flat: &FlatPc) -> Ui {
     d_name.set_wrap(true);
     d_name.set_accessible_role(gtk::AccessibleRole::Heading);
     let d_group = label("", &["muted", "sm"]);
+    d_group.set_wrap(true);
+    d_group.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     names.append(&d_name);
     names.append(&d_group);
     head.append(&names);
@@ -676,9 +770,14 @@ fn build_ui(flat: &FlatPc) -> Ui {
         acts.insert(&c, -1);
         (b, l)
     };
-    let (d_open, d_open_text) = act("arrow-right", &["sm", "suggested"]);
+    let (d_inside, d_inside_text) = act("chevrons-up-down", &["sm", "suggested"]);
     let (d_zoom, d_zoom_text) = act("crosshair", &["sm"]);
-    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref(), acts.upcast_ref()] {
+    let (d_open, d_open_text) = act("arrow-right", &["sm"]);
+    let why = hbox(0, &["pc-src"]);
+    let why_tag = label(tr!("Forklaring"), &["tag", "quiet"]);
+    why_tag.set_tooltip_text(Some(tr!("Allmenn forklaring av delen. Den er ikke lest fra maskinen.")));
+    why.append(&why_tag);
+    for w in [head.upcast_ref::<gtk::Widget>(), d_model.upcast_ref(), why.upcast_ref(), d_desc.upcast_ref(), d_facts.upcast_ref(), d_hint.upcast_ref(), acts.upcast_ref()] {
         detail.body.append(w);
     }
 
@@ -750,7 +849,11 @@ fn build_ui(flat: &FlatPc) -> Ui {
         keys,
         loading,
         note,
+        title: main.title,
+        crumbs,
+        layer_slot,
         back,
+        back_text,
         tip_box,
         tip_name,
         tip_value,
@@ -760,9 +863,12 @@ fn build_ui(flat: &FlatPc) -> Ui {
         d_name,
         d_group,
         d_model,
+        d_why: why,
         d_desc,
         d_facts,
         d_hint,
+        d_inside,
+        d_inside_text,
         d_zoom,
         d_zoom_text,
         d_open,
@@ -792,6 +898,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         facts: RefCell::new((vec![], vec![])),
         selected: Cell::new(None),
         hover: Cell::new(None),
+        open: RefCell::new(vec![]),
         explode: Cell::new(0.0),
         hide: Cell::new(Hide::None),
         saved: Cell::new(None),
@@ -862,6 +969,10 @@ impl Pc {
             if let Some(p) = w.upgrade()
                 && !p.quiet.get()
             {
+                if p.opened().is_some() {
+                    p.set_inner(s.value() / 100.0, true);
+                    return;
+                }
                 // «Bare hovedkort» kan også eksploderes; glasset kommer tilbake.
                 let hide = if p.hide.get() == Hide::Rest { Hide::Rest } else { Hide::None };
                 p.set_layer(s.value() / 100.0, hide, true);
@@ -910,6 +1021,15 @@ impl Pc {
             }
         });
         let w = Rc::downgrade(self);
+        ui.d_inside.connect_clicked(move |_| {
+            if let Some(p) = w.upgrade() {
+                match p.way_in() {
+                    Some(t) => p.open(t),
+                    None => p.back(),
+                }
+            }
+        });
+        let w = Rc::downgrade(self);
         ui.d_zoom.connect_clicked(move |_| {
             if let Some(p) = w.upgrade() {
                 let c = p.selected.get();
@@ -919,9 +1039,9 @@ impl Pc {
         let w = Rc::downgrade(self);
         ui.d_open.connect_clicked(move |_| {
             if let Some(p) = w.upgrade()
-                && let Some(c) = p.selected.get()
+                && let Some(t) = p.shown()
             {
-                p.app.go(c.page().0);
+                p.app.go(t.comp.page().0);
             }
         });
         // 2D-visningen.
@@ -1170,21 +1290,24 @@ impl Pc {
                 chipset: t(&sys["pci"]["chipset"]),
                 psu: s.psu_name.clone(),
                 psu_w: s.psu_w,
+                disks: pc3d::disk_labels(&sys),
             }
         };
+        let changed = *self.cfg.borrow() != cfg || *self.labels.borrow() != labels || *self.found.borrow() != found;
         *self.found.borrow_mut() = found;
         self.flat.set_setup(&cfg, &labels);
         if let Some(v) = self.view.borrow().clone() {
             v.set_setup(cfg.clone(), labels.clone());
         }
-        let changed = *self.cfg.borrow() != cfg;
         *self.cfg.borrow_mut() = cfg;
         *self.labels.borrow_mut() = labels;
         if changed {
+            // En disk kan være tatt ut, eller en del valgt bort i Tilpass.
+            while self.opened().is_some_and(|t| !self.has(t)) {
+                self.back();
+            }
             self.rebuild_list();
-            if let Some(c) = self.selected.get()
-                && !self.cfg.borrow().comps().contains(&c)
-            {
+            if self.selected.get().is_some_and(|t| !self.has(t)) {
                 self.focus_on(None);
                 self.select(None);
             }
@@ -1215,7 +1338,9 @@ impl Pc {
         f.psu_w.set_value(f64::from(s.psu_w));
         f.shroud.set_active(s.shroud);
         f.disks.set(&s.disks);
+        let room = pc3d::disk_room(self.cfg.borrow().form);
         for (i, n) in [s.nvme, s.ssd, s.hdd].into_iter().enumerate() {
+            f.counts[i].set_range(0.0, room[i].max(usize::from(n)) as f64);
             f.counts[i].set_value(f64::from(n));
             f.count_rows[i].set_visible(s.disks == "manual");
         }
@@ -1359,6 +1484,9 @@ impl Pc {
         let mut s = self.saved.take().unwrap_or(Saved { yaw: VIEWS[0].2, pitch: VIEWS[0].3, zoom: 1.0, explode: 0.0, hide: Hide::None });
         (s.explode, s.hide) = (self.explode.get(), self.hide.get());
         v.restore(s);
+        if let Some(l) = self.level() {
+            v.open(Some(l.at), l.e);
+        }
         v.select(self.selected.get());
         let w = Rc::downgrade(self);
         *v.on_change.borrow_mut() = Some(Box::new(move || {
@@ -1430,10 +1558,6 @@ impl Pc {
         let three = self.mode() == "3d";
         self.ui.mode_seg.set(if three || (self.wanted() == "3d" && !self.visible.get()) { "3d" } else { "2d" });
         self.ui.angle_slot.set_visible(three);
-        set_text(
-            &self.ui.keys,
-            if three { tr!("Dra for å vri · rull for zoom · dobbeltklikk for nærbilde") } else { tr!("Dra for å flytte · rull for zoom · dobbeltklikk for nærbilde") },
-        );
         if let Some(b) = self.ui.mode_seg.button("3d") {
             let t = match self.gl_error.borrow().as_ref() {
                 Some(e) => trf!("3D kan ikke tegnes her ({feil}). Klikk for å prøve igjen.", feil = e),
@@ -1458,8 +1582,10 @@ impl Pc {
     fn sync_view_state(&self) {
         let ui = &self.ui;
         let was = self.quiet.replace(true);
-        let e = self.explode.get();
-        let layer = pc3d::current_layer(e, self.hide.get());
+        let level = self.level();
+        let e = level.map_or(self.explode.get(), |l| l.e);
+        ui.layer_slot.set_visible(level.is_none());
+        let layer = pc3d::current_layer(self.explode.get(), self.hide.get());
         for (id, ..) in LAYERS {
             if let Some(b) = ui.layer_seg.button(id) {
                 class(&b, "pc-off", layer != Some(id));
@@ -1488,15 +1614,185 @@ impl Pc {
         }
         self.quiet.set(was);
         let focus = self.focused();
+        let out = if level.is_some() { tr!("Vis hele delen") } else { tr!("Vis hele PC-en") };
         ui.back.set_visible(focus.is_some());
-        set_text(&ui.d_zoom_text, if focus.is_some() { tr!("Vis hele PC-en") } else { tr!("Zoom inn") });
+        set_text(&ui.back_text, out);
+        set_text(&ui.d_zoom_text, if focus.is_some() { out } else { tr!("Zoom inn") });
+        let open = level.is_some();
+        set_text(
+            &ui.keys,
+            match (three.is_some(), open) {
+                (true, false) => tr!("Dra for å vri · rull for zoom · dobbeltklikk for å åpne"),
+                (false, false) => tr!("Dra for å flytte · rull for zoom · dobbeltklikk for å åpne"),
+                (true, true) => tr!("Dra for å vri · dobbeltklikk for nærbilde · Esc går tilbake"),
+                (false, true) => tr!("Dra for å flytte · dobbeltklikk for nærbilde · Esc går tilbake"),
+            },
+        );
         self.caption();
+    }
+
+    /// Stien øverst i scenen og tittelen: «← Hele PC-en › Hovedkort › Prosessor».
+    fn render_crumbs(self: &Rc<Self>) {
+        let ui = &self.ui;
+        clear(&ui.crumbs);
+        let open: Vec<Target> = self.open.borrow().iter().map(|l| l.at).collect();
+        ui.crumbs.set_visible(!open.is_empty());
+        set_text(&ui.title, &open.last().map_or_else(|| tr!("Hele PC-en").to_string(), |t| self.name_of(*t)));
+        let Some((last, before)) = open.split_last() else { return };
+        for (i, name) in std::iter::once(tr!("Hele PC-en").to_string()).chain(before.iter().map(|t| self.name_of(*t))).enumerate() {
+            let b = button(if i == 0 { Some("arrow-left") } else { None }, Some(&name), &["sm", "stage-back"]);
+            let w = Rc::downgrade(self);
+            b.connect_clicked(move |_| {
+                if let Some(p) = w.upgrade() {
+                    p.close_to(i);
+                }
+            });
+            ui.crumbs.append(&b);
+        }
+        let here = label(&self.name_of(*last), &["stage-chip"]);
+        here.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        here.set_valign(gtk::Align::Center);
+        ui.crumbs.append(&here);
+    }
+
+    // ---- Innsiden ----
+
+    fn level(&self) -> Option<Depth> {
+        self.open.borrow().last().copied()
+    }
+
+    /// Komponenten som er åpnet.
+    fn opened(&self) -> Option<Target> {
+        self.level().map(|l| l.at)
+    }
+
+    /// Det detaljene handler om: det som er valgt, ellers det som er åpnet.
+    fn shown(&self) -> Option<Target> {
+        self.selected.get().or(self.opened())
+    }
+
+    /// Komponenten som kan åpnes fra det som vises, når det ikke alt er åpent.
+    fn way_in(&self) -> Option<Target> {
+        self.shown().and_then(Target::inside).filter(|t| Some(t.outer()) != self.opened())
+    }
+
+    /// Åpner komponenten og velger smådelen `t` peker på.
+    fn open(self: &Rc<Self>, t: Target) {
+        let at = t.outer();
+        if self.opened() != Some(at) {
+            let e = 1.0;
+            self.open.borrow_mut().push(Depth { at, from: self.selected.get(), e });
+            self.show_inside(at, e);
+        }
+        self.select(t.sub.map(|_| t));
+    }
+
+    fn show_inside(self: &Rc<Self>, at: Target, e: f64) {
+        self.hovered(None, 0.0, 0.0);
+        self.selected.set(None);
+        self.flat.open(Some(at), e);
+        if let Some(v) = self.view.borrow().clone() {
+            v.open(Some(at), e);
+        }
+        self.after_open();
+    }
+
+    /// Ett nivå tilbake. Det som var valgt før, er valgt igjen.
+    fn back(self: &Rc<Self>) {
+        let n = self.open.borrow().len();
+        self.close_to(n.saturating_sub(1));
+    }
+
+    fn close_to(self: &Rc<Self>, n: usize) {
+        let gone: Vec<Depth> = {
+            let mut o = self.open.borrow_mut();
+            let n = n.min(o.len());
+            o.drain(n..).collect()
+        };
+        let Some(first) = gone.first() else { return };
+        match self.level() {
+            Some(l) => self.show_inside(l.at, l.e),
+            None => {
+                self.hovered(None, 0.0, 0.0);
+                self.selected.set(None);
+                self.flat.open(None, 0.0);
+                if let Some(v) = self.view.borrow().clone() {
+                    v.open(None, 0.0);
+                }
+                self.after_open();
+            }
+        }
+        self.select(first.from.filter(|t| self.has(*t)));
+    }
+
+    fn after_open(self: &Rc<Self>) {
+        self.rebuild_list();
+        self.render_crumbs();
+        self.sync_view_state();
+        self.ui.list_scroll.vadjustment().set_value(0.0);
+    }
+
+    /// Glideren for det som er åpnet.
+    fn set_inner(&self, e: f64, follow: bool) {
+        if let Some(l) = self.open.borrow_mut().last_mut() {
+            l.e = e;
+        }
+        self.flat.set_explode(e, follow);
+        if let Some(v) = self.view.borrow().clone() {
+            v.set_explode(e, follow);
+        }
+        self.sync_view_state();
+    }
+
+    /// Finnes delen nå? Disker modellen ikke har plass til, regnes med.
+    fn has(&self, t: Target) -> bool {
+        match t.sub {
+            Some(_) => self.opened() == Some(t.outer()),
+            None => t.unit < self.units(t.comp) && (pc3d::disk_kind(t.comp).is_some() || self.cfg.borrow().comps().contains(&t.comp)),
+        }
+    }
+
+    /// Antallet av en del: alle diskene som er funnet, ellers modellens.
+    fn units(&self, c: Comp) -> u8 {
+        let n = self.cfg.borrow().units(c);
+        match pc3d::disk_kind(c) {
+            Some(k) if self.setup().disks != "manual" => self.found.borrow().disks.map_or(n, |d| n.max(d[k].min(99) as u8)),
+            _ => n,
+        }
+    }
+
+    /// Modellen har plass til delen.
+    fn in_model(&self, t: Target) -> bool {
+        t.unit < self.cfg.borrow().units(t.comp)
+    }
+
+    /// Den virkelige disken bak en disk i modellen.
+    fn disk_of(&self, t: Target) -> Option<Disk> {
+        let k = pc3d::disk_kind(t.comp)?;
+        let sys = self.system.borrow();
+        let d = pc3d::internal_disks(&sys)?;
+        serde_json::from_value((*d[k].get(usize::from(t.unit))?).clone()).ok()
+    }
+
+    /// Navnet på delen i listen, stien og verktøytipset.
+    fn name_of(&self, t: Target) -> String {
+        if let Some(s) = t.sub {
+            return s.name().to_string();
+        }
+        let many = self.units(t.comp) > 1;
+        let nr = usize::from(t.unit) + 1;
+        match t.comp {
+            Comp::Ram if many => trf!("Minnebrikke {nr}", nr = nr),
+            c if pc3d::disk_kind(c).is_some() => self.disk_of(t).map(|d| d.model.trim().to_string()).filter(|m| !m.is_empty()).unwrap_or_else(|| if many { format!("{} {nr}", c.name()) } else { c.name().to_string() }),
+            c => c.name().to_string(),
+        }
     }
 
     fn caption(&self) {
         let c = self.hover.get().or(self.selected.get());
         let t = match c {
-            Some(c) => join([Some(c.name().to_string()), self.model_of(c)]).unwrap_or_default(),
+            Some(c) => join([Some(self.name_of(c)), self.about(c)]).unwrap_or_default(),
+            None if self.opened().is_some() => self.opened().and_then(|t| join([Some(self.name_of(t)), self.about(t)])).unwrap_or_default(),
             None => {
                 let s = self.setup();
                 let cfg = self.cfg.borrow();
@@ -1507,7 +1803,7 @@ impl Pc {
         set_text(&self.ui.caption, &t);
     }
 
-    fn focused(&self) -> Option<Comp> {
+    fn focused(&self) -> Option<Target> {
         match self.three() {
             Some(v) => v.focused(),
             None => self.flat.focused(),
@@ -1529,14 +1825,19 @@ impl Pc {
 
     fn reset(&self) {
         self.focus_on(None);
-        self.set_layer(0.0, Hide::None, false);
+        if self.opened().is_some() {
+            self.set_inner(1.0, false);
+        } else {
+            self.set_layer(0.0, Hide::None, false);
+        }
         if let Some(v) = self.three() {
             v.reset_view();
         }
     }
 
-    fn focus_on(&self, c: Option<Comp>) {
-        if let Some(c) = c {
+    fn focus_on(&self, t: Option<Target>) {
+        let t = t.filter(|t| t.sub.is_some() || self.in_model(*t));
+        if let Some(c) = t.filter(|t| t.sub.is_none()).map(|t| t.comp) {
             // Det som sitter under noe annet, må fram før det er noe å se på.
             if self.hide.get().hides(c) {
                 self.set_layer(self.explode.get(), Hide::None, false);
@@ -1546,9 +1847,9 @@ impl Pc {
                 self.set_layer(1.0, self.hide.get(), false);
             }
         }
-        self.flat.focus_on(c);
+        self.flat.focus_on(t);
         if let Some(v) = self.view.borrow().clone() {
-            v.focus_on(c);
+            v.focus_on(t);
         }
         self.sync_view_state();
     }
@@ -1558,10 +1859,11 @@ impl Pc {
         self.explode.get() < 0.6 && matches!(c, Comp::Cpu | Comp::Socket | Comp::Nvme)
     }
 
-    fn select(&self, c: Option<Comp>) {
-        let c = c.filter(|c| self.cfg.borrow().comps().contains(c));
+    fn select(&self, c: Option<Target>) {
+        let c = c.filter(|c| self.has(*c));
         if let Some(x) = c
-            && self.hide.get().hides(x)
+            && self.opened().is_none()
+            && self.hide.get().hides(x.comp)
         {
             self.set_layer(self.explode.get(), Hide::None, false);
         }
@@ -1571,7 +1873,7 @@ impl Pc {
             v.select(c);
         }
         for r in self.rows.borrow().iter() {
-            let on = Some(r.comp) == c;
+            let on = Some(r.at) == c;
             if r.btn.is_active() != on {
                 r.btn.set_active(on);
             }
@@ -1593,12 +1895,15 @@ impl Pc {
         }
     }
 
-    fn clicked(&self, c: Option<Comp>, double: bool) {
+    fn clicked(self: &Rc<Self>, c: Option<Target>, double: bool) {
         if double {
             match c {
-                Some(_) => {
+                Some(t) => {
                     self.select(c);
-                    self.focus_on(c);
+                    match t.inside().filter(|i| Some(i.outer()) != self.opened()) {
+                        Some(i) => self.open(i),
+                        None => self.focus_on(c),
+                    }
                 }
                 None => self.reset(),
             }
@@ -1611,10 +1916,10 @@ impl Pc {
         }
     }
 
-    fn hovered(&self, c: Option<Comp>, x: f32, y: f32) {
+    fn hovered(&self, c: Option<Target>, x: f32, y: f32) {
         if self.hover.replace(c) != c {
             for r in self.rows.borrow().iter() {
-                class(&r.btn, "hover", Some(r.comp) == c);
+                class(&r.btn, "hover", Some(r.at) == c);
             }
             self.caption();
         }
@@ -1622,8 +1927,8 @@ impl Pc {
             self.hide_tip();
             return;
         };
-        set_text(&self.ui.tip_name, c.name());
-        let v = join([self.model_of(c), Some(self.short(c))]).unwrap_or_default();
+        set_text(&self.ui.tip_name, &self.name_of(c));
+        let v = if c.sub.is_some() { String::new() } else { join([self.about(c), Some(self.short(c))]).unwrap_or_default() };
         set_text(&self.ui.tip_value, &v);
         self.ui.tip_value.set_visible(!v.is_empty());
         let t = &self.ui.tip_box;
@@ -1660,7 +1965,18 @@ impl Pc {
                 self.select(None);
                 return true;
             }
+            if self.opened().is_some() {
+                self.back();
+                return true;
+            }
             return false;
+        }
+        if matches!(k.key, gdk::Key::Return | gdk::Key::KP_Enter) {
+            // Bare når scenen har tastaturet; ellers hører tasten til knappen.
+            let here = self.flat.area.has_focus() || self.view.borrow().as_ref().is_some_and(|v| v.area.has_focus());
+            let Some(t) = self.way_in().filter(|_| here) else { return false };
+            self.open(t);
+            return true;
         }
         let plus = matches!(k.key, gdk::Key::plus | gdk::Key::equal | gdk::Key::KP_Add);
         if plus || matches!(k.key, gdk::Key::minus | gdk::Key::KP_Subtract) {
@@ -1742,7 +2058,7 @@ impl Pc {
             self.sync_setup();
         }
         for r in self.rows.borrow().iter() {
-            set_text(&r.value, &self.short(r.comp));
+            set_text(&r.value, &self.row_value(r.at));
         }
         self.render_facts();
         let temp = self.app.sys().and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 0));
@@ -1754,7 +2070,11 @@ impl Pc {
     }
 
     /// Modellnavnet på delen, når det finnes.
-    fn model_of(&self, c: Comp) -> Option<String> {
+    fn model_of(&self, t: Target) -> Option<String> {
+        if pc3d::disk_kind(t.comp).is_some() {
+            return self.disk_of(t).map(|d| d.model.trim().to_string()).filter(|m| !m.is_empty());
+        }
+        let c = t.comp;
         let l = self.labels.borrow();
         let s = Some;
         match c {
@@ -1768,8 +2088,33 @@ impl Pc {
         .filter(|t| !t.trim().is_empty())
     }
 
+    /// Det som står etter navnet i bildeteksten og verktøytipset.
+    fn about(&self, t: Target) -> Option<String> {
+        if t.sub.is_some() {
+            return Some(self.name_of(t.outer()));
+        }
+        if let Some(d) = self.disk_of(t) {
+            return join([Some(d.name.clone()), d.size.map(disk::disk_bytes)]);
+        }
+        if t.comp == Comp::Socket { self.model_of(Comp::Cpu.into()) } else { self.model_of(t) }
+    }
+
+    /// Tallet i listen. Like brikker får ikke det samme tallet hver.
+    fn row_value(&self, t: Target) -> String {
+        if t.sub.is_some() || (t.comp == Comp::Ram && self.units(Comp::Ram) > 1) { String::new() } else { self.short(t) }
+    }
+
+    fn live_disk(&self, d: &Disk) -> Option<disk::DiskSample> {
+        self.app.sys()?.disks.into_iter().find(|x| x.id == d.id || x.name == d.name)
+    }
+
     /// Det korte tallet i listen og verktøytipset.
-    fn short(&self, c: Comp) -> String {
+    fn short(&self, t: Target) -> String {
+        if let Some(d) = self.disk_of(t) {
+            let temp = self.live_disk(&d).and_then(|x| x.temp).map(|v| F::temp(Some(v), 0));
+            return temp.or_else(|| d.size.map(disk::disk_bytes)).unwrap_or_default();
+        }
+        let c = t.comp;
         let sys = self.app.sys();
         let gpu = self.app.gpu_sample();
         let cfg = self.cfg.borrow();
@@ -1778,9 +2123,6 @@ impl Pc {
             Comp::Gpu => F::temp(gpu.and_then(|s| s.temp), 0),
             Comp::Ram => sys.and_then(|s| s.mem.used_kb.zip(s.mem.total_kb)).map(|(u, t)| F::pct(Some(u / t * 100.0), 0)).unwrap_or_default(),
             Comp::Psu => F::watt(Some(f64::from(self.labels.borrow().psu_w)), 0),
-            Comp::Nvme => format!("× {}", cfg.nvme),
-            Comp::Ssd => format!("× {}", cfg.ssd),
-            Comp::Hdd => format!("× {}", cfg.hdd),
             Comp::Radiator => format!("{}\u{202f}mm", cfg.radiator),
             _ => String::new(),
         };
@@ -1796,7 +2138,11 @@ impl Pc {
     }
 
     /// Alt appen vet om en del, etter hvor det kommer fra.
-    fn facts_of(&self, c: Comp) -> Facts {
+    fn facts_of(&self, t: Target) -> Facts {
+        if t.sub.is_some() {
+            return self.sub_facts(t);
+        }
+        let c = t.comp;
         use Src::{Computed, Measured, Setup as Own, System};
         let mut r = Rows::default();
         let sys = self.app.sys();
@@ -1823,7 +2169,7 @@ impl Pc {
             }
             Comp::Socket => {
                 r.add(System, tr!("Sokkel"), st(&cpu["codename"]["socket"]));
-                r.add(System, tr!("Prosessor"), self.model_of(Comp::Cpu));
+                r.add(System, tr!("Prosessor"), self.model_of(Comp::Cpu.into()));
             }
             Comp::Gpu | Comp::Pcie => {
                 if let Some(x) = &g {
@@ -1845,7 +2191,7 @@ impl Pc {
                 }
                 let max = self.app.statics().and_then(|s| s.pcie_gen_max.zip(s.pcie_width_max));
                 if c == Comp::Pcie {
-                    r.add(System, tr!("Skjermkort"), self.model_of(Comp::Gpu));
+                    r.add(System, tr!("Skjermkort"), self.model_of(Comp::Gpu.into()));
                 }
                 r.add(System, tr!("PCIe på det meste"), max.map(|(a, b)| format!("{} x{}", n(a), n(b))));
                 if c == Comp::Gpu {
@@ -1902,13 +2248,16 @@ impl Pc {
                     r.add(Own, tr!("Nominell effekt"), Some(F::watt(Some(f64::from(s.psu_w)), 0)));
                 }
             }
-            Comp::Nvme | Comp::Ssd | Comp::Hdd | Comp::M2 | Comp::Sata => {
-                let slots: &[usize] = match c {
-                    Comp::Nvme | Comp::M2 => &[0],
-                    Comp::Ssd => &[1],
-                    Comp::Hdd => &[2],
-                    _ => &[1, 2],
-                };
+            Comp::Nvme | Comp::Ssd | Comp::Hdd => {
+                if let Some(d) = self.disk_of(t) {
+                    self.disk_facts(&d, &mut r, |_| true);
+                }
+                if s.disks == "manual" {
+                    r.add(Own, tr!("Antall i modellen"), Some(cfg.units(c).to_string()));
+                }
+            }
+            Comp::M2 | Comp::Sata => {
+                let slots: &[usize] = if c == Comp::M2 { &[0] } else { &[1, 2] };
                 let list = system["disks"]["disks"].as_array().cloned().unwrap_or_default();
                 for d in list.iter().filter(|d| pc3d::internal(d) && slots.contains(&pc3d::disk_slot(d))) {
                     let dev = st(&d["name"]).or_else(|| st(&d["dev"])).or_else(|| st(&d["id"])).unwrap_or_default();
@@ -1917,9 +2266,6 @@ impl Pc {
                     if let Some(x) = live {
                         r.add(Measured, &dev, join([x.temp.map(|t| F::temp(Some(t), 0)), x.busy.map(|b| trf!("{prosent} aktiv", prosent = F::pct(Some(b), 0)))]));
                     }
-                }
-                if s.disks == "manual" && let Some(k) = [(Comp::Nvme, cfg.nvme), (Comp::Ssd, cfg.ssd), (Comp::Hdd, cfg.hdd)].iter().find(|x| x.0 == c) {
-                    r.add(Own, tr!("Antall i modellen"), Some(k.1.to_string()));
                 }
             }
             Comp::Pump | Comp::Hoses | Comp::Radiator | Comp::Push | Comp::Pull | Comp::AirCooler => {
@@ -1953,6 +2299,140 @@ impl Pc {
         r.done()
     }
 
+    /// Alt appen vet om én disk. `want` velger radene (en smådel viser bare
+    /// det som gjelder den).
+    fn disk_facts(&self, d: &Disk, r: &mut Rows, want: impl Fn(Row) -> bool) {
+        use Src::{Measured, System};
+        let mut add = |k: Row, src: Src, name: &str, v: Option<String>| {
+            if want(k) {
+                r.add(src, name, v);
+            }
+        };
+        if let Some(x) = self.live_disk(d) {
+            add(Row::Temp, Measured, tr!("Temperatur"), x.temp.map(|t| F::temp(Some(t), 0)));
+            add(Row::Speed, Measured, tr!("Leser nå"), x.read.map(|v| super::disker::mbps(Some(v))));
+            add(Row::Speed, Measured, tr!("Skriver nå"), x.write.map(|v| super::disker::mbps(Some(v))));
+            add(Row::Speed, Measured, tr!("Aktiv"), x.busy.map(|v| F::pct(Some(v), 0)));
+        }
+        add(Row::Name, System, tr!("Enhet"), Some(d.name.clone()));
+        add(Row::Size, System, tr!("Kapasitet"), d.size.map(disk::disk_bytes));
+        add(Row::Link, System, tr!("Grensesnitt"), iface(d));
+        add(Row::Spin, System, tr!("Turtall"), d.rpm.filter(|v| *v > 0).map(|v| F::rpm(Some(f64::from(v)))));
+        add(Row::Health, System, tr!("Helse (SMART)"), Some(health(d)));
+        add(Row::Health, System, tr!("Driftstid"), d.smart.power_on_hours.map(|h| trf!("{antall} t", antall = F::num(Some(h), 0))));
+        add(Row::Wear, System, tr!("Gjenværende levetid"), d.smart.life_left.map(|v| F::pct(Some(v), 0)));
+        add(Row::Wear, System, tr!("Skrevet totalt"), d.smart.written.map(disk::disk_bytes));
+    }
+
+    /// Tallene som gjelder en smådel inni det som er åpnet. De er de samme
+    /// som for hele delen; finnes det ingen, står bare forklaringen.
+    fn sub_facts(&self, t: Target) -> Facts {
+        use Src::{Computed, Measured, System};
+        let Some(sub) = t.sub else { return vec![] };
+        // Deler som også finnes i den ytre listen, har alt samlet der.
+        let whole = match sub {
+            Sub::BrdCpu => Some(Comp::Cpu),
+            Sub::BrdSocket => Some(Comp::Socket),
+            Sub::BrdRam => Some(Comp::Ram),
+            Sub::BrdDimm => Some(Comp::DimmSlots),
+            Sub::BrdX16 | Sub::GpuEdge => Some(Comp::Pcie),
+            Sub::BrdM2 | Sub::BrdNvme => Some(Comp::M2),
+            Sub::BrdSata => Some(Comp::Sata),
+            Sub::BrdBios => Some(Comp::Bios),
+            Sub::PchDie | Sub::PchSink => Some(Comp::Chipset),
+            Sub::BrdIo => Some(Comp::Io),
+            Sub::BrdAtx24 => Some(Comp::Atx24),
+            Sub::SuperIo => Some(Comp::Fans),
+            Sub::VrmCaps | Sub::VrmChokes | Sub::VrmFets | Sub::VrmPwm | Sub::VrmSink | Sub::BrdEps => Some(Comp::Vrm),
+            Sub::RadPush => Some(Comp::Push),
+            Sub::RadPull => Some(Comp::Pull),
+            _ => None,
+        };
+        if let Some(c) = whole {
+            return self.facts_of(c.into());
+        }
+        let mut r = Rows::default();
+        if let Some(d) = self.disk_of(t) {
+            let rows: &[Row] = match sub {
+                Sub::HddPlatters => &[Row::Size, Row::Spin],
+                Sub::HddSpindle => &[Row::Spin],
+                Sub::HddArm | Sub::HddHead | Sub::HddCoil => &[Row::Speed],
+                Sub::HddCtrl | Sub::FlashCtrl => &[Row::Temp, Row::Speed, Row::Health],
+                Sub::Nand => &[Row::Size, Row::Wear],
+                Sub::DriveConn | Sub::M2Edge => &[Row::Name, Row::Link],
+                Sub::HddBody | Sub::M2Shield => &[Row::Temp],
+                _ => &[],
+            };
+            self.disk_facts(&d, &mut r, |k| rows.contains(&k));
+            return r.done();
+        }
+        let sys = self.app.sys();
+        let g = self.app.gpu_sample();
+        let system = self.system.borrow();
+        match sub {
+            Sub::CpuCcd | Sub::CpuDie => {
+                let cpu = &system["cpu"];
+                if let Some(x) = &sys {
+                    r.add(Measured, tr!("Temperatur"), x.cpu.temp.map(|t| F::temp(Some(t), 1)));
+                    r.add(Measured, tr!("Last"), Some(F::pct(x.cpu.load, 0)));
+                    let top = x.cpu.core_mhz.iter().flatten().copied().fold(0.0, f64::max);
+                    r.add(Measured, tr!("Raskeste kjerne"), (top > 0.0).then(|| F::mhz(Some(top))));
+                }
+                r.add(System, tr!("Kodenavn"), join([st(&cpu["codename"]["name"]), st(&cpu["codename"]["process"])]));
+                r.add(System, tr!("Grupper med felles L3"), cpu["l3Groups"].as_array().filter(|g| !g.is_empty()).map(|g| g.len().to_string()));
+            }
+            Sub::CpuIhs | Sub::CpuTim | Sub::PumpPlate | Sub::PumpFins | Sub::PumpTop | Sub::PumpWheel | Sub::PumpMotor | Sub::AirBase | Sub::AirFan | Sub::RadFins | Sub::RadTubes | Sub::RadTanks => {
+                r.add(Measured, tr!("Prosessortemperatur"), sys.as_ref().and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 1)));
+                self.part_w(Part::Cpu, &mut r, tr!("Prosessoren trekker"));
+            }
+            Sub::Fins | Sub::Pipes if t.comp == Comp::AirCooler => {
+                r.add(Measured, tr!("Prosessortemperatur"), sys.as_ref().and_then(|s| s.cpu.temp).map(|t| F::temp(Some(t), 1)));
+                self.part_w(Part::Cpu, &mut r, tr!("Prosessoren trekker"));
+            }
+            Sub::RamDram => {
+                if let Some(m) = sys.as_ref().map(|s| &s.mem) {
+                    r.add(Measured, tr!("Brukt i alt"), m.used_kb.zip(m.total_kb).map(|(u, t)| trf!("{brukt} av {totalt}", brukt = F::kb(Some(u), 1), totalt = F::kb(Some(t), 1))));
+                }
+            }
+            Sub::RamSpd => r.add(System, tr!("Brikker funnet"), system["board"]["spd"]["chips"].as_u64().filter(|v| *v > 0).map(|v| v.to_string())),
+            Sub::GpuDie | Sub::Fins | Sub::Pipes => {
+                if let Some(x) = &g {
+                    r.add(Measured, tr!("Temperatur"), Some(F::temp(x.temp, 0)));
+                    r.add(Measured, tr!("Last"), Some(F::pct(x.gpu_util, 0)));
+                    if sub == Sub::GpuDie {
+                        r.add(Measured, tr!("Kjerneklokke"), Some(F::mhz(x.core_clock)));
+                    }
+                    r.add(Measured, tr!("Effekt"), Some(F::watt(x.power, 0)));
+                }
+            }
+            Sub::GpuMem => {
+                if let Some(x) = &g {
+                    r.add(Measured, tr!("Videominne"), x.vram_used.zip(x.vram_total).map(|(u, t)| trf!("{brukt} av {totalt}", brukt = F::mib(Some(u), Some(1), None), totalt = F::mib(Some(t), Some(1), None))));
+                    r.add(Measured, tr!("Minneklokke"), Some(F::mhz(x.mem_clock)));
+                }
+            }
+            Sub::GpuFets | Sub::GpuCoils | Sub::GpuCaps | Sub::GpuPower => {
+                if let Some(x) = &g {
+                    r.add(Measured, tr!("Effekt"), Some(F::watt(x.power, 0)));
+                }
+            }
+            Sub::GpuFans => {
+                if let Some(x) = &g {
+                    let rpm = x.fan_rpm.iter().flatten().copied().reduce(f64::max);
+                    r.add(Measured, tr!("Vifter"), join([Some(F::pct(x.fan, 0)), rpm.map(|v| F::rpm(Some(v)))]));
+                }
+            }
+            Sub::PsuInlet | Sub::PsuEmi | Sub::PsuPfc | Sub::PsuBulk | Sub::PsuPrimSink => {
+                r.add(Computed, tr!("Fra vegguttaket"), self.app.watt.borrow().last.as_ref().map(|b| F::watt(Some(b.wall_w), 0)));
+            }
+            Sub::PsuTrafo | Sub::PsuSecSink | Sub::PsuCaps | Sub::PsuModular => {
+                r.add(Computed, tr!("Ut til komponentene"), self.app.watt.borrow().last.as_ref().map(|b| F::watt(Some(b.dc_w), 0)));
+            }
+            _ => {}
+        }
+        r.done()
+    }
+
     /// Hele maskinen, når ingen del er valgt.
     fn overview(&self) -> Facts {
         use Src::{Computed, Measured, Setup as Own, System};
@@ -1972,32 +2452,48 @@ impl Pc {
 
     fn render_detail(&self) {
         let ui = &self.ui;
-        let c = self.selected.get();
-        ui.d_close.set_visible(c.is_some());
-        ui.d_open.set_visible(c.is_some());
-        ui.d_zoom.set_visible(c.is_some());
-        for b in [&ui.d_open, &ui.d_zoom] {
+        let sel = self.selected.get();
+        let open = self.opened();
+        let at = self.shown();
+        ui.d_close.set_visible(sel.is_some());
+        let way = self.way_in();
+        set_text(&ui.d_inside_text, if way.is_some() { tr!("Åpne innsiden") } else { tr!("Lukk innsiden") });
+        for (b, on) in [
+            (&ui.d_inside, way.is_some() || (open.is_some() && sel.is_none())),
+            (&ui.d_zoom, sel.is_some_and(|t| t.sub.is_some() || self.in_model(t))),
+            (&ui.d_open, at.is_some()),
+        ] {
+            b.set_visible(on);
             if let Some(slot) = b.parent() {
-                slot.set_visible(c.is_some());
+                slot.set_visible(on);
             }
         }
-        match c {
-            Some(c) => {
-                ui.d_icon.set_icon(c.icon());
-                set_text(&ui.d_name, c.name());
-                set_text(&ui.d_group, c.group().title());
-                set_text(&ui.d_desc, c.desc());
-                set_text(&ui.d_open_text, c.page().1);
+        class(&ui.d_inside, "suggested", way.is_some());
+        match at {
+            Some(t) => {
+                ui.d_icon.set_icon(t.icon());
+                set_text(&ui.d_name, t.sub.map_or(t.comp.name(), |s| s.name()));
+                let group = if t.sub.is_some() {
+                    join([Some(t.comp.name().to_string()), self.model_of(t.outer())])
+                } else {
+                    let nr = self.units(t.comp);
+                    let which = (nr > 1).then(|| trf!("{nr} av {antall}", nr = usize::from(t.unit) + 1, antall = nr));
+                    join([Some(t.comp.group().title().to_string()), self.disk_of(t).map(|d| d.name), which])
+                };
+                set_text(&ui.d_group, &group.unwrap_or_default());
+                set_text(&ui.d_desc, t.desc());
+                set_text(&ui.d_open_text, t.comp.page().1);
             }
             None => {
                 ui.d_icon.set_icon("pc-case");
                 set_text(&ui.d_name, tr!("Hele PC-en"));
                 set_text(&ui.d_group, tr!("Ingen del valgt"));
-                set_text(&ui.d_desc, tr!("Klikk på en del i visningen eller i listen for å se hva den gjør og hva appen vet om den."));
+                set_text(&ui.d_desc, tr!("Klikk på en del i visningen eller i listen for å se hva den gjør og hva appen vet om den. Dobbeltklikk for å åpne den og se delene inni."));
             }
         }
+        ui.d_why.set_visible(at.is_some());
         // Navnet kan mangle; da vises linja ikke.
-        let model = c.filter(|c| !matches!(c, Comp::Socket)).and_then(|c| self.model_of(c));
+        let model = at.filter(|t| t.sub.is_none() && t.comp != Comp::Socket).and_then(|t| self.model_of(t));
         ui.d_model.set_visible(model.is_some());
         set_text(&ui.d_model, &model.unwrap_or_default());
         self.render_hint();
@@ -2005,16 +2501,18 @@ impl Pc {
     }
 
     fn render_hint(&self) {
-        let c = self.selected.get();
-        let hidden = c.is_some_and(|c| self.covered(c));
-        self.ui.d_hint.set_visible(hidden);
-        if hidden {
-            set_text(&self.ui.d_hint, tr!("Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram."));
-        }
+        let t = match self.selected.get() {
+            _ if self.opened().is_some() => Some(tr!("Innmaten er en skjematisk modell. Antall, plassering og utforming varierer fra modell til modell.")),
+            Some(t) if !self.in_model(t) => Some(tr!("Modellen har ikke plass til flere disker av denne typen, så denne står bare i listen. Den kan likevel åpnes.")),
+            Some(t) if self.covered(t.comp) => Some(tr!("Delen ligger under kjølingen. Zoom inn, eller dra glideren mot høyre, så kommer den fram.")),
+            _ => None,
+        };
+        self.ui.d_hint.set_visible(t.is_some());
+        set_text(&self.ui.d_hint, t.unwrap_or_default());
     }
 
     fn render_facts(&self) {
-        let facts = match self.selected.get() {
+        let facts = match self.shown() {
             Some(c) => self.facts_of(c),
             None => self.overview(),
         };
@@ -2062,46 +2560,68 @@ impl Pc {
 
     // ---- Listen ----
 
+    /// Radene i listen: smådelene i det som er åpnet, ellers alle delene med
+    /// hver disk og minnebrikke for seg.
+    fn listed(&self) -> Vec<(String, Vec<Target>)> {
+        if let Some(at) = self.opened() {
+            let subs = pc3d::inside::plan(at, &self.cfg.borrow(), &self.labels.borrow()).subs();
+            return vec![(at.comp.name().to_string(), subs.into_iter().map(|s| at.with(s)).collect())];
+        }
+        let comps = self.cfg.borrow().comps();
+        GROUPS
+            .iter()
+            .map(|g| {
+                let mine = comps.iter().copied().filter(|c| c.group() == *g);
+                (g.title().to_string(), mine.flat_map(|c| (0..self.units(c)).map(move |u| Target::new(c, u))).collect::<Vec<_>>())
+            })
+            .filter(|(_, l)| !l.is_empty())
+            .collect()
+    }
+
     fn rebuild_list(self: &Rc<Self>) {
         let list = &self.ui.list;
         clear(list);
         let mut rows = Vec::new();
-        let comps = self.cfg.borrow().comps();
-        for g in GROUPS {
-            let mine: Vec<Comp> = comps.iter().copied().filter(|c| c.group() == g).collect();
-            if mine.is_empty() {
-                continue;
-            }
-            heading(list, g.title());
-            for c in mine {
+        for (title, mine) in self.listed() {
+            heading(list, &title);
+            for t in mine {
                 let b = gtk::ToggleButton::new();
                 b.add_css_class("part");
                 b.add_css_class("flat");
                 let r = hbox(8, &[]);
-                r.append(&Icon::new(c.icon(), 15));
-                let n = label(c.name(), &["n"]);
+                r.append(&Icon::new(t.icon(), 15));
+                let name = self.name_of(t);
+                let n = label(&name, &["n"]);
                 n.set_hexpand(true);
                 n.set_ellipsize(gtk::pango::EllipsizeMode::End);
                 r.append(&n);
-                let v = label(&self.short(c), &["muted", "sm", "num"]);
+                if !self.in_model(t) {
+                    let out = label(tr!("Ikke i modellen"), &["tag", "quiet"]);
+                    out.set_valign(gtk::Align::Center);
+                    r.append(&out);
+                }
+                let v = label(&self.row_value(t), &["muted", "sm", "num"]);
                 r.append(&v);
                 b.set_child(Some(&r));
-                b.set_active(self.selected.get() == Some(c));
+                if t.sub.is_none() && pc3d::disk_kind(t.comp).is_some() {
+                    b.set_tooltip_text(join([Some(t.comp.name().to_string()), Some(name), self.about(t)]).as_deref());
+                }
+                b.set_active(self.selected.get() == Some(t));
                 let w = Rc::downgrade(self);
                 b.connect_clicked(move |_| {
                     if let Some(p) = w.upgrade() {
-                        let off = p.selected.get() == Some(c);
+                        let off = p.selected.get() == Some(t);
                         if off {
                             p.focus_on(None);
                         }
-                        p.select(if off { None } else { Some(c) });
+                        p.select(if off { None } else { Some(t) });
                     }
                 });
                 let m = gtk::EventControllerMotion::new();
                 let w = Rc::downgrade(self);
                 m.connect_enter(move |_, _, _| {
                     if let Some(p) = w.upgrade() {
-                        p.point_from_list(Some(c));
+                        p.point_from_list(Some(t));
                     }
                 });
                 let w = Rc::downgrade(self);
@@ -2112,13 +2632,13 @@ impl Pc {
                 });
                 b.add_controller(m);
                 list.append(&b);
-                rows.push(ListRow { comp: c, btn: b, value: v });
+                rows.push(ListRow { at: t, btn: b, value: v });
             }
         }
         *self.rows.borrow_mut() = rows;
     }
 
-    fn point_from_list(&self, c: Option<Comp>) {
+    fn point_from_list(&self, c: Option<Target>) {
         self.hover.set(c);
         self.flat.set_hover(c);
         if let Some(v) = self.view.borrow().clone() {

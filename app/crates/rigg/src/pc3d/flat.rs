@@ -4,11 +4,13 @@
 //!
 //! Eksploderingen går i planet: radiatoren og viftene opp (eller ut foran),
 //! strømforsyningen ut bak, skjermkortet ned og kjøleren til siden, så
-//! prosessoren synes.
+//! prosessoren synes. En komponent som er åpnet, vises som en plantegning
+//! (`inside::paint`).
 
 use super::layout::{self, Case, FAN_T, Form, HDD, Layer, PSU, RAD_T, Rect, SSD, WALL};
+use super::inside::{self, Inside};
 use super::parts::Comp;
-use super::{Config, Found, Hide, Labels, model, textures};
+use super::{Config, Found, Hide, Labels, Target, model, textures};
 use crate::motion::Level;
 use gtk::cairo::{Context, ImageSurface};
 use gtk::prelude::*;
@@ -49,21 +51,27 @@ pub enum Kind {
 /// En flate i visningen: kabinettets mål, men med y nedover.
 #[derive(Clone, Copy, Debug)]
 pub struct Item {
-    pub comp: Comp,
+    pub target: Target,
     pub kind: Kind,
     pub r: Rect,
+}
+
+/// Hvor mye lenger ut fronten må når 2,5"-diskene står i flere lag.
+fn ssd_room(cfg: &Config) -> f64 {
+    76.0 * (f64::from(cfg.ssd.div_ceil(2)) - 1.0).max(0.0)
 }
 
 /// Hvor et lag flyttes i planet ved 100 % (x mot fronten, y nedover).
 fn travel(layer: Layer, cfg: &Config) -> (f64, f64) {
     let front = cfg.aio && !cfg.top;
+    let more = ssd_room(cfg);
     match layer {
-        Layer::Front => (if front { 205.0 } else { 75.0 }, 0.0),
+        Layer::Front => (if front { 205.0 } else { 75.0 } + more, 0.0),
         Layer::Top => (0.0, if cfg.aio && cfg.top { -160.0 } else { -45.0 }),
-        Layer::Push => if cfg.top { (0.0, -46.0) } else { (165.0, 0.0) },
-        Layer::Rad => if cfg.top { (0.0, -83.0) } else { (122.0, 0.0) },
-        Layer::Pull => if cfg.top { (0.0, -120.0) } else { (80.0, 0.0) },
-        Layer::FanFront => (38.0, 0.0),
+        Layer::Push => if cfg.top { (0.0, -46.0) } else { (165.0 + more, 0.0) },
+        Layer::Rad => if cfg.top { (0.0, -83.0) } else { (122.0 + more, 0.0) },
+        Layer::Pull => if cfg.top { (0.0, -120.0) } else { (80.0 + more, 0.0) },
+        Layer::FanFront => (38.0 + more, 0.0),
         Layer::FanRear => (-165.0, 0.0),
         Layer::Cooler => (if cfg.aio { -166.0 } else { -192.0 }, 0.0),
         Layer::Ram(i) => (95.0 + 9.0 * f64::from(i), 0.0),
@@ -75,8 +83,9 @@ fn travel(layer: Layer, cfg: &Config) -> (f64, f64) {
         }),
         Layer::Psu => (-178.0, 0.0),
         Layer::Shroud => (0.0, 178.0),
-        Layer::Hdd(_) => (0.0, 72.0),
-        Layer::Ssd(_) => (64.0, 0.0),
+        // Den bakre rekken går inn der strømforsyningen sto.
+        Layer::Hdd(i) => (if usize::from(i) >= layout::hdd_rows(cfg.hdd) { -155.0 } else { 0.0 }, 72.0),
+        Layer::Ssd(i) => (64.0 + 76.0 * f64::from(i / 2), 0.0),
         _ => (0.0, 0.0),
     }
 }
@@ -97,44 +106,45 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
     let bd = &c.board;
     let on = |r: &Rect| Rect::new(c.bx + r.x, -c.by + r.y, r.w, r.h);
     let mut v: Vec<Item> = Vec::new();
-    let mut add = |comp: Comp, kind: Kind, r: Rect, layer: Layer| {
-        if !hide.hides(comp) {
-            v.push(Item { comp, kind, r: moved(r, layer, cfg, e) });
+    let mut put = |target: Target, kind: Kind, r: Rect, layer: Layer| {
+        if !hide.hides(target.comp) {
+            v.push(Item { target, kind, r: moved(r, layer, cfg, e) });
         }
     };
     let (l, h) = (c.l / 2.0, c.h / 2.0);
-    add(Comp::Case, Kind::Case, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
-    add(Comp::Glass, Kind::Glass, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
-    add(Comp::Front, Kind::Front, Rect::new(l + 1.0, -h, 14.0, c.h), Layer::Front);
-    add(Comp::Top, Kind::Top, Rect::new(-l + 18.0, -h - 6.0, c.l - 54.0, 5.0), Layer::Top);
+    put(Comp::Case.into(), Kind::Case, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
+    put(Comp::Glass.into(), Kind::Glass, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
+    put(Comp::Front.into(), Kind::Front, Rect::new(l + 1.0, -h, 14.0, c.h), Layer::Front);
+    put(Comp::Top.into(), Kind::Top, Rect::new(-l + 18.0, -h - 6.0, c.l - 54.0, 5.0), Layer::Top);
     let rf = c.rear_fan();
-    add(Comp::Fans, Kind::Fan(true), around(rf[0], rf[1], FAN_T, 120.0), Layer::FanRear);
+    put(Comp::Fans.into(), Kind::Fan(true), around(rf[0], rf[1], FAN_T, 120.0), Layer::FanRear);
     if !cfg.aio || cfg.top {
         for (y, size) in model::front_fans(c, cfg.form) {
-            add(Comp::Fans, Kind::Fan(true), around(l - WALL - FAN_T / 2.0, y, FAN_T, size), Layer::FanFront);
+            put(Comp::Fans.into(), Kind::Fan(true), around(l - WALL - FAN_T / 2.0, y, FAN_T, size), Layer::FanFront);
         }
     }
-    add(Comp::Cables, Kind::Cables, on(&Rect::new(bd.w + 6.0, bd.atx24.y - 4.0, 18.0, bd.atx24.h + 8.0)), Layer::Frame);
+    put(Comp::Cables.into(), Kind::Cables, on(&Rect::new(bd.w + 6.0, bd.atx24.y - 4.0, 18.0, bd.atx24.h + 8.0)), Layer::Frame);
     let pc = layout::psu_center(c);
-    add(Comp::Cables, Kind::Cables, around(pc[0] + PSU[0] / 2.0 + 30.0, pc[1] + 4.0, 56.0, 44.0), Layer::Frame);
+    put(Comp::Cables.into(), Kind::Cables, around(pc[0] + PSU[0] / 2.0 + 30.0, pc[1] + 4.0, 56.0, 44.0), Layer::Frame);
     if cfg.shroud {
-        add(Comp::Shroud, Kind::Shroud, Rect::new(-l + WALL, -c.shroud_y, c.l - 2.0 * WALL, layout::SHROUD_H), Layer::Shroud);
+        put(Comp::Shroud.into(), Kind::Shroud, Rect::new(-l + WALL, -c.shroud_y, c.l - 2.0 * WALL, layout::SHROUD_H), Layer::Shroud);
     }
-    add(Comp::Psu, Kind::Psu, around(pc[0], pc[1], PSU[0], PSU[1]), Layer::Psu);
-    for i in 0..cfg.hdd as usize {
-        let p = layout::hdd_center(c, i);
+    put(Comp::Psu.into(), Kind::Psu, around(pc[0], pc[1], PSU[0], PSU[1]), Layer::Psu);
+    let rows = layout::hdd_rows(cfg.hdd);
+    for i in (0..cfg.hdd as usize).rev() {
+        let p = layout::hdd_center(c, cfg.hdd, i);
         // De bakerste diskene stikker fram i stabelen.
-        let back = if i >= 2 { -14.0 } else { 0.0 };
-        add(Comp::Hdd, Kind::Hdd, around(p[0] + back, p[1] + if i >= 2 { 5.0 } else { 0.0 }, HDD[0], HDD[1]), Layer::Hdd(i as u8));
+        let (dx, dy) = if i >= rows { (-14.0, 5.0) } else { (0.0, 0.0) };
+        put(Target::new(Comp::Hdd, i as u8), Kind::Hdd, around(p[0] + dx, p[1] + dy, HDD[0], HDD[1]), Layer::Hdd(i as u8));
     }
-    for i in (0..cfg.ssd as usize).rev() {
+    for i in 0..cfg.ssd as usize {
         let p = layout::ssd_center(c, i);
-        let o = if i == 2 { 9.0 } else { 0.0 };
-        add(Comp::Ssd, Kind::Ssd, around(p[0] + o, p[1] + o, SSD[0], SSD[1]), Layer::Ssd(i as u8));
+        let o = 8.0 * (i / 2) as f64;
+        put(Target::new(Comp::Ssd, i as u8), Kind::Ssd, around(p[0] - o, p[1] + o, SSD[0], SSD[1]), Layer::Ssd(i as u8));
     }
-    add(Comp::Board, Kind::Board, on(&Rect::new(0.0, 0.0, bd.w, bd.h)), Layer::Board);
+    put(Comp::Board.into(), Kind::Board, on(&Rect::new(0.0, 0.0, bd.w, bd.h)), Layer::Board);
     let pad = |r: &Rect, p: f64| Rect::new(r.x - p, r.y - p, r.w + 2.0 * p, r.h + 2.0 * p);
-    let mut fixed = |comp: Comp, r: &Rect| add(comp, Kind::Fixed, on(r), Layer::Board);
+    let mut fixed = |comp: Comp, r: &Rect| put(comp.into(), Kind::Fixed, on(r), Layer::Board);
     for r in &bd.chokes {
         fixed(Comp::Power, r);
     }
@@ -161,21 +171,21 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
     bd.headers.iter().for_each(|r| fixed(Comp::Headers, r));
     fixed(Comp::Io, &bd.io);
     let s = bd.socket;
-    add(Comp::Cpu, Kind::Cpu, on(&Rect::new(s.cx() - 19.5, s.cy() - 22.5, 39.0, 45.0)), Layer::Cpu);
+    put(Comp::Cpu.into(), Kind::Cpu, on(&Rect::new(s.cx() - 19.5, s.cy() - 22.5, 39.0, 45.0)), Layer::Cpu);
     for (i, r) in bd.m2.iter().enumerate() {
         if i < cfg.nvme as usize {
-            add(Comp::Nvme, Kind::Nvme, on(&Rect::new(r.x, r.y + 0.5, 80.0, 22.0)), Layer::Nvme);
+            put(Target::new(Comp::Nvme, i as u8), Kind::Nvme, on(&Rect::new(r.x, r.y + 0.5, 80.0, 22.0)), Layer::Nvme);
         }
-        add(Comp::M2, Kind::Cover, on(&Rect::new(r.x + 3.6, r.y + 0.3, r.w - 7.0, 22.4)), Layer::M2Cover);
+        put(Comp::M2.into(), Kind::Cover, on(&Rect::new(r.x + 3.6, r.y + 0.3, r.w - 7.0, 22.4)), Layer::M2Cover);
     }
     for (i, slot) in model::ram_slots(cfg).into_iter().enumerate() {
         let r = bd.dimm[slot];
-        add(Comp::Ram, Kind::Ram, on(&Rect::new(r.cx() - 3.6, r.cy() - 66.5, 7.2, 133.0)), Layer::Ram(i as u8));
+        put(Target::new(Comp::Ram, i as u8), Kind::Ram, on(&Rect::new(r.cx() - 3.6, r.cy() - 66.5, 7.2, 133.0)), Layer::Ram(i as u8));
     }
     if cfg.gpu_fans > 0 {
         let g = layout::gpu_center(c, cfg);
         let s = layout::gpu_size(cfg.gpu_fans);
-        add(Comp::Gpu, Kind::Gpu, around(g[0], g[1], s[0], s[2]), Layer::Gpu);
+        put(Comp::Gpu.into(), Kind::Gpu, around(g[0], g[1], s[0], s[2]), Layer::Gpu);
     }
     let k = c.socket();
     if cfg.aio {
@@ -193,11 +203,11 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
                     continue;
                 }
                 let (x, y) = at(start + r.fan * i as f64, z);
-                add(comp, Kind::Fan(!cfg.top), if cfg.top { around(x, y, r.fan, FAN_T) } else { around(x, y, FAN_T, r.fan) }, layer);
+                put(comp.into(), Kind::Fan(!cfg.top), if cfg.top { around(x, y, r.fan, FAN_T) } else { around(x, y, FAN_T, r.fan) }, layer);
             }
         }
         let (x, y) = at(0.0, 0.0);
-        add(Comp::Radiator, Kind::Radiator(!cfg.top), if cfg.top { around(x, y, r.len, RAD_T) } else { around(x, y, RAD_T, r.len) }, Layer::Rad);
+        put(Comp::Radiator.into(), Kind::Radiator(!cfg.top), if cfg.top { around(x, y, r.len, RAD_T) } else { around(x, y, RAD_T, r.len) }, Layer::Rad);
         let hose = hose_path(cfg, c, e);
         if !hide.hides(Comp::Hoses) {
             let (mut lo, mut hi) = ((f64::MAX, f64::MAX), (f64::MIN, f64::MIN));
@@ -205,13 +215,13 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
                 lo = (lo.0.min(p.0), lo.1.min(p.1));
                 hi = (hi.0.max(p.0), hi.1.max(p.1));
             }
-            v.push(Item { comp: Comp::Hoses, kind: Kind::Hoses, r: Rect::new(lo.0, lo.1, hi.0 - lo.0, hi.1 - lo.1) });
+            v.push(Item { target: Comp::Hoses.into(), kind: Kind::Hoses, r: Rect::new(lo.0, lo.1, hi.0 - lo.0, hi.1 - lo.1) });
         }
         if !hide.hides(Comp::Pump) {
-            v.push(Item { comp: Comp::Pump, kind: Kind::Pump, r: moved(around(k[0], k[1], 72.0, 72.0), Layer::Cooler, cfg, e) });
+            v.push(Item { target: Comp::Pump.into(), kind: Kind::Pump, r: moved(around(k[0], k[1], 72.0, 72.0), Layer::Cooler, cfg, e) });
         }
     } else {
-        add(Comp::AirCooler, Kind::Tower, Rect::new(k[0] - 24.6, -k[1] - 62.4, 24.6 * 2.0 + FAN_T + 0.6, 124.8), Layer::Cooler);
+        put(Comp::AirCooler.into(), Kind::Tower, Rect::new(k[0] - 24.6, -k[1] - 62.4, 24.6 * 2.0 + FAN_T + 0.6, 124.8), Layer::Cooler);
     }
     v
 }
@@ -241,7 +251,7 @@ fn hose_path(cfg: &Config, c: &Case, e: f64) -> Vec<(f64, f64)> {
 }
 
 /// Delen under et punkt (millimeter, y nedover), øverst først.
-pub fn hit(cfg: &Config, c: &Case, e: f64, hide: Hide, x: f64, y: f64) -> Option<Comp> {
+pub fn hit(cfg: &Config, c: &Case, e: f64, hide: Hide, x: f64, y: f64) -> Option<Target> {
     for it in items(cfg, c, e, hide).iter().rev() {
         let inside = match it.kind {
             // Rammen rundt glasset; resten av ruten slipper pekeren gjennom.
@@ -259,20 +269,20 @@ pub fn hit(cfg: &Config, c: &Case, e: f64, hide: Hide, x: f64, y: f64) -> Option
             _ => it.r.contains(x, y),
         };
         if inside {
-            return Some(it.comp);
+            return Some(it.target);
         }
     }
     None
 }
 
 /// Rammen rundt det som tegnes.
-fn bounds(items: &[Item]) -> Rect {
+fn hull(rects: impl Iterator<Item = Rect>) -> Rect {
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
-    for i in items {
-        x0 = x0.min(i.r.x);
-        y0 = y0.min(i.r.y);
-        x1 = x1.max(i.r.x + i.r.w);
-        y1 = y1.max(i.r.y + i.r.h);
+    for r in rects {
+        x0 = x0.min(r.x);
+        y0 = y0.min(r.y);
+        x1 = x1.max(r.x + r.w);
+        y1 = y1.max(r.y + r.h);
     }
     if x1 < x0 { Rect::new(-100.0, -100.0, 200.0, 200.0) } else { Rect::new(x0, y0, x1 - x0, y1 - y0) }
 }
@@ -287,11 +297,11 @@ pub struct Look {
     pub light: [f64; 3],
 }
 
-fn rgb(cr: &Context, h: u32, a: f64) {
+pub(super) fn rgb(cr: &Context, h: u32, a: f64) {
     cr.set_source_rgba(f64::from((h >> 16) & 255) / 255.0, f64::from((h >> 8) & 255) / 255.0, f64::from(h & 255) / 255.0, a);
 }
 
-fn rr(cr: &Context, r: &Rect, rad: f64) {
+pub(super) fn rr(cr: &Context, r: &Rect, rad: f64) {
     let rad = rad.min(r.w / 2.0).min(r.h / 2.0).max(0.0);
     cr.new_sub_path();
     cr.arc(r.x + r.w - rad, r.y + rad, rad, -PI / 2.0, 0.0);
@@ -301,7 +311,7 @@ fn rr(cr: &Context, r: &Rect, rad: f64) {
     cr.close_path();
 }
 
-fn block(cr: &Context, r: &Rect, rad: f64, fill: u32, edge: u32) {
+pub(super) fn block(cr: &Context, r: &Rect, rad: f64, fill: u32, edge: u32) {
     rr(cr, r, rad);
     rgb(cr, fill, 1.0);
     let _ = cr.fill_preserve();
@@ -310,13 +320,13 @@ fn block(cr: &Context, r: &Rect, rad: f64, fill: u32, edge: u32) {
     let _ = cr.stroke();
 }
 
-fn line(cr: &Context, x0: f64, y0: f64, x1: f64, y1: f64) {
+pub(super) fn line(cr: &Context, x0: f64, y0: f64, x1: f64, y1: f64) {
     cr.move_to(x0, y0);
     cr.line_to(x1, y1);
     let _ = cr.stroke();
 }
 
-fn dot(cr: &Context, x: f64, y: f64, r: f64) {
+pub(super) fn dot(cr: &Context, x: f64, y: f64, r: f64) {
     cr.new_sub_path();
     cr.arc(x, y, r, 0.0, TAU);
     let _ = cr.fill();
@@ -324,7 +334,7 @@ fn dot(cr: &Context, x: f64, y: f64, r: f64) {
 
 /// Tekst midt på `y`, krympet til bredden.
 #[allow(clippy::too_many_arguments)]
-fn say(cr: &Context, s: &str, x: f64, y: f64, size: f64, max: f64, bold: bool, align: f64) {
+pub(super) fn say(cr: &Context, s: &str, x: f64, y: f64, size: f64, max: f64, bold: bool, align: f64) {
     use gtk::cairo::{FontSlant, FontWeight};
     // Det smale mellomrommet finnes ikke i alle skrifter.
     let s = &s.replace('\u{202f}', " ");
@@ -340,13 +350,13 @@ fn say(cr: &Context, s: &str, x: f64, y: f64, size: f64, max: f64, bold: bool, a
     let _ = cr.show_text(s);
 }
 
-struct Paint<'a> {
-    cr: &'a Context,
-    cfg: &'a Config,
+pub(super) struct Paint<'a> {
+    pub cr: &'a Context,
+    pub cfg: &'a Config,
     c: &'a Case,
-    labels: &'a Labels,
+    pub labels: &'a Labels,
     look: Look,
-    lcd: Option<&'a str>,
+    pub lcd: Option<&'a str>,
     board: Option<&'a ImageSurface>,
 }
 
@@ -360,7 +370,7 @@ impl Paint<'_> {
     }
 
     /// Lyset, eller en dempet diffusor når det er av.
-    fn light(&self) {
+    pub fn light(&self) {
         let l = self.look.light;
         if l.iter().any(|v| *v > 0.02) {
             self.cr.set_source_rgb(l[0], l[1], l[2]);
@@ -369,7 +379,7 @@ impl Paint<'_> {
         }
     }
 
-    fn item(&self, it: &Item) {
+    pub fn item(&self, it: &Item) {
         let (cr, r) = (self.cr, &it.r);
         let (steel, edge, inner) = self.steel();
         match it.kind {
@@ -522,8 +532,10 @@ impl Paint<'_> {
                 for x in [22.0, r.w / 2.0, r.w - 22.0] {
                     dot(cr, r.x + x, r.y + r.h * 0.82, 1.7);
                 }
+                let (name, size) = self.disk(it.target, 2);
                 rgb(cr, 0x202327, 1.0);
-                say(cr, "3.5\" HDD", r.x + 9.0, r.y + r.h * 0.34, 10.0, r.w - 20.0, true, 0.0);
+                say(cr, if name.is_empty() { "3.5\" HDD" } else { name }, r.x + 7.0, r.y + r.h * 0.34, 10.0, r.w - 44.0, true, 0.0);
+                say(cr, size, r.x + r.w - 6.0, r.y + r.h * 0.34, 8.6, 28.0, false, 1.0);
             }
             Kind::Ssd => {
                 block(cr, r, 3.0, 0x565c63, 0x8d949c);
@@ -534,7 +546,13 @@ impl Paint<'_> {
                 rgb(cr, 0xf2f4f6, 1.0);
                 say(cr, "SSD", r.x + 11.0, r.y + 24.0, 17.0, r.w - 22.0, true, 0.0);
                 rgb(cr, 0xb7bdc4, 1.0);
-                say(cr, "2.5\" SATA", r.x + 11.0, r.y + 40.0, 8.0, r.w - 22.0, false, 0.0);
+                say(cr, "2.5\" SATA", r.x + 11.0, r.y + 38.0, 8.0, r.w - 22.0, false, 0.0);
+                let (name, size) = self.disk(it.target, 1);
+                let (a, b) = textures::two_lines(name, 14);
+                rgb(cr, 0xf2f4f6, 1.0);
+                say(cr, &a, r.x + 11.0, r.y + 52.0, 7.6, r.w - 20.0, true, 0.0);
+                say(cr, &b, r.x + 11.0, r.y + 61.5, 7.6, r.w - 20.0, true, 0.0);
+                say(cr, size, r.x + 11.0, r.y + r.h - 17.0, 8.6, r.w - 22.0, true, 0.0);
             }
             Kind::Board => {
                 if let Some(s) = self.board {
@@ -549,7 +567,7 @@ impl Paint<'_> {
                     let _ = cr.restore();
                 }
             }
-            Kind::Fixed => self.fixed(it.comp, r),
+            Kind::Fixed => self.fixed(it.target.comp, r),
             Kind::Cpu => {
                 block(cr, r, 1.2, if self.cfg.green { 0x14603a } else { 0x24272b }, 0x5c626a);
                 let i = Rect::new(r.cx() - 16.4, r.cy() - 19.0, 32.8, 38.0);
@@ -584,7 +602,8 @@ impl Paint<'_> {
                 }
                 let _ = cr.fill();
                 rgb(cr, 0xf2f4f6, 1.0);
-                say(cr, "NVMe", r.x + 27.0, r.cy(), 9.0, 46.0, true, 0.0);
+                let (name, _) = self.disk(it.target, 0);
+                say(cr, if name.is_empty() { "NVMe" } else { name }, r.x + 10.0, r.cy(), 9.0, 64.0, true, 0.0);
             }
             Kind::Cover => {
                 block(cr, r, 1.6, 0x4a4f56, 0x868d95);
@@ -646,9 +665,14 @@ impl Paint<'_> {
                         dot(cr, x - 0.7, fins.cy() + s * o - 0.7, 1.0);
                     }
                 }
-                self.item(&Item { comp: it.comp, kind: Kind::Fan(true), r: Rect::new(r.x + 49.8, r.cy() - 60.0, FAN_T, 120.0) });
+                self.item(&Item { target: it.target, kind: Kind::Fan(true), r: Rect::new(r.x + 49.8, r.cy() - 60.0, FAN_T, 120.0) });
             }
         }
+    }
+
+    /// Navnet og størrelsen på akkurat denne disken.
+    fn disk(&self, t: Target, kind: usize) -> (&str, &str) {
+        self.labels.disks[kind].get(t.unit as usize).map_or(("", ""), |d| (d.model.as_str(), d.size.as_str()))
     }
 
     fn explode(&self) -> f64 {
@@ -713,7 +737,7 @@ impl Paint<'_> {
     }
 
     /// Delene som sitter fast på hovedkortet.
-    fn fixed(&self, comp: Comp, r: &Rect) {
+    pub fn fixed(&self, comp: Comp, r: &Rect) {
         let cr = self.cr;
         match comp {
             Comp::Vrm => {
@@ -771,7 +795,7 @@ impl Paint<'_> {
                 say(cr, self.labels.chipset.trim(), r.x + 14.0 + (r.w - 14.0) / 2.0, r.cy(), 10.0, r.w - 20.0, true, 0.5);
             }
             Comp::DimmSlots | Comp::Pcie => {
-                let first = comp == Comp::Pcie && r.w > 60.0 && (r.y + self.c.by - self.c.board.x16[0].y).abs() < 0.5;
+                let first = comp == Comp::Pcie && r.w > 60.0 && [self.c.by, 0.0].iter().any(|o| (r.y + o - self.c.board.x16[0].y).abs() < 0.5);
                 block(cr, r, 0.8, 0x141618, if first { 0xb4b8bb } else { 0x4a4f56 });
                 rgb(cr, 0x3b3f44, 1.0);
                 if r.h > r.w {
@@ -874,25 +898,31 @@ struct State {
     explode: f64,
     goal: f64,
     hide: Hide,
-    hover: Option<Comp>,
-    selected: Option<Comp>,
-    focus: Option<Comp>,
+    hover: Option<Target>,
+    selected: Option<Target>,
+    focus: Option<Target>,
     zoom: f64,
     pan: (f64, f64),
     cam: Option<Cam>,
     motion: Level,
     board: Option<ImageSurface>,
+    /// Komponenten som er åpnet, og glideren i den.
+    inner: Option<Inside>,
+    inner_e: f64,
+    inner_goal: f64,
+    /// Overgangen når visningen bytter mellom kabinettet og en komponent.
+    fade: f64,
 }
 
 pub struct FlatPc {
     pub area: gtk::DrawingArea,
     s: RefCell<State>,
-    pub on_hover: crate::widgets::Slot<dyn Fn(Option<Comp>, f32, f32)>,
-    pub on_pick: crate::widgets::Slot<dyn Fn(Option<Comp>, bool)>,
+    pub on_hover: crate::widgets::Slot<dyn Fn(Option<Target>, f32, f32)>,
+    pub on_pick: crate::widgets::Slot<dyn Fn(Option<Target>, bool)>,
     pub on_wake: crate::widgets::Slot<dyn Fn()>,
     moved: Cell<bool>,
     drag: Cell<(f64, f64)>,
-    last_click: Cell<(i64, Option<Comp>)>,
+    last_click: Cell<(i64, Option<Target>)>,
 }
 
 impl FlatPc {
@@ -928,6 +958,10 @@ impl FlatPc {
                 cam: None,
                 motion: Level::Full,
                 board: None,
+                inner: None,
+                inner_e: 0.0,
+                inner_goal: 1.0,
+                fade: 1.0,
             }),
             on_hover: RefCell::new(None),
             on_pick: RefCell::new(None),
@@ -961,6 +995,9 @@ impl FlatPc {
             s.cfg = cfg.clone();
             s.labels = labels.clone();
             s.board = None;
+            if let Some(k) = s.inner.take() {
+                s.inner = Some(inside::plan(k.target, &s.cfg, &s.labels));
+            }
         });
     }
 
@@ -978,33 +1015,52 @@ impl FlatPc {
         self.change(|s| s.motion = m);
     }
 
+    /// Glideren: den for hele PC-en, eller den for komponenten som er åpnet.
     pub fn set_explode(&self, e: f64, follow: bool) {
         self.change(|s| {
-            s.goal = e.clamp(0.0, 1.0);
-            if follow || s.motion != Level::Full {
-                s.explode = s.goal;
+            let jump = follow || s.motion != Level::Full;
+            let (cur, goal) = if s.inner.is_some() { (&mut s.inner_e, &mut s.inner_goal) } else { (&mut s.explode, &mut s.goal) };
+            *goal = e.clamp(0.0, 1.0);
+            if jump {
+                *cur = *goal;
             }
+        });
+    }
+
+    /// Åpner en komponent (`None`: tilbake til hele PC-en).
+    pub fn open(&self, t: Option<Target>, e: f64) {
+        self.change(|s| {
+            s.inner = t.map(|t| inside::plan(t, &s.cfg, &s.labels));
+            let full = s.motion == Level::Full;
+            s.inner_goal = e.clamp(0.0, 1.0);
+            s.inner_e = if full { 0.0 } else { s.inner_goal };
+            s.fade = if full { 0.0 } else { 1.0 };
+            s.focus = None;
+            s.hover = None;
+            s.zoom = 1.0;
+            s.pan = (0.0, 0.0);
+            s.cam = None;
         });
     }
 
     pub fn set_hide(&self, h: Hide) {
         self.change(|s| {
             s.hide = h;
-            s.focus = s.focus.filter(|c| !h.hides(*c));
+            s.focus = s.focus.filter(|t| !h.hides(t.comp));
         });
     }
 
-    pub fn select(&self, c: Option<Comp>) {
+    pub fn select(&self, c: Option<Target>) {
         self.change(|s| s.selected = c);
     }
 
-    pub fn set_hover(&self, c: Option<Comp>) {
+    pub fn set_hover(&self, c: Option<Target>) {
         if self.s.borrow().hover != c {
             self.change(|s| s.hover = c);
         }
     }
 
-    pub fn focus_on(&self, c: Option<Comp>) {
+    pub fn focus_on(&self, c: Option<Target>) {
         self.change(|s| {
             s.focus = c;
             s.zoom = 1.0;
@@ -1012,7 +1068,7 @@ impl FlatPc {
         });
     }
 
-    pub fn focused(&self) -> Option<Comp> {
+    pub fn focused(&self) -> Option<Target> {
         self.s.borrow().focus
     }
 
@@ -1028,16 +1084,29 @@ impl FlatPc {
     }
 
     fn goal_cam(s: &State, w: f64, h: f64) -> Cam {
-        let all = items(&s.cfg, &s.case, s.goal, s.hide);
-        let (r, margin) = match s.focus {
-            Some(f) => {
-                let own: Vec<Item> = all.iter().copied().filter(|i| i.comp == f).collect();
-                (bounds(&own), 0.55)
+        let (r, margin) = if let Some(k) = &s.inner {
+            let own = |f: Option<super::Sub>| k.parts.iter().filter(move |p| f.is_none_or(|x| p.sub == x)).map(|p| inside::paint::place(k, p, s.inner_goal));
+            match s.focus.and_then(|t| t.sub) {
+                Some(f) => {
+                    // En liten del vises med litt av det rundt.
+                    let r = hull(own(Some(f)));
+                    let pad = (k.w.max(k.h) * 0.16 - r.w.max(r.h) / 2.0).max(0.0);
+                    (Rect::new(r.x - pad, r.y - pad, r.w + 2.0 * pad, r.h + 2.0 * pad), 0.62)
+                }
+                None => (hull(own(None)), 0.9),
             }
-            None => (bounds(&all), 0.92),
+        } else {
+            let all = items(&s.cfg, &s.case, s.goal, s.hide);
+            match s.focus {
+                Some(f) => (hull(all.iter().filter(|i| i.target == f).map(|i| i.r)), 0.55),
+                None => (hull(all.iter().map(|i| i.r)), 0.92),
+            }
         };
-        let k = (w * margin / r.w.max(40.0)).min(h * margin / r.h.max(40.0)).max(0.01);
-        Cam { x: r.cx() + s.pan.0, y: r.cy() + s.pan.1, k: k * s.zoom }
+        let min = if s.inner.is_some() { 4.0 } else { 40.0 };
+        // Stien ligger øverst når noe er åpnet.
+        let top = if s.inner.is_some() { 38.0f64.min(h * 0.2) } else { 0.0 };
+        let k = (w * margin / r.w.max(min)).min((h - top) * margin / r.h.max(min)).max(0.01) * s.zoom;
+        Cam { x: r.cx() + s.pan.0, y: r.cy() + s.pan.1 - top / 2.0 / k, k }
     }
 
     /// Ett steg i glidningen. `true` så lenge det er mer å gjøre.
@@ -1050,14 +1119,23 @@ impl FlatPc {
         let goal = FlatPc::goal_cam(&s, w, h);
         let full = s.motion == Level::Full;
         let mut busy = false;
-        if (s.explode - s.goal).abs() > 1e-3 && full {
-            let d = s.goal - s.explode;
-            let step = (dt * 1.05).min(d.abs() * (1.0 - (-dt / 0.14).exp())).max(dt * 0.05).min(d.abs());
-            s.explode += d.signum() * step;
+        let mut glide = |cur: &mut f64, goal: f64| {
+            if (*cur - goal).abs() > 1e-3 && full {
+                let d = goal - *cur;
+                let step = (dt * 1.05).min(d.abs() * (1.0 - (-dt / 0.14).exp())).max(dt * 0.05).min(d.abs());
+                *cur += d.signum() * step;
+                busy = true;
+            } else {
+                busy |= *cur != goal;
+                *cur = goal;
+            }
+        };
+        let (g, ig) = (s.goal, s.inner_goal);
+        glide(&mut s.explode, g);
+        glide(&mut s.inner_e, ig);
+        if s.fade < 1.0 {
+            s.fade = if full { (s.fade + dt / 0.3).min(1.0) } else { 1.0 };
             busy = true;
-        } else {
-            busy |= s.explode != s.goal;
-            s.explode = s.goal;
         }
         let cam = s.cam.unwrap_or(goal);
         let far = (cam.x - goal.x).abs() * goal.k > 0.4 || (cam.y - goal.y).abs() * goal.k > 0.4 || (cam.k / goal.k - 1.0).abs() > 1e-3;
@@ -1093,18 +1171,66 @@ impl FlatPc {
         cr.translate(-cam.x, -cam.y);
         EXPLODE.with(|e| e.set(s.explode));
         let p = Paint { cr, cfg: &s.cfg, c: &s.case, labels: &s.labels, look: s.look, lcd: s.lcd.as_deref(), board: s.board.as_ref() };
+        if s.fade < 1.0 {
+            cr.push_group();
+        }
+        match &s.inner {
+            Some(k) => FlatPc::draw_inner(&p, s, k),
+            None => FlatPc::draw_whole(&p, s),
+        }
+        if s.fade < 1.0 {
+            let _ = cr.pop_group_to_source();
+            let _ = cr.paint_with_alpha(s.fade);
+        }
+    }
+
+    /// Det som er valgt eller pekt på, svakeste markering først.
+    fn marks(s: &State) -> Vec<(Target, bool)> {
+        [(s.hover.filter(|h| s.selected != Some(*h)), false), (s.selected, true)].into_iter().filter_map(|(t, on)| t.map(|t| (t, on))).collect()
+    }
+
+    fn mark(p: &Paint, s: &State, strong: bool, fill: bool) {
+        let (cr, a) = (p.cr, s.look.accent);
+        cr.set_line_width((if strong { 2.4 } else { 1.4 }) / s.cam.map_or(1.0, |c| c.k));
+        if fill {
+            cr.set_source_rgba(a[0], a[1], a[2], if strong { 0.2 } else { 0.1 });
+            let _ = cr.fill_preserve();
+        }
+        cr.set_source_rgba(a[0], a[1], a[2], if strong { 1.0 } else { 0.8 });
+        let _ = cr.stroke();
+    }
+
+    fn draw_inner(p: &Paint, s: &State, k: &Inside) {
+        for q in &k.parts {
+            inside::paint::part(p, k, q, &inside::paint::place(k, q, s.inner_e));
+        }
+        for (t, strong) in FlatPc::marks(s) {
+            for q in k.parts.iter().filter(|q| Some(q.sub) == t.sub) {
+                let r = inside::paint::place(k, q, s.inner_e);
+                if q.look == inside::Look::Arm {
+                    inside::paint::arm_path(p.cr, q, &r);
+                } else if inside::paint::round(q.look) && (r.w - r.h).abs() < 0.5 {
+                    p.cr.new_sub_path();
+                    p.cr.arc(r.cx(), r.cy(), r.w / 2.0 + 0.3, 0.0, TAU);
+                } else {
+                    let g = 0.3;
+                    rr(p.cr, &Rect::new(r.x - g, r.y - g, r.w + 2.0 * g, r.h + 2.0 * g), 1.2);
+                }
+                // Store flater får bare en ramme, så det som ligger på dem, synes.
+                FlatPc::mark(p, s, strong, r.w * r.h < k.w * k.h * 0.8);
+            }
+        }
+    }
+
+    fn draw_whole(p: &Paint, s: &State) {
+        let cr = p.cr;
         let list = items(&s.cfg, &s.case, s.explode, s.hide);
         for it in &list {
             p.item(it);
         }
         let a = s.look.accent;
-        for (c, strong) in [(s.hover, false), (s.selected, true)] {
-            let Some(c) = c else { continue };
-            if !strong && s.selected == Some(c) {
-                continue;
-            }
-            for it in list.iter().filter(|i| i.comp == c) {
-                cr.set_line_width((if strong { 2.4 } else { 1.4 }) / cam.k);
+        for (t, strong) in FlatPc::marks(s) {
+            for it in list.iter().filter(|i| i.target == t) {
                 match it.kind {
                     Kind::Hoses => {
                         let path = hose_path(&s.cfg, &s.case, s.explode);
@@ -1124,22 +1250,21 @@ impl FlatPc {
                         rr(cr, &Rect::new(r.x - 0.8, r.y - 0.8, r.w + 1.6, r.h + 1.6), 3.0);
                     }
                 }
-                if !matches!(it.kind, Kind::Case | Kind::Glass) {
-                    cr.set_source_rgba(a[0], a[1], a[2], if strong { 0.2 } else { 0.1 });
-                    let _ = cr.fill_preserve();
-                }
-                cr.set_source_rgba(a[0], a[1], a[2], if strong { 1.0 } else { 0.8 });
-                let _ = cr.stroke();
+                FlatPc::mark(p, s, strong, !matches!(it.kind, Kind::Case | Kind::Glass));
             }
         }
     }
 
     /// Delen under et punkt i widgetens koordinater.
-    pub fn pick_at(&self, x: f64, y: f64) -> Option<Comp> {
+    pub fn pick_at(&self, x: f64, y: f64) -> Option<Target> {
         let s = self.s.borrow();
         let cam = s.cam?;
         let (w, h) = (f64::from(self.area.width()), f64::from(self.area.height()));
-        hit(&s.cfg, &s.case, s.explode, s.hide, (x - w / 2.0) / cam.k + cam.x, (y - h / 2.0) / cam.k + cam.y)
+        let (x, y) = ((x - w / 2.0) / cam.k + cam.x, (y - h / 2.0) / cam.k + cam.y);
+        match &s.inner {
+            Some(k) => inside::paint::hit(k, s.inner_e, x, y).map(|sub| k.target.with(sub)),
+            None => hit(&s.cfg, &s.case, s.explode, s.hide, x, y),
+        }
     }
 
     fn wire(self: &Rc<Self>) {
