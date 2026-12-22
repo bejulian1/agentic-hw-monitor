@@ -1178,3 +1178,17 @@ Ved 1440 × 900 med skjermkortet valgt havnet bunnen av verktøylinja 19 px uten
 Den isolerte RGB-prøven på cb9f71d brukte en simulert arbeider med byggnummer 34. Prøven med fast farge, effekter, Av gjennom simulert omstart, tilbakerulling og avvisning av gammel bekreftelse besto. Ingen fysisk styring ble utført.
 
 Etter samordning besto 875 Rust-tester og fire maskinvaretester ble hoppet over. Clippy med advarsler som feil, språkrevisjonen og 16 språktester besto. Bildeplanen `readme-oppgaver` produserte begge temaene med den nye simulerte maskinen.
+
+## 2026-12-22 · PC-visning: byggeveiledning og én del alene (Claude Code, Opus 5.6)
+
+**Bygg PC-en.** Knappen over scenen starter en frivillig, trinnvis veiledning. Den frie eksploderte visningen er som før, og lag, glider og kamera står der de sto når veiledningen lukkes. Hvert trinn viser nummer, deler og antall, plass og retning. Delene fra tidligere trinn er montert, delen det gjelder er fremhevet og går på plass langs stiplede linjer og en pil, og det som kommer senere, er skjult. «Ta fra hverandre» går samme vei baklengs med egne tekster. Stripen over scenen og listen hopper til et trinn, og PgUp og PgDn blar.
+
+Rekkefølgen følger oppsettet: minne, disker, skjermkort eller ikke, AIO eller luftkjøler, plassen til radiatoren og PSU-dekselet. Trinn uten deler finnes ikke. Veiledningen er en illustrert modell og sier selv at håndbøkene til delene gjelder. Strømforsyningen settes inn som én enhet; ingenting forklarer hvordan en fysisk strømforsyning åpnes.
+
+**Se delen alene · 360°.** En valgt del, også en smådel inni en komponent, kan vises uten noe rundt. I 3D vris den fritt rundt sitt eget sentrum, også bak og under, med zoom, seks faste sider og tilbakestilling. Tilbake er trinnet, valget og vinkelen de samme. Dobbeltklikk på en del uten innside viser den alene i stedet for å zoome inn.
+
+**2D** har de samme trinnene, klikkene og hoppene uten GL. Den viser en del alene fra én side.
+
+**Teknisk.** `pc3d/guide.rs` er ren logikk (plan, bevegelse, tekster), `guide3d.rs` og `guide2d.rs` tegner ledetrådene, `solo.rs` viser delen alene, og siden ligger i `pages/pcvisning/guide.rs`. `pc3d/mod.rs`, `flat.rs`, `model.rs` og `pages/pcvisning.rs` har bare koblingene. Termikk, viftekode, materialer, RGB-lys og GPU-styring er ikke endret. Ny bildeplan `pc-bygg`, og layoutrevisjonen har fått sidene `pcvisning-bygg` og `pcvisning-alene`.
+
+Kontroller: clippy og `cargo test --workspace` grønne (838 tester, 4 hoppet over; 19 nye), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av de tre tilstandene ga 0 funn på bokmål ved 640, 1024, 1280 og 1920 px, og på tysk, fransk, polsk og japansk ved 640 og 1280 px, skrift 100/116 %. De 68 bildene i `pc-bygg` er tatt mot simulert skjermkort. CPU-bruken i veiledningen er ikke målt, og den er ikke prøvd på en vanlig skrivebordsøkt. Sidenavnene i «Se fra» følger kabinettet, så «Under» på en prosessor viser kanten. Ingen skriving til maskinvare, ingen sudo.

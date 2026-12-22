@@ -8,10 +8,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Rigg-Status: complete\n"
 
-#: crates/rigg/src/pc3d/flat.rs:938
+#: crates/rigg/src/pc3d/flat.rs:970
 msgid "PC-en i 2D, sett fra siden"
 msgstr "Datorn i 2D, sedd från sidan"
 
-#: crates/rigg/src/pc3d/flat.rs:939
+#: crates/rigg/src/pc3d/flat.rs:971
 msgid "2D-visning"
 msgstr "2D-vy"

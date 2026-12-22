@@ -265,7 +265,7 @@ pub(in crate::pc3d) fn part(p: &Paint, k: &Inside, q: &Part, r: &Rect) {
                 let _ = cr.stroke();
             }
         }
-        Look::Fan(..) if r.w < r.h * 0.6 => p.item(&Item { target: Comp::AirCooler.into(), kind: Kind::Fan(true), r: *r }),
+        Look::Fan(..) if r.w < r.h * 0.6 => p.item(&Item { target: Comp::AirCooler.into(), kind: Kind::Fan(true), r: *r, layer: super::super::Layer::Cooler }),
         Look::Fan(..) | Look::Rotor(_) => {
             if matches!(q.look, Look::Fan(..)) {
                 block(cr, r, 3.0, 0x2b2e32, 0x7a8088);
@@ -617,7 +617,7 @@ fn die(cr: &Context, r: &Rect) {
 
 /// Delene på hovedkortet tegnes som i kabinettet.
 fn on_board(p: &Paint, q: &Part, comp: Comp, r: &Rect) {
-    let item = |kind: Kind| p.item(&Item { target: comp.into(), kind, r: *r });
+    let item = |kind: Kind| p.item(&Item { target: comp.into(), kind, r: *r, layer: super::super::Layer::Frame });
     match q.sub {
         Sub::BrdPcb => item(Kind::Board),
         Sub::BrdCpu => item(Kind::Cpu),

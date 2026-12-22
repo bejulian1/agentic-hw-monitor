@@ -16,7 +16,7 @@ const SETTLE: u64 = 900;
 const OPEN: u64 = 2600;
 
 /// Et rent oppsett med faste deler, uavhengig av maskinen bildet tas på.
-fn pc(patch: Value) -> Step {
+pub(super) fn pc(patch: Value) -> Step {
     let mut v = json!({
         "form": "atx", "ram": 4, "cooler": "aio-push-pull", "radiator": 360, "placement": "top", "gpu": "3",
         "psuName": "Corsair CS650M", "psuW": 650, "shroud": true, "disks": "manual", "nvme": 1, "ssd": 1, "hdd": 1,

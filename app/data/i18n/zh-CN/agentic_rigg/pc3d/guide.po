@@ -1,0 +1,393 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Agentic HW Monitor\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Rigg-Status: complete\n"
+
+#: crates/rigg/src/pc3d/guide.rs:395
+msgid "M.2-deksler"
+msgstr "M.2 盖板"
+
+#: crates/rigg/src/pc3d/guide.rs:398
+msgid "Hovedkortet i kabinettet"
+msgstr "主板装入机箱"
+
+#: crates/rigg/src/pc3d/guide.rs:403
+msgid "Radiator og vifter"
+msgstr "冷排和风扇"
+
+#: crates/rigg/src/pc3d/guide.rs:404
+msgid "Pumpe og slanger"
+msgstr "水泵和水管"
+
+#: crates/rigg/src/pc3d/guide.rs:409
+msgid "Bakplate"
+msgstr "背板"
+
+#: crates/rigg/src/pc3d/guide.rs:410
+msgid "Topp og front"
+msgstr "顶部和前部"
+
+#: crates/rigg/src/pc3d/guide.rs:419
+msgid "Hovedkortet med delene på"
+msgstr "装好部件的主板"
+
+#: crates/rigg/src/pc3d/guide.rs:427
+msgid "Flatt på et rent og fast underlag"
+msgstr "平放在干净稳固的台面上"
+
+#: crates/rigg/src/pc3d/guide.rs:428
+msgid "Sokkelen på hovedkortet"
+msgstr "主板上的插槽"
+
+#: crates/rigg/src/pc3d/guide.rs:429
+msgid "M.2-sporet på hovedkortet"
+msgstr "主板上的 M.2 插槽"
+
+#: crates/rigg/src/pc3d/guide.rs:430
+msgid "Over M.2-sporene"
+msgstr "M.2 插槽上方"
+
+#: crates/rigg/src/pc3d/guide.rs:431
+msgid "Minnesporene ved siden av sokkelen"
+msgstr "CPU 插槽旁的内存插槽"
+
+#: crates/rigg/src/pc3d/guide.rs:432
+msgid "Åpent, uten sideglass, front og topp"
+msgstr "敞开，未装侧面玻璃、前面板和顶部"
+
+#: crates/rigg/src/pc3d/guide.rs:433
+msgid "På avstandsskruene i kabinettet"
+msgstr "机箱内的铜柱上"
+
+#: crates/rigg/src/pc3d/guide.rs:434
+msgid "Nederst bak"
+msgstr "底部后方"
+
+#: crates/rigg/src/pc3d/guide.rs:435
+msgid "Diskburet nederst foran"
+msgstr "底部前方的硬盘架"
+
+#: crates/rigg/src/pc3d/guide.rs:436
+msgid "På platen ved siden av hovedkortet"
+msgstr "主板旁的支架板上"
+
+#: crates/rigg/src/pc3d/guide.rs:437
+msgid "Bak og foran"
+msgstr "后部和前部"
+
+#: crates/rigg/src/pc3d/guide.rs:438
+msgid "Bak"
+msgstr "后部"
+
+#: crates/rigg/src/pc3d/guide.rs:439
+msgid "I toppen av kabinettet"
+msgstr "机箱顶部"
+
+#: crates/rigg/src/pc3d/guide.rs:440
+msgid "Foran i kabinettet"
+msgstr "机箱前部"
+
+#: crates/rigg/src/pc3d/guide.rs:441
+msgid "Oppå prosessoren"
+msgstr "处理器上方"
+
+#: crates/rigg/src/pc3d/guide.rs:442
+msgid "Det øverste PCIe-sporet"
+msgstr "最上方的 PCIe 插槽"
+
+#: crates/rigg/src/pc3d/guide.rs:443
+msgid "Hovedkortet og skjermkortet"
+msgstr "主板和显卡"
+
+#: crates/rigg/src/pc3d/guide.rs:444
+msgid "Hovedkortet"
+msgstr "主板"
+
+#: crates/rigg/src/pc3d/guide.rs:445
+msgid "Over strømforsyningen og diskburet"
+msgstr "电源和硬盘架上方"
+
+#: crates/rigg/src/pc3d/guide.rs:446
+msgid "Bak hovedkortplaten"
+msgstr "主板托盘后方"
+
+#: crates/rigg/src/pc3d/guide.rs:447
+msgid "Oppå og foran"
+msgstr "顶部和前部"
+
+#: crates/rigg/src/pc3d/guide.rs:448
+msgid "Siden mot hovedkortet"
+msgstr "正对主板的一侧"
+
+#: crates/rigg/src/pc3d/guide.rs:455
+msgid "Står klart"
+msgstr "已就位"
+
+#: crates/rigg/src/pc3d/guide.rs:456
+msgid "Rett ned mot hovedkortet"
+msgstr "垂直压向主板"
+
+#: crates/rigg/src/pc3d/guide.rs:457
+msgid "Inn i sporet, så ned mot kortet"
+msgstr "先插入插槽，再放平到主板上"
+
+#: crates/rigg/src/pc3d/guide.rs:458 crates/rigg/src/pc3d/guide.rs:461
+msgid "Inn fra glassiden"
+msgstr "从玻璃一侧装入"
+
+#: crates/rigg/src/pc3d/guide.rs:459
+msgid "Inn bakfra"
+msgstr "从后方装入"
+
+#: crates/rigg/src/pc3d/guide.rs:460
+msgid "Fra glassiden bak, forfra foran"
+msgstr "后部从玻璃一侧，前部从前方"
+
+#: crates/rigg/src/pc3d/guide.rs:462
+msgid "Ned ovenfra"
+msgstr "从上方放下"
+
+#: crates/rigg/src/pc3d/guide.rs:463
+msgid "Inn forfra"
+msgstr "从前方装入"
+
+#: crates/rigg/src/pc3d/guide.rs:464
+msgid "Gjennom platen og inn i kontaktene"
+msgstr "穿过支架板，插入接口"
+
+#: crates/rigg/src/pc3d/guide.rs:465
+msgid "Fra baksiden"
+msgstr "从背面"
+
+#: crates/rigg/src/pc3d/guide.rs:466
+msgid "Ovenfra og forfra"
+msgstr "从上方和前方"
+
+#: crates/rigg/src/pc3d/guide.rs:473
+msgid "Står igjen"
+msgstr "留在原处"
+
+#: crates/rigg/src/pc3d/guide.rs:474
+msgid "Settes til side"
+msgstr "放到一旁"
+
+#: crates/rigg/src/pc3d/guide.rs:475
+msgid "Rett ut fra hovedkortet"
+msgstr "从主板垂直取出"
+
+#: crates/rigg/src/pc3d/guide.rs:476
+msgid "Opp fra kortet, så ut av sporet"
+msgstr "先从主板抬起，再拔出插槽"
+
+#: crates/rigg/src/pc3d/guide.rs:477 crates/rigg/src/pc3d/guide.rs:480
+msgid "Ut mot glassiden"
+msgstr "朝玻璃一侧取出"
+
+#: crates/rigg/src/pc3d/guide.rs:478
+msgid "Ut bakover"
+msgstr "向后取出"
+
+#: crates/rigg/src/pc3d/guide.rs:479
+msgid "Mot glassiden bak, forover foran"
+msgstr "后部朝玻璃一侧，前部向前"
+
+#: crates/rigg/src/pc3d/guide.rs:481
+msgid "Rett opp"
+msgstr "垂直向上"
+
+#: crates/rigg/src/pc3d/guide.rs:482
+msgid "Ut forover"
+msgstr "向前取出"
+
+#: crates/rigg/src/pc3d/guide.rs:483
+msgid "Ut av kontaktene og gjennom platen"
+msgstr "拔出接口，再穿过支架板"
+
+#: crates/rigg/src/pc3d/guide.rs:484
+msgid "Ut mot baksiden"
+msgstr "朝背面取出"
+
+#: crates/rigg/src/pc3d/guide.rs:485
+msgid "Opp og forover"
+msgstr "向上和向前"
+
+#: crates/rigg/src/pc3d/guide.rs:492
+msgid "Prosessoren, minnet og M.2-diskene er enklest å sette i før hovedkortet står i kabinettet."
+msgstr "在主板装入机箱之前，处理器、内存和 M.2 硬盘最容易安装。"
+
+#: crates/rigg/src/pc3d/guide.rs:493
+msgid "Merket i hjørnet på prosessoren skal stå mot merket på sokkelen. Den legges rett ned, uten trykk."
+msgstr "处理器一角的标记要对准插槽上的标记。垂直放下，不要用力。"
+
+#: crates/rigg/src/pc3d/guide.rs:494
+msgid "Kontaktkanten går inn i sporet først. Så legges disken ned og festes i enden."
+msgstr "先将触点一端插入插槽，再把硬盘放平，并固定末端。"
+
+#: crates/rigg/src/pc3d/guide.rs:495
+msgid "Dekslene leder varmen bort fra diskene. Beskyttelsesfilmen på varmeputen må av først."
+msgstr "盖板为硬盘散热。要先撕掉导热垫上的保护膜。"
+
+#: crates/rigg/src/pc3d/guide.rs:496
+msgid "Dekslene dekker M.2-sporene, som står tomme her."
+msgstr "盖板盖住 M.2 插槽，这里的插槽是空的。"
+
+#: crates/rigg/src/pc3d/guide.rs:497
+msgid "Hakket i kanten passer bare én vei. Brikken trykkes rett ned til låsen klikker."
+msgstr "边缘的缺口只有一个方向能对上。将内存垂直压下，直到卡扣咔嗒一声。"
+
+#: crates/rigg/src/pc3d/guide.rs:498
+msgid "Kabinettet står åpent, så delene kan settes inn fra siden, toppen og fronten."
+msgstr "机箱敞开，部件可以从侧面、顶部和前部装入。"
+
+#: crates/rigg/src/pc3d/guide.rs:499
+msgid "Portene skal stå i åpningen bak, og skruehullene rett over avstandsskruene."
+msgstr "接口要对准后部开口，螺丝孔要正好在铜柱上方。"
+
+#: crates/rigg/src/pc3d/guide.rs:500
+msgid "Strømforsyningen settes inn som en hel enhet og skrus fast bak. Den skal aldri åpnes."
+msgstr "电源作为整体装入，并在后部用螺丝固定。切勿打开电源。"
+
+#: crates/rigg/src/pc3d/guide.rs:501
+msgid "Hver disk skyves inn i sin egen hylle i buret."
+msgstr "每块硬盘滑入硬盘架中各自的位置。"
+
+#: crates/rigg/src/pc3d/guide.rs:502
+msgid "Diskene festes på platen. Er det flere, står de lag på lag."
+msgstr "硬盘固定在支架板上。有多块时分层排列。"
+
+#: crates/rigg/src/pc3d/guide.rs:503
+msgid "Pilen på vifterammen viser luftretningen: inn foran og ut bak."
+msgstr "风扇边框上的箭头表示气流方向：前部进风，后部出风。"
+
+#: crates/rigg/src/pc3d/guide.rs:504
+msgid "Pilen på vifterammen viser luftretningen. Viften bak blåser luften ut."
+msgstr "风扇边框上的箭头表示气流方向。后部风扇向外排风。"
+
+#: crates/rigg/src/pc3d/guide.rs:505
+msgid "Radiatoren ligger mellom to vifterader. Den ene skyver luften inn i ribbene, den andre trekker den ut."
+msgstr "冷排位于两排风扇之间。一排把空气推入鳍片，另一排把空气抽出。"
+
+#: crates/rigg/src/pc3d/guide.rs:506
+msgid "Viftene skrus fast på radiatoren og skyver luften gjennom ribbene."
+msgstr "风扇用螺丝固定在冷排上，把空气推过鳍片。"
+
+#: crates/rigg/src/pc3d/guide.rs:507
+msgid "Kjøleplaten ligger mot prosessoren med kjølepasta mellom. Slangene henger fast i radiatoren hele tiden, men tegnes først her."
+msgstr "冷头底板贴在处理器上，中间涂有导热硅脂。水管始终连着冷排，但从这一步才画出来。"
+
+#: crates/rigg/src/pc3d/guide.rs:508
+msgid "Kjøleren ligger mot prosessoren med kjølepasta mellom. Viften skyver luften mot bakviften."
+msgstr "散热器贴在处理器上，中间涂有导热硅脂。风扇把空气推向后部风扇。"
+
+#: crates/rigg/src/pc3d/guide.rs:509
+msgid "Kantkontakten trykkes inn i sporet til låsen klikker. Braketten skrus fast bak."
+msgstr "将金手指压入插槽，直到卡扣咔嗒一声。挡板在后部用螺丝固定。"
+
+#: crates/rigg/src/pc3d/guide.rs:510
+msgid "24-pins og EPS går til hovedkortet, og PCIe-kabelen til skjermkortet. Pluggene passer bare én vei."
+msgstr "24 针和 EPS 接到主板，PCIe 线接到显卡。插头只有一个方向能插入。"
+
+#: crates/rigg/src/pc3d/guide.rs:511
+msgid "24-pins og EPS går til hovedkortet. Pluggene passer bare én vei."
+msgstr "24 针和 EPS 接到主板。插头只有一个方向能插入。"
+
+#: crates/rigg/src/pc3d/guide.rs:512
+msgid "Dekselet skjuler strømforsyningen og kablene. I mange kabinetter er det en fast del av rammen."
+msgstr "盖板遮住电源和线缆。在许多机箱中，它是框架的固定部分。"
+
+#: crates/rigg/src/pc3d/guide.rs:513
+msgid "Platen lukker rommet der kablene går."
+msgstr "背板封闭走线的空间。"
+
+#: crates/rigg/src/pc3d/guide.rs:514
+msgid "Toppfilteret legges oppå, og frontpanelet klikkes på foran. Luften går gjennom begge."
+msgstr "顶部滤网放在上面，前面板扣在前部。空气从两者中穿过。"
+
+#: crates/rigg/src/pc3d/guide.rs:515
+msgid "Glasset festes i hjørnene. Da er PC-en ferdig satt sammen."
+msgstr "玻璃固定在四角。电脑组装完成。"
+
+#: crates/rigg/src/pc3d/guide.rs:522
+msgid "Hovedkortet ligger igjen alene. Alle delene er tatt av."
+msgstr "只剩下主板，所有部件都已取下。"
+
+#: crates/rigg/src/pc3d/guide.rs:523
+msgid "Låsen på sokkelen åpnes, og prosessoren løftes rett opp."
+msgstr "打开插槽的卡扣，将处理器垂直向上取出。"
+
+#: crates/rigg/src/pc3d/guide.rs:524
+msgid "Festet i enden løsnes. Disken løftes litt og trekkes ut av sporet."
+msgstr "松开末端的固定件，把硬盘稍微抬起，再从插槽中拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:525
+msgid "Dekslene løftes rett av, så M.2-sporene blir synlige."
+msgstr "将盖板垂直取下，露出 M.2 插槽。"
+
+#: crates/rigg/src/pc3d/guide.rs:526
+msgid "Låsen i enden av sporet åpnes, og brikken trekkes rett ut."
+msgstr "打开插槽末端的卡扣，将内存垂直拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:527
+msgid "Det tomme kabinettet settes til side."
+msgstr "把空机箱放到一旁。"
+
+#: crates/rigg/src/pc3d/guide.rs:528
+msgid "Skruene tas ut, og hovedkortet løftes ut med delene på."
+msgstr "取下螺丝，把主板连同部件一起取出。"
+
+#: crates/rigg/src/pc3d/guide.rs:529
+msgid "Skruene bak løsnes, og hele enheten skyves ut. Den skal aldri åpnes."
+msgstr "松开后部的螺丝，将整个电源滑出。切勿打开电源。"
+
+#: crates/rigg/src/pc3d/guide.rs:530
+msgid "Diskene trekkes ut av buret, én om gangen."
+msgstr "将硬盘从硬盘架中逐一拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:531
+msgid "Diskene løsnes fra platen, den ytterste først."
+msgstr "将硬盘从支架板上取下，先取最外侧的。"
+
+#: crates/rigg/src/pc3d/guide.rs:532
+msgid "Viftene skrus løs og tas ut."
+msgstr "拧下风扇的螺丝并取出。"
+
+#: crates/rigg/src/pc3d/guide.rs:533
+msgid "Radiatoren tas ut sammen med viftene."
+msgstr "将冷排连同风扇一起取出。"
+
+#: crates/rigg/src/pc3d/guide.rs:534
+msgid "Pumpen løsnes og løftes rett av. Slangene henger fast i radiatoren."
+msgstr "松开水泵并垂直取下。水管仍连着冷排。"
+
+#: crates/rigg/src/pc3d/guide.rs:535
+msgid "Kjøleren løsnes og løftes rett av."
+msgstr "松开散热器并垂直取下。"
+
+#: crates/rigg/src/pc3d/guide.rs:536
+msgid "Skruen i braketten og låsen på sporet løsnes før kortet trekkes rett ut."
+msgstr "先松开挡板的螺丝和插槽的卡扣，再将显卡垂直拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:537
+msgid "Klemmen på hver plugg trykkes inn før pluggen trekkes rett ut."
+msgstr "先按下每个插头的卡扣，再将插头垂直拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:538
+msgid "Dekselet tas av, så strømforsyningen og diskene synes."
+msgstr "取下盖板，露出电源和硬盘。"
+
+#: crates/rigg/src/pc3d/guide.rs:539
+msgid "Platen tas av, så kablene bak hovedkortet synes."
+msgstr "取下背板，露出主板后面的线缆。"
+
+#: crates/rigg/src/pc3d/guide.rs:540
+msgid "Toppfilteret løftes av, og frontpanelet trekkes rett ut."
+msgstr "抬起顶部滤网，再将前面板垂直拔出。"
+
+#: crates/rigg/src/pc3d/guide.rs:541
+msgid "Glasset tas av først. Da er alt inni synlig."
+msgstr "先取下玻璃，内部即可一览无余。"

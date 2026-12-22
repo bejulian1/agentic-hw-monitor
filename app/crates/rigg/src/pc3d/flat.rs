@@ -9,7 +9,9 @@
 
 use super::layout::{self, Case, FAN_T, Form, HDD, Layer, PSU, RAD_T, Rect, SSD, WALL};
 use super::inside::{self, Inside};
+use super::guide::{Id, Play};
 use super::parts::Comp;
+use super::{guide2d, solo};
 use super::{Config, Found, Hide, Labels, Target, model, textures};
 use crate::motion::Level;
 use gtk::cairo::{Context, ImageSurface};
@@ -54,6 +56,7 @@ pub struct Item {
     pub target: Target,
     pub kind: Kind,
     pub r: Rect,
+    pub layer: Layer,
 }
 
 /// Hvor mye lenger ut fronten må når 2,5"-diskene står i flere lag.
@@ -108,12 +111,12 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
     let mut v: Vec<Item> = Vec::new();
     let mut put = |target: Target, kind: Kind, r: Rect, layer: Layer| {
         if !hide.hides(target.comp) {
-            v.push(Item { target, kind, r: moved(r, layer, cfg, e) });
+            v.push(Item { target, kind, r: moved(r, layer, cfg, e), layer });
         }
     };
     let (l, h) = (c.l / 2.0, c.h / 2.0);
     put(Comp::Case.into(), Kind::Case, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
-    put(Comp::Glass.into(), Kind::Glass, Rect::new(-l, -h, c.l, c.h), Layer::Frame);
+    put(Comp::Glass.into(), Kind::Glass, Rect::new(-l, -h, c.l, c.h), Layer::Glass);
     put(Comp::Front.into(), Kind::Front, Rect::new(l + 1.0, -h, 14.0, c.h), Layer::Front);
     put(Comp::Top.into(), Kind::Top, Rect::new(-l + 18.0, -h - 6.0, c.l - 54.0, 5.0), Layer::Top);
     let rf = c.rear_fan();
@@ -215,10 +218,10 @@ pub fn items(cfg: &Config, c: &Case, e: f64, hide: Hide) -> Vec<Item> {
                 lo = (lo.0.min(p.0), lo.1.min(p.1));
                 hi = (hi.0.max(p.0), hi.1.max(p.1));
             }
-            v.push(Item { target: Comp::Hoses.into(), kind: Kind::Hoses, r: Rect::new(lo.0, lo.1, hi.0 - lo.0, hi.1 - lo.1) });
+            v.push(Item { target: Comp::Hoses.into(), kind: Kind::Hoses, r: Rect::new(lo.0, lo.1, hi.0 - lo.0, hi.1 - lo.1), layer: Layer::Cooler });
         }
         if !hide.hides(Comp::Pump) {
-            v.push(Item { target: Comp::Pump.into(), kind: Kind::Pump, r: moved(around(k[0], k[1], 72.0, 72.0), Layer::Cooler, cfg, e) });
+            v.push(Item { target: Comp::Pump.into(), kind: Kind::Pump, r: moved(around(k[0], k[1], 72.0, 72.0), Layer::Cooler, cfg, e), layer: Layer::Cooler });
         }
     } else {
         put(Comp::AirCooler.into(), Kind::Tower, Rect::new(k[0] - 24.6, -k[1] - 62.4, 24.6 * 2.0 + FAN_T + 0.6, 124.8), Layer::Cooler);
@@ -251,8 +254,13 @@ fn hose_path(cfg: &Config, c: &Case, e: f64) -> Vec<(f64, f64)> {
 }
 
 /// Delen under et punkt (millimeter, y nedover), øverst først.
+#[cfg(test)]
 pub fn hit(cfg: &Config, c: &Case, e: f64, hide: Hide, x: f64, y: f64) -> Option<Target> {
-    for it in items(cfg, c, e, hide).iter().rev() {
+    hit_in(&items(cfg, c, e, hide), cfg, c, e, x, y)
+}
+
+pub fn hit_in(list: &[Item], cfg: &Config, c: &Case, e: f64, x: f64, y: f64) -> Option<Target> {
+    for it in list.iter().rev() {
         let inside = match it.kind {
             // Rammen rundt glasset; resten av ruten slipper pekeren gjennom.
             Kind::Glass => {
@@ -276,7 +284,7 @@ pub fn hit(cfg: &Config, c: &Case, e: f64, hide: Hide, x: f64, y: f64) -> Option
 }
 
 /// Rammen rundt det som tegnes.
-fn hull(rects: impl Iterator<Item = Rect>) -> Rect {
+pub(super) fn hull(rects: impl Iterator<Item = Rect>) -> Rect {
     let (mut x0, mut y0, mut x1, mut y1) = (f64::MAX, f64::MAX, f64::MIN, f64::MIN);
     for r in rects {
         x0 = x0.min(r.x);
@@ -665,7 +673,7 @@ impl Paint<'_> {
                         dot(cr, x - 0.7, fins.cy() + s * o - 0.7, 1.0);
                     }
                 }
-                self.item(&Item { target: it.target, kind: Kind::Fan(true), r: Rect::new(r.x + 49.8, r.cy() - 60.0, FAN_T, 120.0) });
+                self.item(&Item { target: it.target, kind: Kind::Fan(true), r: Rect::new(r.x + 49.8, r.cy() - 60.0, FAN_T, 120.0), layer: it.layer });
             }
         }
     }
@@ -912,6 +920,30 @@ struct State {
     inner_goal: f64,
     /// Overgangen når visningen bytter mellom kabinettet og en komponent.
     fade: f64,
+    /// Trinnet i byggeveiledningen.
+    guide: Option<Play>,
+    /// Delen som vises alene, og utsnittet fra før.
+    solo: Option<Target>,
+    solo_stash: Option<(f64, (f64, f64), Option<Target>)>,
+}
+
+impl State {
+    /// Flatene som er med nå, der de står, og hvor langt hver er tonet inn.
+    fn shown(&self, e: f64) -> Vec<(Item, f64)> {
+        items(&self.cfg, &self.case, e, self.hide)
+            .into_iter()
+            .filter(|i| self.solo.is_none_or(|f| i.target == f || (solo::belongs(f, i.target) && self.guide.is_none_or(|g| g.shift(i.target.comp, i.layer, &self.cfg).is_some()))))
+            .filter_map(|i| match &self.guide {
+                Some(g) if self.solo.is_none() => guide2d::at(&i, g, &self.cfg, &self.case).map(|(r, a)| (Item { r, ..i }, a)),
+                _ => Some((i, 1.0)),
+            })
+            .collect()
+    }
+
+    /// Smådelen er med når ingen annen vises alene.
+    fn has(&self, sub: super::Sub) -> bool {
+        self.solo.and_then(|t| t.sub).is_none_or(|s| s == sub)
+    }
 }
 
 pub struct FlatPc {
@@ -962,6 +994,9 @@ impl FlatPc {
                 inner_e: 0.0,
                 inner_goal: 1.0,
                 fade: 1.0,
+                guide: None,
+                solo: None,
+                solo_stash: None,
             }),
             on_hover: RefCell::new(None),
             on_pick: RefCell::new(None),
@@ -1072,6 +1107,52 @@ impl FlatPc {
         self.s.borrow().focus
     }
 
+    /// Går til et trinn i byggeveiledningen, eller ut av den.
+    pub fn set_guide(&self, step: Option<(Id, bool)>) {
+        self.change(|s| {
+            s.guide = step.map(|(id, apart)| Play::new(id, apart, s.motion == Level::Full));
+            s.focus = None;
+        });
+    }
+
+    pub fn guide(&self) -> Option<Play> {
+        self.s.borrow().guide
+    }
+
+    /// Setter delene i trinnet der glideren står.
+    pub fn put_guide(&self, t: f64) {
+        self.change(|s| {
+            if let Some(g) = s.guide.as_mut() {
+                g.put(t);
+            }
+        });
+    }
+
+    /// Viser én del alene, eller går tilbake til det samme utsnittet.
+    pub fn set_solo(&self, t: Option<Target>) {
+        if self.s.borrow().solo == t {
+            return;
+        }
+        self.change(|s| {
+            if t.is_some() && s.solo.is_none() {
+                s.solo_stash = Some((s.zoom, s.pan, s.focus));
+            }
+            s.solo = t;
+            (s.zoom, s.pan, s.focus) = match s.solo_stash.take_if(|_| t.is_none()) {
+                Some(old) => old,
+                None => (1.0, (0.0, 0.0), None),
+            };
+            s.hover = None;
+            s.fade = if s.motion == Level::Full { 0.0 } else { 1.0 };
+            s.cam = None;
+        });
+    }
+
+    /// Vanlig utsnitt igjen.
+    pub fn reset_zoom(&self) {
+        self.change(|s| (s.zoom, s.pan) = (1.0, (0.0, 0.0)));
+    }
+
     pub fn zoom_by(&self, f: f64) {
         self.change(|s| s.zoom = (s.zoom * f).clamp(0.5, 9.0));
     }
@@ -1093,8 +1174,13 @@ impl FlatPc {
                     let pad = (k.w.max(k.h) * 0.16 - r.w.max(r.h) / 2.0).max(0.0);
                     (Rect::new(r.x - pad, r.y - pad, r.w + 2.0 * pad, r.h + 2.0 * pad), 0.62)
                 }
+                None if s.solo.is_some() => (hull(own(s.solo.and_then(|t| t.sub))), 0.62),
                 None => (hull(own(None)), 0.9),
             }
+        } else if s.solo.is_some() {
+            (hull(s.shown(s.goal).iter().map(|i| i.0.r)), 0.7)
+        } else if let Some(g) = s.guide.filter(|_| s.focus.is_none()) {
+            (guide2d::reach(&items(&s.cfg, &s.case, 0.0, Hide::None), &g, &s.cfg, &s.case), 0.86)
         } else {
             let all = items(&s.cfg, &s.case, s.goal, s.hide);
             match s.focus {
@@ -1133,6 +1219,7 @@ impl FlatPc {
         let (g, ig) = (s.goal, s.inner_goal);
         glide(&mut s.explode, g);
         glide(&mut s.inner_e, ig);
+        busy |= s.guide.as_mut().is_some_and(|g| g.tick(dt, full));
         if s.fade < 1.0 {
             s.fade = if full { (s.fade + dt / 0.3).min(1.0) } else { 1.0 };
             busy = true;
@@ -1201,10 +1288,11 @@ impl FlatPc {
     }
 
     fn draw_inner(p: &Paint, s: &State, k: &Inside) {
-        for q in &k.parts {
+        for q in k.parts.iter().filter(|q| s.has(q.sub)) {
             inside::paint::part(p, k, q, &inside::paint::place(k, q, s.inner_e));
         }
-        for (t, strong) in FlatPc::marks(s) {
+        // Alene vises delen i sine egne farger, uten markering.
+        for (t, strong) in FlatPc::marks(s).into_iter().filter(|_| s.solo.is_none()) {
             for q in k.parts.iter().filter(|q| Some(q.sub) == t.sub) {
                 let r = inside::paint::place(k, q, s.inner_e);
                 if q.look == inside::Look::Arm {
@@ -1224,35 +1312,58 @@ impl FlatPc {
 
     fn draw_whole(p: &Paint, s: &State) {
         let cr = p.cr;
-        let list = items(&s.cfg, &s.case, s.explode, s.hide);
-        for it in &list {
-            p.item(it);
-        }
-        let a = s.look.accent;
-        for (t, strong) in FlatPc::marks(s) {
-            for it in list.iter().filter(|i| i.target == t) {
-                match it.kind {
-                    Kind::Hoses => {
-                        let path = hose_path(&s.cfg, &s.case, s.explode);
-                        cr.set_line_width(17.0);
-                        cr.set_source_rgba(a[0], a[1], a[2], if strong { 0.45 } else { 0.25 });
-                        cr.move_to(path[0].0, path[0].1);
-                        path[1..].iter().for_each(|p| cr.line_to(p.0, p.1));
-                        let _ = cr.stroke();
-                        continue;
-                    }
-                    Kind::Pump => {
-                        cr.new_sub_path();
-                        cr.arc(it.r.cx(), it.r.cy(), it.r.w / 2.0 + 1.0, 0.0, TAU);
-                    }
-                    _ => {
-                        let r = it.r;
-                        rr(cr, &Rect::new(r.x - 0.8, r.y - 0.8, r.w + 1.6, r.h + 1.6), 3.0);
-                    }
-                }
-                FlatPc::mark(p, s, strong, !matches!(it.kind, Kind::Case | Kind::Glass));
+        let shown = s.shown(s.explode);
+        for (it, alpha) in &shown {
+            if *alpha < 1.0 {
+                cr.push_group();
+                p.item(it);
+                let _ = cr.pop_group_to_source();
+                let _ = cr.paint_with_alpha(*alpha);
+            } else {
+                p.item(it);
             }
         }
+        if s.solo.is_some() {
+            return;
+        }
+        let list: Vec<Item> = shown.into_iter().map(|i| i.0).collect();
+        if let Some(g) = &s.guide {
+            // Delene i trinnet har samme ramme som det du peker på.
+            for it in list.iter().filter(|i| guide2d::now(i, g, &s.cfg) && s.selected != Some(i.target)) {
+                FlatPc::outline(p, s, it, false);
+            }
+            guide2d::cues(cr, &items(&s.cfg, &s.case, 0.0, Hide::None), g, &s.cfg, &s.case, s.look.accent, 1.0 / s.cam.map_or(1.0, |c| c.k));
+        }
+        for (t, strong) in FlatPc::marks(s) {
+            for it in list.iter().filter(|i| i.target == t) {
+                FlatPc::outline(p, s, it, strong);
+            }
+        }
+    }
+
+    /// Rammen rundt en del som er valgt, pekt på eller med i trinnet.
+    fn outline(p: &Paint, s: &State, it: &Item, strong: bool) {
+        let (cr, a) = (p.cr, s.look.accent);
+        match it.kind {
+            Kind::Hoses => {
+                let path = hose_path(&s.cfg, &s.case, s.explode);
+                cr.set_line_width(17.0);
+                cr.set_source_rgba(a[0], a[1], a[2], if strong { 0.45 } else { 0.25 });
+                cr.move_to(path[0].0, path[0].1);
+                path[1..].iter().for_each(|p| cr.line_to(p.0, p.1));
+                let _ = cr.stroke();
+                return;
+            }
+            Kind::Pump => {
+                cr.new_sub_path();
+                cr.arc(it.r.cx(), it.r.cy(), it.r.w / 2.0 + 1.0, 0.0, TAU);
+            }
+            _ => {
+                let r = it.r;
+                rr(cr, &Rect::new(r.x - 0.8, r.y - 0.8, r.w + 1.6, r.h + 1.6), 3.0);
+            }
+        }
+        FlatPc::mark(p, s, strong, !matches!(it.kind, Kind::Case | Kind::Glass));
     }
 
     /// Delen under et punkt i widgetens koordinater.
@@ -1262,8 +1373,8 @@ impl FlatPc {
         let (w, h) = (f64::from(self.area.width()), f64::from(self.area.height()));
         let (x, y) = ((x - w / 2.0) / cam.k + cam.x, (y - h / 2.0) / cam.k + cam.y);
         match &s.inner {
-            Some(k) => inside::paint::hit(k, s.inner_e, x, y).map(|sub| k.target.with(sub)),
-            None => hit(&s.cfg, &s.case, s.explode, s.hide, x, y),
+            Some(k) => inside::paint::hit(k, s.inner_e, x, y).filter(|sub| s.has(*sub)).map(|sub| k.target.with(sub)),
+            None => hit_in(&s.shown(s.explode).into_iter().map(|i| i.0).collect::<Vec<_>>(), &s.cfg, &s.case, s.explode, x, y),
         }
     }
 
