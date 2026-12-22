@@ -5,6 +5,7 @@ Gjeldende kildeversjon er **1.8.0 · bygg 37**.
 ## 1.8.0 · bygg 37 – 22. desember 2026
 
 - **PC-visning** lar deg utforske PC-en i 3D og 2D, skille lagene og se inn i blant annet strømforsyningen, hovedkortet og diskene. Du kan tilpasse maskinen og velge en del for å se målinger, systemopplysninger, beregninger og egne valg.
+- **Bygg PC-en** viser hvor delene skal sitte, trinn for trinn. Du kan gå baklengs for å demontere maskinen, velge en del og vri den 360° i 3D.
 - **Skjema** viser strømvei, databusser og temperaturer. Du kan spole i inntil 48 timers historikk, endre avspillingsfarten og hoppe til topper i temperatur, last og effekt.
 - **Hurtigsøk** åpnes med Ctrl+K og finner sider, innstillinger, måleverdier og handlinger. Minne og Nettverk på Oversikt tar deg til hver sin fagside. Sidefeltet følger skriftstørrelsen.
 - **RGB-lys** har mer detaljerte kortmodeller, festbar komponentinformasjon og tydeligere markering av valgt hurtigfarge.

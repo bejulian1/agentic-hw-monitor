@@ -25,8 +25,8 @@ use std::rc::{Rc, Weak};
 pub(super) struct Ui {
     /// Knappen over scenen som starter og lukker veiledningen.
     pub start: gtk::ToggleButton,
-    /// Kortet øverst i scenen: nummeret, navnet og antallet.
-    pub card: gtk::Box,
+    /// Kortet over fremdriften: nummeret, navnet og antallet.
+    card: gtk::Box,
     number: gtk::Label,
     name: gtk::Label,
     count: gtk::Label,
@@ -59,7 +59,7 @@ pub(super) struct Ui {
     text: gtk::Label,
     pub list_panel: Panel,
     list: gtk::Box,
-    scroll: gtk::ScrolledWindow,
+    pub scroll: gtk::ScrolledWindow,
 }
 
 struct Row {
@@ -178,20 +178,17 @@ impl Ui {
         tip(&start, tr!("Sett sammen PC-en trinn for trinn, eller ta den fra hverandre"), None);
 
         let card = hbox(10, &["pc-step"]);
-        card.set_halign(gtk::Align::Start);
+        card.set_halign(gtk::Align::Center);
         card.set_can_target(false);
         let number = label("", &["nr", "num"]);
         number.set_valign(gtk::Align::Center);
         number.set_xalign(0.5);
-        let words = vbox(0, &[]);
-        words.set_valign(gtk::Align::Center);
         let name = label("", &["n"]);
         name.set_ellipsize(gtk::pango::EllipsizeMode::End);
         let count = label("", &["of", "num"]);
-        words.append(&name);
-        words.append(&count);
         card.append(&number);
-        card.append(&words);
+        card.append(&name);
+        card.append(&count);
 
         let tools = vbox(0, &[]);
         tools.set_halign(gtk::Align::End);
@@ -223,8 +220,14 @@ impl Ui {
         track.set_homogeneous(true);
         track.set_hexpand(true);
         track.set_valign(gtk::Align::Center);
+        // Hold teksten unna modellen, også med stor skrift og lange navn.
+        let progress = vbox(0, &[]);
+        progress.append(&card);
+        progress.append(&track);
+        prev.set_valign(gtk::Align::Center);
+        next.set_valign(gtk::Align::Center);
         nav.append(&prev);
-        nav.append(&track);
+        nav.append(&progress);
         nav.append(&next);
         nav.set_visible(false);
 
@@ -288,7 +291,7 @@ impl Ui {
         let list = vbox(0, &["pc-list", "pc-steps"]);
         let scroll = gtk::ScrolledWindow::new();
         scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
-        scroll.set_min_content_height(170);
+        scroll.set_min_content_height(super::STEP_LIST_MIN);
         scroll.set_vexpand(true);
         scroll.set_child(Some(&list));
         list_panel.body.append(&scroll);

@@ -1192,3 +1192,8 @@ Rekkefølgen følger oppsettet: minne, disker, skjermkort eller ikke, AIO eller 
 **Teknisk.** `pc3d/guide.rs` er ren logikk (plan, bevegelse, tekster), `guide3d.rs` og `guide2d.rs` tegner ledetrådene, `solo.rs` viser delen alene, og siden ligger i `pages/pcvisning/guide.rs`. `pc3d/mod.rs`, `flat.rs`, `model.rs` og `pages/pcvisning.rs` har bare koblingene. Termikk, viftekode, materialer, RGB-lys og GPU-styring er ikke endret. Ny bildeplan `pc-bygg`, og layoutrevisjonen har fått sidene `pcvisning-bygg` og `pcvisning-alene`.
 
 Kontroller: clippy og `cargo test --workspace` grønne (838 tester, 4 hoppet over; 19 nye), `test-i18n.py` OK, `i18n-revisjon.py --check` 0 funn. Layoutrevisjonen av de tre tilstandene ga 0 funn på bokmål ved 640, 1024, 1280 og 1920 px, og på tysk, fransk, polsk og japansk ved 640 og 1280 px, skrift 100/116 %. De 68 bildene i `pc-bygg` er tatt mot simulert skjermkort. CPU-bruken i veiledningen er ikke målt, og den er ikke prøvd på en vanlig skrivebordsøkt. Sidenavnene i «Se fra» følger kabinettet, så «Under» på en prosessor viser kanten. Ingen skriving til maskinvare, ingen sudo.
+
+### 22. desember 2026 · Codex · Byggeveiledning i samlegrenen
+
+- Flettet #60 med beholdt rulling for detaljene. Flyttet trinnnummer og navn fra selve modellen til navigasjonen, og ga detaljene minst 100 px over knappene i tospaltet visning.
+- Prøvde radiatortrinnet og skjermkortet alene i privat GTK-økt ved 640, 1280 og 1440 px med 100 og 116 % skrift. Ingen layoutfunn. Høydeprøven med skjermkortet valgt besto. Utvidet bildeplanen for README med montering og enkeltvisning.

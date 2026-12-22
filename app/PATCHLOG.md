@@ -4,6 +4,7 @@
 
 - Integrert PC-visning og Skjema i sideregisteret, språkfilene, hjelpeteksten og GTK-ressursene. Tastene 1–9 og 0 beholder plassene. Den nye innstillingen `pcView` har standardverdier for eldre oppsett.
 - PC-visning har en klikkbar 2D-reserve og en 3D-modell med lag og komponentdetaljer. Automatisk oppsett tegner opptil fire NVMe-disker, seks SATA-SSD-er og seks harddisker. Ytterligere disker finnes i listen. Ved to spalter ruller lange detaljer for seg, slik at modellens verktøylinje og knappene for den valgte delen fortsatt er synlige.
+- Byggeveiledningen følger oppsettet og kan kjøres begge veier med PgUp og PgDn. F viser en del alene, også inni en komponent. Esc gjenoppretter trinn, valg og kameravinkel. I 2D ser du én side. I 3D følger de faste synsvinklene kabinettets retninger.
 - Skjema fletter historikksvar fra tjenesten på tid. Avspilling gjenbruker maskinbeskrivelsen og oppdaterer måleverdiene når markøren bytter tidsintervall. Ugyldige tidsstempler forskyver ikke senere prøver. Ved kortbytte fjernes toppene fra forrige skjermkort straks. PCIe-bredde og CPU-klokke finnes ikke i historikken.
 - Hurtigsøk finner sider, innstillinger og sensorer på bokmål og valgt språk. Oversikt har klikkbare minne- og nettverksfliser. Sidefeltet skalerer med skriften.
 - RGB-lys har oppdaterte modeller, markering av hurtigfarge og komponentinformasjon. Minste kompatible hjelperbygg er fortsatt 34 for begge arbeidere.

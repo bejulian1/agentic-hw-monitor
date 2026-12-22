@@ -86,26 +86,17 @@ window.rigg .pcvisning spinbutton.pc-spin > text { min-width: 40px; padding: 0 6
 window.rigg .pcvisning spinbutton.pc-spin > button { min-height: 0; min-width: 22px; padding: 0; border: none; border-left: 1px solid var(--border-soft); border-radius: 0; background-color: transparent; }
 window.rigg .pcvisning spinbutton.pc-spin > button:hover { background-color: var(--hover); }
 
-/* Byggeveiledningen. Kortet i scenen: nummeret stort, så navnet og hva som
- * skal inn. Ferdige trinn er dempet, det du er på er i aksentfargen. */
-.pcvisning .pc-step {
-  margin: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
-  border-radius: var(--r);
-  background-color: var(--stage-chip);
-  color: var(--stage-text);
-}
+/* Nummer, navn og antall over trinnstripen. */
 .pcvisning .pc-step .nr {
-  min-width: 34px;
-  min-height: 34px;
+  min-width: 26px;
+  min-height: 22px;
   border-radius: var(--r-sm);
   background-color: var(--accent-bg);
   color: var(--accent-fg);
-  font-size: calc(var(--fs-title) + 4px);
   font-weight: 700;
 }
-.pcvisning .pc-step .n { font-weight: 600; font-size: calc(var(--fs-body) + 1px); }
-.pcvisning .pc-step .of { color: var(--stage-dim); font-size: var(--fs-sm); }
+.pcvisning .pc-step .n { font-weight: 600; }
+.pcvisning .pc-step .of { color: var(--muted); font-size: var(--fs-sm); }
 /* Stripen over scenen: ett felt per trinn. Feltet er høyere enn streken, så det er lett å treffe. */
 .pcvisning .pc-nav { padding: var(--sp-2) var(--pad); border-bottom: 1px solid var(--border-soft); }
 window.rigg .pcvisning .pc-track > button {

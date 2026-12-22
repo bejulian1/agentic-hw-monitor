@@ -31,6 +31,8 @@ Agentic HW Monitor puts temperatures, clocks, power draw, processes, drives and 
 
 **PC view** draws a complete desktop PC in 3D or 2D. Pull the parts apart with a slider, click one to see its readings, and set up the case, cooling and power supply to resemble your own. Select an internal drive to see its model, temperature and health when those readings are available.
 
+Choose **Build the PC** to fit the parts one step at a time or take them out in reverse order. Use <kbd>PgUp</kbd> and <kbd>PgDn</kbd> to move between steps. Select a part and press <kbd>F</kbd> to inspect it on its own. Drag to turn it through 360° in 3D, then press <kbd>Esc</kbd> to return to the same step. The 2D view shows one side.
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pc-view-dark.png">
   <img src="docs/images/pc-view.png" alt="PC view with the case, radiator, fans, power supply and drives pulled apart in 3D, the graphics card selected, and its measured values in the details panel (simulated data)" width="880">

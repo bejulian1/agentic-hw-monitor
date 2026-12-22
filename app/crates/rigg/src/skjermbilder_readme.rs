@@ -231,11 +231,12 @@ fn light_and_network() -> Vec<Step> {
     ]
 }
 
-/// PC-visning (hele maskinen skilt fra hverandre, skjermkortet åpnet) og
+/// PC-visning (hele maskinen, innsiden, byggetrinn og en del alene) og
 /// Skjema (nå, og historikken ved en topp), i begge temaer. Kjøres med
 /// syntetisk 48-timers historikk og den simulerte maskinen.
 fn pc_and_schematic() -> Vec<Step> {
     use super::skjema::{canvas, peak, press, select};
+    use crate::pages::pcvisning::guide::{debug_guide, debug_solo};
     use crate::pages::pcvisning::{debug_open, debug_scene, debug_sub};
     use crate::pc3d::Hide;
     use crate::schematic::topology::{BlockId, Hit};
@@ -266,6 +267,15 @@ fn pc_and_schematic() -> Vec<Step> {
             Wait(900),
             Shot(super::name(format!("gpu-inside{tag}"))),
             Eval(|_| debug_scene("skraatt", 0.0, Hide::None, None, false)),
+            Wait(OPEN),
+            Eval(|_| debug_guide(Some("gpu"), false, Some(0.0))),
+            Wait(1600),
+            Shot(super::name(format!("pc-build{tag}"))),
+            Eval(|_| debug_solo(true, Some("under"), (25.0, 20.0))),
+            Wait(1600),
+            Shot(super::name(format!("gpu-solo{tag}"))),
+            Eval(|_| debug_solo(false, None, (0.0, 0.0))),
+            Eval(|_| debug_guide(None, false, None)),
             Go("skjema"),
             Wait(4000),
             Shot(super::name(format!("schematic-live{tag}"))),

@@ -46,6 +46,8 @@ const RELEASE_S: u32 = 30;
 const STACK_BELOW: i32 = 900;
 /// Plass til gruppeoverskrift og tre–fire deler når detaljene er lange.
 const LIST_MIN: i32 = 140;
+/// Trinnkortet trenger også plass. Behold lesbar detaljtekst og tre rader i listen.
+const STEP_LIST_MIN: i32 = 96;
 
 // ---------------------------------------------------------------- tallene
 
@@ -670,7 +672,6 @@ fn build_ui(flat: &FlatPc) -> Ui {
     let corner = vbox(0, &[]);
     corner.set_halign(gtk::Align::Start);
     corner.set_valign(gtk::Align::Start);
-    corner.append(&guide.card);
     corner.append(&crumbs);
     corner.append(&note);
     let back = gtk::Button::new();
@@ -809,6 +810,7 @@ fn build_ui(flat: &FlatPc) -> Ui {
     }
     let d_scroll = gtk::ScrolledWindow::new();
     d_scroll.set_hscrollbar_policy(gtk::PolicyType::Never);
+    d_scroll.set_min_content_height(100);
     d_scroll.set_propagate_natural_height(true);
     d_scroll.set_child(Some(&content));
     detail.body.append(&d_scroll);
@@ -1164,6 +1166,7 @@ impl Pc {
         self.ui.form_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
         self.ui.d_scroll.set_vscrollbar_policy(if narrow { gtk::PolicyType::Never } else { gtk::PolicyType::Automatic });
         self.ui.list_scroll.set_min_content_height(if narrow { 300 } else { LIST_MIN });
+        self.ui.guide.scroll.set_min_content_height(if narrow { 300 } else { STEP_LIST_MIN });
     }
 
     fn wire_form(self: &Rc<Self>) {

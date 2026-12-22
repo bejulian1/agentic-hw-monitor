@@ -6,6 +6,7 @@
     "title": "Utforsk PC-en og spill av historikken",
     "changes": [
       "Åpne PC-visning for å utforske maskinen i 3D eller 2D. Skill delene fra hverandre og velg en komponent for å se hva den gjør.",
+      "Velg Bygg PC-en for å sette sammen modellen trinn for trinn. Trykk F for å se en del alene og vri den 360° i 3D.",
       "Følg strøm, data og temperaturer i Skjema. Spill av inntil 48 timer med målinger og hopp direkte til toppene.",
       "Trykk Ctrl+K for å finne en side, sensor eller innstilling. Du kan også åpne Oppgaver og Nettverk fra flisene på Oversikt.",
       "Undersøk skjermkortets kretskort og kjøling på RGB-lys. Klikk på en del for å holde forklaringen synlig.",
