@@ -178,6 +178,7 @@ mod imp {
         }
 
         fn snapshot(&self, s: &gtk::Snapshot) {
+            crate::maal::count("2d-skjema");
             self.obj().draw(s);
         }
     }

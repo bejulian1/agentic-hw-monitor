@@ -26,6 +26,7 @@ pub mod fixed;
 pub mod gauge;
 pub mod icon;
 pub mod leadrow;
+pub mod lease;
 pub mod ikoner_data;
 pub mod locked;
 pub mod masonry;
@@ -82,6 +83,17 @@ pub fn trim_memory() {
     // SAFETY: malloc_trim har ingen forutsetninger.
     unsafe {
         libc::malloc_trim(0);
+    }
+}
+
+/// To malloc-arenaer i alt. Uten grensen får hver byggetråd for 3D-modellene
+/// sin egen, og de store, kortvarige jobbene blir liggende som hull i dem
+/// ([`trim_memory`] får ikke alt tilbake): 300 MB etter noen runder innom
+/// 3D-sidene. Kalles før den første tråden.
+pub fn limit_arenas() {
+    // SAFETY: mallopt har ingen forutsetninger før andre tråder går.
+    unsafe {
+        libc::mallopt(libc::M_ARENA_MAX, 2);
     }
 }
 

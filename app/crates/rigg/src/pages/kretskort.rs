@@ -4,8 +4,9 @@
 //! lysfarge, og styrer ingenting.
 //!
 //! Kretskortet tegnes flatt (`board::flat`) eller i 3D (`lys3d`), etter samme
-//! regel som RGB-lys. 3D-ressursene og bildene slippes 30 s etter at siden er
-//! forlatt. I ro tegnes ingenting.
+//! regel som RGB-lys. I ro tegnes ingenting. Når ingen ser modellen (en annen
+//! side, minimert vindu eller bare prinsippskjemaet framme), stopper løkka, og
+//! 3D-ressursene slippes etter noen sekunder (`widgets::lease`).
 
 use super::{Key, Page, lys};
 use crate::board::canvas::Canvas;
@@ -20,6 +21,7 @@ use crate::lys3d::{CardView, Subject, fans, pcbtex::Mask};
 use crate::motion::Level;
 use crate::rgb::Engine;
 use crate::state::App;
+use crate::widgets::lease::{self, Lease};
 use crate::widgets::locked::{self, Columns};
 use crate::widgets::wrap::Wrap;
 use crate::widgets::{Seg, button, class, clear, hbox, label, set_text, tip, vbox};
@@ -30,7 +32,6 @@ use serde_json::json;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-const RELEASE_S: u32 = 30;
 /// Så skilt er delene i viftemotoren når den åpnes i 3D.
 const MOTOR_SPREAD: f64 = 0.55;
 
@@ -85,9 +86,11 @@ struct Board {
     net: Cell<Option<Net>>,
     tour: Cell<Option<(usize, usize)>>,
     visible: Cell<bool>,
+    /// Vinduet er minimert, dekket eller på et annet arbeidsområde.
+    away: Cell<bool>,
     ticking: Cell<bool>,
     last_us: Cell<i64>,
-    release: RefCell<Option<glib::SourceId>>,
+    lease: Rc<Lease>,
 }
 
 thread_local! {
@@ -138,6 +141,11 @@ pub(crate) fn debug(cmd: &str) {
     }
 }
 
+pub(crate) fn debug_view() -> Option<(String, bool)> {
+    let p = CURRENT.with(|c| c.borrow().upgrade())?;
+    p.view.borrow().as_ref().map(|v| v.debug_state())
+}
+
 struct Wrapper(Rc<Board>);
 
 impl Page for Wrapper {
@@ -155,6 +163,11 @@ impl Page for Wrapper {
     }
     fn hide(&self) {
         self.0.hide();
+    }
+    fn window_hidden(&self, hidden: bool) {
+        self.0.away.set(hidden);
+        self.0.sync_awake();
+        self.0.sync_fans();
     }
     fn on_key(&self, k: &Key) -> bool {
         self.0.key(k)
@@ -301,7 +314,7 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
 
     let stored = locked::stored(app).lys;
     let want_3d = lys::initial_view(&app.settings().lys3d, stored["boardView"].as_str()) == "3d";
-    let page = Rc::new(Board {
+    let page = Rc::new_cyclic(|me: &std::rc::Weak<Board>| Board {
         app: app.clone(),
         ui: Ui { root, subject, layout, mode, side, side_pair, mask, rotor, rotor_pair, spread, spread_pair, glow, glow_pair, stage, stack, board_chip, fan_chip, loading, flat_canvas, flat, sheet_stage, sheet_canvas, sheet, sheet_chip, search, info, info_scroll },
         view: RefCell::new(None),
@@ -314,9 +327,17 @@ pub fn build(app: &Rc<App>) -> Box<dyn Page> {
         net: Cell::new(None),
         tour: Cell::new(None),
         visible: Cell::new(false),
+        away: Cell::new(false),
         ticking: Cell::new(false),
         last_us: Cell::new(0),
-        release: RefCell::new(None),
+        lease: {
+            let w = me.clone();
+            Lease::new(move || {
+                if let Some(p) = w.upgrade() {
+                    p.release();
+                }
+            })
+        },
     });
     CURRENT.with(|c| *c.borrow_mut() = Rc::downgrade(&page));
     page.zoom_buttons(&page.ui.stage, false);
@@ -775,7 +796,7 @@ impl Board {
     fn set_layout(self: &Rc<Self>, v: &str) {
         self.ui.stage.set_visible(v != "skjema");
         self.ui.sheet_stage.set_visible(v != "kort");
-        self.kick();
+        self.sync_awake();
     }
 
     fn set_subject(self: &Rc<Self>, s: Subject) {
@@ -789,7 +810,7 @@ impl Board {
         self.sync_look();
         self.sync_rotor();
         self.sync_controls();
-        self.kick();
+        self.sync_awake();
     }
 
     fn set_back(self: &Rc<Self>, back: bool) {
@@ -831,10 +852,56 @@ impl Board {
             self.drop_3d();
         }
         self.ui.stack.set_visible_child_name(if want { "3d" } else { "2d" });
-        self.ui.flat.set_awake(!want);
         self.sync_controls();
         self.name_hovered(&self.ui.board_chip, None);
+        self.sync_awake();
+    }
+
+    /// Kan noen se modellen nå?
+    fn active(&self) -> bool {
+        self.visible.get() && !self.away.get() && self.ui.stage.get_visible()
+    }
+
+    /// Starter eller stopper tegningen, og henter eller slipper ressursene.
+    fn sync_awake(self: &Rc<Self>) {
+        let on = self.active();
+        let view = self.view.borrow().clone();
+        self.ui.flat.set_awake(on && view.is_none());
+        if !on {
+            if let Some(v) = &view {
+                v.set_running(false);
+            }
+            let wait = match &view {
+                None => lease::FLAT,
+                Some(_) if self.visible.get() && self.away.get() => lease::WINDOW,
+                Some(_) => lease::PAGE,
+            };
+            self.lease.later(wait, view.is_some());
+            return;
+        }
+        self.lease.hold(view.is_some());
+        if let Some(v) = view {
+            if v.dock.parked() {
+                v.wake_up();
+                self.ui.loading.set_visible(!v.dock.has_still());
+            }
+            v.set_running(true);
+        }
         self.kick();
+    }
+
+    /// Slipper det som bare trengs når modellen er synlig. Valget, kameraet og
+    /// lagene står.
+    fn release(&self) {
+        if self.active() {
+            return;
+        }
+        if let Some(v) = self.view.borrow().as_ref() {
+            v.park();
+        }
+        self.ui.loading.set_visible(false);
+        self.ui.flat.release();
+        glib::idle_add_local_once(crate::widgets::trim_memory);
     }
 
     fn create_3d(self: &Rc<Self>) {
@@ -859,12 +926,15 @@ impl Board {
             }
         }));
         let w = Rc::downgrade(self);
-        *v.on_ready.borrow_mut() = Some(Box::new(move || {
+        *v.on_ready.borrow_mut() = Some(Box::new(move |first| {
             let w = w.clone();
             glib::idle_add_local_once(move || {
                 let Some(p) = w.upgrade() else { return };
                 p.ui.loading.set_visible(false);
-                p.sync_view();
+                // Etter en hvile står kameraet og lagene slik de var.
+                if first {
+                    p.sync_view();
+                }
             });
         }));
         let w = Rc::downgrade(self);
@@ -878,8 +948,10 @@ impl Board {
                 }
             });
         }));
-        v.set_running(self.visible.get());
-        self.ui.stack.add_named(&v.area, Some("3d"));
+        // Den andre 3D-siden slipper grafikkminnet før denne tar sitt.
+        self.lease.hold(true);
+        v.set_running(self.active());
+        self.ui.stack.add_named(&v.dock.root, Some("3d"));
         self.ui.stack.set_visible_child_name("3d");
         self.ui.loading.set_visible(true);
         *self.view.borrow_mut() = Some(v);
@@ -906,7 +978,7 @@ impl Board {
     fn drop_3d(&self) {
         let Some(v) = self.view.borrow_mut().take() else { return };
         v.set_running(false);
-        self.ui.stack.remove(&v.area);
+        self.ui.stack.remove(&v.dock.root);
         self.ui.loading.set_visible(false);
         glib::idle_add_local_once(crate::widgets::trim_memory);
     }
@@ -947,7 +1019,7 @@ impl Board {
     }
 
     fn sync_fans(self: &Rc<Self>) {
-        if !self.visible.get() {
+        if !self.visible.get() || self.away.get() {
             return;
         }
         let now = lys::readings(&self.app);
@@ -1324,16 +1396,12 @@ impl Board {
 
     fn show(self: &Rc<Self>) {
         self.visible.set(true);
-        if let Some(t) = self.release.borrow_mut().take() {
-            t.remove();
-        }
         self.sync_motion();
         self.sync_colors();
         self.ui.mask.set(self.mask().id());
         self.sync_look();
         self.ensure_mode();
         if let Some(v) = self.view.borrow().as_ref() {
-            v.set_running(true);
             v.set_mask(self.mask());
         }
         self.sync_glow();
@@ -1343,23 +1411,7 @@ impl Board {
 
     fn hide(self: &Rc<Self>) {
         self.visible.set(false);
-        if let Some(v) = self.view.borrow().as_ref() {
-            v.set_running(false);
-        }
-        self.ui.flat.set_awake(false);
-        if self.release.borrow().is_none() {
-            let w = Rc::downgrade(self);
-            *self.release.borrow_mut() = Some(glib::timeout_add_seconds_local_once(RELEASE_S, move || {
-                if let Some(p) = w.upgrade() {
-                    p.release.borrow_mut().take();
-                    if !p.visible.get() {
-                        p.drop_3d();
-                        p.ui.flat.release();
-                        glib::idle_add_local_once(crate::widgets::trim_memory);
-                    }
-                }
-            }));
-        }
+        self.sync_awake();
     }
 
     fn key(self: &Rc<Self>, k: &Key) -> bool {
@@ -1393,7 +1445,7 @@ impl Board {
     }
 
     fn kick(self: &Rc<Self>) {
-        if !self.visible.get() || self.ticking.replace(true) {
+        if !self.active() || self.ticking.replace(true) {
             return;
         }
         self.last_us.set(0);
@@ -1410,9 +1462,10 @@ impl Board {
     }
 
     fn step(self: &Rc<Self>, now: i64) -> bool {
-        if !self.visible.get() || !self.ui.stage.is_visible() {
+        if !self.active() {
             return false;
         }
+        crate::maal::count("lokke-kretskort");
         let last = self.last_us.replace(now);
         let dt = if last > 0 { ((now - last) as f64 / 1e6).min(0.5) } else { 1.0 / 60.0 };
         let full = self.motion() == Level::Full;

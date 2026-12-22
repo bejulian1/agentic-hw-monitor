@@ -14,6 +14,7 @@
 //!
 //! [`PcView`] er kameraet, glidningen, peking og input. Den tegner bare når
 //! noe endrer seg eller viftene går, og stopper helt når siden er skjult.
+//! [`PcView::park`] frigjør alt på grafikkortet; kameraet og valgene står.
 //! Modellen bygges i en egen tråd; et nytt oppsett byttes inn uten at
 //! kameraet flytter seg.
 
@@ -483,6 +484,7 @@ thread_local! {
 
 fn debug_count() {
     DRAWN.with(|n| n.set(n.get() + 1));
+    crate::maal::count("3d-pc");
 }
 
 pub(crate) fn debug_drawn() -> u64 {
@@ -1287,6 +1289,10 @@ struct Built {
 
 pub struct PcView {
     pub area: gtk::GLArea,
+    /// Det siden setter inn: flaten, eller stillbildet mens den er sluppet.
+    pub dock: screen::Dock,
+    /// Innsiden bygges på nytt etter en hvile. Til da vises stillbildet.
+    inner_missing: Cell<bool>,
     view: RefCell<View>,
     scene: RefCell<Option<Scene>>,
     /// Ferdig bygd, venter på opplasting i neste bilde.
@@ -1310,6 +1316,8 @@ pub struct PcView {
     building: Cell<bool>,
     generation: Cell<u32>,
     started: std::time::Instant,
+    /// Bildet må tegnes på nytt før det vises.
+    stale: Cell<bool>,
     pending_pick: Cell<Option<(f32, f32)>>,
     pick_idle: Cell<bool>,
     pub on_hover: crate::widgets::Slot<dyn Fn(Option<Target>, f32, f32)>,
@@ -1345,8 +1353,11 @@ impl PcView {
             gtk::accessible::Property::Label(tr!("PC-en i 3D")),
             gtk::accessible::Property::RoleDescription(tr!("3D-visning")),
         ]);
+        let dock = screen::Dock::new(&area, true);
         let v = Rc::new(PcView {
             area,
+            dock,
+            inner_missing: Cell::new(false),
             view: RefCell::new(View::new()),
             scene: RefCell::new(None),
             built: RefCell::new(None),
@@ -1367,6 +1378,7 @@ impl PcView {
             building: Cell::new(false),
             generation: Cell::new(0),
             started: std::time::Instant::now(),
+            stale: Cell::new(true),
             pending_pick: Cell::new(None),
             pick_idle: Cell::new(false),
             on_hover: RefCell::new(None),
@@ -1386,6 +1398,33 @@ impl PcView {
         v
     }
 
+    /// Ingen ser visningen: frigjør alt på grafikkortet. Det siste bildet står.
+    pub fn park(&self) {
+        if self.dock.parked() {
+            return;
+        }
+        self.set_running(false);
+        let still = self.tiles.borrow().still(self.area.scale_factor() as f32);
+        self.dock.park(still);
+        self.built.borrow_mut().take();
+        self.inner_built.borrow_mut().take();
+        glib::idle_add_local_once(crate::widgets::trim_memory);
+    }
+
+    /// Bygger og laster opp på nytt etter [`PcView::park`]. Alt står som før.
+    pub fn wake_up(self: &Rc<Self>) {
+        if !self.dock.parked() {
+            return;
+        }
+        self.dock.wake();
+        self.inner_missing.set(self.opened().is_some());
+        // Et bygg som pågår, blir brukt.
+        if !self.building.get() {
+            self.start_build();
+        }
+        self.wake();
+    }
+
     /// Nytt oppsett eller nye navn: bygg modellen på nytt i bakgrunnen.
     pub fn set_setup(self: &Rc<Self>, cfg: Config, labels: Labels) {
         let next = (cfg, labels);
@@ -1393,6 +1432,8 @@ impl PcView {
             return;
         }
         *self.want.borrow_mut() = next;
+        // Stillbildet viser det gamle oppsettet.
+        self.dock.drop_still();
         self.start_build();
     }
 
@@ -1400,12 +1441,15 @@ impl PcView {
         let gen_no = self.generation.get().wrapping_add(1);
         self.generation.set(gen_no);
         // Ett bygg om gangen; det siste oppsettet bygges når det pågående er ferdig.
-        if self.building.replace(true) {
+        // Er visningen sluppet, venter det til den skal vises igjen.
+        if self.building.get() || self.dock.parked() {
             return;
         }
+        self.building.set(true);
         let (cfg, labels) = self.want.borrow().clone();
         textures::prepare_text(&labels);
         let w = Rc::downgrade(self);
+        let t0 = std::time::Instant::now();
         let handle = gtk::gio::spawn_blocking(move || {
             std::thread::scope(|s| {
                 let images = s.spawn(|| textures::all(&cfg, &layout::case(cfg.form).board, &labels));
@@ -1419,11 +1463,15 @@ impl PcView {
             let res = handle.await;
             let Some(v) = w.upgrade() else { return };
             v.building.set(false);
+            crate::maal::took("bygg", t0);
             let Ok(mut built) = res else {
                 v.fail(tr!("Modellen kunne ikke bygges").into());
                 return;
             };
             *v.scene.borrow_mut() = built.scene.take();
+            if v.dock.parked() {
+                return;
+            }
             *v.built.borrow_mut() = Some(built);
             {
                 let mut s = v.view.borrow_mut();
@@ -1439,7 +1487,7 @@ impl PcView {
             if v.opened().is_some() {
                 v.build_inner(false);
             }
-            v.area.queue_render();
+            v.repaint();
             v.change();
         });
     }
@@ -1459,6 +1507,7 @@ impl PcView {
                 self.build_inner(true);
             }
             None => {
+                self.inner_missing.set(false);
                 self.inner_no.set(self.inner_no.get().wrapping_add(1));
                 self.with(View::leave);
                 self.change();
@@ -1471,7 +1520,7 @@ impl PcView {
     }
 
     fn build_inner(self: &Rc<Self>, enter: bool) {
-        let Some(t) = self.opened() else { return };
+        let Some(t) = self.opened().filter(|_| !self.dock.parked()) else { return };
         let no = self.inner_no.get().wrapping_add(1);
         self.inner_no.set(no);
         let (cfg, labels) = self.want.borrow().clone();
@@ -1489,6 +1538,7 @@ impl PcView {
             if v.inner_no.get() != no {
                 return;
             }
+            v.inner_missing.set(false);
             let Ok((inner, batch)) = res else { return };
             // Er en annen komponent åpen fra før, byttes den uten omvei.
             let first = enter || v.view.borrow().stash.is_none();
@@ -1500,8 +1550,11 @@ impl PcView {
                 s.dirty = true;
             });
             *v.inner.borrow_mut() = Some(inner);
+            if v.dock.parked() {
+                return;
+            }
             *v.inner_built.borrow_mut() = Some(batch);
-            v.area.queue_render();
+            v.repaint();
             v.change();
         });
     }
@@ -1527,6 +1580,7 @@ impl PcView {
             }
             v.last.borrow_mut().take();
             v.tiles.borrow_mut().clear();
+            v.stale.set(true);
             v.lcd_dirty.set(true);
         });
         let w = Rc::downgrade(self);
@@ -1563,11 +1617,14 @@ impl PcView {
 
     /// Laster opp en ny modell når den er bygd. `false` når det ikke er noe å tegne.
     fn sync_gpu(self: &Rc<Self>) -> Result<bool, String> {
+        let t0 = std::time::Instant::now();
         let first = self.gpu.borrow().is_none();
         if first {
             if self.built.borrow().is_none() {
                 // Konteksten er laget på nytt; nettene ble sluppet etter forrige opplasting.
-                self.start_build();
+                if !self.building.get() {
+                    self.start_build();
+                }
                 return Ok(false);
             }
             *self.gpu.borrow_mut() = Some(Renderer::new(crate::lys3d::renderer::context())?);
@@ -1580,6 +1637,7 @@ impl PcView {
                 r.set_texture(i)?;
             }
             glib::idle_add_local_once(crate::widgets::trim_memory);
+            crate::maal::took("opplasting", t0);
         }
         if let Some(b) = self.inner_built.borrow_mut().take() {
             r.set_inner(&b)?;
@@ -1624,9 +1682,9 @@ impl PcView {
             return None;
         }
         let scale = a.scale_factor();
-        let (w, h) = ((a.width() * scale).max(1), (a.height() * scale).max(1));
+        let (w, h) = self.pixels();
         self.size.set((w, h));
-        if self.scene.borrow().is_none() {
+        if self.scene.borrow().is_none() || self.inner_missing.get() {
             return None;
         }
         let fresh = self.last.borrow().is_none();
@@ -1658,8 +1716,16 @@ impl PcView {
         Some((f, (w, h), fresh))
     }
 
-    fn shown(&self, frame: Drawn, fresh: bool) {
+    fn shown(self: &Rc<Self>, frame: Drawn, fresh: bool) {
         *self.last.borrow_mut() = Some(frame);
+        if self.dock.has_still() {
+            let w = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(v) = w.upgrade().filter(|v| !v.dock.parked()) {
+                    v.dock.drop_still();
+                }
+            });
+        }
         if fresh && let Some(f) = self.on_ready.borrow().as_ref() {
             f();
         }
@@ -1675,14 +1741,87 @@ impl PcView {
         self.shown(frame, fresh);
     }
 
+    /// Størrelsen på flaten i piksler.
+    fn pixels(&self) -> (i32, i32) {
+        let (a, s) = (&self.area, self.area.scale_factor());
+        ((a.width() * s).max(1), (a.height() * s).max(1))
+    }
+
+    /// Med brutt skala ville skjøtene mellom rutene synes. Da er alt én rute.
+    fn whole(&self) -> bool {
+        let scale = f64::from(self.area.scale_factor());
+        self.area.native().and_then(|n| n.surface()).is_some_and(|s| (s.scale() - scale).abs() > 1e-6)
+    }
+
+    /// Et nytt bilde i neste øyeblikksbilde av vinduet.
+    fn repaint(&self) {
+        self.stale.set(true);
+        self.area.queue_render();
+    }
+
+    /// Tegner fra løkka. Står kameraet, hentes bildet uten å vente på
+    /// grafikkortet ([`PcView::poll`]). Ellers vises det nå, så det følger hånden.
+    fn draw(self: &Rc<Self>) {
+        if !crate::widgets::cairo_renderer() || self.stale.get() || self.last.borrow().is_none() || !self.tiles.borrow().shows(self.pixels(), self.whole()) {
+            return self.repaint();
+        }
+        self.area.make_current();
+        let Some((frame, size, _)) = self.next() else { return };
+        let whole = self.whole();
+        let done = {
+            let (mut gpu, last, mut tiles) = (self.gpu.borrow_mut(), self.last.borrow(), self.tiles.borrow_mut());
+            let (Some(r), Some(old)) = (gpu.as_mut(), last.as_ref()) else { return };
+            if frame.0.view_proj == old.0.view_proj {
+                tiles.start(r, &frame.0, Some(&old.0), size, whole)
+            } else {
+                tiles.update(r, &frame.0, Some(&old.0), size, whole).map(|n| (n > 0, n > 0))
+            }
+        };
+        match done {
+            Ok((new, now)) => {
+                if new {
+                    debug_count();
+                }
+                if now {
+                    self.area.queue_draw();
+                }
+                self.shown(frame, false);
+            }
+            Err(e) => {
+                eprintln!("PC-visning: {e}");
+                *self.last.borrow_mut() = None;
+                self.repaint();
+            }
+        }
+    }
+
+    /// Viser bildet fra forrige steg når det er framme. Siden kaller den i hvert
+    /// steg, også når det er for tidlig å tegne et nytt.
+    pub fn poll(&self) {
+        if !self.tiles.borrow().waiting() {
+            return;
+        }
+        self.area.make_current();
+        let mut gpu = self.gpu.borrow_mut();
+        let Some(r) = gpu.as_mut() else { return };
+        if self.tiles.borrow_mut().finish(r, false).is_some_and(|n| n > 0) {
+            self.area.queue_draw();
+        }
+    }
+
     /// Leverer bildet selv når vinduet tegnes med cairo (`screen`). `false`
     /// når det ikke er noe å vise ennå.
     fn present(self: &Rc<Self>, snap: &gtk::Snapshot) -> bool {
+        // Løkka har tegnet det som er nytt.
+        if !self.stale.get() && self.last.borrow().is_some() && self.tiles.borrow().shows(self.pixels(), self.whole()) {
+            self.tiles.borrow().show(snap, self.area.scale_factor() as f32);
+            return true;
+        }
         self.area.make_current();
         let Some((frame, size, fresh)) = self.next() else { return false };
         let scale = self.area.scale_factor();
-        // Med brutt skala ville skjøtene mellom rutene synes.
-        let whole = self.area.native().and_then(|n| n.surface()).is_some_and(|s| (s.scale() - f64::from(scale)).abs() > 1e-6);
+        let whole = self.whole();
+        self.stale.set(false);
         let done = {
             let mut gpu = self.gpu.borrow_mut();
             let Some(r) = gpu.as_mut() else { return false };
@@ -1710,7 +1849,7 @@ impl PcView {
     }
 
     /// Ett steg i løkka (fra sidens tick). `true` så lenge det er mer å gjøre.
-    pub fn advance(&self) -> bool {
+    pub fn advance(self: &Rc<Self>) -> bool {
         if !self.running.get() || self.failed.get() {
             return false;
         }
@@ -1729,12 +1868,14 @@ impl PcView {
         };
         if closed && self.inner.borrow_mut().take().is_some() {
             *self.inner_built.borrow_mut() = Some(Batch::default());
-            self.area.queue_render();
+            self.repaint();
         }
+        drop(scene);
         if draw {
-            self.area.queue_render();
+            self.draw();
         }
-        busy || dirty
+        self.poll();
+        busy || dirty || self.tiles.borrow().waiting()
     }
 
     pub fn set_running(&self, on: bool) {
@@ -1818,6 +1959,8 @@ impl PcView {
             v.accent = accent;
             v.dirty = true;
         });
+        // Et stillbilde i det gamle temaet passer ikke lenger.
+        self.dock.drop_still();
         self.wake();
     }
 
@@ -1925,6 +2068,14 @@ impl PcView {
         let v = self.view.borrow();
         let g = v.stash.or(v.solo.stash).map_or(v.goal, |s| s.0);
         Saved { yaw: wrap(g.yaw), pitch: g.pitch, zoom: g.zoom, explode: v.explode_goal, hide: v.hide }
+    }
+
+    /// Kameraet og valgene som tekst, og om grafikkortet er sluppet.
+    pub(crate) fn debug_state(&self) -> (String, bool) {
+        let v = self.view.borrow();
+        let g = v.goal;
+        let text = format!("{:.1} {:.1} {:.3} {:.0} {:.0?} skilt {:.2} {:?} valgt {:?} naer {:?} aapnet {:?} {:.2} varme {} luft {}", g.yaw, g.pitch, g.zoom, g.dist, g.target, v.explode_goal, v.hide, v.selected, v.focus, v.open, v.inner_goal, v.thermal, v.airflow);
+        (text, self.dock.parked() && self.gpu.borrow().is_none() && self.built.borrow().is_none() && !self.area.is_realized())
     }
 
     /// Setter kamera og lag direkte, uten animasjon.
@@ -2102,6 +2253,6 @@ impl PcView {
 
 #[cfg(test)]
 #[path = "tests/bench.rs"]
-mod bench;
+pub(crate) mod bench;
 #[cfg(test)]
 mod tests;

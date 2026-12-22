@@ -1,3 +1,17 @@
+### 22. desember 2026 – Skjulte 3D-sider slipper grafikkminnet (Claude Code, Opus 5.6)
+
+Bygger på `b26d0cb` (utkast #63). Ingen ny versjon; ikke pushet, installert eller utgitt.
+
+- **Skjult betyr stille og sluppet.** PC-visning, RGB-lys og Kretskort slipper alt på grafikkortet 3 s etter sidebytte og 10 s etter at vinduet er minimert (`widgets/lease.rs`). Bare én 3D-modell ligger i grafikkminnet om gangen. Kamera, lag, valg og åpnet komponent står, og det siste bildet vises til modellen er bygd på nytt i bakgrunnen. Kretskort slipper også 3D når bare prinsippskjemaet vises.
+- **Lekkasje rettet:** gtk4-rs 0.11.5 tar en ekstra referanse til GL-konteksten i `GtkGLArea`-underklasser. Ca. 130 MiB ble liggende hver gang PC-visning ble lukket og åpnet igjen. `Screen` lager nå konteksten selv.
+- **Feil rettet:** i RGB-lys og Kretskort stoppet vifter og effekter for godt etter at vinduet hadde vært minimert. Pausen ble regnet som et svært tregt bilde.
+- **Billigere tegning:** RGB-lys og Kretskort tegner nå bare rutene som er endret, slik PC-visning gjorde. Alle tre henter bildet uten å vente på grafikkortet når kameraet står stille. Vifter og lys vises da ett steg senere.
+- **Vanlig minne:** to malloc-arenaer i stedet for én per byggetråd. Uten grensen ble 250–300 MB liggende som hull etter noen runder.
+- **Måling og regresjon:** `scripts/maal-3d.sh` og `RIGG_PLAN=ytelse` måler fasene og slutter med feil hvis en skjult flate tegner, minnet ikke slippes, eller kameraet og valgene endres. Tallene står i `maalinger.md`: skjult 2–4 MiB (før 85–323), og 1,3–2,7× mindre CPU mens 3D vises.
+- **Avveining:** retur etter at minnet er sluppet, tar 0,3–1,1 s bak stillbildet.
+
+Kontrollert i isolerte økter med simulert kilde: `cargo test -p rigg`, pikseltesten av delvis tegning på GPU (`--ignored`), clippy, i18n-testene og bildeplanene `kretskort`, `pc-hoyde`, `pc-inne` og `rgb-ui`. Prøvd med cairo- og GL-tegneren. Ikke prøvd: Vulkan, brikker fra andre enn NVIDIA, brukerens eget vindu og produksjonsbygget.
+
 
 ### 22. desember 2026 – README etter 1.8.0 (Claude Code, Opus 5.6)
 

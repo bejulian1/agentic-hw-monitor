@@ -15,6 +15,7 @@ mod easter;
 mod infobar;
 mod logg_ui;
 mod lys3d;
+mod maal;
 mod motion;
 mod pages;
 mod pc3d;
@@ -70,6 +71,7 @@ fn main() -> gtk::glib::ExitCode {
     let t0 = std::time::Instant::now();
     timing::init(t0);
     timing::mark("main");
+    widgets::limit_arenas();
     let args: Vec<String> = std::env::args().skip(1).collect();
     for a in &args {
         match a.as_str() {

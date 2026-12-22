@@ -139,6 +139,7 @@ mod imp {
 
         fn snapshot(&self, s: &gtk::Snapshot) {
             self.draws.set(self.draws.get() + 1);
+            crate::maal::count("2d-kretskort");
             let o = self.obj();
             let scene = self.scene.borrow().clone();
             if let Some(scene) = scene {

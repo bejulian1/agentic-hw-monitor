@@ -9,12 +9,14 @@
 //!    PCF-skygge, lyset fra LED-sonene og LED-ene selv. ACES og gamma.
 //! 4. Gulvet. 5. Lag som tones, bakfra. 6. Glorie rundt hver LED.
 //!
-//! Alt tegnes i en egen buffer med 4 × MSAA og kopieres til GLArea-ens
-//! buffer til slutt. Plukking (delen under pekeren) tegner bare én piksel.
+//! Alt tegnes i en egen buffer med 4 × MSAA og kopieres til slutt: til bufferen
+//! til GLArea, eller til en egen som leses i ruter (`pc3d::screen`). Plukking
+//! (delen under pekeren) tegner bare én piksel.
 
 use super::mesh::MeshData;
 use super::model::Mat;
 use super::textures::{Image, Tex};
+use crate::pc3d::screen::{Moved, Reader, Redraw, Source};
 use glam::{Mat3, Mat4, Vec3, Vec4};
 use glow::HasContext;
 use std::collections::HashMap;
@@ -81,6 +83,7 @@ pub struct GpuMesh {
 }
 
 /// Lysene (følger kameraets dreining).
+#[derive(PartialEq)]
 pub struct Lights {
     pub key: [f32; 3],
     pub key_col: [f32; 3],
@@ -94,6 +97,7 @@ pub struct Lights {
     pub env: f32,
 }
 
+#[derive(PartialEq)]
 pub struct Leds {
     pub colors: [f32; 168],
     pub zone_gain: [f32; 3],
@@ -111,6 +115,10 @@ pub struct PartDraw {
     pub mat: Mat,
     pub model: Mat4,
     pub nmat: Mat3,
+    /// Matrisen uten viftehjulets omdreining, og skiven hjulet går i: radius og
+    /// utstrekning langs aksen. Det som må tegnes på nytt, måles mot disse.
+    pub still: Mat4,
+    pub disc: Option<[f32; 3]>,
     pub alpha: f32,
     pub visible: bool,
     pub highlight: f32,
@@ -160,10 +168,52 @@ pub struct Frame {
     pub overlay_reveal: f32,
 }
 
+impl Frame {
+    /// Sammenligner med bildet som sist ble tegnet i samme størrelse.
+    pub fn since(&self, old: &Frame, w: i32, h: i32) -> Redraw {
+        let same = !self.shadow_dirty
+            && (self.view, self.proj, self.cam_pos) == (old.view, old.proj, old.cam_pos)
+            && self.lights == old.lights
+            && self.leds == old.leds
+            && self.accent == old.accent
+            && (self.glow, self.glow_count) == (old.glow, old.glow_count)
+            && (self.floor_center, self.floor_alpha) == (old.floor_center, old.floor_alpha)
+            && self.ambient == old.ambient
+            && self.bg == old.bg
+            && self.pcb == old.pcb
+            && (&self.marked, self.dim) == (&old.marked, old.dim)
+            && (self.overlay_model, self.overlay_reveal) == (old.overlay_model, old.overlay_reveal)
+            && self.parts.len() == old.parts.len();
+        if !same {
+            return Redraw::All;
+        }
+        let mut moved = Moved::new(w, h);
+        for (a, b) in self.parts.iter().zip(&old.parts) {
+            let look = |p: &PartDraw| (p.mesh, p.still, p.disc, p.alpha, p.visible, p.highlight, p.pick_id, p.cast, p.selectable);
+            if look(a) != look(b) {
+                return Redraw::All;
+            }
+            if a.model != b.model && a.visible && !a.disc.is_some_and(|d| moved.disc(&(self.view_proj * a.still), d)) {
+                return Redraw::All;
+            }
+        }
+        // Plass til kantutjevningen.
+        moved.redraw(3.0)
+    }
+}
+
 struct Msaa {
     fbo: glow::NativeFramebuffer,
     color: glow::NativeRenderbuffer,
     depth: glow::NativeRenderbuffer,
+    w: i32,
+    h: i32,
+}
+
+/// Det ferdige bildet når appen henter det selv: farge, og dybde uten MSAA.
+struct Own {
+    fbo: glow::NativeFramebuffer,
+    buffers: Vec<glow::NativeRenderbuffer>,
     w: i32,
     h: i32,
 }
@@ -193,6 +243,10 @@ pub struct Renderer {
     glow_vao: glow::NativeVertexArray,
     glow_buf: glow::NativeBuffer,
     msaa: Option<Msaa>,
+    own: Option<Own>,
+    reader: Reader,
+    changes: u32,
+    bgra: bool,
     samples: i32,
     lvp: Mat4,
     pub meshes: Vec<GpuMesh>,
@@ -302,6 +356,7 @@ impl Renderer {
             gl.vertex_attrib_divisor(2, 1);
             gl.bind_vertex_array(None);
             let samples = gl.get_parameter_i32(glow::MAX_SAMPLES).clamp(0, 4);
+            let bgra = gl.supported_extensions().contains("GL_EXT_read_format_bgra");
             Ok(Renderer {
                 gl,
                 main,
@@ -320,6 +375,10 @@ impl Renderer {
                 glow_vao,
                 glow_buf,
                 msaa: None,
+                own: None,
+                reader: Reader::default(),
+                changes: 0,
+                bgra,
                 samples,
                 lvp: Mat4::IDENTITY,
                 meshes: Vec::new(),
@@ -331,12 +390,14 @@ impl Renderer {
 
     pub fn add_mesh(&mut self, d: &MeshData) -> Result<usize, String> {
         let mesh = self.make_mesh(d)?;
+        self.changes = self.changes.wrapping_add(1);
         self.meshes.push(mesh);
         Ok(self.meshes.len() - 1)
     }
 
     /// Bytter ut merkingen (rammer og baner).
     pub fn set_overlay(&mut self, meshes: &[OverlayMesh]) -> Result<(), String> {
+        self.changes = self.changes.wrapping_add(1);
         for (mesh, _, _) in std::mem::take(&mut self.overlay) {
             self.free_mesh(mesh);
         }
@@ -383,6 +444,7 @@ impl Renderer {
 
     /// RGBA8 med mipmaps og anisotropi. Fargene er sRGB og gjøres lineære i skyggeleggeren.
     pub fn add_texture(&mut self, img: &Image) -> Result<(), String> {
+        self.changes = self.changes.wrapping_add(1);
         let gl = &self.gl;
         // SAFETY: GL-kall med gjeldende kontekst; dataene lever under kallet.
         unsafe {
@@ -433,6 +495,48 @@ impl Renderer {
                 return;
             }
             self.msaa = Some(Msaa { fbo, color, depth, w, h });
+        }
+    }
+
+    /// Målet som leses i ruter. `true` når det er nytt og tomt.
+    fn ensure_own(&mut self, w: i32, h: i32) -> Result<bool, String> {
+        if self.own.as_ref().is_some_and(|m| m.w == w && m.h == h) {
+            return Ok(false);
+        }
+        self.drop_own();
+        // Med MSAA kopieres bare fargen hit.
+        let mut formats = vec![(glow::RGBA8, glow::COLOR_ATTACHMENT0)];
+        if self.msaa.is_none() {
+            formats.push((glow::DEPTH_COMPONENT24, glow::DEPTH_ATTACHMENT));
+        }
+        let gl = &self.gl;
+        // SAFETY: GL-kall med gjeldende kontekst.
+        unsafe {
+            let mut own = Own { fbo: gl.create_framebuffer()?, buffers: Vec::new(), w, h };
+            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(own.fbo));
+            for (format, at) in formats {
+                let rb = gl.create_renderbuffer()?;
+                gl.bind_renderbuffer(glow::RENDERBUFFER, Some(rb));
+                gl.renderbuffer_storage(glow::RENDERBUFFER, format, w, h);
+                gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, at, glow::RENDERBUFFER, Some(rb));
+                own.buffers.push(rb);
+            }
+            let whole = gl.check_framebuffer_status(glow::FRAMEBUFFER) == glow::FRAMEBUFFER_COMPLETE;
+            self.own = Some(own);
+            if !whole {
+                self.drop_own();
+                return Err("framebuffer".into());
+            }
+        }
+        Ok(true)
+    }
+
+    fn drop_own(&mut self) {
+        let Some(o) = self.own.take() else { return };
+        // SAFETY: GL-kall med gjeldende kontekst; målet brukes ikke etterpå.
+        unsafe {
+            self.gl.delete_framebuffer(o.fbo);
+            o.buffers.into_iter().for_each(|b| self.gl.delete_renderbuffer(b));
         }
     }
 
@@ -519,6 +623,10 @@ impl Renderer {
     pub fn render(&mut self, f: &Frame, w: i32, h: i32) {
         let target = self.fbo_binding();
         self.ensure_msaa(w, h);
+        self.paint(f, w, h, target, None);
+    }
+
+    fn paint(&mut self, f: &Frame, w: i32, h: i32, target: Option<glow::NativeFramebuffer>, part: Option<[i32; 4]>) {
         self.stats.frames += 1;
         self.stats.draws = 0;
         if f.shadow_dirty {
@@ -556,6 +664,10 @@ impl Renderer {
                     gl.draw_elements(glow::TRIANGLES, m.count, glow::UNSIGNED_INT, 0);
                 }
                 gl.disable(glow::POLYGON_OFFSET_FILL);
+            }
+            if let Some([x, y, w, h]) = part {
+                gl.enable(glow::SCISSOR_TEST);
+                gl.scissor(x, y, w, h);
             }
             // Selve bildet: i MSAA-bufferen når den finnes.
             let draw_fbo = self.msaa.as_ref().map(|m| m.fbo).or(target);
@@ -719,12 +831,14 @@ impl Renderer {
             }
             gl.bind_vertex_array(None);
             gl.color_mask(true, true, true, true);
-            // Kopier MSAA-bufferen til GLArea-ens buffer.
+            // Kopier MSAA-bufferen til målet.
             if let Some(m) = &self.msaa {
                 gl.bind_framebuffer(glow::READ_FRAMEBUFFER, Some(m.fbo));
                 gl.bind_framebuffer(glow::DRAW_FRAMEBUFFER, target);
-                gl.blit_framebuffer(0, 0, w, h, 0, 0, w, h, glow::COLOR_BUFFER_BIT, glow::NEAREST);
+                let [x, y, w, h] = part.unwrap_or([0, 0, w, h]);
+                gl.blit_framebuffer(x, y, x + w, y + h, x, y, x + w, y + h, glow::COLOR_BUFFER_BIT, glow::NEAREST);
             }
+            gl.disable(glow::SCISSOR_TEST);
             gl.bind_framebuffer(glow::FRAMEBUFFER, target);
             self.stats.draws = draws;
         }
@@ -779,6 +893,8 @@ impl Renderer {
     /// Frigjør alt (kalles med konteksten gjeldende, i `unrealize`).
     pub fn destroy(mut self) {
         let _ = self.set_overlay(&[]);
+        self.drop_own();
+        self.reader.destroy(&self.gl);
         let gl = &self.gl;
         // SAFETY: GL-kall med gjeldende kontekst; ingenting brukes etterpå.
         unsafe {
@@ -809,6 +925,44 @@ impl Renderer {
             gl.delete_vertex_array(self.glow_vao);
             gl.delete_buffer(self.quad_buf);
             gl.delete_buffer(self.glow_buf);
+        }
+    }
+}
+
+impl Source for Renderer {
+    type Frame = Frame;
+    fn changes(&self) -> u32 {
+        self.changes
+    }
+    fn bgra(&self) -> bool {
+        self.bgra
+    }
+    fn since(new: &Frame, old: &Frame, w: i32, h: i32) -> Redraw {
+        new.since(old, w, h)
+    }
+    fn render_own(&mut self, f: &Frame, w: i32, h: i32, part: Option<[i32; 4]>) -> Result<(), String> {
+        let bound = self.fbo_binding();
+        self.ensure_msaa(w, h);
+        let fresh = self.ensure_own(w, h)?;
+        let own = self.own.as_ref().map(|t| t.fbo);
+        self.paint(f, w, h, own, part.filter(|_| !fresh));
+        // SAFETY: GL-kall med gjeldende kontekst.
+        unsafe { self.gl.bind_framebuffer(glow::FRAMEBUFFER, bound) };
+        Ok(())
+    }
+    fn reader(&mut self) -> (&mut Reader, Option<glow::NativeFramebuffer>, &glow::Context) {
+        (&mut self.reader, self.own.as_ref().map(|t| t.fbo), &self.gl)
+    }
+    fn read(&self, [x, y, w, h]: [i32; 4], out: &mut [u8]) {
+        assert!(out.len() >= (w * h * 4) as usize);
+        let (Some(t), gl) = (&self.own, &self.gl) else { return };
+        let bound = self.fbo_binding();
+        // SAFETY: bufferen er stor nok (over), og konteksten er gjeldende.
+        unsafe {
+            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(t.fbo));
+            gl.pixel_store_i32(glow::PACK_ALIGNMENT, 4);
+            gl.read_pixels(x, y, w, h, if self.bgra { glow::BGRA } else { glow::RGBA }, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(out)));
+            gl.bind_framebuffer(glow::FRAMEBUFFER, bound);
         }
     }
 }
